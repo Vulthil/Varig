@@ -1,0 +1,50 @@
+version: 2
+updates:
+  # GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 10
+    groups:
+      actions:
+        patterns:
+          - "*" # Prefer a single PR per solution update.
+  # Dotnet SDK
+  - package-ecosystem: "dotnet-sdk"
+    directory: "/"
+    schedule:
+      interval: "daily"
+  # NuGet packages
+  - package-ecosystem: "nuget"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 25
+    ignore:
+      # The .NET servicing train (EF Core and the in-box Microsoft.Extensions.* packages) versions from properties in
+      # Directory.Packages.props. FrameworkVersion is TFM-conditional (10.0.x on net10.0, 11.0.x on net11.0);
+      # Dependabot cannot evaluate the conditions, so it rewrites only one definition and tears the legs apart or
+      # forces one TFM's major onto the other. EfCoreVersion derives from the net10.0 leg, so only a deliberate edit
+      # moves EF Core across a major. The train is hand-managed as a single lockstep bump of every leg; NuGetAudit
+      # still fails CI on advisories.
+      - dependency-name: "Microsoft.EntityFrameworkCore*"
+      - dependency-name: "Microsoft.Extensions.Configuration.Abstractions"
+      - dependency-name: "Microsoft.Extensions.DependencyInjection.Abstractions"
+      - dependency-name: "Microsoft.Extensions.Hosting.Abstractions"
+      - dependency-name: "Microsoft.Extensions.Logging.Abstractions"
+      - dependency-name: "Microsoft.Extensions.Options"
+      # Each Npgsql EF provider major requires the matching EF Core major, so it moves with the train.
+      - dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL"
+        update-types: ["version-update:semver-major"]
+      # Varig.Analyzers compiles against the oldest Roslyn it supports (src/Packages.props); a newer Roslyn would
+      # stop the analyzer from loading in older compilers.
+      - dependency-name: "Microsoft.CodeAnalysis.CSharp"
+    groups:
+      xunit:
+        patterns:
+          - "xunit"
+          - "xunit.*"
+      dotnet:
+        patterns:
+          - "*"

@@ -1,0 +1,25 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+  <PropertyGroup>
+    <!-- The .NET servicing train. The in-box Microsoft.Extensions.* packages ship in lockstep with their runtime, so
+         each TFM leg takes the train of its own runtime. The train is hand-managed (see .github/dependabot.yml). -->
+    <Net10FrameworkVersion>10.0.15</Net10FrameworkVersion>
+    <FrameworkVersion>$(Net10FrameworkVersion)</FrameworkVersion>
+    <FrameworkVersion Condition="'$(TargetFramework)' == 'net11.0'">11.0.0</FrameworkVersion>
+    <!-- EF Core is on the 10.x line on every TFM; EF Core 10 runs on .NET 11. A provider package needs one EF Core
+         major per TFM, and the Npgsql provider follows EF Core's major. -->
+    <EfCoreVersion>$(Net10FrameworkVersion)</EfCoreVersion>
+  </PropertyGroup>
+  <!-- The PackageVersion items are split by the projects that use them, so that a version bump gives the packages a
+       new version only when a shipped package depends on it. MSBuild imports only the nearest
+       Directory.Packages.props, so the split files have another name and every project reaches them through this file.
+       The version properties above are shared, so a change here gives the packages a new version.
+       - src/Packages.props: packages that src projects use (covered by the pathFilters in src/version.json).
+       - eng/Packages.props: packages that only tests, samples, and build tools use.
+       eng/CheckPackageVersionFiles.targets stops the build when a src project uses a version from eng/Packages.props. -->
+  <Import Project="$(MSBuildThisFileDirectory)src\Packages.props" />
+  <Import Project="$(MSBuildThisFileDirectory)eng\Packages.props" />
+</Project>

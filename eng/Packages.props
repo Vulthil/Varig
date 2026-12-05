@@ -1,0 +1,16 @@
+<Project>
+  <!-- Imported by the root Directory.Packages.props. Packages that only tests, samples, and build tools use.
+       src/version.json does not list this file, so a change here gives the packages no new version. The build tools
+       (analyzers, SourceLink, Nerdbank.GitVersioning) are private assets: they add no dependency to a package. -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" />
+    <!-- TimeProvider.Testing is not part of the .NET servicing train; it versions on its own out-of-band cadence. -->
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.100" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+    <PackageVersion Include="Nerdbank.GitVersioning" Version="3.10.94" />
+    <PackageVersion Include="Shouldly" Version="4.3.0" />
+    <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<Description>Test harness for Varig workflows: an in-memory runtime, a controllable clock, and crash simulation between steps.</Description>
+		<PackageTags>durable-execution;workflow;workflows;testing;test-harness</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Varig\Varig.csproj" />
+	</ItemGroup>
+
+</Project>

@@ -1,0 +1,59 @@
+name: Manual Version Bump
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump_type:
+        description: 'Type of bump (stable closes a preview line: 1.0.0-preview.{height} -> 1.0). The patch is never bumped: nbgv computes it from the git height.'
+        required: true
+        default: 'minor'
+        type: choice
+        options:
+          - major
+          - minor
+          - stable
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # create the bump branch
+      pull-requests: write # open the PR
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Compute next version
+        id: bump
+        run: python3 eng/bump_version.py "${{ github.event.inputs.bump_type }}"
+
+      - name: Require automation token
+        env:
+          AUTOMATION_TOKEN: ${{ secrets.AUTOMATION_TOKEN }}
+        run: |
+          if [ -z "$AUTOMATION_TOKEN" ]; then
+            echo "::error::AUTOMATION_TOKEN is not set. The default GITHUB_TOKEN cannot open this PR: pushes made with it do not trigger the required 'build' check, so an admin would have to bypass the ruleset to merge."
+            exit 1
+          fi
+
+      - name: Open version bump PR
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
+        with:
+          # A PAT or GitHub App token (AUTOMATION_TOKEN) lets the required `build`
+          # check run on the PR. With the default GITHUB_TOKEN, pushes from this
+          # workflow do not trigger CI, so an admin must bypass the ruleset to merge.
+          # Enforced by the "Require automation token" step above -- no fallback.
+          token: ${{ secrets.AUTOMATION_TOKEN }}
+          add-paths: src/version.json
+          branch: chore/version-bump-${{ steps.bump.outputs.slug }}
+          delete-branch: true
+          commit-message: "chore: bump ${{ steps.bump.outputs.summary }}"
+          title: "chore: bump ${{ steps.bump.outputs.summary }}"
+          labels: automated
+          body: |
+            Automated `${{ github.event.inputs.bump_type }}` bump: **${{ steps.bump.outputs.summary }}** (`src/version.json`).
+
+            The squash merge of this PR builds the packages as Major.Minor.0; every later commit that touches the packages raises the patch. Merge this PR before running the **Release** workflow so the next release picks up the new version.

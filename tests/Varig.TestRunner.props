@@ -1,0 +1,23 @@
+<Project>
+
+	<!-- Imported by every test project (tests/<Assembly>.Tests/<Assembly>.Tests.csproj). Varig has no dependency on
+	     Vulthil.SharedKernel, so the tests use xUnit v3 and Shouldly directly instead of Vulthil.xUnit. -->
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Shouldly" />
+		<PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+		<PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+		<PackageReference Include="xunit.v3" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="Shouldly" />
+		<Using Include="Xunit" />
+		<Using Include="Microsoft.Extensions.Time.Testing" />
+	</ItemGroup>
+
+</Project>

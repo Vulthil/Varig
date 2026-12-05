@@ -1,0 +1,65 @@
+<Solution>
+  <Folder Name="/.claude/rules/">
+    <File Path=".claude/rules/csharp-style.md" />
+    <File Path=".claude/rules/documentation.md" />
+    <File Path=".claude/rules/testing.md" />
+  </Folder>
+  <Folder Name="/.config/">
+    <File Path=".config/dotnet-tools.json" />
+  </Folder>
+  <Folder Name="/.github/">
+    <File Path=".github/dependabot.yml" />
+  </Folder>
+  <Folder Name="/.github/workflows/">
+    <File Path=".github/workflows/admin-auto-merge-approval.yml" />
+    <File Path=".github/workflows/backport.yml" />
+    <File Path=".github/workflows/ci.yml" />
+    <File Path=".github/workflows/claude-code-review.yml" />
+    <File Path=".github/workflows/claude.yml" />
+    <File Path=".github/workflows/codeql.yml" />
+    <File Path=".github/workflows/dependabot-approve-and-automerge.yml" />
+    <File Path=".github/workflows/docs.yml" />
+    <File Path=".github/workflows/release.yml" />
+    <File Path=".github/workflows/version-bump.yml" />
+  </Folder>
+  <Folder Name="/docs/">
+    <File Path="docs/brief.md" />
+    <File Path="docs/docfx.json" />
+  </Folder>
+  <Folder Name="/eng/">
+    <File Path="eng/CheckPackageVersionFiles.targets" />
+    <File Path="eng/coverage.ps1" />
+    <File Path="eng/Packages.props" />
+  </Folder>
+  <Folder Name="/samples/">
+    <File Path="samples/Directory.Build.props" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path=".gitattributes" />
+    <File Path=".gitignore" />
+    <File Path="CLAUDE.md" />
+    <File Path="cliff.toml" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+    <File Path="version.json" />
+  </Folder>
+  <Folder Name="/src/">
+    <File Path="src/.editorconfig" />
+    <File Path="src/Directory.Build.props" />
+    <File Path="src/Packages.props" />
+    <File Path="src/version.json" />
+    <Project Path="src/Varig/Varig.csproj" />
+    <Project Path="src/Varig.Analyzers/Varig.Analyzers.csproj" />
+    <Project Path="src/Varig.EntityFrameworkCore/Varig.EntityFrameworkCore.csproj" />
+    <Project Path="src/Varig.Npgsql/Varig.Npgsql.csproj" />
+    <Project Path="src/Varig.Testing/Varig.Testing.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <File Path="tests/Directory.Build.props" />
+    <File Path="tests/Varig.TestRunner.props" />
+  </Folder>
+</Solution>

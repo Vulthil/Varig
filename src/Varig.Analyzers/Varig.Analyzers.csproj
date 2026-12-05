@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<Description>Roslyn analyzers for Varig: compile-time warnings for code that breaks workflow determinism, such as DateTime.Now inside a workflow.</Description>
+		<PackageTags>durable-execution;workflow;workflows;analyzers;roslyn;determinism</PackageTags>
+	</PropertyGroup>
+
+	<!-- The compiler loads analyzers on netstandard2.0, whatever the consumer's target framework. -->
+	<PropertyGroup>
+		<TargetFrameworks>netstandard2.0</TargetFrameworks>
+		<LangVersion>latest</LangVersion>
+		<IsRoslynComponent>true</IsRoslynComponent>
+		<EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+	</PropertyGroup>
+
+	<!-- The package carries the analyzer in analyzers/dotnet/cs instead of lib/, so a consumer never references the
+	     assembly. It then has no lib/ and no dependencies, so it needs no symbol package and no dependency group
+	     (NU5128). DevelopmentDependency keeps it out of the consumer's own package dependencies. -->
+	<PropertyGroup>
+		<IncludeBuildOutput>false</IncludeBuildOutput>
+		<IncludeSymbols>false</IncludeSymbols>
+		<SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+		<DevelopmentDependency>true</DevelopmentDependency>
+		<TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);AddAnalyzerToPackage</TargetsForTfmSpecificContentInPackage>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+	</ItemGroup>
+
+	<Target Name="AddAnalyzerToPackage">
+		<ItemGroup>
+			<TfmSpecificPackageFile Include="$(OutputPath)$(AssemblyName).dll" PackagePath="analyzers/dotnet/cs" />
+		</ItemGroup>
+	</Target>
+
+</Project>

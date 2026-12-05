@@ -1,0 +1,242 @@
+# Varig – Project Brief
+
+Dec 5, 2026 · Alexander
+
+## Vision
+
+Varig is an open-source .NET library for durable execution: Temporal-style workflows that need only a NuGet package and the team's existing EF Core database. The name is Danish for "lasting" or "durable" (check NuGet, GitHub and domain availability before committing).
+
+**Pitch:** write a multi-step business process as one plain C# method. If the process crashes, restarts or is redeployed mid-way, it resumes exactly where it stopped. No extra cluster, sidecar or cloud lock-in.
+
+**Target users:** .NET backend teams with EF Core and Postgres or SQL Server who run payments, onboarding, provisioning, order flows or AI agent runs, and today hand-roll status columns, retry tables and saga state machines.
+
+**Business model (later):** MIT-licensed core. Paid add-ons such as a workflow dashboard, multi-node coordination and support.
+
+## Core concepts
+
+A workflow is a method whose steps are journaled to the database, so it can be replayed to its last completed step after any failure.
+
+- **Workflow:** a C# method marked as a workflow. It orchestrates steps and must be deterministic.
+- **Step:** a unit of side-effecting work (DB write, HTTP call, payment). Its result is saved when it completes. On replay, completed steps return their saved result instead of running again.
+- **Replay:** after a crash, another instance re-runs the workflow method from the top. Completed steps are skipped, and execution continues at the first unfinished step.
+- **Durable timer:** `Sleep(TimeSpan)` parks the workflow in the database. Nothing is held in memory, so waits of days are fine.
+- **Wait for event:** `WaitForEvent<T>(predicate, timeout)` parks the workflow until a matching message arrives, then wakes it on whichever instance receives it.
+- **Retries and compensation:** per-step retry policies, plus undo actions when a later step fails.
+- **Determinism rule:** code outside steps must produce the same decisions on every replay. No `DateTime.Now`, `Guid.NewGuid()`, randomness or direct I/O outside a step; the engine provides deterministic replacements.
+
+This is the outbox pattern taken further: the outbox guarantees one message eventually gets sent, durable execution guarantees a whole sequence eventually completes.
+
+## Positioning
+
+Varig's gap is durable workflows as plain code with zero new infrastructure. Competitor details are approximate and should be re-checked before launch.
+
+| Option | Model | Extra infrastructure | Varig's angle |
+| --- | --- | --- | --- |
+| Temporal | Code-first workflows | Separate Temporal cluster | Same model, no cluster |
+| Azure Durable Functions / Durable Task | Code-first orchestrations | Azure or Durable Task backend | Runs anywhere EF Core runs |
+| Dapr Workflows | Code-first workflows | Dapr sidecar and runtime | No sidecar |
+| MassTransit sagas | State machines | Message broker; v9 is commercial | Sequential code, MIT |
+| Wolverine sagas | Message-handler sagas | Wolverine messaging stack | Works with any or no bus |
+| DBOS | Code-first, Postgres-backed | None | Proves the model; .NET support unclear |
+
+Varig is an alternative to sagas, not a drop-in replacement: migrating means rewriting each state machine as a method. A migration guide or adapter can come later.
+
+## Microservice fit
+
+Varig implements orchestration: the service that owns a business process runs the workflow, and every other service stays unchanged.
+
+```mermaid
+flowchart LR
+    subgraph Sub["Subscription service"]
+        WF["Varig workflow<br/>steps journaled; parks while waiting"]
+        DB[("Service database<br/>state, journal, outbox")]
+        WF --- DB
+    end
+    Broker["Message broker<br/>RabbitMQ or ASB"]
+    Prov["Provisioning<br/>downstream service, own DB, no Varig"]
+    DB -- "outbox sends" --> Broker
+    Broker -- "command" --> Prov
+    Prov -- "result event" --> Broker
+    Broker -- "wakes workflow" --> WF
+```
+
+The workflow writes a command to its outbox in the same transaction as the step, the broker delivers it, and the downstream service later publishes a result event that wakes the parked workflow on any instance.
+
+- **Database per service holds:** workflow state lives only in the owning service's database.
+- **Downstream services need nothing new:** they consume commands and publish events as usual, or expose HTTP.
+- **Idempotency:** commands can arrive twice after a crash, so each carries a stable message id (workflow id + step name) for deduplication.
+- **Not for choreography:** flows where services just react to each other's events need no central coordinator. Use Varig for processes like payments, onboarding and provisioning.
+
+## Repo layout and packages
+
+One repo, a dependency-free core, and thin provider and transport packages around it.
+
+```
+Varig/
+├── src/
+│   ├── Varig                      // core engine
+│   ├── Varig.EntityFrameworkCore  // EF Core store
+│   ├── Varig.Npgsql               // Postgres tuning
+│   ├── Varig.SqlServer            // SQL Server tuning
+│   ├── Varig.RabbitMq             // transport
+│   ├── Varig.AzureServiceBus      // transport
+│   ├── Varig.Testing              // test harness
+│   └── Varig.Analyzers            // Roslyn analyzers
+├── samples/
+│   └── SubscriptionOnboarding     // flagship example
+├── tests/
+├── benchmarks/
+└── docs/
+```
+
+| Package | Responsibility | Dependencies |
+| --- | --- | --- |
+| Varig | Runtime, step journal, replay, timers, WaitForEvent, retries, compensation, storage and transport abstractions | None beyond Microsoft.Extensions.* |
+| Varig.EntityFrameworkCore | Workflow state and outbox in the user's own DbContext, same transaction as their data | EF Core |
+| Varig.Npgsql | `FOR UPDATE SKIP LOCKED` work pickup, `LISTEN/NOTIFY` wake-ups instead of polling | Npgsql EF provider |
+| Varig.SqlServer | `READPAST`/`UPDLOCK` work pickup | SQL Server EF provider |
+| Varig.RabbitMq, Varig.AzureServiceBus | Send commands via the outbox, correlate incoming events to waiting workflows | Broker client |
+| Varig.Testing | In-memory runtime, controllable time, crash simulation between steps | Varig |
+| Varig.Analyzers | Compile-time determinism warnings (DateTime.Now, Guid.NewGuid, I/O outside steps) | Roslyn |
+
+Kept out of this repo: `Varig.Dashboard` (future paid add-on) and `Vulthil.SharedKernel.Varig` (lives in the kernel repo).
+
+## v1 scope
+
+v1 ships a single-database, Postgres-first engine that is correct under crashes and easy to test; everything else waits.
+
+**In v1**
+
+- [ ] Core engine: workflow registration, start, replay, step journal
+- [ ] `Step`, `Sleep`, `WaitForEvent` (signal API, no broker yet)
+- [ ] Per-step retry policies with backoff
+- [ ] EF Core store and Postgres provider
+- [ ] Multiple app instances safely sharing work (row locking + leases)
+- [ ] Varig.Testing: in-memory runtime, fake clock, crash-between-steps simulation
+- [ ] One analyzer rule: `DateTime.Now`/`UtcNow` inside a workflow
+- [ ] SubscriptionOnboarding sample
+- [ ] Docs: getting started, determinism rules, testing
+
+**Deferred**
+
+- SQL Server provider
+- RabbitMQ / Azure Service Bus transports and the MassTransit bridge
+- Compensation helpers
+- Workflow versioning (changing code while runs are in flight)
+- Child workflows
+- Dashboard
+
+## Draft API sketch
+
+The API below is a starting point to refine in the first Claude Code session, not a decision.
+
+**Defining a workflow**
+
+```csharp
+public sealed class SubscriptionOnboarding(IProvisioning provisioning, IPayments payments)
+    : Workflow<OnboardingInput, OnboardingResult>
+{
+    public override async Task<OnboardingResult> RunAsync(
+        OnboardingInput input, IWorkflowContext ctx)
+    {
+        var serviceId = await ctx.Step("provision",
+            ct => provisioning.ProvisionAsync(input.CustomerId, ct),
+            retry: RetryPolicy.Exponential(maxAttempts: 5));
+
+        await ctx.Step("charge", ct => payments.ChargeAsync(input.OrderId, ct));
+
+        var confirmed = await ctx.WaitForEvent<ProvisionConfirmed>(
+            e => e.ServiceId == serviceId, timeout: TimeSpan.FromHours(2));
+
+        if (confirmed is null)
+            return OnboardingResult.TimedOut;
+
+        await ctx.Sleep(TimeSpan.FromDays(14));
+        await ctx.Step("trial-ending-email", ct => SendTrialEndingAsync(input, ct));
+
+        return OnboardingResult.Completed;
+    }
+}
+```
+
+**Registration**
+
+```csharp
+builder.Services.AddVarig(varig =>
+{
+    varig.AddWorkflow<SubscriptionOnboarding>();
+    varig.UseEntityFrameworkCore<AppDbContext>()
+         .UseNpgsql();
+});
+```
+
+**Starting and signalling**
+
+```csharp
+var handle = await workflows.StartAsync<SubscriptionOnboarding>(
+    workflowId: $"onboarding-{order.Id}", input);   // idempotent on workflowId
+
+await workflows.SignalAsync(new ProvisionConfirmed(serviceId));
+```
+
+**Design choices to settle**
+
+- Named steps (`"provision"`) vs. position-based step identity. Named is more robust to code edits; position-based is less typing.
+- Class-per-workflow (above) vs. attribute on any method.
+- `ctx` passed explicitly vs. ambient static API. Explicit is easier to analyze and test.
+
+## Technical design notes
+
+Correctness under crashes and concurrency is the product; every design choice below serves it.
+
+**Storage model (first draft)**
+
+| Table | Purpose |
+| --- | --- |
+| `varig_workflows` | One row per run: id, type, input, status, lease owner, lease expiry, wake-up time |
+| `varig_steps` | Journal: workflow id, step name, attempt, status, serialized result or error |
+| `varig_waits` | Parked event waits: workflow id, event type, correlation key, timeout |
+| `varig_outbox` | Messages to publish, written in the same transaction as the step |
+
+**Hard problems**
+
+1. **Exactly-once illusion.** A step can run, then crash before its result is saved. Steps are at-least-once; downstream calls need a stable idempotency key (workflow id + step name), which the engine must supply.
+2. **Determinism.** Replay breaks if workflow code branches on time, randomness or external state. Enforce with analyzers plus deterministic `ctx.Now` and `ctx.NewGuid()`.
+3. **Concurrency across instances.** Two nodes must never run the same workflow at once. Use leases with expiry plus `SKIP LOCKED` pickup; handle lease loss mid-step.
+4. **Versioning.** Changing workflow code while runs are parked can break replay. Defer for v1, but keep step names in the journal so a later version check is possible.
+5. **Serialization.** Step results and inputs are persisted; pick System.Text.Json with explicit contracts and plan for schema evolution.
+6. **Wake-up latency.** Polling is simple but slow; Postgres `LISTEN/NOTIFY` gives near-instant wake-ups with polling as fallback.
+7. **Replay cost.** Long workflows replay many steps. Keep replay cheap (journal lookups only) and consider snapshots later.
+
+## Relationship to Vulthil.SharedKernel
+
+Varig is a separate repo and brand with no dependency on Vulthil.SharedKernel; the kernel integrates with Varig, not the other way around.
+
+- **Why separate:** positioning (no DDD buy-in required), a wider audience, independent licensing for open core, and an independent release cadence.
+- **Outbox:** Varig owns its own outbox, tuned for workflows (waking parked runs). The kernel's outbox may later reuse Varig's.
+- **Bridge package:** `Vulthil.SharedKernel.Varig` in the kernel repo registers workflows through `AddApplication`, routes messages via `Vulthil.Messaging`, and lets domain events start or wake workflows.
+- **Reuse:** port proven ideas (outbox relay, Testcontainers test base) rather than referencing kernel packages.
+
+## Open questions
+
+- [ ] Is the name Varig free on NuGet, GitHub and as a domain? *NuGet: free (Dec 5, 2026). GitHub and domain: not checked.*
+- [x] Target frameworks: .NET 10 only, or .NET 9 and 10? *Decided: net10.0 and net11.0, like Vulthil.SharedKernel.*
+- [x] Named vs. position-based step identity. *Decided: named; the name is a string or an enum value.*
+- [x] Class-per-workflow vs. attribute-on-method API. *Decided: class per workflow.*
+- [ ] `ctx` passed explicitly vs. ambient static API. *Assumed explicit (CLAUDE.md); confirm in step 2.*
+- [x] Package versioning. *Decided: one version for all packages, tagged vX.Y.Z.*
+- [ ] Does DBOS or another project already offer a .NET SDK on Postgres?
+- [ ] License: MIT core confirmed; which features are reserved for paid add-ons?
+
+## First Claude Code session
+
+This brief lives at `docs/brief.md`. Work through these in order:
+
+1. Create the solution skeleton matching the repo layout, with `Directory.Build.props`, central package management, nullable and warnings-as-errors.
+2. Settle the open API questions above, then write the core abstractions in `Varig`: `Workflow<TIn,TOut>`, `IWorkflowContext`, `IWorkflowStore`, `RetryPolicy`.
+3. Build the in-memory runtime in `Varig.Testing` first, with fake clock and crash simulation, so engine behavior is testable before any database work.
+4. Write replay tests: crash after each step, confirm completed steps never re-run and the workflow finishes.
+5. Add `Varig.EntityFrameworkCore` + `Varig.Npgsql` with Testcontainers integration tests for leases and concurrent pickup.
+6. Add the `DateTime.Now` analyzer rule.
+7. Build the SubscriptionOnboarding sample and a README quick start.
+8. Generate a `CLAUDE.md` capturing conventions decided along the way.

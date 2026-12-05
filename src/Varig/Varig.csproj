@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<Description>Durable execution for .NET: write a multi-step business process as one plain C# method that resumes where it stopped after a crash, restart, or redeploy.</Description>
+		<PackageTags>durable-execution;workflow;workflows;durable;replay;orchestration;saga;long-running</PackageTags>
+	</PropertyGroup>
+
+</Project>

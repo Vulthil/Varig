@@ -1,0 +1,371 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+env:
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+  DOTNET_NOLOGO: true
+  # Pinned so a new git-cliff release cannot change the release notes.
+  GIT_CLIFF_VERSION: 2.14.2
+
+# Serialize releases so two manual dispatches can't publish the same version twice.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # Every package under src/ shares one version (src/version.json) and is released together, tagged vX.Y.Z.
+  # eng/release_plan.py decides the version and fails when there is nothing to release (see its docstring).
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      packages: write
+      id-token: write   # required for NuGet.org trusted publishing (OIDC)
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      tag: ${{ steps.plan.outputs.tag }}
+      prerelease: ${{ steps.plan.outputs.prerelease }}
+      docs_slug: ${{ steps.docs-slug.outputs.slug }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: ./.github/actions/setup-build
+
+      - name: Install git-cliff
+        run: pipx install "git-cliff==$GIT_CLIFF_VERSION"
+
+      # PublicRelease=true (here and in the build and pack below) makes nbgv drop the non-public -g<sha> suffix, so
+      # the published version comes straight from the dispatched branch's src/version.json. A release can therefore
+      # be cut from any branch. The plan step writes the notes before the pack, which puts them in the packages
+      # (src/Directory.Build.props).
+      - name: Plan the release
+        id: plan
+        run: python3 eng/release_plan.py plan
+
+      - name: Build
+        run: dotnet build -c Release -p:PublicRelease=true
+
+      - name: Test
+        shell: pwsh
+        run: ./eng/coverage.ps1 -NoBuild -NoCoverage
+
+      - name: Pack
+        run: dotnet pack -c Release -p:PublicRelease=true -o ./artifacts
+
+      - name: Check the package versions
+        run: python3 eng/release_plan.py verify --version "${{ steps.plan.outputs.version }}"
+
+      - name: Publish to GitHub Packages
+        run: |
+          dotnet nuget push "./artifacts/*.nupkg" \
+            --api-key ${{ secrets.GITHUB_TOKEN }} \
+            --source https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json \
+            --skip-duplicate
+
+      # Publish to NuGet.org via Trusted Publishing (OIDC) -- no long-lived API
+      # key is stored in GitHub. One-time setup on NuGet.org: create a trusted
+      # publisher policy for this repo + the Release workflow, then set the
+      # NUGET_USER secret to the owning NuGet.org account/organization name.
+      # https://learn.microsoft.com/nuget/nuget-org/trusted-publishing
+      - name: NuGet login (trusted publishing)
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Publish to NuGet.org
+        run: >
+          dotnet nuget push "./artifacts/*.nupkg"
+          --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+          --source https://api.nuget.org/v3/index.json
+          --skip-duplicate
+
+      # The GitHub Release, and with it the vX.Y.Z tag, is created only after
+      # the packages are published: a failed publish leaves no tag, so
+      # dispatching Release again retries the same version, and --skip-duplicate
+      # skips the packages that already went out.
+      # Uses gh release create directly instead of a third-party release action
+      # -- one less individual-maintainer action holding contents: write.
+      # --prerelease on versions with a prerelease tag keeps a preview
+      # release from being marked "Latest".
+      - name: Create GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          TITLE: ${{ steps.plan.outputs.title }}
+          NOTES: ${{ steps.plan.outputs.notes }}
+          PRERELEASE: ${{ steps.plan.outputs.prerelease }}
+        run: |
+          prerelease=()
+          if [ "$PRERELEASE" = "true" ]; then
+            prerelease=(--prerelease)
+          fi
+          gh release create "$TAG" ./artifacts/*.nupkg ./artifacts/*.snupkg \
+            --repo "${{ github.repository }}" \
+            --title "$TITLE" \
+            --notes-file "$NOTES" \
+            --target "${{ github.sha }}" \
+            "${prerelease[@]}"
+
+      # The docs site's version slug is the release version. eng/update_versions.py
+      # reads that slug like a version: the newest becomes the site default.
+      - name: Name the docs version
+        id: docs-slug
+        run: echo "slug=${{ steps.plan.outputs.version }}" >> "$GITHUB_OUTPUT"
+
+  # Publish the release commit's documentation as the default (stable) site.
+  # Reuses docs.yml so the gh-pages layout and version manifest stay in one
+  # place. Skipped for previews: make_default must never point the site root at
+  # a preview, and the rolling "main"-slug docs already serve prerelease
+  # consumers. Also skipped for a release from a servicing branch, so the site
+  # default stays on the newest line.
+  docs:
+    needs: release
+    if: needs.release.outputs.prerelease != 'true' && github.ref_name == github.event.repository.default_branch
+    permissions:
+      contents: write
+    uses: ./.github/workflows/docs.yml
+    with:
+      slug: ${{ needs.release.outputs.docs_slug }}
+      make_default: true
+
+  # The APIs that were unshipped are shipped as of this release, so fold each
+  # PublicAPI.Unshipped.txt into its sibling PublicAPI.Shipped.txt and open one
+  # PR for the result. A fresh checkout keeps the working tree free of build
+  # output so only the API files land in the PR. Direct pushes to main are
+  # blocked by the branch ruleset, so this mirrors version-bump.yml and goes
+  # through a PR.
+  # Previews are left out: the PublicAPI freeze and the
+  # PackageValidationBaselineVersion bump are stable-release rituals -- a
+  # preview's new surface stays in Unshipped until it ships in a stable
+  # release, and packages must keep validating against the latest stable
+  # baseline, never a preview.
+  # The PR's commit does not cause another release on its own: cliff.toml
+  # skips its subject, so eng/release_plan.py finds no unreleased change in it.
+  mark-api-shipped:
+    needs: release
+    if: needs.release.outputs.prerelease != 'true'
+    runs-on: ubuntu-latest
+    # Budgeted for the deliberate nuget.org indexing wait below (up to ~20
+    # minutes of polling plus a 60s grace sleep) on top of the PR
+    # open/approve/merge steps, plus ~10 min headroom for the suppression
+    # refresh step's own `dotnet pack` per suppression-owning project.
+    timeout-minutes: 45
+    permissions:
+      contents: write      # create the promotion branch
+      pull-requests: write # open the PR
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Full history: the suppression refresh below runs `dotnet pack`,
+          # and Nerdbank.GitVersioning's shallow-clone warning would become a
+          # build failure under this repo's repo-wide TreatWarningsAsErrors.
+          fetch-depth: 0
+
+      - uses: ./.github/actions/setup-build
+
+      - name: Promote unshipped public API
+        run: python3 eng/mark_api_shipped.py --root src --version "${{ needs.release.outputs.version }}"
+
+      - name: Require automation token
+        env:
+          AUTOMATION_TOKEN: ${{ secrets.AUTOMATION_TOKEN }}
+        run: |
+          if [ -z "$AUTOMATION_TOKEN" ]; then
+            echo "::error::AUTOMATION_TOKEN is not set. The default GITHUB_TOKEN cannot open this PR: pushes made with it do not trigger the required 'build' check, so auto-merge would stall silently."
+            exit 1
+          fi
+
+      # This PR's baseline bump makes its own CI restore packages at the
+      # version that was just published above -- the SDK downloads the
+      # baseline version at restore time -- which fails with NU1102 until
+      # nuget.org finishes indexing it (observed lag: 5-30 min). Polling the
+      # core package is a proportionate proxy: the packages publish together in
+      # the same job, so their indexing lag tracks closely; the grace sleep
+      # after the hit covers the remaining stragglers.
+      - name: Wait for nuget.org to index the release
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          index_url="https://api.nuget.org/v3-flatcontainer/varig/index.json"
+          for i in $(seq 1 40); do
+            if curl -fsS "$index_url" | jq -e --arg v "$VERSION" '.versions | index($v) != null' >/dev/null; then
+              echo "nuget.org has indexed Varig $VERSION."
+              echo "Grace sleep for the rest of the packages..."
+              sleep 60
+              exit 0
+            fi
+            echo "Attempt $i/40: Varig $VERSION not yet indexed on nuget.org; retrying in 30s."
+            sleep 30
+          done
+          echo "::error::nuget.org did not index Varig $VERSION within ~20 minutes. This PR's build will fail with NU1102 until indexing completes -- re-run the failed check once nuget.org catches up."
+          exit 1
+
+      # Runs after the baseline bump above and after nuget.org has indexed the
+      # new baseline version (regeneration below restores those baseline
+      # packages), so its changes land in the same commit as the rest of this
+      # PR. Prune-only: this only ever removes entries that ApiCompat no
+      # longer needs against the new baseline; if regenerating would ADD an
+      # entry anywhere, it fails the job instead of writing anything, since
+      # that means a real API break needs a human suppression decision.
+      - name: Refresh compatibility suppressions for the new baseline
+        run: python3 eng/refresh_compat_suppressions.py --root src
+
+      - name: Open public API promotion PR
+        id: cpr
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
+        with:
+          # AUTOMATION_TOKEN lets the required `build` check run on the PR; with
+          # the default GITHUB_TOKEN, pushes from a workflow do not trigger CI.
+          # Enforced by the "Require automation token" step above -- no fallback.
+          token: ${{ secrets.AUTOMATION_TOKEN }}
+          add-paths: |
+            src/**/PublicAPI.*.txt
+            src/**/CompatibilitySuppressions.xml
+            src/Directory.Build.props
+          branch: chore/mark-api-shipped-${{ needs.release.outputs.tag }}
+          delete-branch: true
+          commit-message: "chore: mark public API shipped for ${{ needs.release.outputs.tag }}"
+          title: "chore: mark public API shipped for ${{ needs.release.outputs.tag }}"
+          labels: automated
+          body: |
+            Promotes the unshipped public API surface to shipped for **${{ needs.release.outputs.tag }}** and bumps `PackageValidationBaselineVersion` in `src/Directory.Build.props` to match.
+
+            Each `PublicAPI.Unshipped.txt` was folded into its sibling `PublicAPI.Shipped.txt` and reset to the `#nullable enable` header. Merge this so the next development cycle starts from a clean unshipped surface and package validation compares against the release that just shipped.
+
+            Any `CompatibilitySuppressions.xml` entry the new baseline no longer needs was pruned (or the file removed, if none remain) in the same commit.
+
+      # Hands-off promotion, mirroring the dependabot auto-approve-and-merge flow.
+      # Approve with GITHUB_TOKEN (the github-actions[bot] identity) so the review
+      # comes from someone other than the AUTOMATION_TOKEN that opened the PR --
+      # GitHub forbids self-approval, so this assumes AUTOMATION_TOKEN is a
+      # distinct identity. Then queue the merge once the required `build` check
+      # passes. Both steps are skipped when no APIs changed and no PR was opened.
+      - name: Approve the promotion PR
+        if: steps.cpr.outputs.pull-request-number
+        run: gh pr review --approve "${{ steps.cpr.outputs.pull-request-number }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Enable auto-merge
+        if: steps.cpr.outputs.pull-request-number
+        run: gh pr merge --auto --squash "${{ steps.cpr.outputs.pull-request-number }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # A servicing branch's mark-api-shipped bumps ITS OWN baseline only. After a
+  # servicing release, main should also move to the new version -- every
+  # branch validates the packages against the newest release it must stay
+  # compatible with. This is one-directional by construction: it only ever
+  # targets main, and eng/propagate_baseline.py only ever raises a version,
+  # never lowers one. A release dispatched from main skips this job entirely
+  # via the `if` below, since main's own mark-api-shipped run already bumped
+  # main's baseline for this release.
+  # Never run the reverse (bumping a servicing branch's baseline to a newer
+  # minor from main) -- that would validate the servicing branch's packages
+  # against APIs it doesn't have yet and flag them all as removals.
+  # Previews are left out: eng/propagate_baseline.py only ever raises, and a
+  # preview (e.g. 1.3.0-preview.N) out-ranks the latest stable, so it would
+  # poison main into validating against a non-stable baseline.
+  propagate-baseline-to-main:
+    needs: release
+    if: ${{ github.ref_name != github.event.repository.default_branch && needs.release.outputs.prerelease != 'true' }}
+    runs-on: ubuntu-latest
+    # Same deliberate nuget.org indexing wait as mark-api-shipped's gate when
+    # a bump is actually needed, plus the same suppression-refresh
+    # `dotnet pack` headroom.
+    timeout-minutes: 45
+    permissions:
+      contents: write      # create the propagation branch
+      pull-requests: write # open the PR
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          # Full history: see mark-api-shipped's checkout comment.
+          fetch-depth: 0
+
+      # Writes "bumped" (whether the baseline was raised) for the steps below.
+      - name: Compute the propagated baseline
+        id: propagate
+        run: |
+          python3 eng/propagate_baseline.py \
+            --released-version "${{ needs.release.outputs.version }}" \
+            --path src/Directory.Build.props
+
+      - name: Require automation token
+        if: steps.propagate.outputs.bumped == 'true'
+        env:
+          AUTOMATION_TOKEN: ${{ secrets.AUTOMATION_TOKEN }}
+        run: |
+          if [ -z "$AUTOMATION_TOKEN" ]; then
+            echo "::error::AUTOMATION_TOKEN is not set. The default GITHUB_TOKEN cannot open this PR: pushes made with it do not trigger the required 'build' check, so auto-merge would stall silently."
+            exit 1
+          fi
+
+      # Same NU1102 race as mark-api-shipped's gate, repeated here rather than
+      # extracted: this PR also bumps the baseline that restores the
+      # just-published packages.
+      - name: Wait for nuget.org to index the release
+        if: steps.propagate.outputs.bumped == 'true'
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          index_url="https://api.nuget.org/v3-flatcontainer/varig/index.json"
+          for i in $(seq 1 40); do
+            if curl -fsS "$index_url" | jq -e --arg v "$VERSION" '.versions | index($v) != null' >/dev/null; then
+              echo "nuget.org has indexed Varig $VERSION."
+              echo "Grace sleep for the rest of the packages..."
+              sleep 60
+              exit 0
+            fi
+            echo "Attempt $i/40: Varig $VERSION not yet indexed on nuget.org; retrying in 30s."
+            sleep 30
+          done
+          echo "::error::nuget.org did not index Varig $VERSION within ~20 minutes. This PR's build will fail with NU1102 until indexing completes -- re-run the failed check once nuget.org catches up."
+          exit 1
+
+      - if: steps.propagate.outputs.bumped == 'true'
+        uses: ./.github/actions/setup-build
+
+      - name: Refresh compatibility suppressions for the new baseline
+        if: steps.propagate.outputs.bumped == 'true'
+        run: python3 eng/refresh_compat_suppressions.py --root src
+
+      - name: Open baseline propagation PR
+        id: cpr
+        if: steps.propagate.outputs.bumped == 'true'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
+        with:
+          # AUTOMATION_TOKEN lets the required `build` check run on the PR; with
+          # the default GITHUB_TOKEN, pushes from a workflow do not trigger CI.
+          token: ${{ secrets.AUTOMATION_TOKEN }}
+          add-paths: |
+            src/Directory.Build.props
+            src/**/CompatibilitySuppressions.xml
+          branch: chore/baseline-${{ needs.release.outputs.tag }}-to-main
+          delete-branch: true
+          commit-message: "chore: validate packages against the ${{ needs.release.outputs.tag }} baseline"
+          title: "chore: validate packages against the ${{ needs.release.outputs.tag }} baseline"
+          labels: automated
+          body: |
+            **${{ github.ref_name }}** released **${{ needs.release.outputs.tag }}**. This raises main's `PackageValidationBaselineVersion` to match, so main keeps validating the packages against the newest release they must stay compatible with.
+
+            Any `CompatibilitySuppressions.xml` entry the new baseline no longer needs was pruned (or the file removed, if none remain) in the same commit.
+
+      - name: Approve the propagation PR
+        if: steps.cpr.outputs.pull-request-number
+        run: gh pr review --approve "${{ steps.cpr.outputs.pull-request-number }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Enable auto-merge
+        if: steps.cpr.outputs.pull-request-number
+        run: gh pr merge --auto --squash "${{ steps.cpr.outputs.pull-request-number }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
