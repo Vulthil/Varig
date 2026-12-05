@@ -1,0 +1,9 @@
+{
+  "default": "main",
+  "versions": [
+    {
+      "slug": "main",
+      "prerelease": true
+    }
+  ]
+}

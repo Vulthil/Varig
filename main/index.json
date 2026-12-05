@@ -1,0 +1,17 @@
+{
+  "api/index.html": {
+    "href": "api/index.html",
+    "title": "API Reference | Varig",
+    "summary": "API Reference Browse the auto-generated API documentation for the Varig packages."
+  },
+  "articles/index.html": {
+    "href": "articles/index.html",
+    "title": "Introduction | Varig",
+    "summary": "Introduction Varig runs workflows: C# methods whose steps are journaled to your database. After a crash, another instance replays the workflow from the top. Completed steps return their saved result instead of running again, and execution continues at the first unfinished step. Varig is in early development. The getting started, determinism and testing guides arrive with the first preview."
+  },
+  "index.html": {
+    "href": "index.html",
+    "title": "Varig | Varig",
+    "summary": "Varig Durable execution for .NET. Write a multi-step business process as one plain C# method. If the process crashes, restarts or is redeployed mid-way, it resumes where it stopped. Varig needs only a NuGet package and your existing EF Core database. Quick Links Articles API Reference GitHub Repository"
+  }
+}
