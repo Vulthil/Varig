@@ -1,0 +1,137 @@
+namespace Varig.Storage;
+
+/// <summary>
+/// Persists workflow runs, their journals, and the events that wake them. Storage providers implement it; workflow code
+/// never uses it.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Every method is atomic. The engine passes the current time in, so a store never reads a clock and a test can
+/// control time completely.
+/// </para>
+/// <para>
+/// Only one engine instance executes a run at a time. It holds the run's <see cref="WorkflowLease"/>, and every write
+/// for the run carries that lease: when the lease is no longer the run's current one, the write changes nothing and
+/// throws <see cref="LeaseLostException"/>.
+/// </para>
+/// <para>
+/// A run is due when its status is <see cref="WorkflowStatus.Pending"/> or <see cref="WorkflowStatus.Parked"/>, its
+/// <see cref="WorkflowRun.WakeAt"/> has passed, and it has no lease or its lease has expired.
+/// </para>
+/// <para>
+/// An event matches a run's wait when it has the wait's event type and correlation key, was published after the run
+/// was created, and no journal entry of the run took it yet (<see cref="JournalEntry.EventId"/>).
+/// <see cref="ParkRunAsync"/> and <see cref="PublishEventAsync"/> never miss each other: an event published while a
+/// run parks either wakes the run or is found by the park.
+/// </para>
+/// </remarks>
+public interface IWorkflowStore
+{
+    /// <summary>Creates a run, unless a run with the same id exists.</summary>
+    /// <param name="run">The new run, with status <see cref="WorkflowStatus.Pending"/>.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>The stored run: the new one, or the existing one with the same id, unchanged.</returns>
+    Task<WorkflowRun> CreateRunAsync(WorkflowRun run, CancellationToken cancellationToken);
+
+    /// <summary>Gets a run by its id.</summary>
+    /// <param name="workflowId">The run's id.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>The run, or <see langword="null"/> when no run has the id.</returns>
+    Task<WorkflowRun?> GetRunAsync(string workflowId, CancellationToken cancellationToken);
+
+    /// <summary>Leases runs that are due, for one engine instance to execute.</summary>
+    /// <param name="owner">The engine instance that takes the leases.</param>
+    /// <param name="now">The current time, which decides which runs are due.</param>
+    /// <param name="leaseDuration">How long each lease lasts unless it is renewed.</param>
+    /// <param name="maxCount">The most runs to lease.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>
+    /// The leased runs, each with a new <see cref="WorkflowRun.Lease"/> that expires at
+    /// <paramref name="now"/> + <paramref name="leaseDuration"/>. A run is leased to one instance at a time.
+    /// </returns>
+    Task<IReadOnlyList<WorkflowRun>> AcquireDueRunsAsync(
+        string owner,
+        DateTimeOffset now,
+        TimeSpan leaseDuration,
+        int maxCount,
+        CancellationToken cancellationToken);
+
+    /// <summary>Extends a lease, so a long execution keeps its run.</summary>
+    /// <param name="lease">The lease to extend.</param>
+    /// <param name="expiresAt">The lease's new expiry.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>
+    /// The extended lease, or <see langword="null"/> when <paramref name="lease"/> is no longer the run's current lease.
+    /// </returns>
+    Task<WorkflowLease?> RenewLeaseAsync(WorkflowLease lease, DateTimeOffset expiresAt, CancellationToken cancellationToken);
+
+    /// <summary>Gives up a lease without changing the run, so another instance can execute it at once.</summary>
+    /// <param name="lease">The lease to give up. A lease that is no longer current is ignored.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>A task that completes when the lease is released.</returns>
+    Task ReleaseLeaseAsync(WorkflowLease lease, CancellationToken cancellationToken);
+
+    /// <summary>Gets a run's journal, which a replay reads instead of repeating completed operations.</summary>
+    /// <param name="workflowId">The run's id.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>The run's journal entries, one per operation name.</returns>
+    Task<IReadOnlyList<JournalEntry>> GetJournalAsync(string workflowId, CancellationToken cancellationToken);
+
+    /// <summary>Adds an entry to a run's journal, or replaces the entry with the same name.</summary>
+    /// <param name="lease">The run's current lease.</param>
+    /// <param name="entry">The entry to save.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>A task that completes when the entry is durable.</returns>
+    /// <exception cref="LeaseLostException"><paramref name="lease"/> is no longer the run's current lease.</exception>
+    Task SaveJournalEntryAsync(WorkflowLease lease, JournalEntry entry, CancellationToken cancellationToken);
+
+    /// <summary>Parks a run until a timer is due or a matching event arrives, and releases its lease.</summary>
+    /// <param name="lease">The run's current lease.</param>
+    /// <param name="wakeAt">When the run is due without an event; <see langword="null"/> when only an event can wake it.</param>
+    /// <param name="waits">The events the run waits for. They replace the waits of an earlier park.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>A task that completes when the run is parked.</returns>
+    /// <exception cref="LeaseLostException"><paramref name="lease"/> is no longer the run's current lease.</exception>
+    /// <remarks>When an event that matches one of the waits is already stored, the run is due at once.</remarks>
+    Task ParkRunAsync(
+        WorkflowLease lease,
+        DateTimeOffset? wakeAt,
+        IReadOnlyList<EventWait> waits,
+        CancellationToken cancellationToken);
+
+    /// <summary>Completes a run with its result, and releases its lease.</summary>
+    /// <param name="lease">The run's current lease.</param>
+    /// <param name="result">The serialized result, as JSON.</param>
+    /// <param name="finishedAt">When the run completed.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>A task that completes when the result is durable.</returns>
+    /// <exception cref="LeaseLostException"><paramref name="lease"/> is no longer the run's current lease.</exception>
+    Task CompleteRunAsync(WorkflowLease lease, string result, DateTimeOffset finishedAt, CancellationToken cancellationToken);
+
+    /// <summary>Fails a run with the error the workflow threw, and releases its lease.</summary>
+    /// <param name="lease">The run's current lease.</param>
+    /// <param name="error">The error that failed the run.</param>
+    /// <param name="finishedAt">When the run failed.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>A task that completes when the failure is durable.</returns>
+    /// <exception cref="LeaseLostException"><paramref name="lease"/> is no longer the run's current lease.</exception>
+    Task FailRunAsync(WorkflowLease lease, WorkflowError error, DateTimeOffset finishedAt, CancellationToken cancellationToken);
+
+    /// <summary>Stores an event and makes every parked run with a matching wait due at once.</summary>
+    /// <param name="workflowEvent">The event. An event whose id is already stored is ignored.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>The number of runs the event woke.</returns>
+    Task<int> PublishEventAsync(WorkflowEvent workflowEvent, CancellationToken cancellationToken);
+
+    /// <summary>Finds the oldest stored event that matches a wait of a run.</summary>
+    /// <param name="workflowId">The id of the waiting run.</param>
+    /// <param name="eventType">The stable name of the event type.</param>
+    /// <param name="correlationKey">The wait's correlation key.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>The event, or <see langword="null"/> when no stored event matches.</returns>
+    Task<WorkflowEvent?> FindEventAsync(
+        string workflowId,
+        string eventType,
+        string correlationKey,
+        CancellationToken cancellationToken);
+}
