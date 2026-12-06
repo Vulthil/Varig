@@ -1,1 +1,230 @@
 #nullable enable
+abstract Varig.Workflow<TInput, TResult>.RunAsync(TInput input, Varig.IWorkflowContext! context) -> System.Threading.Tasks.Task<TResult>!
+override Varig.RetryPolicy.Equals(object? obj) -> bool
+override Varig.RetryPolicy.GetHashCode() -> int
+override Varig.RetryPolicy.ToString() -> string!
+override Varig.StepContext.Equals(object? obj) -> bool
+override Varig.StepContext.GetHashCode() -> int
+override Varig.StepContext.ToString() -> string!
+override Varig.Storage.EventWait.Equals(object? obj) -> bool
+override Varig.Storage.EventWait.GetHashCode() -> int
+override Varig.Storage.EventWait.ToString() -> string!
+override Varig.Storage.JournalEntry.Equals(object? obj) -> bool
+override Varig.Storage.JournalEntry.GetHashCode() -> int
+override Varig.Storage.JournalEntry.ToString() -> string!
+override Varig.Storage.WorkflowEvent.Equals(object? obj) -> bool
+override Varig.Storage.WorkflowEvent.GetHashCode() -> int
+override Varig.Storage.WorkflowEvent.ToString() -> string!
+override Varig.Storage.WorkflowLease.Equals(object? obj) -> bool
+override Varig.Storage.WorkflowLease.GetHashCode() -> int
+override Varig.Storage.WorkflowLease.ToString() -> string!
+override Varig.Storage.WorkflowRun.Equals(object? obj) -> bool
+override Varig.Storage.WorkflowRun.GetHashCode() -> int
+override Varig.Storage.WorkflowRun.ToString() -> string!
+override Varig.WorkflowError.Equals(object? obj) -> bool
+override Varig.WorkflowError.GetHashCode() -> int
+override Varig.WorkflowError.ToString() -> string!
+static Varig.RetryPolicy.Exponential(int maxAttempts, System.TimeSpan? initialDelay = null, double backoffMultiplier = 2, System.TimeSpan? maxDelay = null) -> Varig.RetryPolicy!
+static Varig.RetryPolicy.Fixed(int maxAttempts, System.TimeSpan delay) -> Varig.RetryPolicy!
+static Varig.RetryPolicy.None.get -> Varig.RetryPolicy!
+static Varig.RetryPolicy.operator !=(Varig.RetryPolicy? left, Varig.RetryPolicy? right) -> bool
+static Varig.RetryPolicy.operator ==(Varig.RetryPolicy? left, Varig.RetryPolicy? right) -> bool
+static Varig.StepContext.operator !=(Varig.StepContext? left, Varig.StepContext? right) -> bool
+static Varig.StepContext.operator ==(Varig.StepContext? left, Varig.StepContext? right) -> bool
+static Varig.Storage.EventWait.operator !=(Varig.Storage.EventWait? left, Varig.Storage.EventWait? right) -> bool
+static Varig.Storage.EventWait.operator ==(Varig.Storage.EventWait? left, Varig.Storage.EventWait? right) -> bool
+static Varig.Storage.JournalEntry.operator !=(Varig.Storage.JournalEntry? left, Varig.Storage.JournalEntry? right) -> bool
+static Varig.Storage.JournalEntry.operator ==(Varig.Storage.JournalEntry? left, Varig.Storage.JournalEntry? right) -> bool
+static Varig.Storage.WorkflowEvent.operator !=(Varig.Storage.WorkflowEvent? left, Varig.Storage.WorkflowEvent? right) -> bool
+static Varig.Storage.WorkflowEvent.operator ==(Varig.Storage.WorkflowEvent? left, Varig.Storage.WorkflowEvent? right) -> bool
+static Varig.Storage.WorkflowLease.operator !=(Varig.Storage.WorkflowLease? left, Varig.Storage.WorkflowLease? right) -> bool
+static Varig.Storage.WorkflowLease.operator ==(Varig.Storage.WorkflowLease? left, Varig.Storage.WorkflowLease? right) -> bool
+static Varig.Storage.WorkflowRun.operator !=(Varig.Storage.WorkflowRun? left, Varig.Storage.WorkflowRun? right) -> bool
+static Varig.Storage.WorkflowRun.operator ==(Varig.Storage.WorkflowRun? left, Varig.Storage.WorkflowRun? right) -> bool
+static Varig.WorkflowContextExtensions.NewGuid(this Varig.IWorkflowContext! context, string! name) -> System.Guid
+static Varig.WorkflowContextExtensions.NewGuid(this Varig.IWorkflowContext! context, System.Enum! name) -> System.Guid
+static Varig.WorkflowContextExtensions.SleepAsync(this Varig.IWorkflowContext! context, System.Enum! name, System.TimeSpan duration) -> System.Threading.Tasks.Task!
+static Varig.WorkflowContextExtensions.StepAsync(this Varig.IWorkflowContext! context, System.Enum! name, System.Func<Varig.StepContext!, System.Threading.Tasks.Task!>! action) -> System.Threading.Tasks.Task!
+static Varig.WorkflowContextExtensions.StepAsync(this Varig.IWorkflowContext! context, System.Enum! name, System.Func<Varig.StepContext!, System.Threading.Tasks.Task!>! action, Varig.RetryPolicy? retryPolicy) -> System.Threading.Tasks.Task!
+static Varig.WorkflowContextExtensions.StepAsync<TResult>(this Varig.IWorkflowContext! context, System.Enum! name, System.Func<Varig.StepContext!, System.Threading.Tasks.Task<TResult>!>! action) -> System.Threading.Tasks.Task<TResult>!
+static Varig.WorkflowContextExtensions.StepAsync<TResult>(this Varig.IWorkflowContext! context, System.Enum! name, System.Func<Varig.StepContext!, System.Threading.Tasks.Task<TResult>!>! action, Varig.RetryPolicy? retryPolicy) -> System.Threading.Tasks.Task<TResult>!
+static Varig.WorkflowContextExtensions.WaitForEventAsync<TEvent>(this Varig.IWorkflowContext! context, System.Enum! name, string! correlationKey, System.TimeSpan timeout) -> System.Threading.Tasks.Task<TEvent?>!
+static Varig.WorkflowError.FromException(System.Exception! exception) -> Varig.WorkflowError!
+static Varig.WorkflowError.operator !=(Varig.WorkflowError? left, Varig.WorkflowError? right) -> bool
+static Varig.WorkflowError.operator ==(Varig.WorkflowError? left, Varig.WorkflowError? right) -> bool
+Varig.IWorkflowContext
+Varig.IWorkflowContext.Now.get -> System.DateTimeOffset
+Varig.IWorkflowContext.SleepAsync(string! name, System.TimeSpan duration) -> System.Threading.Tasks.Task!
+Varig.IWorkflowContext.StepAsync(string! name, System.Func<Varig.StepContext!, System.Threading.Tasks.Task!>! action) -> System.Threading.Tasks.Task!
+Varig.IWorkflowContext.StepAsync(string! name, System.Func<Varig.StepContext!, System.Threading.Tasks.Task!>! action, Varig.RetryPolicy? retryPolicy) -> System.Threading.Tasks.Task!
+Varig.IWorkflowContext.StepAsync<TResult>(string! name, System.Func<Varig.StepContext!, System.Threading.Tasks.Task<TResult>!>! action) -> System.Threading.Tasks.Task<TResult>!
+Varig.IWorkflowContext.StepAsync<TResult>(string! name, System.Func<Varig.StepContext!, System.Threading.Tasks.Task<TResult>!>! action, Varig.RetryPolicy? retryPolicy) -> System.Threading.Tasks.Task<TResult>!
+Varig.IWorkflowContext.WaitForEventAsync<TEvent>(string! name, string! correlationKey, System.TimeSpan timeout) -> System.Threading.Tasks.Task<TEvent?>!
+Varig.IWorkflowContext.WorkflowId.get -> string!
+Varig.RetryPolicy
+Varig.RetryPolicy.<Clone>$() -> Varig.RetryPolicy!
+Varig.RetryPolicy.BackoffMultiplier.get -> double
+Varig.RetryPolicy.BackoffMultiplier.init -> void
+Varig.RetryPolicy.Equals(Varig.RetryPolicy? other) -> bool
+Varig.RetryPolicy.GetRetryDelay(int failedAttempt, System.Exception! exception) -> System.TimeSpan?
+Varig.RetryPolicy.InitialDelay.get -> System.TimeSpan
+Varig.RetryPolicy.InitialDelay.init -> void
+Varig.RetryPolicy.MaxAttempts.get -> int
+Varig.RetryPolicy.MaxAttempts.init -> void
+Varig.RetryPolicy.MaxDelay.get -> System.TimeSpan
+Varig.RetryPolicy.MaxDelay.init -> void
+Varig.RetryPolicy.ShouldRetry.get -> System.Func<System.Exception!, bool>?
+Varig.RetryPolicy.ShouldRetry.init -> void
+Varig.StepContext
+Varig.StepContext.<Clone>$() -> Varig.StepContext!
+Varig.StepContext.Attempt.get -> int
+Varig.StepContext.Attempt.init -> void
+Varig.StepContext.CancellationToken.get -> System.Threading.CancellationToken
+Varig.StepContext.CancellationToken.init -> void
+Varig.StepContext.Deconstruct(out string! WorkflowId, out string! StepName, out int Attempt, out System.Threading.CancellationToken CancellationToken) -> void
+Varig.StepContext.Equals(Varig.StepContext? other) -> bool
+Varig.StepContext.IdempotencyKey.get -> string!
+Varig.StepContext.StepContext(string! WorkflowId, string! StepName, int Attempt, System.Threading.CancellationToken CancellationToken) -> void
+Varig.StepContext.StepName.get -> string!
+Varig.StepContext.StepName.init -> void
+Varig.StepContext.WorkflowId.get -> string!
+Varig.StepContext.WorkflowId.init -> void
+Varig.StepFailedException
+Varig.StepFailedException.Attempts.get -> int
+Varig.StepFailedException.Error.get -> Varig.WorkflowError?
+Varig.StepFailedException.StepFailedException() -> void
+Varig.StepFailedException.StepFailedException(string! message) -> void
+Varig.StepFailedException.StepFailedException(string! message, System.Exception! innerException) -> void
+Varig.StepFailedException.StepFailedException(string! stepName, int attempts, Varig.WorkflowError! error) -> void
+Varig.StepFailedException.StepName.get -> string!
+Varig.Storage.EventWait
+Varig.Storage.EventWait.<Clone>$() -> Varig.Storage.EventWait!
+Varig.Storage.EventWait.CorrelationKey.get -> string!
+Varig.Storage.EventWait.CorrelationKey.init -> void
+Varig.Storage.EventWait.Deconstruct(out string! Name, out string! EventType, out string! CorrelationKey) -> void
+Varig.Storage.EventWait.Equals(Varig.Storage.EventWait? other) -> bool
+Varig.Storage.EventWait.EventType.get -> string!
+Varig.Storage.EventWait.EventType.init -> void
+Varig.Storage.EventWait.EventWait(string! Name, string! EventType, string! CorrelationKey) -> void
+Varig.Storage.EventWait.Name.get -> string!
+Varig.Storage.EventWait.Name.init -> void
+Varig.Storage.IWorkflowStore
+Varig.Storage.IWorkflowStore.AcquireDueRunsAsync(string! owner, System.DateTimeOffset now, System.TimeSpan leaseDuration, int maxCount, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Varig.Storage.WorkflowRun!>!>!
+Varig.Storage.IWorkflowStore.CompleteRunAsync(Varig.Storage.WorkflowLease! lease, string! result, System.DateTimeOffset finishedAt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Varig.Storage.IWorkflowStore.CreateRunAsync(Varig.Storage.WorkflowRun! run, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowRun!>!
+Varig.Storage.IWorkflowStore.FailRunAsync(Varig.Storage.WorkflowLease! lease, Varig.WorkflowError! error, System.DateTimeOffset finishedAt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Varig.Storage.IWorkflowStore.FindEventAsync(string! workflowId, string! eventType, string! correlationKey, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowEvent?>!
+Varig.Storage.IWorkflowStore.GetJournalAsync(string! workflowId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Varig.Storage.JournalEntry!>!>!
+Varig.Storage.IWorkflowStore.GetRunAsync(string! workflowId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowRun?>!
+Varig.Storage.IWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease! lease, System.DateTimeOffset? wakeAt, System.Collections.Generic.IReadOnlyList<Varig.Storage.EventWait!>! waits, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Varig.Storage.IWorkflowStore.PublishEventAsync(Varig.Storage.WorkflowEvent! workflowEvent, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Varig.Storage.IWorkflowStore.ReleaseLeaseAsync(Varig.Storage.WorkflowLease! lease, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Varig.Storage.IWorkflowStore.RenewLeaseAsync(Varig.Storage.WorkflowLease! lease, System.DateTimeOffset expiresAt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowLease?>!
+Varig.Storage.IWorkflowStore.SaveJournalEntryAsync(Varig.Storage.WorkflowLease! lease, Varig.Storage.JournalEntry! entry, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Varig.Storage.JournalEntry
+Varig.Storage.JournalEntry.<Clone>$() -> Varig.Storage.JournalEntry!
+Varig.Storage.JournalEntry.Attempt.get -> int
+Varig.Storage.JournalEntry.Attempt.init -> void
+Varig.Storage.JournalEntry.DueAt.get -> System.DateTimeOffset?
+Varig.Storage.JournalEntry.DueAt.init -> void
+Varig.Storage.JournalEntry.Equals(Varig.Storage.JournalEntry? other) -> bool
+Varig.Storage.JournalEntry.Error.get -> Varig.WorkflowError?
+Varig.Storage.JournalEntry.Error.init -> void
+Varig.Storage.JournalEntry.EventId.get -> System.Guid?
+Varig.Storage.JournalEntry.EventId.init -> void
+Varig.Storage.JournalEntry.FinishedAt.get -> System.DateTimeOffset?
+Varig.Storage.JournalEntry.FinishedAt.init -> void
+Varig.Storage.JournalEntry.JournalEntry() -> void
+Varig.Storage.JournalEntry.Kind.get -> Varig.Storage.JournalEntryKind
+Varig.Storage.JournalEntry.Kind.init -> void
+Varig.Storage.JournalEntry.Name.get -> string!
+Varig.Storage.JournalEntry.Name.init -> void
+Varig.Storage.JournalEntry.Result.get -> string?
+Varig.Storage.JournalEntry.Result.init -> void
+Varig.Storage.JournalEntry.StartedAt.get -> System.DateTimeOffset
+Varig.Storage.JournalEntry.StartedAt.init -> void
+Varig.Storage.JournalEntry.Status.get -> Varig.Storage.JournalEntryStatus
+Varig.Storage.JournalEntry.Status.init -> void
+Varig.Storage.JournalEntryKind
+Varig.Storage.JournalEntryKind.EventWait = 2 -> Varig.Storage.JournalEntryKind
+Varig.Storage.JournalEntryKind.Step = 0 -> Varig.Storage.JournalEntryKind
+Varig.Storage.JournalEntryKind.Timer = 1 -> Varig.Storage.JournalEntryKind
+Varig.Storage.JournalEntryStatus
+Varig.Storage.JournalEntryStatus.Completed = 1 -> Varig.Storage.JournalEntryStatus
+Varig.Storage.JournalEntryStatus.Failed = 2 -> Varig.Storage.JournalEntryStatus
+Varig.Storage.JournalEntryStatus.Started = 0 -> Varig.Storage.JournalEntryStatus
+Varig.Storage.LeaseLostException
+Varig.Storage.LeaseLostException.Lease.get -> Varig.Storage.WorkflowLease?
+Varig.Storage.LeaseLostException.LeaseLostException() -> void
+Varig.Storage.LeaseLostException.LeaseLostException(string! message) -> void
+Varig.Storage.LeaseLostException.LeaseLostException(string! message, System.Exception! innerException) -> void
+Varig.Storage.LeaseLostException.LeaseLostException(Varig.Storage.WorkflowLease! lease) -> void
+Varig.Storage.WorkflowEvent
+Varig.Storage.WorkflowEvent.<Clone>$() -> Varig.Storage.WorkflowEvent!
+Varig.Storage.WorkflowEvent.CorrelationKey.get -> string!
+Varig.Storage.WorkflowEvent.CorrelationKey.init -> void
+Varig.Storage.WorkflowEvent.Deconstruct(out System.Guid Id, out string! EventType, out string! CorrelationKey, out string! Payload, out System.DateTimeOffset PublishedAt) -> void
+Varig.Storage.WorkflowEvent.Equals(Varig.Storage.WorkflowEvent? other) -> bool
+Varig.Storage.WorkflowEvent.EventType.get -> string!
+Varig.Storage.WorkflowEvent.EventType.init -> void
+Varig.Storage.WorkflowEvent.Id.get -> System.Guid
+Varig.Storage.WorkflowEvent.Id.init -> void
+Varig.Storage.WorkflowEvent.Payload.get -> string!
+Varig.Storage.WorkflowEvent.Payload.init -> void
+Varig.Storage.WorkflowEvent.PublishedAt.get -> System.DateTimeOffset
+Varig.Storage.WorkflowEvent.PublishedAt.init -> void
+Varig.Storage.WorkflowEvent.WorkflowEvent(System.Guid Id, string! EventType, string! CorrelationKey, string! Payload, System.DateTimeOffset PublishedAt) -> void
+Varig.Storage.WorkflowLease
+Varig.Storage.WorkflowLease.<Clone>$() -> Varig.Storage.WorkflowLease!
+Varig.Storage.WorkflowLease.Deconstruct(out string! WorkflowId, out System.Guid Id, out string! Owner, out System.DateTimeOffset ExpiresAt) -> void
+Varig.Storage.WorkflowLease.Equals(Varig.Storage.WorkflowLease? other) -> bool
+Varig.Storage.WorkflowLease.ExpiresAt.get -> System.DateTimeOffset
+Varig.Storage.WorkflowLease.ExpiresAt.init -> void
+Varig.Storage.WorkflowLease.Id.get -> System.Guid
+Varig.Storage.WorkflowLease.Id.init -> void
+Varig.Storage.WorkflowLease.Owner.get -> string!
+Varig.Storage.WorkflowLease.Owner.init -> void
+Varig.Storage.WorkflowLease.WorkflowId.get -> string!
+Varig.Storage.WorkflowLease.WorkflowId.init -> void
+Varig.Storage.WorkflowLease.WorkflowLease(string! WorkflowId, System.Guid Id, string! Owner, System.DateTimeOffset ExpiresAt) -> void
+Varig.Storage.WorkflowRun
+Varig.Storage.WorkflowRun.<Clone>$() -> Varig.Storage.WorkflowRun!
+Varig.Storage.WorkflowRun.CreatedAt.get -> System.DateTimeOffset
+Varig.Storage.WorkflowRun.CreatedAt.init -> void
+Varig.Storage.WorkflowRun.Equals(Varig.Storage.WorkflowRun? other) -> bool
+Varig.Storage.WorkflowRun.Error.get -> Varig.WorkflowError?
+Varig.Storage.WorkflowRun.Error.init -> void
+Varig.Storage.WorkflowRun.FinishedAt.get -> System.DateTimeOffset?
+Varig.Storage.WorkflowRun.FinishedAt.init -> void
+Varig.Storage.WorkflowRun.Id.get -> string!
+Varig.Storage.WorkflowRun.Id.init -> void
+Varig.Storage.WorkflowRun.Input.get -> string!
+Varig.Storage.WorkflowRun.Input.init -> void
+Varig.Storage.WorkflowRun.Lease.get -> Varig.Storage.WorkflowLease?
+Varig.Storage.WorkflowRun.Lease.init -> void
+Varig.Storage.WorkflowRun.Result.get -> string?
+Varig.Storage.WorkflowRun.Result.init -> void
+Varig.Storage.WorkflowRun.Status.get -> Varig.Storage.WorkflowStatus
+Varig.Storage.WorkflowRun.Status.init -> void
+Varig.Storage.WorkflowRun.WakeAt.get -> System.DateTimeOffset?
+Varig.Storage.WorkflowRun.WakeAt.init -> void
+Varig.Storage.WorkflowRun.WorkflowName.get -> string!
+Varig.Storage.WorkflowRun.WorkflowName.init -> void
+Varig.Storage.WorkflowRun.WorkflowRun() -> void
+Varig.Storage.WorkflowStatus
+Varig.Storage.WorkflowStatus.Completed = 2 -> Varig.Storage.WorkflowStatus
+Varig.Storage.WorkflowStatus.Failed = 3 -> Varig.Storage.WorkflowStatus
+Varig.Storage.WorkflowStatus.Parked = 1 -> Varig.Storage.WorkflowStatus
+Varig.Storage.WorkflowStatus.Pending = 0 -> Varig.Storage.WorkflowStatus
+Varig.Workflow<TInput, TResult>
+Varig.Workflow<TInput, TResult>.Workflow() -> void
+Varig.WorkflowContextExtensions
+Varig.WorkflowError
+Varig.WorkflowError.<Clone>$() -> Varig.WorkflowError!
+Varig.WorkflowError.Deconstruct(out string! Type, out string! Message) -> void
+Varig.WorkflowError.Equals(Varig.WorkflowError? other) -> bool
+Varig.WorkflowError.Message.get -> string!
+Varig.WorkflowError.Message.init -> void
+Varig.WorkflowError.Type.get -> string!
+Varig.WorkflowError.Type.init -> void
+Varig.WorkflowError.WorkflowError(string! Type, string! Message) -> void
