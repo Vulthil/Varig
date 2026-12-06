@@ -12,11 +12,300 @@
       }
     },
     {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.IWorkflowContext.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.IWorkflowContext.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.IWorkflowContext",
+      "Summary": "<p sourcefile=\"api/Varig.IWorkflowContext.yml\" sourcestartlinenumber=\"1\">The engine's handle to one workflow run. Every durable operation a workflow performs goes through it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.RetryPolicy.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.RetryPolicy.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.RetryPolicy",
+      "Summary": "<p sourcefile=\"api/Varig.RetryPolicy.yml\" sourcestartlinenumber=\"1\">How the engine retries a step that throws.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.StepContext.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.StepContext.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.StepContext",
+      "Summary": "<p sourcefile=\"api/Varig.StepContext.yml\" sourcestartlinenumber=\"1\">What the engine gives a step's work when it runs it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.StepFailedException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.StepFailedException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.StepFailedException",
+      "Summary": "<p sourcefile=\"api/Varig.StepFailedException.yml\" sourcestartlinenumber=\"1\">Thrown into workflow code when a step fails for good: it threw, and its retry policy allows no more attempts.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.EventWait.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.EventWait.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.EventWait",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.EventWait.yml\" sourcestartlinenumber=\"1\">An event a parked run waits for. A published event with the same type and correlation key wakes the run.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.IWorkflowStore.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.IWorkflowStore.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.IWorkflowStore",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.IWorkflowStore.yml\" sourcestartlinenumber=\"1\">Persists workflow runs, their journals, and the events that wake them. Storage providers implement it; workflow code\nnever uses it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.JournalEntry.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.JournalEntry.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.JournalEntry",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.JournalEntry.yml\" sourcestartlinenumber=\"1\">The journal's record of one durable operation of a run. A replay reads it instead of repeating the operation.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.JournalEntryKind.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.JournalEntryKind.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.JournalEntryKind",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.JournalEntryKind.yml\" sourcestartlinenumber=\"1\">The kind of durable operation a journal entry records.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.JournalEntryStatus.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.JournalEntryStatus.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.JournalEntryStatus",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.JournalEntryStatus.yml\" sourcestartlinenumber=\"1\">How far a journaled operation has come.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.LeaseLostException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.LeaseLostException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.LeaseLostException",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.LeaseLostException.yml\" sourcestartlinenumber=\"1\">Thrown by an <xref href=\"Varig.Storage.IWorkflowStore\" data-throw-if-not-resolved=\"false\"></xref> when a write carries a lease that is no longer the run's current lease:\nthe lease expired and another instance acquired the run. The execution that holds the old lease must stop.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.WorkflowEvent.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.WorkflowEvent.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.WorkflowEvent",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.WorkflowEvent.yml\" sourcestartlinenumber=\"1\">A published event as the store keeps it until the runs that wait for it have taken it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.WorkflowLease.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.WorkflowLease.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.WorkflowLease",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.WorkflowLease.yml\" sourcestartlinenumber=\"1\">An engine instance's exclusive, time-limited right to execute a workflow run.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.WorkflowRun.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.WorkflowRun.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.WorkflowRun",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.WorkflowRun.yml\" sourcestartlinenumber=\"1\">One run of a workflow as the store keeps it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.WorkflowStatus.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.WorkflowStatus.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.WorkflowStatus",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.WorkflowStatus.yml\" sourcestartlinenumber=\"1\">Where a workflow run is in its life.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage",
+      "Summary": null
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Workflow-2.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Workflow-2.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Workflow<TInput, TResult>",
+      "Summary": "<p sourcefile=\"api/Varig.Workflow-2.yml\" sourcestartlinenumber=\"1\">A durable workflow: a multi-step process written as one method that resumes where it stopped after a crash,\nrestart, or redeploy.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.WorkflowContextExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.WorkflowContextExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.WorkflowContextExtensions",
+      "Summary": "<p sourcefile=\"api/Varig.WorkflowContextExtensions.yml\" sourcestartlinenumber=\"1\">Durable operations named by an enum member, and deterministic identifiers, for an <xref href=\"Varig.IWorkflowContext\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.WorkflowError.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.WorkflowError.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.WorkflowError",
+      "Summary": "<p sourcefile=\"api/Varig.WorkflowError.yml\" sourcestartlinenumber=\"1\">An exception as the journal keeps it. The exception object itself is not stored, so a replay can rebuild the same\nfailure on any instance and after any redeploy.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig",
+      "Summary": null
+    },
+    {
       "type": "Conceptual",
       "source_relative_path": "api/index.md",
       "output": {
         ".html": {
           "relative_path": "api/index.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Toc",
+      "source_relative_path": "api/toc.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/toc.html"
+        },
+        ".json": {
+          "relative_path": "api/toc.json"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/concepts.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/concepts.html"
         }
       },
       "version": ""

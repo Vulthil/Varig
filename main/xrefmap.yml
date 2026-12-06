@@ -1,3 +1,1451 @@
 ### YamlMime:XRefMap
 sorted: true
-references: []
+references:
+- uid: Varig
+  name: Varig
+  href: api/Varig.html
+  commentId: N:Varig
+  fullName: Varig
+  nameWithType: Varig
+- uid: Varig.IWorkflowContext
+  name: IWorkflowContext
+  href: api/Varig.IWorkflowContext.html
+  commentId: T:Varig.IWorkflowContext
+  fullName: Varig.IWorkflowContext
+  nameWithType: IWorkflowContext
+- uid: Varig.IWorkflowContext.Now
+  name: Now
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_Now
+  commentId: P:Varig.IWorkflowContext.Now
+  fullName: Varig.IWorkflowContext.Now
+  nameWithType: IWorkflowContext.Now
+- uid: Varig.IWorkflowContext.Now*
+  name: Now
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_Now_
+  commentId: Overload:Varig.IWorkflowContext.Now
+  isSpec: "True"
+  fullName: Varig.IWorkflowContext.Now
+  nameWithType: IWorkflowContext.Now
+- uid: Varig.IWorkflowContext.SleepAsync(System.String,System.TimeSpan)
+  name: SleepAsync(string, TimeSpan)
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_SleepAsync_System_String_System_TimeSpan_
+  commentId: M:Varig.IWorkflowContext.SleepAsync(System.String,System.TimeSpan)
+  name.vb: SleepAsync(String, TimeSpan)
+  fullName: Varig.IWorkflowContext.SleepAsync(string, System.TimeSpan)
+  fullName.vb: Varig.IWorkflowContext.SleepAsync(String, System.TimeSpan)
+  nameWithType: IWorkflowContext.SleepAsync(string, TimeSpan)
+  nameWithType.vb: IWorkflowContext.SleepAsync(String, TimeSpan)
+- uid: Varig.IWorkflowContext.SleepAsync*
+  name: SleepAsync
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_SleepAsync_
+  commentId: Overload:Varig.IWorkflowContext.SleepAsync
+  isSpec: "True"
+  fullName: Varig.IWorkflowContext.SleepAsync
+  nameWithType: IWorkflowContext.SleepAsync
+- uid: Varig.IWorkflowContext.StepAsync(System.String,System.Func{Varig.StepContext,System.Threading.Tasks.Task})
+  name: StepAsync(string, Func<StepContext, Task>)
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_StepAsync_System_String_System_Func_Varig_StepContext_System_Threading_Tasks_Task__
+  commentId: M:Varig.IWorkflowContext.StepAsync(System.String,System.Func{Varig.StepContext,System.Threading.Tasks.Task})
+  name.vb: StepAsync(String, Func(Of StepContext, Task))
+  fullName: Varig.IWorkflowContext.StepAsync(string, System.Func<Varig.StepContext, System.Threading.Tasks.Task>)
+  fullName.vb: Varig.IWorkflowContext.StepAsync(String, System.Func(Of Varig.StepContext, System.Threading.Tasks.Task))
+  nameWithType: IWorkflowContext.StepAsync(string, Func<StepContext, Task>)
+  nameWithType.vb: IWorkflowContext.StepAsync(String, Func(Of StepContext, Task))
+- uid: Varig.IWorkflowContext.StepAsync(System.String,System.Func{Varig.StepContext,System.Threading.Tasks.Task},Varig.RetryPolicy)
+  name: StepAsync(string, Func<StepContext, Task>, RetryPolicy?)
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_StepAsync_System_String_System_Func_Varig_StepContext_System_Threading_Tasks_Task__Varig_RetryPolicy_
+  commentId: M:Varig.IWorkflowContext.StepAsync(System.String,System.Func{Varig.StepContext,System.Threading.Tasks.Task},Varig.RetryPolicy)
+  name.vb: StepAsync(String, Func(Of StepContext, Task), RetryPolicy)
+  fullName: Varig.IWorkflowContext.StepAsync(string, System.Func<Varig.StepContext, System.Threading.Tasks.Task>, Varig.RetryPolicy?)
+  fullName.vb: Varig.IWorkflowContext.StepAsync(String, System.Func(Of Varig.StepContext, System.Threading.Tasks.Task), Varig.RetryPolicy)
+  nameWithType: IWorkflowContext.StepAsync(string, Func<StepContext, Task>, RetryPolicy?)
+  nameWithType.vb: IWorkflowContext.StepAsync(String, Func(Of StepContext, Task), RetryPolicy)
+- uid: Varig.IWorkflowContext.StepAsync*
+  name: StepAsync
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_StepAsync_
+  commentId: Overload:Varig.IWorkflowContext.StepAsync
+  isSpec: "True"
+  fullName: Varig.IWorkflowContext.StepAsync
+  nameWithType: IWorkflowContext.StepAsync
+- uid: Varig.IWorkflowContext.StepAsync``1(System.String,System.Func{Varig.StepContext,System.Threading.Tasks.Task{``0}})
+  name: StepAsync<TResult>(string, Func<StepContext, Task<TResult>>)
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_StepAsync__1_System_String_System_Func_Varig_StepContext_System_Threading_Tasks_Task___0___
+  commentId: M:Varig.IWorkflowContext.StepAsync``1(System.String,System.Func{Varig.StepContext,System.Threading.Tasks.Task{``0}})
+  name.vb: StepAsync(Of TResult)(String, Func(Of StepContext, Task(Of TResult)))
+  fullName: Varig.IWorkflowContext.StepAsync<TResult>(string, System.Func<Varig.StepContext, System.Threading.Tasks.Task<TResult>>)
+  fullName.vb: Varig.IWorkflowContext.StepAsync(Of TResult)(String, System.Func(Of Varig.StepContext, System.Threading.Tasks.Task(Of TResult)))
+  nameWithType: IWorkflowContext.StepAsync<TResult>(string, Func<StepContext, Task<TResult>>)
+  nameWithType.vb: IWorkflowContext.StepAsync(Of TResult)(String, Func(Of StepContext, Task(Of TResult)))
+- uid: Varig.IWorkflowContext.StepAsync``1(System.String,System.Func{Varig.StepContext,System.Threading.Tasks.Task{``0}},Varig.RetryPolicy)
+  name: StepAsync<TResult>(string, Func<StepContext, Task<TResult>>, RetryPolicy?)
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_StepAsync__1_System_String_System_Func_Varig_StepContext_System_Threading_Tasks_Task___0___Varig_RetryPolicy_
+  commentId: M:Varig.IWorkflowContext.StepAsync``1(System.String,System.Func{Varig.StepContext,System.Threading.Tasks.Task{``0}},Varig.RetryPolicy)
+  name.vb: StepAsync(Of TResult)(String, Func(Of StepContext, Task(Of TResult)), RetryPolicy)
+  fullName: Varig.IWorkflowContext.StepAsync<TResult>(string, System.Func<Varig.StepContext, System.Threading.Tasks.Task<TResult>>, Varig.RetryPolicy?)
+  fullName.vb: Varig.IWorkflowContext.StepAsync(Of TResult)(String, System.Func(Of Varig.StepContext, System.Threading.Tasks.Task(Of TResult)), Varig.RetryPolicy)
+  nameWithType: IWorkflowContext.StepAsync<TResult>(string, Func<StepContext, Task<TResult>>, RetryPolicy?)
+  nameWithType.vb: IWorkflowContext.StepAsync(Of TResult)(String, Func(Of StepContext, Task(Of TResult)), RetryPolicy)
+- uid: Varig.IWorkflowContext.WaitForEventAsync*
+  name: WaitForEventAsync
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_WaitForEventAsync_
+  commentId: Overload:Varig.IWorkflowContext.WaitForEventAsync
+  isSpec: "True"
+  fullName: Varig.IWorkflowContext.WaitForEventAsync
+  nameWithType: IWorkflowContext.WaitForEventAsync
+- uid: Varig.IWorkflowContext.WaitForEventAsync``1(System.String,System.String,System.TimeSpan)
+  name: WaitForEventAsync<TEvent>(string, string, TimeSpan)
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_WaitForEventAsync__1_System_String_System_String_System_TimeSpan_
+  commentId: M:Varig.IWorkflowContext.WaitForEventAsync``1(System.String,System.String,System.TimeSpan)
+  name.vb: WaitForEventAsync(Of TEvent)(String, String, TimeSpan)
+  fullName: Varig.IWorkflowContext.WaitForEventAsync<TEvent>(string, string, System.TimeSpan)
+  fullName.vb: Varig.IWorkflowContext.WaitForEventAsync(Of TEvent)(String, String, System.TimeSpan)
+  nameWithType: IWorkflowContext.WaitForEventAsync<TEvent>(string, string, TimeSpan)
+  nameWithType.vb: IWorkflowContext.WaitForEventAsync(Of TEvent)(String, String, TimeSpan)
+- uid: Varig.IWorkflowContext.WorkflowId
+  name: WorkflowId
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_WorkflowId
+  commentId: P:Varig.IWorkflowContext.WorkflowId
+  fullName: Varig.IWorkflowContext.WorkflowId
+  nameWithType: IWorkflowContext.WorkflowId
+- uid: Varig.IWorkflowContext.WorkflowId*
+  name: WorkflowId
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_WorkflowId_
+  commentId: Overload:Varig.IWorkflowContext.WorkflowId
+  isSpec: "True"
+  fullName: Varig.IWorkflowContext.WorkflowId
+  nameWithType: IWorkflowContext.WorkflowId
+- uid: Varig.RetryPolicy
+  name: RetryPolicy
+  href: api/Varig.RetryPolicy.html
+  commentId: T:Varig.RetryPolicy
+  fullName: Varig.RetryPolicy
+  nameWithType: RetryPolicy
+- uid: Varig.RetryPolicy.BackoffMultiplier
+  name: BackoffMultiplier
+  href: api/Varig.RetryPolicy.html#Varig_RetryPolicy_BackoffMultiplier
+  commentId: P:Varig.RetryPolicy.BackoffMultiplier
+  fullName: Varig.RetryPolicy.BackoffMultiplier
+  nameWithType: RetryPolicy.BackoffMultiplier
+- uid: Varig.RetryPolicy.BackoffMultiplier*
+  name: BackoffMultiplier
+  href: api/Varig.RetryPolicy.html#Varig_RetryPolicy_BackoffMultiplier_
+  commentId: Overload:Varig.RetryPolicy.BackoffMultiplier
+  isSpec: "True"
+  fullName: Varig.RetryPolicy.BackoffMultiplier
+  nameWithType: RetryPolicy.BackoffMultiplier
+- uid: Varig.RetryPolicy.Exponential(System.Int32,System.Nullable{System.TimeSpan},System.Double,System.Nullable{System.TimeSpan})
+  name: Exponential(int, TimeSpan?, double, TimeSpan?)
+  href: api/Varig.RetryPolicy.html#Varig_RetryPolicy_Exponential_System_Int32_System_Nullable_System_TimeSpan__System_Double_System_Nullable_System_TimeSpan__
+  commentId: M:Varig.RetryPolicy.Exponential(System.Int32,System.Nullable{System.TimeSpan},System.Double,System.Nullable{System.TimeSpan})
+  name.vb: Exponential(Integer, TimeSpan?, Double, TimeSpan?)
+  fullName: Varig.RetryPolicy.Exponential(int, System.TimeSpan?, double, System.TimeSpan?)
+  fullName.vb: Varig.RetryPolicy.Exponential(Integer, System.TimeSpan?, Double, System.TimeSpan?)
+  nameWithType: RetryPolicy.Exponential(int, TimeSpan?, double, TimeSpan?)
+  nameWithType.vb: RetryPolicy.Exponential(Integer, TimeSpan?, Double, TimeSpan?)
+- uid: Varig.RetryPolicy.Exponential*
+  name: Exponential
+  href: api/Varig.RetryPolicy.html#Varig_RetryPolicy_Exponential_
+  commentId: Overload:Varig.RetryPolicy.Exponential
+  isSpec: "True"
+  fullName: Varig.RetryPolicy.Exponential
+  nameWithType: RetryPolicy.Exponential
+- uid: Varig.RetryPolicy.Fixed(System.Int32,System.TimeSpan)
+  name: Fixed(int, TimeSpan)
+  href: api/Varig.RetryPolicy.html#Varig_RetryPolicy_Fixed_System_Int32_System_TimeSpan_
+  commentId: M:Varig.RetryPolicy.Fixed(System.Int32,System.TimeSpan)
+  name.vb: Fixed(Integer, TimeSpan)
+  fullName: Varig.RetryPolicy.Fixed(int, System.TimeSpan)
+  fullName.vb: Varig.RetryPolicy.Fixed(Integer, System.TimeSpan)
+  nameWithType: RetryPolicy.Fixed(int, TimeSpan)
+  nameWithType.vb: RetryPolicy.Fixed(Integer, TimeSpan)
+- uid: Varig.RetryPolicy.Fixed*
+  name: Fixed
+  href: api/Varig.RetryPolicy.html#Varig_RetryPolicy_Fixed_
+  commentId: Overload:Varig.RetryPolicy.Fixed
+  isSpec: "True"
+  fullName: Varig.RetryPolicy.Fixed
+  nameWithType: RetryPolicy.Fixed
+- uid: Varig.RetryPolicy.GetRetryDelay(System.Int32,System.Exception)
+  name: GetRetryDelay(int, Exception)
+  href: api/Varig.RetryPolicy.html#Varig_RetryPolicy_GetRetryDelay_System_Int32_System_Exception_
+  commentId: M:Varig.RetryPolicy.GetRetryDelay(System.Int32,System.Exception)
+  name.vb: GetRetryDelay(Integer, Exception)
+  fullName: Varig.RetryPolicy.GetRetryDelay(int, System.Exception)
+  fullName.vb: Varig.RetryPolicy.GetRetryDelay(Integer, System.Exception)
+  nameWithType: RetryPolicy.GetRetryDelay(int, Exception)
+  nameWithType.vb: RetryPolicy.GetRetryDelay(Integer, Exception)
+- uid: Varig.RetryPolicy.GetRetryDelay*
+  name: GetRetryDelay
+  href: api/Varig.RetryPolicy.html#Varig_RetryPolicy_GetRetryDelay_
+  commentId: Overload:Varig.RetryPolicy.GetRetryDelay
+  isSpec: "True"
+  fullName: Varig.RetryPolicy.GetRetryDelay
+  nameWithType: RetryPolicy.GetRetryDelay
+- uid: Varig.RetryPolicy.InitialDelay
+  name: InitialDelay
+  href: api/Varig.RetryPolicy.html#Varig_RetryPolicy_InitialDelay
+  commentId: P:Varig.RetryPolicy.InitialDelay
+  fullName: Varig.RetryPolicy.InitialDelay
+  nameWithType: RetryPolicy.InitialDelay
+- uid: Varig.RetryPolicy.InitialDelay*
+  name: InitialDelay
+  href: api/Varig.RetryPolicy.html#Varig_RetryPolicy_InitialDelay_
+  commentId: Overload:Varig.RetryPolicy.InitialDelay
+  isSpec: "True"
+  fullName: Varig.RetryPolicy.InitialDelay
+  nameWithType: RetryPolicy.InitialDelay
+- uid: Varig.RetryPolicy.MaxAttempts
+  name: MaxAttempts
+  href: api/Varig.RetryPolicy.html#Varig_RetryPolicy_MaxAttempts
+  commentId: P:Varig.RetryPolicy.MaxAttempts
+  fullName: Varig.RetryPolicy.MaxAttempts
+  nameWithType: RetryPolicy.MaxAttempts
+- uid: Varig.RetryPolicy.MaxAttempts*
+  name: MaxAttempts
+  href: api/Varig.RetryPolicy.html#Varig_RetryPolicy_MaxAttempts_
+  commentId: Overload:Varig.RetryPolicy.MaxAttempts
+  isSpec: "True"
+  fullName: Varig.RetryPolicy.MaxAttempts
+  nameWithType: RetryPolicy.MaxAttempts
+- uid: Varig.RetryPolicy.MaxDelay
+  name: MaxDelay
+  href: api/Varig.RetryPolicy.html#Varig_RetryPolicy_MaxDelay
+  commentId: P:Varig.RetryPolicy.MaxDelay
+  fullName: Varig.RetryPolicy.MaxDelay
+  nameWithType: RetryPolicy.MaxDelay
+- uid: Varig.RetryPolicy.MaxDelay*
+  name: MaxDelay
+  href: api/Varig.RetryPolicy.html#Varig_RetryPolicy_MaxDelay_
+  commentId: Overload:Varig.RetryPolicy.MaxDelay
+  isSpec: "True"
+  fullName: Varig.RetryPolicy.MaxDelay
+  nameWithType: RetryPolicy.MaxDelay
+- uid: Varig.RetryPolicy.None
+  name: None
+  href: api/Varig.RetryPolicy.html#Varig_RetryPolicy_None
+  commentId: P:Varig.RetryPolicy.None
+  fullName: Varig.RetryPolicy.None
+  nameWithType: RetryPolicy.None
+- uid: Varig.RetryPolicy.None*
+  name: None
+  href: api/Varig.RetryPolicy.html#Varig_RetryPolicy_None_
+  commentId: Overload:Varig.RetryPolicy.None
+  isSpec: "True"
+  fullName: Varig.RetryPolicy.None
+  nameWithType: RetryPolicy.None
+- uid: Varig.RetryPolicy.ShouldRetry
+  name: ShouldRetry
+  href: api/Varig.RetryPolicy.html#Varig_RetryPolicy_ShouldRetry
+  commentId: P:Varig.RetryPolicy.ShouldRetry
+  fullName: Varig.RetryPolicy.ShouldRetry
+  nameWithType: RetryPolicy.ShouldRetry
+- uid: Varig.RetryPolicy.ShouldRetry*
+  name: ShouldRetry
+  href: api/Varig.RetryPolicy.html#Varig_RetryPolicy_ShouldRetry_
+  commentId: Overload:Varig.RetryPolicy.ShouldRetry
+  isSpec: "True"
+  fullName: Varig.RetryPolicy.ShouldRetry
+  nameWithType: RetryPolicy.ShouldRetry
+- uid: Varig.StepContext
+  name: StepContext
+  href: api/Varig.StepContext.html
+  commentId: T:Varig.StepContext
+  fullName: Varig.StepContext
+  nameWithType: StepContext
+- uid: Varig.StepContext.#ctor(System.String,System.String,System.Int32,System.Threading.CancellationToken)
+  name: StepContext(string, string, int, CancellationToken)
+  href: api/Varig.StepContext.html#Varig_StepContext__ctor_System_String_System_String_System_Int32_System_Threading_CancellationToken_
+  commentId: M:Varig.StepContext.#ctor(System.String,System.String,System.Int32,System.Threading.CancellationToken)
+  name.vb: New(String, String, Integer, CancellationToken)
+  fullName: Varig.StepContext.StepContext(string, string, int, System.Threading.CancellationToken)
+  fullName.vb: Varig.StepContext.New(String, String, Integer, System.Threading.CancellationToken)
+  nameWithType: StepContext.StepContext(string, string, int, CancellationToken)
+  nameWithType.vb: StepContext.New(String, String, Integer, CancellationToken)
+- uid: Varig.StepContext.#ctor*
+  name: StepContext
+  href: api/Varig.StepContext.html#Varig_StepContext__ctor_
+  commentId: Overload:Varig.StepContext.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Varig.StepContext.StepContext
+  fullName.vb: Varig.StepContext.New
+  nameWithType: StepContext.StepContext
+  nameWithType.vb: StepContext.New
+- uid: Varig.StepContext.Attempt
+  name: Attempt
+  href: api/Varig.StepContext.html#Varig_StepContext_Attempt
+  commentId: P:Varig.StepContext.Attempt
+  fullName: Varig.StepContext.Attempt
+  nameWithType: StepContext.Attempt
+- uid: Varig.StepContext.Attempt*
+  name: Attempt
+  href: api/Varig.StepContext.html#Varig_StepContext_Attempt_
+  commentId: Overload:Varig.StepContext.Attempt
+  isSpec: "True"
+  fullName: Varig.StepContext.Attempt
+  nameWithType: StepContext.Attempt
+- uid: Varig.StepContext.CancellationToken
+  name: CancellationToken
+  href: api/Varig.StepContext.html#Varig_StepContext_CancellationToken
+  commentId: P:Varig.StepContext.CancellationToken
+  fullName: Varig.StepContext.CancellationToken
+  nameWithType: StepContext.CancellationToken
+- uid: Varig.StepContext.CancellationToken*
+  name: CancellationToken
+  href: api/Varig.StepContext.html#Varig_StepContext_CancellationToken_
+  commentId: Overload:Varig.StepContext.CancellationToken
+  isSpec: "True"
+  fullName: Varig.StepContext.CancellationToken
+  nameWithType: StepContext.CancellationToken
+- uid: Varig.StepContext.IdempotencyKey
+  name: IdempotencyKey
+  href: api/Varig.StepContext.html#Varig_StepContext_IdempotencyKey
+  commentId: P:Varig.StepContext.IdempotencyKey
+  fullName: Varig.StepContext.IdempotencyKey
+  nameWithType: StepContext.IdempotencyKey
+- uid: Varig.StepContext.IdempotencyKey*
+  name: IdempotencyKey
+  href: api/Varig.StepContext.html#Varig_StepContext_IdempotencyKey_
+  commentId: Overload:Varig.StepContext.IdempotencyKey
+  isSpec: "True"
+  fullName: Varig.StepContext.IdempotencyKey
+  nameWithType: StepContext.IdempotencyKey
+- uid: Varig.StepContext.StepName
+  name: StepName
+  href: api/Varig.StepContext.html#Varig_StepContext_StepName
+  commentId: P:Varig.StepContext.StepName
+  fullName: Varig.StepContext.StepName
+  nameWithType: StepContext.StepName
+- uid: Varig.StepContext.StepName*
+  name: StepName
+  href: api/Varig.StepContext.html#Varig_StepContext_StepName_
+  commentId: Overload:Varig.StepContext.StepName
+  isSpec: "True"
+  fullName: Varig.StepContext.StepName
+  nameWithType: StepContext.StepName
+- uid: Varig.StepContext.WorkflowId
+  name: WorkflowId
+  href: api/Varig.StepContext.html#Varig_StepContext_WorkflowId
+  commentId: P:Varig.StepContext.WorkflowId
+  fullName: Varig.StepContext.WorkflowId
+  nameWithType: StepContext.WorkflowId
+- uid: Varig.StepContext.WorkflowId*
+  name: WorkflowId
+  href: api/Varig.StepContext.html#Varig_StepContext_WorkflowId_
+  commentId: Overload:Varig.StepContext.WorkflowId
+  isSpec: "True"
+  fullName: Varig.StepContext.WorkflowId
+  nameWithType: StepContext.WorkflowId
+- uid: Varig.StepFailedException
+  name: StepFailedException
+  href: api/Varig.StepFailedException.html
+  commentId: T:Varig.StepFailedException
+  fullName: Varig.StepFailedException
+  nameWithType: StepFailedException
+- uid: Varig.StepFailedException.#ctor
+  name: StepFailedException()
+  href: api/Varig.StepFailedException.html#Varig_StepFailedException__ctor
+  commentId: M:Varig.StepFailedException.#ctor
+  name.vb: New()
+  fullName: Varig.StepFailedException.StepFailedException()
+  fullName.vb: Varig.StepFailedException.New()
+  nameWithType: StepFailedException.StepFailedException()
+  nameWithType.vb: StepFailedException.New()
+- uid: Varig.StepFailedException.#ctor(System.String)
+  name: StepFailedException(string)
+  href: api/Varig.StepFailedException.html#Varig_StepFailedException__ctor_System_String_
+  commentId: M:Varig.StepFailedException.#ctor(System.String)
+  name.vb: New(String)
+  fullName: Varig.StepFailedException.StepFailedException(string)
+  fullName.vb: Varig.StepFailedException.New(String)
+  nameWithType: StepFailedException.StepFailedException(string)
+  nameWithType.vb: StepFailedException.New(String)
+- uid: Varig.StepFailedException.#ctor(System.String,System.Exception)
+  name: StepFailedException(string, Exception)
+  href: api/Varig.StepFailedException.html#Varig_StepFailedException__ctor_System_String_System_Exception_
+  commentId: M:Varig.StepFailedException.#ctor(System.String,System.Exception)
+  name.vb: New(String, Exception)
+  fullName: Varig.StepFailedException.StepFailedException(string, System.Exception)
+  fullName.vb: Varig.StepFailedException.New(String, System.Exception)
+  nameWithType: StepFailedException.StepFailedException(string, Exception)
+  nameWithType.vb: StepFailedException.New(String, Exception)
+- uid: Varig.StepFailedException.#ctor(System.String,System.Int32,Varig.WorkflowError)
+  name: StepFailedException(string, int, WorkflowError)
+  href: api/Varig.StepFailedException.html#Varig_StepFailedException__ctor_System_String_System_Int32_Varig_WorkflowError_
+  commentId: M:Varig.StepFailedException.#ctor(System.String,System.Int32,Varig.WorkflowError)
+  name.vb: New(String, Integer, WorkflowError)
+  fullName: Varig.StepFailedException.StepFailedException(string, int, Varig.WorkflowError)
+  fullName.vb: Varig.StepFailedException.New(String, Integer, Varig.WorkflowError)
+  nameWithType: StepFailedException.StepFailedException(string, int, WorkflowError)
+  nameWithType.vb: StepFailedException.New(String, Integer, WorkflowError)
+- uid: Varig.StepFailedException.#ctor*
+  name: StepFailedException
+  href: api/Varig.StepFailedException.html#Varig_StepFailedException__ctor_
+  commentId: Overload:Varig.StepFailedException.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Varig.StepFailedException.StepFailedException
+  fullName.vb: Varig.StepFailedException.New
+  nameWithType: StepFailedException.StepFailedException
+  nameWithType.vb: StepFailedException.New
+- uid: Varig.StepFailedException.Attempts
+  name: Attempts
+  href: api/Varig.StepFailedException.html#Varig_StepFailedException_Attempts
+  commentId: P:Varig.StepFailedException.Attempts
+  fullName: Varig.StepFailedException.Attempts
+  nameWithType: StepFailedException.Attempts
+- uid: Varig.StepFailedException.Attempts*
+  name: Attempts
+  href: api/Varig.StepFailedException.html#Varig_StepFailedException_Attempts_
+  commentId: Overload:Varig.StepFailedException.Attempts
+  isSpec: "True"
+  fullName: Varig.StepFailedException.Attempts
+  nameWithType: StepFailedException.Attempts
+- uid: Varig.StepFailedException.Error
+  name: Error
+  href: api/Varig.StepFailedException.html#Varig_StepFailedException_Error
+  commentId: P:Varig.StepFailedException.Error
+  fullName: Varig.StepFailedException.Error
+  nameWithType: StepFailedException.Error
+- uid: Varig.StepFailedException.Error*
+  name: Error
+  href: api/Varig.StepFailedException.html#Varig_StepFailedException_Error_
+  commentId: Overload:Varig.StepFailedException.Error
+  isSpec: "True"
+  fullName: Varig.StepFailedException.Error
+  nameWithType: StepFailedException.Error
+- uid: Varig.StepFailedException.StepName
+  name: StepName
+  href: api/Varig.StepFailedException.html#Varig_StepFailedException_StepName
+  commentId: P:Varig.StepFailedException.StepName
+  fullName: Varig.StepFailedException.StepName
+  nameWithType: StepFailedException.StepName
+- uid: Varig.StepFailedException.StepName*
+  name: StepName
+  href: api/Varig.StepFailedException.html#Varig_StepFailedException_StepName_
+  commentId: Overload:Varig.StepFailedException.StepName
+  isSpec: "True"
+  fullName: Varig.StepFailedException.StepName
+  nameWithType: StepFailedException.StepName
+- uid: Varig.Storage
+  name: Varig.Storage
+  href: api/Varig.Storage.html
+  commentId: N:Varig.Storage
+  fullName: Varig.Storage
+  nameWithType: Varig.Storage
+- uid: Varig.Storage.EventWait
+  name: EventWait
+  href: api/Varig.Storage.EventWait.html
+  commentId: T:Varig.Storage.EventWait
+  fullName: Varig.Storage.EventWait
+  nameWithType: EventWait
+- uid: Varig.Storage.EventWait.#ctor(System.String,System.String,System.String)
+  name: EventWait(string, string, string)
+  href: api/Varig.Storage.EventWait.html#Varig_Storage_EventWait__ctor_System_String_System_String_System_String_
+  commentId: M:Varig.Storage.EventWait.#ctor(System.String,System.String,System.String)
+  name.vb: New(String, String, String)
+  fullName: Varig.Storage.EventWait.EventWait(string, string, string)
+  fullName.vb: Varig.Storage.EventWait.New(String, String, String)
+  nameWithType: EventWait.EventWait(string, string, string)
+  nameWithType.vb: EventWait.New(String, String, String)
+- uid: Varig.Storage.EventWait.#ctor*
+  name: EventWait
+  href: api/Varig.Storage.EventWait.html#Varig_Storage_EventWait__ctor_
+  commentId: Overload:Varig.Storage.EventWait.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Varig.Storage.EventWait.EventWait
+  fullName.vb: Varig.Storage.EventWait.New
+  nameWithType: EventWait.EventWait
+  nameWithType.vb: EventWait.New
+- uid: Varig.Storage.EventWait.CorrelationKey
+  name: CorrelationKey
+  href: api/Varig.Storage.EventWait.html#Varig_Storage_EventWait_CorrelationKey
+  commentId: P:Varig.Storage.EventWait.CorrelationKey
+  fullName: Varig.Storage.EventWait.CorrelationKey
+  nameWithType: EventWait.CorrelationKey
+- uid: Varig.Storage.EventWait.CorrelationKey*
+  name: CorrelationKey
+  href: api/Varig.Storage.EventWait.html#Varig_Storage_EventWait_CorrelationKey_
+  commentId: Overload:Varig.Storage.EventWait.CorrelationKey
+  isSpec: "True"
+  fullName: Varig.Storage.EventWait.CorrelationKey
+  nameWithType: EventWait.CorrelationKey
+- uid: Varig.Storage.EventWait.EventType
+  name: EventType
+  href: api/Varig.Storage.EventWait.html#Varig_Storage_EventWait_EventType
+  commentId: P:Varig.Storage.EventWait.EventType
+  fullName: Varig.Storage.EventWait.EventType
+  nameWithType: EventWait.EventType
+- uid: Varig.Storage.EventWait.EventType*
+  name: EventType
+  href: api/Varig.Storage.EventWait.html#Varig_Storage_EventWait_EventType_
+  commentId: Overload:Varig.Storage.EventWait.EventType
+  isSpec: "True"
+  fullName: Varig.Storage.EventWait.EventType
+  nameWithType: EventWait.EventType
+- uid: Varig.Storage.EventWait.Name
+  name: Name
+  href: api/Varig.Storage.EventWait.html#Varig_Storage_EventWait_Name
+  commentId: P:Varig.Storage.EventWait.Name
+  fullName: Varig.Storage.EventWait.Name
+  nameWithType: EventWait.Name
+- uid: Varig.Storage.EventWait.Name*
+  name: Name
+  href: api/Varig.Storage.EventWait.html#Varig_Storage_EventWait_Name_
+  commentId: Overload:Varig.Storage.EventWait.Name
+  isSpec: "True"
+  fullName: Varig.Storage.EventWait.Name
+  nameWithType: EventWait.Name
+- uid: Varig.Storage.IWorkflowStore
+  name: IWorkflowStore
+  href: api/Varig.Storage.IWorkflowStore.html
+  commentId: T:Varig.Storage.IWorkflowStore
+  fullName: Varig.Storage.IWorkflowStore
+  nameWithType: IWorkflowStore
+- uid: Varig.Storage.IWorkflowStore.AcquireDueRunsAsync(System.String,System.DateTimeOffset,System.TimeSpan,System.Int32,System.Threading.CancellationToken)
+  name: AcquireDueRunsAsync(string, DateTimeOffset, TimeSpan, int, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_AcquireDueRunsAsync_System_String_System_DateTimeOffset_System_TimeSpan_System_Int32_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.AcquireDueRunsAsync(System.String,System.DateTimeOffset,System.TimeSpan,System.Int32,System.Threading.CancellationToken)
+  name.vb: AcquireDueRunsAsync(String, DateTimeOffset, TimeSpan, Integer, CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.AcquireDueRunsAsync(string, System.DateTimeOffset, System.TimeSpan, int, System.Threading.CancellationToken)
+  fullName.vb: Varig.Storage.IWorkflowStore.AcquireDueRunsAsync(String, System.DateTimeOffset, System.TimeSpan, Integer, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.AcquireDueRunsAsync(string, DateTimeOffset, TimeSpan, int, CancellationToken)
+  nameWithType.vb: IWorkflowStore.AcquireDueRunsAsync(String, DateTimeOffset, TimeSpan, Integer, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.AcquireDueRunsAsync*
+  name: AcquireDueRunsAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_AcquireDueRunsAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.AcquireDueRunsAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.AcquireDueRunsAsync
+  nameWithType: IWorkflowStore.AcquireDueRunsAsync
+- uid: Varig.Storage.IWorkflowStore.CompleteRunAsync(Varig.Storage.WorkflowLease,System.String,System.DateTimeOffset,System.Threading.CancellationToken)
+  name: CompleteRunAsync(WorkflowLease, string, DateTimeOffset, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_CompleteRunAsync_Varig_Storage_WorkflowLease_System_String_System_DateTimeOffset_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.CompleteRunAsync(Varig.Storage.WorkflowLease,System.String,System.DateTimeOffset,System.Threading.CancellationToken)
+  name.vb: CompleteRunAsync(WorkflowLease, String, DateTimeOffset, CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.CompleteRunAsync(Varig.Storage.WorkflowLease, string, System.DateTimeOffset, System.Threading.CancellationToken)
+  fullName.vb: Varig.Storage.IWorkflowStore.CompleteRunAsync(Varig.Storage.WorkflowLease, String, System.DateTimeOffset, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.CompleteRunAsync(WorkflowLease, string, DateTimeOffset, CancellationToken)
+  nameWithType.vb: IWorkflowStore.CompleteRunAsync(WorkflowLease, String, DateTimeOffset, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.CompleteRunAsync*
+  name: CompleteRunAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_CompleteRunAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.CompleteRunAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.CompleteRunAsync
+  nameWithType: IWorkflowStore.CompleteRunAsync
+- uid: Varig.Storage.IWorkflowStore.CreateRunAsync(Varig.Storage.WorkflowRun,System.Threading.CancellationToken)
+  name: CreateRunAsync(WorkflowRun, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_CreateRunAsync_Varig_Storage_WorkflowRun_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.CreateRunAsync(Varig.Storage.WorkflowRun,System.Threading.CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.CreateRunAsync(Varig.Storage.WorkflowRun, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.CreateRunAsync(WorkflowRun, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.CreateRunAsync*
+  name: CreateRunAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_CreateRunAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.CreateRunAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.CreateRunAsync
+  nameWithType: IWorkflowStore.CreateRunAsync
+- uid: Varig.Storage.IWorkflowStore.FailRunAsync(Varig.Storage.WorkflowLease,Varig.WorkflowError,System.DateTimeOffset,System.Threading.CancellationToken)
+  name: FailRunAsync(WorkflowLease, WorkflowError, DateTimeOffset, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_FailRunAsync_Varig_Storage_WorkflowLease_Varig_WorkflowError_System_DateTimeOffset_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.FailRunAsync(Varig.Storage.WorkflowLease,Varig.WorkflowError,System.DateTimeOffset,System.Threading.CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.FailRunAsync(Varig.Storage.WorkflowLease, Varig.WorkflowError, System.DateTimeOffset, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.FailRunAsync(WorkflowLease, WorkflowError, DateTimeOffset, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.FailRunAsync*
+  name: FailRunAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_FailRunAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.FailRunAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.FailRunAsync
+  nameWithType: IWorkflowStore.FailRunAsync
+- uid: Varig.Storage.IWorkflowStore.FindEventAsync(System.String,System.String,System.String,System.Threading.CancellationToken)
+  name: FindEventAsync(string, string, string, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_FindEventAsync_System_String_System_String_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.FindEventAsync(System.String,System.String,System.String,System.Threading.CancellationToken)
+  name.vb: FindEventAsync(String, String, String, CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.FindEventAsync(string, string, string, System.Threading.CancellationToken)
+  fullName.vb: Varig.Storage.IWorkflowStore.FindEventAsync(String, String, String, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.FindEventAsync(string, string, string, CancellationToken)
+  nameWithType.vb: IWorkflowStore.FindEventAsync(String, String, String, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.FindEventAsync*
+  name: FindEventAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_FindEventAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.FindEventAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.FindEventAsync
+  nameWithType: IWorkflowStore.FindEventAsync
+- uid: Varig.Storage.IWorkflowStore.GetJournalAsync(System.String,System.Threading.CancellationToken)
+  name: GetJournalAsync(string, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_GetJournalAsync_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.GetJournalAsync(System.String,System.Threading.CancellationToken)
+  name.vb: GetJournalAsync(String, CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.GetJournalAsync(string, System.Threading.CancellationToken)
+  fullName.vb: Varig.Storage.IWorkflowStore.GetJournalAsync(String, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.GetJournalAsync(string, CancellationToken)
+  nameWithType.vb: IWorkflowStore.GetJournalAsync(String, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.GetJournalAsync*
+  name: GetJournalAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_GetJournalAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.GetJournalAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.GetJournalAsync
+  nameWithType: IWorkflowStore.GetJournalAsync
+- uid: Varig.Storage.IWorkflowStore.GetRunAsync(System.String,System.Threading.CancellationToken)
+  name: GetRunAsync(string, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_GetRunAsync_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.GetRunAsync(System.String,System.Threading.CancellationToken)
+  name.vb: GetRunAsync(String, CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.GetRunAsync(string, System.Threading.CancellationToken)
+  fullName.vb: Varig.Storage.IWorkflowStore.GetRunAsync(String, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.GetRunAsync(string, CancellationToken)
+  nameWithType.vb: IWorkflowStore.GetRunAsync(String, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.GetRunAsync*
+  name: GetRunAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_GetRunAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.GetRunAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.GetRunAsync
+  nameWithType: IWorkflowStore.GetRunAsync
+- uid: Varig.Storage.IWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease,System.Nullable{System.DateTimeOffset},System.Collections.Generic.IReadOnlyList{Varig.Storage.EventWait},System.Threading.CancellationToken)
+  name: ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList<EventWait>, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_ParkRunAsync_Varig_Storage_WorkflowLease_System_Nullable_System_DateTimeOffset__System_Collections_Generic_IReadOnlyList_Varig_Storage_EventWait__System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease,System.Nullable{System.DateTimeOffset},System.Collections.Generic.IReadOnlyList{Varig.Storage.EventWait},System.Threading.CancellationToken)
+  name.vb: ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList(Of EventWait), CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease, System.DateTimeOffset?, System.Collections.Generic.IReadOnlyList<Varig.Storage.EventWait>, System.Threading.CancellationToken)
+  fullName.vb: Varig.Storage.IWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease, System.DateTimeOffset?, System.Collections.Generic.IReadOnlyList(Of Varig.Storage.EventWait), System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList<EventWait>, CancellationToken)
+  nameWithType.vb: IWorkflowStore.ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList(Of EventWait), CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.ParkRunAsync*
+  name: ParkRunAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_ParkRunAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.ParkRunAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.ParkRunAsync
+  nameWithType: IWorkflowStore.ParkRunAsync
+- uid: Varig.Storage.IWorkflowStore.PublishEventAsync(Varig.Storage.WorkflowEvent,System.Threading.CancellationToken)
+  name: PublishEventAsync(WorkflowEvent, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_PublishEventAsync_Varig_Storage_WorkflowEvent_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.PublishEventAsync(Varig.Storage.WorkflowEvent,System.Threading.CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.PublishEventAsync(Varig.Storage.WorkflowEvent, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.PublishEventAsync(WorkflowEvent, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.PublishEventAsync*
+  name: PublishEventAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_PublishEventAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.PublishEventAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.PublishEventAsync
+  nameWithType: IWorkflowStore.PublishEventAsync
+- uid: Varig.Storage.IWorkflowStore.ReleaseLeaseAsync(Varig.Storage.WorkflowLease,System.Threading.CancellationToken)
+  name: ReleaseLeaseAsync(WorkflowLease, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_ReleaseLeaseAsync_Varig_Storage_WorkflowLease_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.ReleaseLeaseAsync(Varig.Storage.WorkflowLease,System.Threading.CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.ReleaseLeaseAsync(Varig.Storage.WorkflowLease, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.ReleaseLeaseAsync(WorkflowLease, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.ReleaseLeaseAsync*
+  name: ReleaseLeaseAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_ReleaseLeaseAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.ReleaseLeaseAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.ReleaseLeaseAsync
+  nameWithType: IWorkflowStore.ReleaseLeaseAsync
+- uid: Varig.Storage.IWorkflowStore.RenewLeaseAsync(Varig.Storage.WorkflowLease,System.DateTimeOffset,System.Threading.CancellationToken)
+  name: RenewLeaseAsync(WorkflowLease, DateTimeOffset, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_RenewLeaseAsync_Varig_Storage_WorkflowLease_System_DateTimeOffset_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.RenewLeaseAsync(Varig.Storage.WorkflowLease,System.DateTimeOffset,System.Threading.CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.RenewLeaseAsync(Varig.Storage.WorkflowLease, System.DateTimeOffset, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.RenewLeaseAsync(WorkflowLease, DateTimeOffset, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.RenewLeaseAsync*
+  name: RenewLeaseAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_RenewLeaseAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.RenewLeaseAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.RenewLeaseAsync
+  nameWithType: IWorkflowStore.RenewLeaseAsync
+- uid: Varig.Storage.IWorkflowStore.SaveJournalEntryAsync(Varig.Storage.WorkflowLease,Varig.Storage.JournalEntry,System.Threading.CancellationToken)
+  name: SaveJournalEntryAsync(WorkflowLease, JournalEntry, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_SaveJournalEntryAsync_Varig_Storage_WorkflowLease_Varig_Storage_JournalEntry_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.SaveJournalEntryAsync(Varig.Storage.WorkflowLease,Varig.Storage.JournalEntry,System.Threading.CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.SaveJournalEntryAsync(Varig.Storage.WorkflowLease, Varig.Storage.JournalEntry, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.SaveJournalEntryAsync(WorkflowLease, JournalEntry, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.SaveJournalEntryAsync*
+  name: SaveJournalEntryAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_SaveJournalEntryAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.SaveJournalEntryAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.SaveJournalEntryAsync
+  nameWithType: IWorkflowStore.SaveJournalEntryAsync
+- uid: Varig.Storage.JournalEntry
+  name: JournalEntry
+  href: api/Varig.Storage.JournalEntry.html
+  commentId: T:Varig.Storage.JournalEntry
+  fullName: Varig.Storage.JournalEntry
+  nameWithType: JournalEntry
+- uid: Varig.Storage.JournalEntry.Attempt
+  name: Attempt
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_Attempt
+  commentId: P:Varig.Storage.JournalEntry.Attempt
+  fullName: Varig.Storage.JournalEntry.Attempt
+  nameWithType: JournalEntry.Attempt
+- uid: Varig.Storage.JournalEntry.Attempt*
+  name: Attempt
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_Attempt_
+  commentId: Overload:Varig.Storage.JournalEntry.Attempt
+  isSpec: "True"
+  fullName: Varig.Storage.JournalEntry.Attempt
+  nameWithType: JournalEntry.Attempt
+- uid: Varig.Storage.JournalEntry.DueAt
+  name: DueAt
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_DueAt
+  commentId: P:Varig.Storage.JournalEntry.DueAt
+  fullName: Varig.Storage.JournalEntry.DueAt
+  nameWithType: JournalEntry.DueAt
+- uid: Varig.Storage.JournalEntry.DueAt*
+  name: DueAt
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_DueAt_
+  commentId: Overload:Varig.Storage.JournalEntry.DueAt
+  isSpec: "True"
+  fullName: Varig.Storage.JournalEntry.DueAt
+  nameWithType: JournalEntry.DueAt
+- uid: Varig.Storage.JournalEntry.Error
+  name: Error
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_Error
+  commentId: P:Varig.Storage.JournalEntry.Error
+  fullName: Varig.Storage.JournalEntry.Error
+  nameWithType: JournalEntry.Error
+- uid: Varig.Storage.JournalEntry.Error*
+  name: Error
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_Error_
+  commentId: Overload:Varig.Storage.JournalEntry.Error
+  isSpec: "True"
+  fullName: Varig.Storage.JournalEntry.Error
+  nameWithType: JournalEntry.Error
+- uid: Varig.Storage.JournalEntry.EventId
+  name: EventId
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_EventId
+  commentId: P:Varig.Storage.JournalEntry.EventId
+  fullName: Varig.Storage.JournalEntry.EventId
+  nameWithType: JournalEntry.EventId
+- uid: Varig.Storage.JournalEntry.EventId*
+  name: EventId
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_EventId_
+  commentId: Overload:Varig.Storage.JournalEntry.EventId
+  isSpec: "True"
+  fullName: Varig.Storage.JournalEntry.EventId
+  nameWithType: JournalEntry.EventId
+- uid: Varig.Storage.JournalEntry.FinishedAt
+  name: FinishedAt
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_FinishedAt
+  commentId: P:Varig.Storage.JournalEntry.FinishedAt
+  fullName: Varig.Storage.JournalEntry.FinishedAt
+  nameWithType: JournalEntry.FinishedAt
+- uid: Varig.Storage.JournalEntry.FinishedAt*
+  name: FinishedAt
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_FinishedAt_
+  commentId: Overload:Varig.Storage.JournalEntry.FinishedAt
+  isSpec: "True"
+  fullName: Varig.Storage.JournalEntry.FinishedAt
+  nameWithType: JournalEntry.FinishedAt
+- uid: Varig.Storage.JournalEntry.Kind
+  name: Kind
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_Kind
+  commentId: P:Varig.Storage.JournalEntry.Kind
+  fullName: Varig.Storage.JournalEntry.Kind
+  nameWithType: JournalEntry.Kind
+- uid: Varig.Storage.JournalEntry.Kind*
+  name: Kind
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_Kind_
+  commentId: Overload:Varig.Storage.JournalEntry.Kind
+  isSpec: "True"
+  fullName: Varig.Storage.JournalEntry.Kind
+  nameWithType: JournalEntry.Kind
+- uid: Varig.Storage.JournalEntry.Name
+  name: Name
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_Name
+  commentId: P:Varig.Storage.JournalEntry.Name
+  fullName: Varig.Storage.JournalEntry.Name
+  nameWithType: JournalEntry.Name
+- uid: Varig.Storage.JournalEntry.Name*
+  name: Name
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_Name_
+  commentId: Overload:Varig.Storage.JournalEntry.Name
+  isSpec: "True"
+  fullName: Varig.Storage.JournalEntry.Name
+  nameWithType: JournalEntry.Name
+- uid: Varig.Storage.JournalEntry.Result
+  name: Result
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_Result
+  commentId: P:Varig.Storage.JournalEntry.Result
+  fullName: Varig.Storage.JournalEntry.Result
+  nameWithType: JournalEntry.Result
+- uid: Varig.Storage.JournalEntry.Result*
+  name: Result
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_Result_
+  commentId: Overload:Varig.Storage.JournalEntry.Result
+  isSpec: "True"
+  fullName: Varig.Storage.JournalEntry.Result
+  nameWithType: JournalEntry.Result
+- uid: Varig.Storage.JournalEntry.StartedAt
+  name: StartedAt
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_StartedAt
+  commentId: P:Varig.Storage.JournalEntry.StartedAt
+  fullName: Varig.Storage.JournalEntry.StartedAt
+  nameWithType: JournalEntry.StartedAt
+- uid: Varig.Storage.JournalEntry.StartedAt*
+  name: StartedAt
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_StartedAt_
+  commentId: Overload:Varig.Storage.JournalEntry.StartedAt
+  isSpec: "True"
+  fullName: Varig.Storage.JournalEntry.StartedAt
+  nameWithType: JournalEntry.StartedAt
+- uid: Varig.Storage.JournalEntry.Status
+  name: Status
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_Status
+  commentId: P:Varig.Storage.JournalEntry.Status
+  fullName: Varig.Storage.JournalEntry.Status
+  nameWithType: JournalEntry.Status
+- uid: Varig.Storage.JournalEntry.Status*
+  name: Status
+  href: api/Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_Status_
+  commentId: Overload:Varig.Storage.JournalEntry.Status
+  isSpec: "True"
+  fullName: Varig.Storage.JournalEntry.Status
+  nameWithType: JournalEntry.Status
+- uid: Varig.Storage.JournalEntryKind
+  name: JournalEntryKind
+  href: api/Varig.Storage.JournalEntryKind.html
+  commentId: T:Varig.Storage.JournalEntryKind
+  fullName: Varig.Storage.JournalEntryKind
+  nameWithType: JournalEntryKind
+- uid: Varig.Storage.JournalEntryKind.EventWait
+  name: EventWait
+  href: api/Varig.Storage.JournalEntryKind.html#Varig_Storage_JournalEntryKind_EventWait
+  commentId: F:Varig.Storage.JournalEntryKind.EventWait
+  fullName: Varig.Storage.JournalEntryKind.EventWait
+  nameWithType: JournalEntryKind.EventWait
+- uid: Varig.Storage.JournalEntryKind.Step
+  name: Step
+  href: api/Varig.Storage.JournalEntryKind.html#Varig_Storage_JournalEntryKind_Step
+  commentId: F:Varig.Storage.JournalEntryKind.Step
+  fullName: Varig.Storage.JournalEntryKind.Step
+  nameWithType: JournalEntryKind.Step
+- uid: Varig.Storage.JournalEntryKind.Timer
+  name: Timer
+  href: api/Varig.Storage.JournalEntryKind.html#Varig_Storage_JournalEntryKind_Timer
+  commentId: F:Varig.Storage.JournalEntryKind.Timer
+  fullName: Varig.Storage.JournalEntryKind.Timer
+  nameWithType: JournalEntryKind.Timer
+- uid: Varig.Storage.JournalEntryStatus
+  name: JournalEntryStatus
+  href: api/Varig.Storage.JournalEntryStatus.html
+  commentId: T:Varig.Storage.JournalEntryStatus
+  fullName: Varig.Storage.JournalEntryStatus
+  nameWithType: JournalEntryStatus
+- uid: Varig.Storage.JournalEntryStatus.Completed
+  name: Completed
+  href: api/Varig.Storage.JournalEntryStatus.html#Varig_Storage_JournalEntryStatus_Completed
+  commentId: F:Varig.Storage.JournalEntryStatus.Completed
+  fullName: Varig.Storage.JournalEntryStatus.Completed
+  nameWithType: JournalEntryStatus.Completed
+- uid: Varig.Storage.JournalEntryStatus.Failed
+  name: Failed
+  href: api/Varig.Storage.JournalEntryStatus.html#Varig_Storage_JournalEntryStatus_Failed
+  commentId: F:Varig.Storage.JournalEntryStatus.Failed
+  fullName: Varig.Storage.JournalEntryStatus.Failed
+  nameWithType: JournalEntryStatus.Failed
+- uid: Varig.Storage.JournalEntryStatus.Started
+  name: Started
+  href: api/Varig.Storage.JournalEntryStatus.html#Varig_Storage_JournalEntryStatus_Started
+  commentId: F:Varig.Storage.JournalEntryStatus.Started
+  fullName: Varig.Storage.JournalEntryStatus.Started
+  nameWithType: JournalEntryStatus.Started
+- uid: Varig.Storage.LeaseLostException
+  name: LeaseLostException
+  href: api/Varig.Storage.LeaseLostException.html
+  commentId: T:Varig.Storage.LeaseLostException
+  fullName: Varig.Storage.LeaseLostException
+  nameWithType: LeaseLostException
+- uid: Varig.Storage.LeaseLostException.#ctor
+  name: LeaseLostException()
+  href: api/Varig.Storage.LeaseLostException.html#Varig_Storage_LeaseLostException__ctor
+  commentId: M:Varig.Storage.LeaseLostException.#ctor
+  name.vb: New()
+  fullName: Varig.Storage.LeaseLostException.LeaseLostException()
+  fullName.vb: Varig.Storage.LeaseLostException.New()
+  nameWithType: LeaseLostException.LeaseLostException()
+  nameWithType.vb: LeaseLostException.New()
+- uid: Varig.Storage.LeaseLostException.#ctor(System.String)
+  name: LeaseLostException(string)
+  href: api/Varig.Storage.LeaseLostException.html#Varig_Storage_LeaseLostException__ctor_System_String_
+  commentId: M:Varig.Storage.LeaseLostException.#ctor(System.String)
+  name.vb: New(String)
+  fullName: Varig.Storage.LeaseLostException.LeaseLostException(string)
+  fullName.vb: Varig.Storage.LeaseLostException.New(String)
+  nameWithType: LeaseLostException.LeaseLostException(string)
+  nameWithType.vb: LeaseLostException.New(String)
+- uid: Varig.Storage.LeaseLostException.#ctor(System.String,System.Exception)
+  name: LeaseLostException(string, Exception)
+  href: api/Varig.Storage.LeaseLostException.html#Varig_Storage_LeaseLostException__ctor_System_String_System_Exception_
+  commentId: M:Varig.Storage.LeaseLostException.#ctor(System.String,System.Exception)
+  name.vb: New(String, Exception)
+  fullName: Varig.Storage.LeaseLostException.LeaseLostException(string, System.Exception)
+  fullName.vb: Varig.Storage.LeaseLostException.New(String, System.Exception)
+  nameWithType: LeaseLostException.LeaseLostException(string, Exception)
+  nameWithType.vb: LeaseLostException.New(String, Exception)
+- uid: Varig.Storage.LeaseLostException.#ctor(Varig.Storage.WorkflowLease)
+  name: LeaseLostException(WorkflowLease)
+  href: api/Varig.Storage.LeaseLostException.html#Varig_Storage_LeaseLostException__ctor_Varig_Storage_WorkflowLease_
+  commentId: M:Varig.Storage.LeaseLostException.#ctor(Varig.Storage.WorkflowLease)
+  name.vb: New(WorkflowLease)
+  fullName: Varig.Storage.LeaseLostException.LeaseLostException(Varig.Storage.WorkflowLease)
+  fullName.vb: Varig.Storage.LeaseLostException.New(Varig.Storage.WorkflowLease)
+  nameWithType: LeaseLostException.LeaseLostException(WorkflowLease)
+  nameWithType.vb: LeaseLostException.New(WorkflowLease)
+- uid: Varig.Storage.LeaseLostException.#ctor*
+  name: LeaseLostException
+  href: api/Varig.Storage.LeaseLostException.html#Varig_Storage_LeaseLostException__ctor_
+  commentId: Overload:Varig.Storage.LeaseLostException.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Varig.Storage.LeaseLostException.LeaseLostException
+  fullName.vb: Varig.Storage.LeaseLostException.New
+  nameWithType: LeaseLostException.LeaseLostException
+  nameWithType.vb: LeaseLostException.New
+- uid: Varig.Storage.LeaseLostException.Lease
+  name: Lease
+  href: api/Varig.Storage.LeaseLostException.html#Varig_Storage_LeaseLostException_Lease
+  commentId: P:Varig.Storage.LeaseLostException.Lease
+  fullName: Varig.Storage.LeaseLostException.Lease
+  nameWithType: LeaseLostException.Lease
+- uid: Varig.Storage.LeaseLostException.Lease*
+  name: Lease
+  href: api/Varig.Storage.LeaseLostException.html#Varig_Storage_LeaseLostException_Lease_
+  commentId: Overload:Varig.Storage.LeaseLostException.Lease
+  isSpec: "True"
+  fullName: Varig.Storage.LeaseLostException.Lease
+  nameWithType: LeaseLostException.Lease
+- uid: Varig.Storage.WorkflowEvent
+  name: WorkflowEvent
+  href: api/Varig.Storage.WorkflowEvent.html
+  commentId: T:Varig.Storage.WorkflowEvent
+  fullName: Varig.Storage.WorkflowEvent
+  nameWithType: WorkflowEvent
+- uid: Varig.Storage.WorkflowEvent.#ctor(System.Guid,System.String,System.String,System.String,System.DateTimeOffset)
+  name: WorkflowEvent(Guid, string, string, string, DateTimeOffset)
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent__ctor_System_Guid_System_String_System_String_System_String_System_DateTimeOffset_
+  commentId: M:Varig.Storage.WorkflowEvent.#ctor(System.Guid,System.String,System.String,System.String,System.DateTimeOffset)
+  name.vb: New(Guid, String, String, String, DateTimeOffset)
+  fullName: Varig.Storage.WorkflowEvent.WorkflowEvent(System.Guid, string, string, string, System.DateTimeOffset)
+  fullName.vb: Varig.Storage.WorkflowEvent.New(System.Guid, String, String, String, System.DateTimeOffset)
+  nameWithType: WorkflowEvent.WorkflowEvent(Guid, string, string, string, DateTimeOffset)
+  nameWithType.vb: WorkflowEvent.New(Guid, String, String, String, DateTimeOffset)
+- uid: Varig.Storage.WorkflowEvent.#ctor*
+  name: WorkflowEvent
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent__ctor_
+  commentId: Overload:Varig.Storage.WorkflowEvent.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Varig.Storage.WorkflowEvent.WorkflowEvent
+  fullName.vb: Varig.Storage.WorkflowEvent.New
+  nameWithType: WorkflowEvent.WorkflowEvent
+  nameWithType.vb: WorkflowEvent.New
+- uid: Varig.Storage.WorkflowEvent.CorrelationKey
+  name: CorrelationKey
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_CorrelationKey
+  commentId: P:Varig.Storage.WorkflowEvent.CorrelationKey
+  fullName: Varig.Storage.WorkflowEvent.CorrelationKey
+  nameWithType: WorkflowEvent.CorrelationKey
+- uid: Varig.Storage.WorkflowEvent.CorrelationKey*
+  name: CorrelationKey
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_CorrelationKey_
+  commentId: Overload:Varig.Storage.WorkflowEvent.CorrelationKey
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowEvent.CorrelationKey
+  nameWithType: WorkflowEvent.CorrelationKey
+- uid: Varig.Storage.WorkflowEvent.EventType
+  name: EventType
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_EventType
+  commentId: P:Varig.Storage.WorkflowEvent.EventType
+  fullName: Varig.Storage.WorkflowEvent.EventType
+  nameWithType: WorkflowEvent.EventType
+- uid: Varig.Storage.WorkflowEvent.EventType*
+  name: EventType
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_EventType_
+  commentId: Overload:Varig.Storage.WorkflowEvent.EventType
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowEvent.EventType
+  nameWithType: WorkflowEvent.EventType
+- uid: Varig.Storage.WorkflowEvent.Id
+  name: Id
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_Id
+  commentId: P:Varig.Storage.WorkflowEvent.Id
+  fullName: Varig.Storage.WorkflowEvent.Id
+  nameWithType: WorkflowEvent.Id
+- uid: Varig.Storage.WorkflowEvent.Id*
+  name: Id
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_Id_
+  commentId: Overload:Varig.Storage.WorkflowEvent.Id
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowEvent.Id
+  nameWithType: WorkflowEvent.Id
+- uid: Varig.Storage.WorkflowEvent.Payload
+  name: Payload
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_Payload
+  commentId: P:Varig.Storage.WorkflowEvent.Payload
+  fullName: Varig.Storage.WorkflowEvent.Payload
+  nameWithType: WorkflowEvent.Payload
+- uid: Varig.Storage.WorkflowEvent.Payload*
+  name: Payload
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_Payload_
+  commentId: Overload:Varig.Storage.WorkflowEvent.Payload
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowEvent.Payload
+  nameWithType: WorkflowEvent.Payload
+- uid: Varig.Storage.WorkflowEvent.PublishedAt
+  name: PublishedAt
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_PublishedAt
+  commentId: P:Varig.Storage.WorkflowEvent.PublishedAt
+  fullName: Varig.Storage.WorkflowEvent.PublishedAt
+  nameWithType: WorkflowEvent.PublishedAt
+- uid: Varig.Storage.WorkflowEvent.PublishedAt*
+  name: PublishedAt
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_PublishedAt_
+  commentId: Overload:Varig.Storage.WorkflowEvent.PublishedAt
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowEvent.PublishedAt
+  nameWithType: WorkflowEvent.PublishedAt
+- uid: Varig.Storage.WorkflowLease
+  name: WorkflowLease
+  href: api/Varig.Storage.WorkflowLease.html
+  commentId: T:Varig.Storage.WorkflowLease
+  fullName: Varig.Storage.WorkflowLease
+  nameWithType: WorkflowLease
+- uid: Varig.Storage.WorkflowLease.#ctor(System.String,System.Guid,System.String,System.DateTimeOffset)
+  name: WorkflowLease(string, Guid, string, DateTimeOffset)
+  href: api/Varig.Storage.WorkflowLease.html#Varig_Storage_WorkflowLease__ctor_System_String_System_Guid_System_String_System_DateTimeOffset_
+  commentId: M:Varig.Storage.WorkflowLease.#ctor(System.String,System.Guid,System.String,System.DateTimeOffset)
+  name.vb: New(String, Guid, String, DateTimeOffset)
+  fullName: Varig.Storage.WorkflowLease.WorkflowLease(string, System.Guid, string, System.DateTimeOffset)
+  fullName.vb: Varig.Storage.WorkflowLease.New(String, System.Guid, String, System.DateTimeOffset)
+  nameWithType: WorkflowLease.WorkflowLease(string, Guid, string, DateTimeOffset)
+  nameWithType.vb: WorkflowLease.New(String, Guid, String, DateTimeOffset)
+- uid: Varig.Storage.WorkflowLease.#ctor*
+  name: WorkflowLease
+  href: api/Varig.Storage.WorkflowLease.html#Varig_Storage_WorkflowLease__ctor_
+  commentId: Overload:Varig.Storage.WorkflowLease.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Varig.Storage.WorkflowLease.WorkflowLease
+  fullName.vb: Varig.Storage.WorkflowLease.New
+  nameWithType: WorkflowLease.WorkflowLease
+  nameWithType.vb: WorkflowLease.New
+- uid: Varig.Storage.WorkflowLease.ExpiresAt
+  name: ExpiresAt
+  href: api/Varig.Storage.WorkflowLease.html#Varig_Storage_WorkflowLease_ExpiresAt
+  commentId: P:Varig.Storage.WorkflowLease.ExpiresAt
+  fullName: Varig.Storage.WorkflowLease.ExpiresAt
+  nameWithType: WorkflowLease.ExpiresAt
+- uid: Varig.Storage.WorkflowLease.ExpiresAt*
+  name: ExpiresAt
+  href: api/Varig.Storage.WorkflowLease.html#Varig_Storage_WorkflowLease_ExpiresAt_
+  commentId: Overload:Varig.Storage.WorkflowLease.ExpiresAt
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowLease.ExpiresAt
+  nameWithType: WorkflowLease.ExpiresAt
+- uid: Varig.Storage.WorkflowLease.Id
+  name: Id
+  href: api/Varig.Storage.WorkflowLease.html#Varig_Storage_WorkflowLease_Id
+  commentId: P:Varig.Storage.WorkflowLease.Id
+  fullName: Varig.Storage.WorkflowLease.Id
+  nameWithType: WorkflowLease.Id
+- uid: Varig.Storage.WorkflowLease.Id*
+  name: Id
+  href: api/Varig.Storage.WorkflowLease.html#Varig_Storage_WorkflowLease_Id_
+  commentId: Overload:Varig.Storage.WorkflowLease.Id
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowLease.Id
+  nameWithType: WorkflowLease.Id
+- uid: Varig.Storage.WorkflowLease.Owner
+  name: Owner
+  href: api/Varig.Storage.WorkflowLease.html#Varig_Storage_WorkflowLease_Owner
+  commentId: P:Varig.Storage.WorkflowLease.Owner
+  fullName: Varig.Storage.WorkflowLease.Owner
+  nameWithType: WorkflowLease.Owner
+- uid: Varig.Storage.WorkflowLease.Owner*
+  name: Owner
+  href: api/Varig.Storage.WorkflowLease.html#Varig_Storage_WorkflowLease_Owner_
+  commentId: Overload:Varig.Storage.WorkflowLease.Owner
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowLease.Owner
+  nameWithType: WorkflowLease.Owner
+- uid: Varig.Storage.WorkflowLease.WorkflowId
+  name: WorkflowId
+  href: api/Varig.Storage.WorkflowLease.html#Varig_Storage_WorkflowLease_WorkflowId
+  commentId: P:Varig.Storage.WorkflowLease.WorkflowId
+  fullName: Varig.Storage.WorkflowLease.WorkflowId
+  nameWithType: WorkflowLease.WorkflowId
+- uid: Varig.Storage.WorkflowLease.WorkflowId*
+  name: WorkflowId
+  href: api/Varig.Storage.WorkflowLease.html#Varig_Storage_WorkflowLease_WorkflowId_
+  commentId: Overload:Varig.Storage.WorkflowLease.WorkflowId
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowLease.WorkflowId
+  nameWithType: WorkflowLease.WorkflowId
+- uid: Varig.Storage.WorkflowRun
+  name: WorkflowRun
+  href: api/Varig.Storage.WorkflowRun.html
+  commentId: T:Varig.Storage.WorkflowRun
+  fullName: Varig.Storage.WorkflowRun
+  nameWithType: WorkflowRun
+- uid: Varig.Storage.WorkflowRun.CreatedAt
+  name: CreatedAt
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_CreatedAt
+  commentId: P:Varig.Storage.WorkflowRun.CreatedAt
+  fullName: Varig.Storage.WorkflowRun.CreatedAt
+  nameWithType: WorkflowRun.CreatedAt
+- uid: Varig.Storage.WorkflowRun.CreatedAt*
+  name: CreatedAt
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_CreatedAt_
+  commentId: Overload:Varig.Storage.WorkflowRun.CreatedAt
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowRun.CreatedAt
+  nameWithType: WorkflowRun.CreatedAt
+- uid: Varig.Storage.WorkflowRun.Error
+  name: Error
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_Error
+  commentId: P:Varig.Storage.WorkflowRun.Error
+  fullName: Varig.Storage.WorkflowRun.Error
+  nameWithType: WorkflowRun.Error
+- uid: Varig.Storage.WorkflowRun.Error*
+  name: Error
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_Error_
+  commentId: Overload:Varig.Storage.WorkflowRun.Error
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowRun.Error
+  nameWithType: WorkflowRun.Error
+- uid: Varig.Storage.WorkflowRun.FinishedAt
+  name: FinishedAt
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_FinishedAt
+  commentId: P:Varig.Storage.WorkflowRun.FinishedAt
+  fullName: Varig.Storage.WorkflowRun.FinishedAt
+  nameWithType: WorkflowRun.FinishedAt
+- uid: Varig.Storage.WorkflowRun.FinishedAt*
+  name: FinishedAt
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_FinishedAt_
+  commentId: Overload:Varig.Storage.WorkflowRun.FinishedAt
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowRun.FinishedAt
+  nameWithType: WorkflowRun.FinishedAt
+- uid: Varig.Storage.WorkflowRun.Id
+  name: Id
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_Id
+  commentId: P:Varig.Storage.WorkflowRun.Id
+  fullName: Varig.Storage.WorkflowRun.Id
+  nameWithType: WorkflowRun.Id
+- uid: Varig.Storage.WorkflowRun.Id*
+  name: Id
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_Id_
+  commentId: Overload:Varig.Storage.WorkflowRun.Id
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowRun.Id
+  nameWithType: WorkflowRun.Id
+- uid: Varig.Storage.WorkflowRun.Input
+  name: Input
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_Input
+  commentId: P:Varig.Storage.WorkflowRun.Input
+  fullName: Varig.Storage.WorkflowRun.Input
+  nameWithType: WorkflowRun.Input
+- uid: Varig.Storage.WorkflowRun.Input*
+  name: Input
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_Input_
+  commentId: Overload:Varig.Storage.WorkflowRun.Input
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowRun.Input
+  nameWithType: WorkflowRun.Input
+- uid: Varig.Storage.WorkflowRun.Lease
+  name: Lease
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_Lease
+  commentId: P:Varig.Storage.WorkflowRun.Lease
+  fullName: Varig.Storage.WorkflowRun.Lease
+  nameWithType: WorkflowRun.Lease
+- uid: Varig.Storage.WorkflowRun.Lease*
+  name: Lease
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_Lease_
+  commentId: Overload:Varig.Storage.WorkflowRun.Lease
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowRun.Lease
+  nameWithType: WorkflowRun.Lease
+- uid: Varig.Storage.WorkflowRun.Result
+  name: Result
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_Result
+  commentId: P:Varig.Storage.WorkflowRun.Result
+  fullName: Varig.Storage.WorkflowRun.Result
+  nameWithType: WorkflowRun.Result
+- uid: Varig.Storage.WorkflowRun.Result*
+  name: Result
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_Result_
+  commentId: Overload:Varig.Storage.WorkflowRun.Result
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowRun.Result
+  nameWithType: WorkflowRun.Result
+- uid: Varig.Storage.WorkflowRun.Status
+  name: Status
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_Status
+  commentId: P:Varig.Storage.WorkflowRun.Status
+  fullName: Varig.Storage.WorkflowRun.Status
+  nameWithType: WorkflowRun.Status
+- uid: Varig.Storage.WorkflowRun.Status*
+  name: Status
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_Status_
+  commentId: Overload:Varig.Storage.WorkflowRun.Status
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowRun.Status
+  nameWithType: WorkflowRun.Status
+- uid: Varig.Storage.WorkflowRun.WakeAt
+  name: WakeAt
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_WakeAt
+  commentId: P:Varig.Storage.WorkflowRun.WakeAt
+  fullName: Varig.Storage.WorkflowRun.WakeAt
+  nameWithType: WorkflowRun.WakeAt
+- uid: Varig.Storage.WorkflowRun.WakeAt*
+  name: WakeAt
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_WakeAt_
+  commentId: Overload:Varig.Storage.WorkflowRun.WakeAt
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowRun.WakeAt
+  nameWithType: WorkflowRun.WakeAt
+- uid: Varig.Storage.WorkflowRun.WorkflowName
+  name: WorkflowName
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_WorkflowName
+  commentId: P:Varig.Storage.WorkflowRun.WorkflowName
+  fullName: Varig.Storage.WorkflowRun.WorkflowName
+  nameWithType: WorkflowRun.WorkflowName
+- uid: Varig.Storage.WorkflowRun.WorkflowName*
+  name: WorkflowName
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_WorkflowName_
+  commentId: Overload:Varig.Storage.WorkflowRun.WorkflowName
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowRun.WorkflowName
+  nameWithType: WorkflowRun.WorkflowName
+- uid: Varig.Storage.WorkflowStatus
+  name: WorkflowStatus
+  href: api/Varig.Storage.WorkflowStatus.html
+  commentId: T:Varig.Storage.WorkflowStatus
+  fullName: Varig.Storage.WorkflowStatus
+  nameWithType: WorkflowStatus
+- uid: Varig.Storage.WorkflowStatus.Completed
+  name: Completed
+  href: api/Varig.Storage.WorkflowStatus.html#Varig_Storage_WorkflowStatus_Completed
+  commentId: F:Varig.Storage.WorkflowStatus.Completed
+  fullName: Varig.Storage.WorkflowStatus.Completed
+  nameWithType: WorkflowStatus.Completed
+- uid: Varig.Storage.WorkflowStatus.Failed
+  name: Failed
+  href: api/Varig.Storage.WorkflowStatus.html#Varig_Storage_WorkflowStatus_Failed
+  commentId: F:Varig.Storage.WorkflowStatus.Failed
+  fullName: Varig.Storage.WorkflowStatus.Failed
+  nameWithType: WorkflowStatus.Failed
+- uid: Varig.Storage.WorkflowStatus.Parked
+  name: Parked
+  href: api/Varig.Storage.WorkflowStatus.html#Varig_Storage_WorkflowStatus_Parked
+  commentId: F:Varig.Storage.WorkflowStatus.Parked
+  fullName: Varig.Storage.WorkflowStatus.Parked
+  nameWithType: WorkflowStatus.Parked
+- uid: Varig.Storage.WorkflowStatus.Pending
+  name: Pending
+  href: api/Varig.Storage.WorkflowStatus.html#Varig_Storage_WorkflowStatus_Pending
+  commentId: F:Varig.Storage.WorkflowStatus.Pending
+  fullName: Varig.Storage.WorkflowStatus.Pending
+  nameWithType: WorkflowStatus.Pending
+- uid: Varig.WorkflowContextExtensions
+  name: WorkflowContextExtensions
+  href: api/Varig.WorkflowContextExtensions.html
+  commentId: T:Varig.WorkflowContextExtensions
+  fullName: Varig.WorkflowContextExtensions
+  nameWithType: WorkflowContextExtensions
+- uid: Varig.WorkflowContextExtensions.NewGuid(Varig.IWorkflowContext,System.Enum)
+  name: NewGuid(IWorkflowContext, Enum)
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_NewGuid_Varig_IWorkflowContext_System_Enum_
+  commentId: M:Varig.WorkflowContextExtensions.NewGuid(Varig.IWorkflowContext,System.Enum)
+  fullName: Varig.WorkflowContextExtensions.NewGuid(Varig.IWorkflowContext, System.Enum)
+  nameWithType: WorkflowContextExtensions.NewGuid(IWorkflowContext, Enum)
+- uid: Varig.WorkflowContextExtensions.NewGuid(Varig.IWorkflowContext,System.String)
+  name: NewGuid(IWorkflowContext, string)
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_NewGuid_Varig_IWorkflowContext_System_String_
+  commentId: M:Varig.WorkflowContextExtensions.NewGuid(Varig.IWorkflowContext,System.String)
+  name.vb: NewGuid(IWorkflowContext, String)
+  fullName: Varig.WorkflowContextExtensions.NewGuid(Varig.IWorkflowContext, string)
+  fullName.vb: Varig.WorkflowContextExtensions.NewGuid(Varig.IWorkflowContext, String)
+  nameWithType: WorkflowContextExtensions.NewGuid(IWorkflowContext, string)
+  nameWithType.vb: WorkflowContextExtensions.NewGuid(IWorkflowContext, String)
+- uid: Varig.WorkflowContextExtensions.NewGuid*
+  name: NewGuid
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_NewGuid_
+  commentId: Overload:Varig.WorkflowContextExtensions.NewGuid
+  isSpec: "True"
+  fullName: Varig.WorkflowContextExtensions.NewGuid
+  nameWithType: WorkflowContextExtensions.NewGuid
+- uid: Varig.WorkflowContextExtensions.SleepAsync(Varig.IWorkflowContext,System.Enum,System.TimeSpan)
+  name: SleepAsync(IWorkflowContext, Enum, TimeSpan)
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_SleepAsync_Varig_IWorkflowContext_System_Enum_System_TimeSpan_
+  commentId: M:Varig.WorkflowContextExtensions.SleepAsync(Varig.IWorkflowContext,System.Enum,System.TimeSpan)
+  fullName: Varig.WorkflowContextExtensions.SleepAsync(Varig.IWorkflowContext, System.Enum, System.TimeSpan)
+  nameWithType: WorkflowContextExtensions.SleepAsync(IWorkflowContext, Enum, TimeSpan)
+- uid: Varig.WorkflowContextExtensions.SleepAsync*
+  name: SleepAsync
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_SleepAsync_
+  commentId: Overload:Varig.WorkflowContextExtensions.SleepAsync
+  isSpec: "True"
+  fullName: Varig.WorkflowContextExtensions.SleepAsync
+  nameWithType: WorkflowContextExtensions.SleepAsync
+- uid: Varig.WorkflowContextExtensions.StepAsync(Varig.IWorkflowContext,System.Enum,System.Func{Varig.StepContext,System.Threading.Tasks.Task})
+  name: StepAsync(IWorkflowContext, Enum, Func<StepContext, Task>)
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_StepAsync_Varig_IWorkflowContext_System_Enum_System_Func_Varig_StepContext_System_Threading_Tasks_Task__
+  commentId: M:Varig.WorkflowContextExtensions.StepAsync(Varig.IWorkflowContext,System.Enum,System.Func{Varig.StepContext,System.Threading.Tasks.Task})
+  name.vb: StepAsync(IWorkflowContext, Enum, Func(Of StepContext, Task))
+  fullName: Varig.WorkflowContextExtensions.StepAsync(Varig.IWorkflowContext, System.Enum, System.Func<Varig.StepContext, System.Threading.Tasks.Task>)
+  fullName.vb: Varig.WorkflowContextExtensions.StepAsync(Varig.IWorkflowContext, System.Enum, System.Func(Of Varig.StepContext, System.Threading.Tasks.Task))
+  nameWithType: WorkflowContextExtensions.StepAsync(IWorkflowContext, Enum, Func<StepContext, Task>)
+  nameWithType.vb: WorkflowContextExtensions.StepAsync(IWorkflowContext, Enum, Func(Of StepContext, Task))
+- uid: Varig.WorkflowContextExtensions.StepAsync(Varig.IWorkflowContext,System.Enum,System.Func{Varig.StepContext,System.Threading.Tasks.Task},Varig.RetryPolicy)
+  name: StepAsync(IWorkflowContext, Enum, Func<StepContext, Task>, RetryPolicy?)
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_StepAsync_Varig_IWorkflowContext_System_Enum_System_Func_Varig_StepContext_System_Threading_Tasks_Task__Varig_RetryPolicy_
+  commentId: M:Varig.WorkflowContextExtensions.StepAsync(Varig.IWorkflowContext,System.Enum,System.Func{Varig.StepContext,System.Threading.Tasks.Task},Varig.RetryPolicy)
+  name.vb: StepAsync(IWorkflowContext, Enum, Func(Of StepContext, Task), RetryPolicy)
+  fullName: Varig.WorkflowContextExtensions.StepAsync(Varig.IWorkflowContext, System.Enum, System.Func<Varig.StepContext, System.Threading.Tasks.Task>, Varig.RetryPolicy?)
+  fullName.vb: Varig.WorkflowContextExtensions.StepAsync(Varig.IWorkflowContext, System.Enum, System.Func(Of Varig.StepContext, System.Threading.Tasks.Task), Varig.RetryPolicy)
+  nameWithType: WorkflowContextExtensions.StepAsync(IWorkflowContext, Enum, Func<StepContext, Task>, RetryPolicy?)
+  nameWithType.vb: WorkflowContextExtensions.StepAsync(IWorkflowContext, Enum, Func(Of StepContext, Task), RetryPolicy)
+- uid: Varig.WorkflowContextExtensions.StepAsync*
+  name: StepAsync
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_StepAsync_
+  commentId: Overload:Varig.WorkflowContextExtensions.StepAsync
+  isSpec: "True"
+  fullName: Varig.WorkflowContextExtensions.StepAsync
+  nameWithType: WorkflowContextExtensions.StepAsync
+- uid: Varig.WorkflowContextExtensions.StepAsync``1(Varig.IWorkflowContext,System.Enum,System.Func{Varig.StepContext,System.Threading.Tasks.Task{``0}})
+  name: StepAsync<TResult>(IWorkflowContext, Enum, Func<StepContext, Task<TResult>>)
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_StepAsync__1_Varig_IWorkflowContext_System_Enum_System_Func_Varig_StepContext_System_Threading_Tasks_Task___0___
+  commentId: M:Varig.WorkflowContextExtensions.StepAsync``1(Varig.IWorkflowContext,System.Enum,System.Func{Varig.StepContext,System.Threading.Tasks.Task{``0}})
+  name.vb: StepAsync(Of TResult)(IWorkflowContext, Enum, Func(Of StepContext, Task(Of TResult)))
+  fullName: Varig.WorkflowContextExtensions.StepAsync<TResult>(Varig.IWorkflowContext, System.Enum, System.Func<Varig.StepContext, System.Threading.Tasks.Task<TResult>>)
+  fullName.vb: Varig.WorkflowContextExtensions.StepAsync(Of TResult)(Varig.IWorkflowContext, System.Enum, System.Func(Of Varig.StepContext, System.Threading.Tasks.Task(Of TResult)))
+  nameWithType: WorkflowContextExtensions.StepAsync<TResult>(IWorkflowContext, Enum, Func<StepContext, Task<TResult>>)
+  nameWithType.vb: WorkflowContextExtensions.StepAsync(Of TResult)(IWorkflowContext, Enum, Func(Of StepContext, Task(Of TResult)))
+- uid: Varig.WorkflowContextExtensions.StepAsync``1(Varig.IWorkflowContext,System.Enum,System.Func{Varig.StepContext,System.Threading.Tasks.Task{``0}},Varig.RetryPolicy)
+  name: StepAsync<TResult>(IWorkflowContext, Enum, Func<StepContext, Task<TResult>>, RetryPolicy?)
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_StepAsync__1_Varig_IWorkflowContext_System_Enum_System_Func_Varig_StepContext_System_Threading_Tasks_Task___0___Varig_RetryPolicy_
+  commentId: M:Varig.WorkflowContextExtensions.StepAsync``1(Varig.IWorkflowContext,System.Enum,System.Func{Varig.StepContext,System.Threading.Tasks.Task{``0}},Varig.RetryPolicy)
+  name.vb: StepAsync(Of TResult)(IWorkflowContext, Enum, Func(Of StepContext, Task(Of TResult)), RetryPolicy)
+  fullName: Varig.WorkflowContextExtensions.StepAsync<TResult>(Varig.IWorkflowContext, System.Enum, System.Func<Varig.StepContext, System.Threading.Tasks.Task<TResult>>, Varig.RetryPolicy?)
+  fullName.vb: Varig.WorkflowContextExtensions.StepAsync(Of TResult)(Varig.IWorkflowContext, System.Enum, System.Func(Of Varig.StepContext, System.Threading.Tasks.Task(Of TResult)), Varig.RetryPolicy)
+  nameWithType: WorkflowContextExtensions.StepAsync<TResult>(IWorkflowContext, Enum, Func<StepContext, Task<TResult>>, RetryPolicy?)
+  nameWithType.vb: WorkflowContextExtensions.StepAsync(Of TResult)(IWorkflowContext, Enum, Func(Of StepContext, Task(Of TResult)), RetryPolicy)
+- uid: Varig.WorkflowContextExtensions.WaitForEventAsync*
+  name: WaitForEventAsync
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_WaitForEventAsync_
+  commentId: Overload:Varig.WorkflowContextExtensions.WaitForEventAsync
+  isSpec: "True"
+  fullName: Varig.WorkflowContextExtensions.WaitForEventAsync
+  nameWithType: WorkflowContextExtensions.WaitForEventAsync
+- uid: Varig.WorkflowContextExtensions.WaitForEventAsync``1(Varig.IWorkflowContext,System.Enum,System.String,System.TimeSpan)
+  name: WaitForEventAsync<TEvent>(IWorkflowContext, Enum, string, TimeSpan)
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_WaitForEventAsync__1_Varig_IWorkflowContext_System_Enum_System_String_System_TimeSpan_
+  commentId: M:Varig.WorkflowContextExtensions.WaitForEventAsync``1(Varig.IWorkflowContext,System.Enum,System.String,System.TimeSpan)
+  name.vb: WaitForEventAsync(Of TEvent)(IWorkflowContext, Enum, String, TimeSpan)
+  fullName: Varig.WorkflowContextExtensions.WaitForEventAsync<TEvent>(Varig.IWorkflowContext, System.Enum, string, System.TimeSpan)
+  fullName.vb: Varig.WorkflowContextExtensions.WaitForEventAsync(Of TEvent)(Varig.IWorkflowContext, System.Enum, String, System.TimeSpan)
+  nameWithType: WorkflowContextExtensions.WaitForEventAsync<TEvent>(IWorkflowContext, Enum, string, TimeSpan)
+  nameWithType.vb: WorkflowContextExtensions.WaitForEventAsync(Of TEvent)(IWorkflowContext, Enum, String, TimeSpan)
+- uid: Varig.WorkflowError
+  name: WorkflowError
+  href: api/Varig.WorkflowError.html
+  commentId: T:Varig.WorkflowError
+  fullName: Varig.WorkflowError
+  nameWithType: WorkflowError
+- uid: Varig.WorkflowError.#ctor(System.String,System.String)
+  name: WorkflowError(string, string)
+  href: api/Varig.WorkflowError.html#Varig_WorkflowError__ctor_System_String_System_String_
+  commentId: M:Varig.WorkflowError.#ctor(System.String,System.String)
+  name.vb: New(String, String)
+  fullName: Varig.WorkflowError.WorkflowError(string, string)
+  fullName.vb: Varig.WorkflowError.New(String, String)
+  nameWithType: WorkflowError.WorkflowError(string, string)
+  nameWithType.vb: WorkflowError.New(String, String)
+- uid: Varig.WorkflowError.#ctor*
+  name: WorkflowError
+  href: api/Varig.WorkflowError.html#Varig_WorkflowError__ctor_
+  commentId: Overload:Varig.WorkflowError.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Varig.WorkflowError.WorkflowError
+  fullName.vb: Varig.WorkflowError.New
+  nameWithType: WorkflowError.WorkflowError
+  nameWithType.vb: WorkflowError.New
+- uid: Varig.WorkflowError.FromException(System.Exception)
+  name: FromException(Exception)
+  href: api/Varig.WorkflowError.html#Varig_WorkflowError_FromException_System_Exception_
+  commentId: M:Varig.WorkflowError.FromException(System.Exception)
+  fullName: Varig.WorkflowError.FromException(System.Exception)
+  nameWithType: WorkflowError.FromException(Exception)
+- uid: Varig.WorkflowError.FromException*
+  name: FromException
+  href: api/Varig.WorkflowError.html#Varig_WorkflowError_FromException_
+  commentId: Overload:Varig.WorkflowError.FromException
+  isSpec: "True"
+  fullName: Varig.WorkflowError.FromException
+  nameWithType: WorkflowError.FromException
+- uid: Varig.WorkflowError.Message
+  name: Message
+  href: api/Varig.WorkflowError.html#Varig_WorkflowError_Message
+  commentId: P:Varig.WorkflowError.Message
+  fullName: Varig.WorkflowError.Message
+  nameWithType: WorkflowError.Message
+- uid: Varig.WorkflowError.Message*
+  name: Message
+  href: api/Varig.WorkflowError.html#Varig_WorkflowError_Message_
+  commentId: Overload:Varig.WorkflowError.Message
+  isSpec: "True"
+  fullName: Varig.WorkflowError.Message
+  nameWithType: WorkflowError.Message
+- uid: Varig.WorkflowError.Type
+  name: Type
+  href: api/Varig.WorkflowError.html#Varig_WorkflowError_Type
+  commentId: P:Varig.WorkflowError.Type
+  fullName: Varig.WorkflowError.Type
+  nameWithType: WorkflowError.Type
+- uid: Varig.WorkflowError.Type*
+  name: Type
+  href: api/Varig.WorkflowError.html#Varig_WorkflowError_Type_
+  commentId: Overload:Varig.WorkflowError.Type
+  isSpec: "True"
+  fullName: Varig.WorkflowError.Type
+  nameWithType: WorkflowError.Type
+- uid: Varig.Workflow`2
+  name: Workflow<TInput, TResult>
+  href: api/Varig.Workflow-2.html
+  commentId: T:Varig.Workflow`2
+  name.vb: Workflow(Of TInput, TResult)
+  fullName: Varig.Workflow<TInput, TResult>
+  fullName.vb: Varig.Workflow(Of TInput, TResult)
+  nameWithType: Workflow<TInput, TResult>
+  nameWithType.vb: Workflow(Of TInput, TResult)
+- uid: Varig.Workflow`2.RunAsync(`0,Varig.IWorkflowContext)
+  name: RunAsync(TInput, IWorkflowContext)
+  href: api/Varig.Workflow-2.html#Varig_Workflow_2_RunAsync__0_Varig_IWorkflowContext_
+  commentId: M:Varig.Workflow`2.RunAsync(`0,Varig.IWorkflowContext)
+  fullName: Varig.Workflow<TInput, TResult>.RunAsync(TInput, Varig.IWorkflowContext)
+  fullName.vb: Varig.Workflow(Of TInput, TResult).RunAsync(TInput, Varig.IWorkflowContext)
+  nameWithType: Workflow<TInput, TResult>.RunAsync(TInput, IWorkflowContext)
+  nameWithType.vb: Workflow(Of TInput, TResult).RunAsync(TInput, IWorkflowContext)
+- uid: Varig.Workflow`2.RunAsync*
+  name: RunAsync
+  href: api/Varig.Workflow-2.html#Varig_Workflow_2_RunAsync_
+  commentId: Overload:Varig.Workflow`2.RunAsync
+  isSpec: "True"
+  fullName: Varig.Workflow<TInput, TResult>.RunAsync
+  fullName.vb: Varig.Workflow(Of TInput, TResult).RunAsync
+  nameWithType: Workflow<TInput, TResult>.RunAsync
+  nameWithType.vb: Workflow(Of TInput, TResult).RunAsync
