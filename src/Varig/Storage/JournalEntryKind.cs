@@ -1,0 +1,14 @@
+namespace Varig.Storage;
+
+/// <summary>The kind of durable operation a journal entry records.</summary>
+public enum JournalEntryKind
+{
+    /// <summary>A step: a unit of side-effecting work.</summary>
+    Step = 0,
+
+    /// <summary>A durable timer.</summary>
+    Timer = 1,
+
+    /// <summary>A wait for an event.</summary>
+    EventWait = 2,
+}

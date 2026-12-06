@@ -3,9 +3,11 @@
 Varig is a durable execution library for .NET. The vision, scope, and the open design questions are in `docs/brief.md`; read it before design work.
 
 ## Design decisions
-- A workflow is a class: `Workflow<TIn, TOut>` with `RunAsync(TIn input, IWorkflowContext ctx)`. Workflow code reaches the engine only through the `ctx` it receives.
-- A step's identity is a stable name the user writes: a string or an enum value. The journal keys results by workflow id + step name, and the same pair is the idempotency key the engine gives to downstream calls. Position never identifies a step, so adding or moving a step leaves parked runs replayable.
-- Workflow code outside a step is deterministic: it reads time and new ids from `ctx` (`ctx.Now`, `ctx.NewGuid()`) and does I/O only inside a step.
+- A workflow is a class: `Workflow<TInput, TResult>` with `RunAsync(TInput input, IWorkflowContext context)`. Workflow code reaches the engine only through the `context` it receives.
+- Every durable operation (step, timer, event wait) is identified by a stable name the user writes: a string or an enum member, unique within a run, with no `:`. The journal keys results by workflow id + name. Position never identifies an operation, so adding or moving one leaves parked runs replayable.
+- Steps run at least once. A step receives a `StepContext` whose `IdempotencyKey` (`{WorkflowId}:{StepName}`) it passes to downstream calls.
+- Workflow code outside a step is deterministic: it reads time from `context.Now` and new ids from `context.NewGuid(name)` (derived from workflow id + name, not call order), and does I/O only inside a step.
+- An event wait matches on event type + correlation key, so the store matches it in the database. An event published after the run was created and not yet used by the run matches too, so an event that arrives before the wait is kept.
 - `Varig` (the core) depends on Microsoft.Extensions.* abstractions only. Provider and transport packages depend on the core, never the reverse.
 - Varig depends on no Vulthil.* package, tests included. Ideas from Vulthil.SharedKernel are ported, not referenced; the integration lives in the kernel repo as `Vulthil.SharedKernel.Varig`.
 
@@ -25,6 +27,7 @@ Varig is a durable execution library for .NET. The vision, scope, and the open d
 - Add the project of a deferred package (`docs/brief.md`: SQL Server, the transports) when its code starts: every packable project under `src/` ships with the next release, empty or not.
 
 ## Code
+- Write every name in full words (`context`, `cancellationToken`, `exception`): abbreviations confuse readers.
 - Comments inside method bodies must explain *why*, not *what*: a why-comment states a constraint, invariant, or rationale the code cannot express on its own (e.g. concurrency/ordering requirements, the reason for a workaround, a justification for otherwise-surprising deliberate behavior). Narration/what-comments — restating what the next line does, section-header comments, play-by-play commentary — are not allowed. For complex logic, prefer extracting it into a separate method with a descriptive name over adding a comment.
 - Library code under `src/` must call `ConfigureAwait(false)` on every `await` (including the implicit awaits in `await using`/`await foreach`) — `CA2007` is enforced as an error for `src/` only. Tests and samples are exempt and should not add it.
 - Run the tests with `./eng/coverage.ps1 -NoCoverage` (the same script CI runs).
