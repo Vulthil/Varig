@@ -62,5 +62,6 @@
     <File Path="tests/Directory.Build.props" />
     <File Path="tests/Varig.TestRunner.props" />
     <Project Path="tests/Varig.Tests/Varig.Tests.csproj" />
+    <Project Path="tests/Varig.Testing.Tests/Varig.Testing.Tests.csproj" />
   </Folder>
 </Solution>

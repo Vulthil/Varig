@@ -1,6 +1,6 @@
 # Concepts
 
-This article shows the workflow API. The runtime that starts and runs workflows arrives in a later preview.
+This article shows the workflow API and how runs start. A database store arrives in a later preview. Until then, [Testing](testing.md) runs workflows in memory.
 
 ## A workflow is a class
 
@@ -38,6 +38,29 @@ public sealed class SubscriptionOnboarding(IProvisioning provisioning, IPayments
 
 After a crash, another instance runs `RunAsync` again from the top. This is a *replay*. A completed step returns its saved result and does not run again.
 
+## Register and start workflows
+
+Register each workflow in `AddVarig`. A storage provider adds its store in the same call.
+
+```csharp
+services.AddVarig(varig => varig
+    .AddWorkflow<SubscriptionOnboarding>()
+    .AddEvent<ProvisionConfirmed>("provision-confirmed"));
+```
+
+The store saves a name for the workflow of each run and for each event type. A parked run finds both by that name. The name is the class name by default. If you rename a class while runs are parked, register it under its old name: `AddWorkflow<SubscriptionSignup>("SubscriptionOnboarding")`.
+
+Start runs and publish events with `IWorkflowClient`:
+
+```csharp
+await client.StartAsync<SubscriptionOnboarding>("onboarding-42", new OnboardingInput(customerId, orderId));
+await client.PublishEventAsync("service-7", new ProvisionConfirmed());
+```
+
+You choose the workflow id. If you start the same id again, you get the existing run, so a retry never starts a second run.
+
+`WorkflowEngine` executes the runs. `ExecuteDueRunsAsync` leases the runs that are due. It runs each one until the run completes, fails or parks. A store failure never fails a run: the engine stops, and the run resumes from its journal on its next lease.
+
 ## Every durable operation has a name
 
 Steps, timers and event waits each take a name. The journal saves each result under the workflow id and that name. Because the name identifies the operation, and its position does not, you can add or move an operation while runs are parked.
@@ -45,6 +68,8 @@ Steps, timers and event waits each take a name. The journal saves each result un
 - A name is unique within a run.
 - A name never changes after runs use it.
 - A name contains no `:`.
+
+Run one durable operation at a time: await each one before you start the next. If two run at the same time, for example with `Task.WhenAll` over two steps, the run fails.
 
 A name is a string or an enum member. An enum member journals under its member name, so `OnboardingStep.Charge` and `"Charge"` are the same operation.
 
@@ -60,7 +85,7 @@ A step can finish its work and then crash before the journal saves its result. T
 
 ## Retry policies
 
-A step without a policy uses the engine's default. To retry a step, pass a `RetryPolicy`:
+A step without a policy uses `VarigBuilder.DefaultRetryPolicy`. It is `RetryPolicy.None` unless you change it. To retry a step, pass a `RetryPolicy`:
 
 | Policy | Behavior |
 | --- | --- |
@@ -77,7 +102,7 @@ var policy = RetryPolicy.Exponential(maxAttempts: 5) with
 };
 ```
 
-When the last attempt fails, the step throws `StepFailedException`. The exception gives the step name, the number of attempts and the stored `WorkflowError`.
+A failed attempt with a retry left parks the run until the delay has passed, so a long delay holds no instance. When the last attempt fails, the step throws `StepFailedException`. The exception gives the step name, the number of attempts and the stored `WorkflowError`.
 
 ## Timers and events park the run
 

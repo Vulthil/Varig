@@ -84,7 +84,10 @@ public interface IWorkflowContext
     Task SleepAsync(string name, TimeSpan duration);
 
     /// <summary>Parks the run until an event of type <typeparamref name="TEvent"/> with the correlation key arrives.</summary>
-    /// <typeparam name="TEvent">The event's type. Its registration says how to read the correlation key from an event.</typeparam>
+    /// <typeparam name="TEvent">
+    /// The event's type. The wait matches events by the type's stable name: the class name, unless
+    /// <see cref="VarigBuilder.AddEvent{TEvent}(string)"/> registered another.
+    /// </typeparam>
     /// <param name="name">The wait's name in the journal.</param>
     /// <param name="correlationKey">
     /// The key that matches the event to this wait, such as the id of the order the event is about. An event that

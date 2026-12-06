@@ -1,1 +1,38 @@
 #nullable enable
+static Varig.Testing.WorkflowTestHost.Create(System.Action<Varig.VarigBuilder!>! configureVarig) -> Varig.Testing.WorkflowTestHost!
+static Varig.Testing.WorkflowTestHost.Create(System.Action<Varig.VarigBuilder!>! configureVarig, System.Action<Microsoft.Extensions.DependencyInjection.IServiceCollection!>! configureServices) -> Varig.Testing.WorkflowTestHost!
+Varig.Testing.CrashPoint
+Varig.Testing.CrashPoint.AfterSave = 1 -> Varig.Testing.CrashPoint
+Varig.Testing.CrashPoint.BeforeSave = 0 -> Varig.Testing.CrashPoint
+Varig.Testing.InMemoryWorkflowStore
+Varig.Testing.InMemoryWorkflowStore.AcquireDueRunsAsync(string! owner, System.DateTimeOffset now, System.TimeSpan leaseDuration, int maxCount, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Varig.Storage.WorkflowRun!>!>!
+Varig.Testing.InMemoryWorkflowStore.CompleteRunAsync(Varig.Storage.WorkflowLease! lease, string! result, System.DateTimeOffset finishedAt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Varig.Testing.InMemoryWorkflowStore.CreateRunAsync(Varig.Storage.WorkflowRun! run, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowRun!>!
+Varig.Testing.InMemoryWorkflowStore.FailRunAsync(Varig.Storage.WorkflowLease! lease, Varig.WorkflowError! error, System.DateTimeOffset finishedAt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Varig.Testing.InMemoryWorkflowStore.FindEventAsync(string! workflowId, string! eventType, string! correlationKey, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowEvent?>!
+Varig.Testing.InMemoryWorkflowStore.GetJournalAsync(string! workflowId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Varig.Storage.JournalEntry!>!>!
+Varig.Testing.InMemoryWorkflowStore.GetRunAsync(string! workflowId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowRun?>!
+Varig.Testing.InMemoryWorkflowStore.InMemoryWorkflowStore() -> void
+Varig.Testing.InMemoryWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease! lease, System.DateTimeOffset? wakeAt, System.Collections.Generic.IReadOnlyList<Varig.Storage.EventWait!>! waits, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Varig.Testing.InMemoryWorkflowStore.PublishEventAsync(Varig.Storage.WorkflowEvent! workflowEvent, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Varig.Testing.InMemoryWorkflowStore.ReleaseLeaseAsync(Varig.Storage.WorkflowLease! lease, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Varig.Testing.InMemoryWorkflowStore.RenewLeaseAsync(Varig.Storage.WorkflowLease! lease, System.DateTimeOffset expiresAt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowLease?>!
+Varig.Testing.InMemoryWorkflowStore.SaveJournalEntryAsync(Varig.Storage.WorkflowLease! lease, Varig.Storage.JournalEntry! entry, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Varig.Testing.InMemoryWorkflowStore.SimulateCrash(string! operationName, Varig.Testing.CrashPoint point) -> void
+Varig.Testing.SimulatedCrashException
+Varig.Testing.SimulatedCrashException.SimulatedCrashException() -> void
+Varig.Testing.SimulatedCrashException.SimulatedCrashException(string! message) -> void
+Varig.Testing.SimulatedCrashException.SimulatedCrashException(string! message, System.Exception! innerException) -> void
+Varig.Testing.WorkflowTestHost
+Varig.Testing.WorkflowTestHost.AdvanceTimeAsync(System.TimeSpan duration, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Varig.Testing.WorkflowTestHost.Client.get -> Varig.IWorkflowClient!
+Varig.Testing.WorkflowTestHost.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Varig.Testing.WorkflowTestHost.GetResultAsync<TResult>(string! workflowId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TResult>!
+Varig.Testing.WorkflowTestHost.GetRunAsync(string! workflowId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowRun!>!
+Varig.Testing.WorkflowTestHost.PublishEventAsync<TEvent>(string! correlationKey, TEvent! workflowEvent, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+Varig.Testing.WorkflowTestHost.RunUntilIdleAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Varig.Testing.WorkflowTestHost.Services.get -> System.IServiceProvider!
+Varig.Testing.WorkflowTestHost.SimulateCrash(string! operationName, Varig.Testing.CrashPoint point) -> void
+Varig.Testing.WorkflowTestHost.StartAsync<TWorkflow>(string! workflowId, object! input, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowRun!>!
+Varig.Testing.WorkflowTestHost.Store.get -> Varig.Testing.InMemoryWorkflowStore!
+Varig.Testing.WorkflowTestHost.TimeProvider.get -> Microsoft.Extensions.Time.Testing.FakeTimeProvider!

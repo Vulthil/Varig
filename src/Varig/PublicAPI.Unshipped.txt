@@ -41,6 +41,7 @@ static Varig.Storage.WorkflowLease.operator !=(Varig.Storage.WorkflowLease? left
 static Varig.Storage.WorkflowLease.operator ==(Varig.Storage.WorkflowLease? left, Varig.Storage.WorkflowLease? right) -> bool
 static Varig.Storage.WorkflowRun.operator !=(Varig.Storage.WorkflowRun? left, Varig.Storage.WorkflowRun? right) -> bool
 static Varig.Storage.WorkflowRun.operator ==(Varig.Storage.WorkflowRun? left, Varig.Storage.WorkflowRun? right) -> bool
+static Varig.VarigServiceCollectionExtensions.AddVarig(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Varig.VarigBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Varig.WorkflowContextExtensions.NewGuid(this Varig.IWorkflowContext! context, string! name) -> System.Guid
 static Varig.WorkflowContextExtensions.NewGuid(this Varig.IWorkflowContext! context, System.Enum! name) -> System.Guid
 static Varig.WorkflowContextExtensions.SleepAsync(this Varig.IWorkflowContext! context, System.Enum! name, System.TimeSpan duration) -> System.Threading.Tasks.Task!
@@ -52,6 +53,10 @@ static Varig.WorkflowContextExtensions.WaitForEventAsync<TEvent>(this Varig.IWor
 static Varig.WorkflowError.FromException(System.Exception! exception) -> Varig.WorkflowError!
 static Varig.WorkflowError.operator !=(Varig.WorkflowError? left, Varig.WorkflowError? right) -> bool
 static Varig.WorkflowError.operator ==(Varig.WorkflowError? left, Varig.WorkflowError? right) -> bool
+Varig.IWorkflowClient
+Varig.IWorkflowClient.GetRunAsync(string! workflowId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowRun?>!
+Varig.IWorkflowClient.PublishEventAsync<TEvent>(string! correlationKey, TEvent! workflowEvent, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+Varig.IWorkflowClient.StartAsync<TWorkflow>(string! workflowId, object! input, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowRun!>!
 Varig.IWorkflowContext
 Varig.IWorkflowContext.Now.get -> System.DateTimeOffset
 Varig.IWorkflowContext.SleepAsync(string! name, System.TimeSpan duration) -> System.Threading.Tasks.Task!
@@ -216,9 +221,22 @@ Varig.Storage.WorkflowStatus.Completed = 2 -> Varig.Storage.WorkflowStatus
 Varig.Storage.WorkflowStatus.Failed = 3 -> Varig.Storage.WorkflowStatus
 Varig.Storage.WorkflowStatus.Parked = 1 -> Varig.Storage.WorkflowStatus
 Varig.Storage.WorkflowStatus.Pending = 0 -> Varig.Storage.WorkflowStatus
+Varig.VarigBuilder
+Varig.VarigBuilder.AddEvent<TEvent>(string! name) -> Varig.VarigBuilder!
+Varig.VarigBuilder.AddWorkflow<TWorkflow>() -> Varig.VarigBuilder!
+Varig.VarigBuilder.AddWorkflow<TWorkflow>(string! name) -> Varig.VarigBuilder!
+Varig.VarigBuilder.DefaultRetryPolicy.get -> Varig.RetryPolicy!
+Varig.VarigBuilder.DefaultRetryPolicy.set -> void
+Varig.VarigBuilder.JsonSerializerOptions.get -> System.Text.Json.JsonSerializerOptions!
+Varig.VarigBuilder.LeaseDuration.get -> System.TimeSpan
+Varig.VarigBuilder.LeaseDuration.set -> void
+Varig.VarigBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Varig.VarigServiceCollectionExtensions
 Varig.Workflow<TInput, TResult>
 Varig.Workflow<TInput, TResult>.Workflow() -> void
 Varig.WorkflowContextExtensions
+Varig.WorkflowEngine
+Varig.WorkflowEngine.ExecuteDueRunsAsync(int maxCount, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
 Varig.WorkflowError
 Varig.WorkflowError.<Clone>$() -> Varig.WorkflowError!
 Varig.WorkflowError.Deconstruct(out string! Type, out string! Message) -> void

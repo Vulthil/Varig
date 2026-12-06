@@ -4,6 +4,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\Varig\Varig.csproj" />
+		<ProjectReference Include="..\..\src\Varig.Testing\Varig.Testing.csproj" />
 	</ItemGroup>
 
 </Project>

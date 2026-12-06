@@ -1,0 +1,23 @@
+using Microsoft.Extensions.DependencyInjection;
+using Varig.Testing;
+
+namespace Varig.Tests.Runtime.Fixtures;
+
+internal static class TestHost
+{
+    public static WorkflowTestHost Create() => WorkflowTestHost.Create(
+        varig => varig
+            .AddWorkflow<OrderWorkflow>()
+            .AddWorkflow<TrialWorkflow>()
+            .AddWorkflow<ConfirmationWorkflow>()
+            .AddWorkflow<FlakyWorkflow>()
+            .AddWorkflow<ClockWorkflow>()
+            .AddWorkflow<ParallelWorkflow>()
+            .AddWorkflow<DuplicateNameWorkflow>()
+            .AddWorkflow<ColonNameWorkflow>()
+            .AddWorkflow<CatchAllWorkflow>(),
+        services => services.AddSingleton<SideEffects>());
+
+    public static SideEffects SideEffects(this WorkflowTestHost host) =>
+        host.Services.GetRequiredService<SideEffects>();
+}

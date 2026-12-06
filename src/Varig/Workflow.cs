@@ -1,4 +1,5 @@
-using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
+using Varig.Runtime;
 
 namespace Varig;
 
@@ -26,15 +27,17 @@ namespace Varig;
 /// resumes, so the instance holds no state between replays.
 /// </para>
 /// </remarks>
-[SuppressMessage(
-    "Major Code Smell",
-    "S1694:An abstract class should have both abstract and concrete methods",
-    Justification = "A base class can gain members, such as a stable workflow name, without breaking the workflows that derive from it. An interface cannot.")]
-public abstract class Workflow<TInput, TResult>
+public abstract class Workflow<TInput, TResult> : IWorkflowRunner
 {
     /// <summary>Runs the workflow, or replays it up to the first durable operation that has not completed.</summary>
     /// <param name="input">The input the run was started with.</param>
     /// <param name="context">The engine's handle to this run, through which all durable operations go.</param>
     /// <returns>The workflow's result, which completes the run.</returns>
     public abstract Task<TResult> RunAsync(TInput input, IWorkflowContext context);
+
+    async Task<string> IWorkflowRunner.RunAsync(string input, IWorkflowContext context, JsonSerializerOptions serializerOptions)
+    {
+        var result = await RunAsync(JsonSerializer.Deserialize<TInput>(input, serializerOptions)!, context).ConfigureAwait(false);
+        return JsonSerializer.Serialize(result, serializerOptions);
+    }
 }

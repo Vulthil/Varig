@@ -107,12 +107,12 @@ v1 ships a single-database, Postgres-first engine that is correct under crashes 
 
 **In v1**
 
-- [ ] Core engine: workflow registration, start, replay, step journal
-- [ ] `Step`, `Sleep`, `WaitForEvent` (signal API, no broker yet)
-- [ ] Per-step retry policies with backoff
+- [x] Core engine: workflow registration, start, replay, step journal
+- [x] `Step`, `Sleep`, `WaitForEvent` (signal API, no broker yet)
+- [x] Per-step retry policies with backoff
 - [ ] EF Core store and Postgres provider
 - [ ] Multiple app instances safely sharing work (row locking + leases)
-- [ ] Varig.Testing: in-memory runtime, fake clock, crash-between-steps simulation
+- [x] Varig.Testing: in-memory runtime, fake clock, crash-between-steps simulation
 - [ ] One analyzer rule: `DateTime.Now`/`UtcNow` inside a workflow
 - [ ] SubscriptionOnboarding sample
 - [ ] Docs: getting started, determinism rules, testing
@@ -237,7 +237,7 @@ This brief lives at `docs/brief.md`. Work through these in order:
 2. Settle the open API questions above, then write the core abstractions in `Varig`: `Workflow<TIn,TOut>`, `IWorkflowContext`, `IWorkflowStore`, `RetryPolicy`.
 3. Build the in-memory runtime in `Varig.Testing` first, with fake clock and crash simulation, so engine behavior is testable before any database work.
 4. Write replay tests: crash after each step, confirm completed steps never re-run and the workflow finishes.
-5. Add `Varig.EntityFrameworkCore` + `Varig.Npgsql` with Testcontainers integration tests for leases and concurrent pickup.
+5. Add `Varig.EntityFrameworkCore` + `Varig.Npgsql` with Testcontainers integration tests for leases and concurrent pickup, plus the hosted worker that calls `WorkflowEngine` in a loop and renews the lease of a long step.
 6. Add the `DateTime.Now` analyzer rule.
 7. Build the SubscriptionOnboarding sample and a README quick start.
 8. Generate a `CLAUDE.md` capturing conventions decided along the way.

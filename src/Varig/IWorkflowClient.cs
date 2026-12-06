@@ -1,0 +1,48 @@
+using Varig.Storage;
+
+namespace Varig;
+
+/// <summary>Starts workflow runs, publishes the events they wait for, and reads their state.</summary>
+/// <remarks>
+/// The client only writes to the store. A <see cref="WorkflowEngine"/> on any instance that shares the store executes
+/// the runs.
+/// </remarks>
+public interface IWorkflowClient
+{
+    /// <summary>Starts a run of a registered workflow, unless a run with the same id exists.</summary>
+    /// <typeparam name="TWorkflow">The workflow to run. It must be registered with <see cref="VarigBuilder.AddWorkflow{TWorkflow}()"/>.</typeparam>
+    /// <param name="workflowId">
+    /// The run's id, chosen by the caller, such as an order id. Starting the same id again returns the existing run, so
+    /// a caller that retries never starts a second run.
+    /// </param>
+    /// <param name="input">The run's input. Its type must be the workflow's <c>TInput</c>.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>The stored run: the new one, or the existing one with the same id.</returns>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="workflowId"/> is empty, or <paramref name="input"/> is not the workflow's input type.
+    /// </exception>
+    /// <exception cref="InvalidOperationException"><typeparamref name="TWorkflow"/> is not registered.</exception>
+    Task<WorkflowRun> StartAsync<TWorkflow>(string workflowId, object input, CancellationToken cancellationToken = default)
+        where TWorkflow : class;
+
+    /// <summary>Publishes an event to the runs that wait for it.</summary>
+    /// <typeparam name="TEvent">
+    /// The event's type. A wait matches the event by the type's stable name: the class name, unless
+    /// <see cref="VarigBuilder.AddEvent{TEvent}(string)"/> registered another.
+    /// </typeparam>
+    /// <param name="correlationKey">The key that matches the event to waits, such as the id of the order it is about.</param>
+    /// <param name="workflowEvent">The event. It is serialized and stored.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>
+    /// The number of parked runs the event woke. A run that has not reached its wait yet finds the stored event when it
+    /// does, so 0 does not mean the event is lost.
+    /// </returns>
+    Task<int> PublishEventAsync<TEvent>(string correlationKey, TEvent workflowEvent, CancellationToken cancellationToken = default)
+        where TEvent : class;
+
+    /// <summary>Gets a run's current state.</summary>
+    /// <param name="workflowId">The run's id.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>The run, or <see langword="null"/> when no run has the id.</returns>
+    Task<WorkflowRun?> GetRunAsync(string workflowId, CancellationToken cancellationToken = default);
+}
