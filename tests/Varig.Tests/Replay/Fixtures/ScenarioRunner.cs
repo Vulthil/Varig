@@ -1,0 +1,55 @@
+using Microsoft.Extensions.DependencyInjection;
+using Varig.Storage;
+using Varig.Testing;
+
+namespace Varig.Tests.Replay.Fixtures;
+
+internal static class ScenarioRunner
+{
+    private const string WorkflowId = "onboarding-42";
+    private const string ServiceId = "service-42";
+
+    public static Task<ScenarioRun> RunAsync(OnboardingScenario scenario, CancellationToken cancellationToken) =>
+        RunAsync(scenario, crashAtWrite: null, CrashPoint.BeforeSave, cancellationToken);
+
+    public static async Task<ScenarioRun> RunAsync(
+        OnboardingScenario scenario,
+        int? crashAtWrite,
+        CrashPoint crashPoint,
+        CancellationToken cancellationToken)
+    {
+        var store = new CrashingStore(new InMemoryWorkflowStore(), crashAtWrite, crashPoint);
+        await using var host = WorkflowTestHost.Create(
+            varig => varig.AddWorkflow<OnboardingWorkflow>(),
+            services => services
+                .AddSingleton<StepLog>()
+                .AddSingleton<IWorkflowStore>(store));
+
+        await host.StartAsync<OnboardingWorkflow>(WorkflowId, InputFor(scenario), cancellationToken);
+        await host.AdvanceTimeAsync(TimeSpan.FromMinutes(1), cancellationToken);
+        if (scenario == OnboardingScenario.Confirmed)
+        {
+            await host.PublishEventAsync(ServiceId, new ServiceConfirmed("active"), cancellationToken);
+            await host.AdvanceTimeAsync(TimeSpan.FromDays(14), cancellationToken);
+        }
+
+        var journal = await store.GetJournalAsync(WorkflowId, cancellationToken);
+        return new ScenarioRun(
+            await host.GetRunAsync(WorkflowId, cancellationToken),
+            [.. journal.Select(WithoutRandomEventId)],
+            new Dictionary<string, int>(host.Services.GetRequiredService<StepLog>().Runs, StringComparer.Ordinal),
+            store.WriteCount,
+            store.CrashedWrite);
+    }
+
+    private static OnboardingInput InputFor(OnboardingScenario scenario) => scenario switch
+    {
+        OnboardingScenario.Confirmed => new OnboardingInput("42", ChargeFailures: 1, Compensate: true),
+        OnboardingScenario.Compensated => new OnboardingInput("42", ChargeFailures: 2, Compensate: true),
+        OnboardingScenario.Failed => new OnboardingInput("42", ChargeFailures: 2, Compensate: false),
+        _ => throw new ArgumentOutOfRangeException(nameof(scenario), scenario, "The scenario has no input."),
+    };
+
+    private static JournalEntry WithoutRandomEventId(JournalEntry entry) =>
+        entry.EventId is null ? entry : entry with { EventId = Guid.Empty };
+}
