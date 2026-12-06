@@ -1,0 +1,91 @@
+using Varig.Storage;
+using Varig.Testing;
+
+namespace Varig.Tests.Replay.Fixtures;
+
+// Counts only the writes that record a run's progress under its lease. A crash at any other store call happens before
+// the engine holds a run, or in the client, so it leaves no run half done.
+internal sealed class CrashingStore(IWorkflowStore inner, int? crashAtWrite, CrashPoint crashPoint) : IWorkflowStore
+{
+    public int WriteCount { get; private set; }
+
+    public StoreWrite? CrashedWrite { get; private set; }
+
+    public Task<WorkflowRun> CreateRunAsync(WorkflowRun run, CancellationToken cancellationToken) =>
+        inner.CreateRunAsync(run, cancellationToken);
+
+    public Task<WorkflowRun?> GetRunAsync(string workflowId, CancellationToken cancellationToken) =>
+        inner.GetRunAsync(workflowId, cancellationToken);
+
+    public Task<IReadOnlyList<WorkflowRun>> AcquireDueRunsAsync(
+        string owner,
+        DateTimeOffset now,
+        TimeSpan leaseDuration,
+        int maxCount,
+        CancellationToken cancellationToken) =>
+        inner.AcquireDueRunsAsync(owner, now, leaseDuration, maxCount, cancellationToken);
+
+    public Task<WorkflowLease?> RenewLeaseAsync(WorkflowLease lease, DateTimeOffset expiresAt, CancellationToken cancellationToken) =>
+        inner.RenewLeaseAsync(lease, expiresAt, cancellationToken);
+
+    public Task ReleaseLeaseAsync(WorkflowLease lease, CancellationToken cancellationToken) =>
+        inner.ReleaseLeaseAsync(lease, cancellationToken);
+
+    public Task<IReadOnlyList<JournalEntry>> GetJournalAsync(string workflowId, CancellationToken cancellationToken) =>
+        inner.GetJournalAsync(workflowId, cancellationToken);
+
+    public Task SaveJournalEntryAsync(WorkflowLease lease, JournalEntry entry, CancellationToken cancellationToken) =>
+        WriteAsync(
+            new StoreWrite($"save {entry.Kind} '{entry.Name}' as {entry.Status}", entry),
+            () => inner.SaveJournalEntryAsync(lease, entry, cancellationToken));
+
+    public Task ParkRunAsync(
+        WorkflowLease lease,
+        DateTimeOffset? wakeAt,
+        IReadOnlyList<EventWait> waits,
+        CancellationToken cancellationToken) =>
+        WriteAsync(
+            new StoreWrite("park the run", Entry: null),
+            () => inner.ParkRunAsync(lease, wakeAt, waits, cancellationToken));
+
+    public Task CompleteRunAsync(WorkflowLease lease, string result, DateTimeOffset finishedAt, CancellationToken cancellationToken) =>
+        WriteAsync(
+            new StoreWrite("complete the run", Entry: null),
+            () => inner.CompleteRunAsync(lease, result, finishedAt, cancellationToken));
+
+    public Task FailRunAsync(WorkflowLease lease, WorkflowError error, DateTimeOffset finishedAt, CancellationToken cancellationToken) =>
+        WriteAsync(
+            new StoreWrite("fail the run", Entry: null),
+            () => inner.FailRunAsync(lease, error, finishedAt, cancellationToken));
+
+    public Task<int> PublishEventAsync(WorkflowEvent workflowEvent, CancellationToken cancellationToken) =>
+        inner.PublishEventAsync(workflowEvent, cancellationToken);
+
+    public Task<WorkflowEvent?> FindEventAsync(
+        string workflowId,
+        string eventType,
+        string correlationKey,
+        CancellationToken cancellationToken) =>
+        inner.FindEventAsync(workflowId, eventType, correlationKey, cancellationToken);
+
+    private async Task WriteAsync(StoreWrite write, Func<Task> save)
+    {
+        var crashes = ++WriteCount == crashAtWrite;
+        if (crashes && crashPoint == CrashPoint.BeforeSave)
+        {
+            throw Crash(write);
+        }
+
+        await save();
+        if (crashes)
+        {
+            throw Crash(write);
+        }
+    }
+
+    private SimulatedCrashException Crash(StoreWrite write)
+    {
+        CrashedWrite = write;
+        return new SimulatedCrashException($"Simulated crash {crashPoint} of write {WriteCount}: {write.Description}.");
+    }
+}
