@@ -1,0 +1,297 @@
+using Varig.Storage;
+
+namespace Varig.Testing;
+
+/// <summary>
+/// An <see cref="IWorkflowStore"/> that keeps everything in memory, for tests. It keeps every promise of the store
+/// contract, and it can simulate a crash around the save of a journal entry.
+/// </summary>
+/// <remarks>The store is thread-safe. Its contents are lost when it is garbage collected.</remarks>
+public sealed class InMemoryWorkflowStore : IWorkflowStore
+{
+    private readonly Lock _gate = new();
+    private readonly Dictionary<string, StoredRun> _runs = new(StringComparer.Ordinal);
+    private readonly List<WorkflowEvent> _events = [];
+    private readonly List<CrashTrigger> _crashTriggers = [];
+
+    /// <summary>
+    /// Makes the next save of an operation's journal entry throw a <see cref="SimulatedCrashException"/>, as if the
+    /// instance that executes the run crashed.
+    /// </summary>
+    /// <param name="operationName">The name of the step, timer, or event wait whose next save crashes.</param>
+    /// <param name="point">Whether the crash happens before or after the entry is saved.</param>
+    /// <exception cref="ArgumentException"><paramref name="operationName"/> is empty.</exception>
+    public void SimulateCrash(string operationName, CrashPoint point)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(operationName);
+        lock (_gate)
+        {
+            _crashTriggers.Add(new CrashTrigger(operationName, point));
+        }
+    }
+
+    /// <inheritdoc />
+    public Task<WorkflowRun> CreateRunAsync(WorkflowRun run, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            if (_runs.TryGetValue(run.Id, out var existing))
+            {
+                return Task.FromResult(existing.Run);
+            }
+
+            _runs.Add(run.Id, new StoredRun(run));
+            return Task.FromResult(run);
+        }
+    }
+
+    /// <inheritdoc />
+    public Task<WorkflowRun?> GetRunAsync(string workflowId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(workflowId);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            return Task.FromResult(_runs.GetValueOrDefault(workflowId)?.Run);
+        }
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<WorkflowRun>> AcquireDueRunsAsync(
+        string owner,
+        DateTimeOffset now,
+        TimeSpan leaseDuration,
+        int maxCount,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            var leased = new List<WorkflowRun>();
+            var due = _runs.Values
+                .Where(stored => IsDue(stored.Run, now))
+                .OrderBy(stored => stored.Run.WakeAt)
+                .ThenBy(stored => stored.Run.CreatedAt)
+                .Take(maxCount);
+            foreach (var stored in due)
+            {
+                var lease = new WorkflowLease(stored.Run.Id, Guid.NewGuid(), owner, now + leaseDuration);
+                stored.Run = stored.Run with { Lease = lease };
+                leased.Add(stored.Run);
+            }
+
+            return Task.FromResult<IReadOnlyList<WorkflowRun>>(leased);
+        }
+    }
+
+    /// <inheritdoc />
+    public Task<WorkflowLease?> RenewLeaseAsync(WorkflowLease lease, DateTimeOffset expiresAt, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            if (FindCurrent(lease) is not { } stored)
+            {
+                return Task.FromResult<WorkflowLease?>(null);
+            }
+
+            var renewed = lease with { ExpiresAt = expiresAt };
+            stored.Run = stored.Run with { Lease = renewed };
+            return Task.FromResult<WorkflowLease?>(renewed);
+        }
+    }
+
+    /// <inheritdoc />
+    public Task ReleaseLeaseAsync(WorkflowLease lease, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            if (FindCurrent(lease) is { } stored)
+            {
+                stored.Run = stored.Run with { Lease = null };
+            }
+
+            return Task.CompletedTask;
+        }
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<JournalEntry>> GetJournalAsync(string workflowId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(workflowId);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            IReadOnlyList<JournalEntry> journal = _runs.TryGetValue(workflowId, out var stored)
+                ? [.. stored.Journal.Values]
+                : [];
+            return Task.FromResult(journal);
+        }
+    }
+
+    /// <inheritdoc />
+    public Task SaveJournalEntryAsync(WorkflowLease lease, JournalEntry entry, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        ArgumentNullException.ThrowIfNull(entry);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            ThrowIfCrash(entry.Name, CrashPoint.BeforeSave);
+            GetCurrent(lease).Journal[entry.Name] = entry;
+            ThrowIfCrash(entry.Name, CrashPoint.AfterSave);
+            return Task.CompletedTask;
+        }
+    }
+
+    /// <inheritdoc />
+    public Task ParkRunAsync(
+        WorkflowLease lease,
+        DateTimeOffset? wakeAt,
+        IReadOnlyList<EventWait> waits,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        ArgumentNullException.ThrowIfNull(waits);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            var stored = GetCurrent(lease);
+            foreach (var wait in waits)
+            {
+                if (FindMatch(stored, wait.EventType, wait.CorrelationKey) is { } matchingEvent)
+                {
+                    wakeAt = Earliest(wakeAt, matchingEvent.PublishedAt);
+                }
+            }
+
+            stored.Run = stored.Run with { Status = WorkflowStatus.Parked, WakeAt = wakeAt, Lease = null };
+            stored.Waits = [.. waits];
+            return Task.CompletedTask;
+        }
+    }
+
+    /// <inheritdoc />
+    public Task CompleteRunAsync(WorkflowLease lease, string result, DateTimeOffset finishedAt, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        ArgumentNullException.ThrowIfNull(result);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            Finish(GetCurrent(lease), run => run with { Status = WorkflowStatus.Completed, Result = result, FinishedAt = finishedAt });
+            return Task.CompletedTask;
+        }
+    }
+
+    /// <inheritdoc />
+    public Task FailRunAsync(WorkflowLease lease, WorkflowError error, DateTimeOffset finishedAt, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        ArgumentNullException.ThrowIfNull(error);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            Finish(GetCurrent(lease), run => run with { Status = WorkflowStatus.Failed, Error = error, FinishedAt = finishedAt });
+            return Task.CompletedTask;
+        }
+    }
+
+    /// <inheritdoc />
+    public Task<int> PublishEventAsync(WorkflowEvent workflowEvent, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(workflowEvent);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            if (_events.Exists(stored => stored.Id == workflowEvent.Id))
+            {
+                return Task.FromResult(0);
+            }
+
+            _events.Add(workflowEvent);
+            var woken = 0;
+            foreach (var stored in _runs.Values.Where(stored => IsWaitingFor(stored, workflowEvent)))
+            {
+                stored.Run = stored.Run with { WakeAt = Earliest(stored.Run.WakeAt, workflowEvent.PublishedAt) };
+                woken++;
+            }
+
+            return Task.FromResult(woken);
+        }
+    }
+
+    /// <inheritdoc />
+    public Task<WorkflowEvent?> FindEventAsync(
+        string workflowId,
+        string eventType,
+        string correlationKey,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(workflowId);
+        ArgumentNullException.ThrowIfNull(eventType);
+        ArgumentNullException.ThrowIfNull(correlationKey);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            return Task.FromResult(
+                _runs.TryGetValue(workflowId, out var stored) ? FindMatch(stored, eventType, correlationKey) : null);
+        }
+    }
+
+    private static bool IsDue(WorkflowRun run, DateTimeOffset now) =>
+        run.Status is WorkflowStatus.Pending or WorkflowStatus.Parked
+        && run.WakeAt <= now
+        && (run.Lease is null || run.Lease.ExpiresAt <= now);
+
+    private static bool IsWaitingFor(StoredRun stored, WorkflowEvent workflowEvent) =>
+        stored.Run.Status == WorkflowStatus.Parked
+        && workflowEvent.PublishedAt >= stored.Run.CreatedAt
+        && stored.Waits.Any(wait =>
+            wait.EventType == workflowEvent.EventType && wait.CorrelationKey == workflowEvent.CorrelationKey);
+
+    private static DateTimeOffset Earliest(DateTimeOffset? first, DateTimeOffset second) =>
+        first is { } value && value < second ? value : second;
+
+    private static void Finish(StoredRun stored, Func<WorkflowRun, WorkflowRun> finish)
+    {
+        stored.Run = finish(stored.Run with { WakeAt = null, Lease = null });
+        stored.Waits = [];
+    }
+
+    private WorkflowEvent? FindMatch(StoredRun stored, string eventType, string correlationKey)
+    {
+        var taken = stored.Journal.Values.Select(entry => entry.EventId).OfType<Guid>().ToHashSet();
+        return _events
+            .Where(candidate =>
+                candidate.EventType == eventType
+                && candidate.CorrelationKey == correlationKey
+                && candidate.PublishedAt >= stored.Run.CreatedAt
+                && !taken.Contains(candidate.Id))
+            .OrderBy(candidate => candidate.PublishedAt)
+            .FirstOrDefault();
+    }
+
+    private StoredRun? FindCurrent(WorkflowLease lease) =>
+        _runs.TryGetValue(lease.WorkflowId, out var stored) && stored.Run.Lease?.Id == lease.Id ? stored : null;
+
+    private StoredRun GetCurrent(WorkflowLease lease) => FindCurrent(lease) ?? throw new LeaseLostException(lease);
+
+    private void ThrowIfCrash(string operationName, CrashPoint point)
+    {
+        var trigger = _crashTriggers.Find(candidate => candidate.OperationName == operationName && candidate.Point == point);
+        if (trigger is null)
+        {
+            return;
+        }
+
+        _crashTriggers.Remove(trigger);
+        throw new SimulatedCrashException($"Simulated crash {point} of the journal entry '{operationName}'.");
+    }
+}

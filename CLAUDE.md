@@ -8,6 +8,9 @@ Varig is a durable execution library for .NET. The vision, scope, and the open d
 - Steps run at least once. A step receives a `StepContext` whose `IdempotencyKey` (`{WorkflowId}:{StepName}`) it passes to downstream calls.
 - Workflow code outside a step is deterministic: it reads time from `context.Now` and new ids from `context.NewGuid(name)` (derived from workflow id + name, not call order), and does I/O only inside a step.
 - An event wait matches on event type + correlation key, so the store matches it in the database. An event published after the run was created and not yet used by the run matches too, so an event that arrives before the wait is kept.
+- The store keeps a run's workflow and an event type by name: the class name, or the name passed to `AddWorkflow`/`AddEvent`.
+- A workflow runs one durable operation at a time; a second one that starts while another runs fails the run.
+- A run stops (parks, or is interrupted by a store failure, a lost lease or shutdown) by awaiting a task that never completes, never by an exception, so a catch-all in workflow code cannot swallow it. A store failure never fails a run: the engine releases the lease and the run replays later.
 - `Varig` (the core) depends on Microsoft.Extensions.* abstractions only. Provider and transport packages depend on the core, never the reverse.
 - Varig depends on no Vulthil.* package, tests included. Ideas from Vulthil.SharedKernel are ported, not referenced; the integration lives in the kernel repo as `Vulthil.SharedKernel.Varig`.
 

@@ -19,8 +19,8 @@ namespace Varig.Storage;
 /// <see cref="WorkflowRun.WakeAt"/> has passed, and it has no lease or its lease has expired.
 /// </para>
 /// <para>
-/// An event matches a run's wait when it has the wait's event type and correlation key, was published after the run
-/// was created, and no journal entry of the run took it yet (<see cref="JournalEntry.EventId"/>).
+/// An event matches a run's wait when it has the wait's event type and correlation key, was published at or after the
+/// time the run was created, and no journal entry of the run took it yet (<see cref="JournalEntry.EventId"/>).
 /// <see cref="ParkRunAsync"/> and <see cref="PublishEventAsync"/> never miss each other: an event published while a
 /// run parks either wakes the run or is found by the park.
 /// </para>
