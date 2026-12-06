@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -89,7 +95,8 @@
 
 
   <h1 id="Varig_StepContext" data-uid="Varig.StepContext" class="text-break">
-Class StepContext  <a class="header-action link-secondary" title="View source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Class StepContext</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -156,11 +163,11 @@ Class StepContext  <a class="header-action link-secondary" title="View source" h
 </h2>
 
 
-  <a id="Varig_StepContext__ctor_" data-uid="Varig.StepContext.#ctor*"></a>
+  <a id="Varig_StepContext__ctor_" data-uid="Varig.StepContext.#ctor*" data-overload></a>
 
   <h3 id="Varig_StepContext__ctor_System_String_System_String_System_Int32_System_Threading_CancellationToken_" data-uid="Varig.StepContext.#ctor(System.String,System.String,System.Int32,System.Threading.CancellationToken)">
-  StepContext(string, string, int, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">StepContext(string, string, int, CancellationToken)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>What the engine gives a step's work when it runs it.</p>
@@ -202,11 +209,11 @@ Class StepContext  <a class="header-action link-secondary" title="View source" h
 </h2>
 
 
-  <a id="Varig_StepContext_Attempt_" data-uid="Varig.StepContext.Attempt*"></a>
+  <a id="Varig_StepContext_Attempt_" data-uid="Varig.StepContext.Attempt*" data-overload></a>
 
   <h3 id="Varig_StepContext_Attempt" data-uid="Varig.StepContext.Attempt">
-  Attempt
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Attempt</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>The attempt number, starting at 1. A retry after a failure or a crash raises it.</p>
@@ -234,11 +241,11 @@ Class StepContext  <a class="header-action link-secondary" title="View source" h
 
 
 
-  <a id="Varig_StepContext_CancellationToken_" data-uid="Varig.StepContext.CancellationToken*"></a>
+  <a id="Varig_StepContext_CancellationToken_" data-uid="Varig.StepContext.CancellationToken*" data-overload></a>
 
   <h3 id="Varig_StepContext_CancellationToken" data-uid="Varig.StepContext.CancellationToken">
-  CancellationToken
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">CancellationToken</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Canceled when the engine stops running the step, such as when the host shuts down or the run's lease is lost.</p>
@@ -266,11 +273,11 @@ Class StepContext  <a class="header-action link-secondary" title="View source" h
 
 
 
-  <a id="Varig_StepContext_IdempotencyKey_" data-uid="Varig.StepContext.IdempotencyKey*"></a>
+  <a id="Varig_StepContext_IdempotencyKey_" data-uid="Varig.StepContext.IdempotencyKey*" data-overload></a>
 
   <h3 id="Varig_StepContext_IdempotencyKey" data-uid="Varig.StepContext.IdempotencyKey">
-  IdempotencyKey
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L17"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">IdempotencyKey</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L17"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the key to pass to the systems the step changes, so they can recognize a repeated call.</p>
@@ -300,11 +307,11 @@ carries the key of the first call. Step names never contain <code>':'</code>, so
 
 
 
-  <a id="Varig_StepContext_StepName_" data-uid="Varig.StepContext.StepName*"></a>
+  <a id="Varig_StepContext_StepName_" data-uid="Varig.StepContext.StepName*" data-overload></a>
 
   <h3 id="Varig_StepContext_StepName" data-uid="Varig.StepContext.StepName">
-  StepName
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">StepName</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>The step's name in the run's journal.</p>
@@ -332,11 +339,11 @@ carries the key of the first call. Step names never contain <code>':'</code>, so
 
 
 
-  <a id="Varig_StepContext_WorkflowId_" data-uid="Varig.StepContext.WorkflowId*"></a>
+  <a id="Varig_StepContext_WorkflowId_" data-uid="Varig.StepContext.WorkflowId*" data-overload></a>
 
   <h3 id="Varig_StepContext_WorkflowId" data-uid="Varig.StepContext.WorkflowId">
-  WorkflowId
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">WorkflowId</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>The id of the run the step belongs to.</p>

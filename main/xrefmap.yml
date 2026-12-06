@@ -7,6 +7,60 @@ references:
   commentId: N:Varig
   fullName: Varig
   nameWithType: Varig
+- uid: Varig.IWorkflowClient
+  name: IWorkflowClient
+  href: api/Varig.IWorkflowClient.html
+  commentId: T:Varig.IWorkflowClient
+  fullName: Varig.IWorkflowClient
+  nameWithType: IWorkflowClient
+- uid: Varig.IWorkflowClient.GetRunAsync(System.String,System.Threading.CancellationToken)
+  name: GetRunAsync(string, CancellationToken)
+  href: api/Varig.IWorkflowClient.html#Varig_IWorkflowClient_GetRunAsync_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.IWorkflowClient.GetRunAsync(System.String,System.Threading.CancellationToken)
+  name.vb: GetRunAsync(String, CancellationToken)
+  fullName: Varig.IWorkflowClient.GetRunAsync(string, System.Threading.CancellationToken)
+  fullName.vb: Varig.IWorkflowClient.GetRunAsync(String, System.Threading.CancellationToken)
+  nameWithType: IWorkflowClient.GetRunAsync(string, CancellationToken)
+  nameWithType.vb: IWorkflowClient.GetRunAsync(String, CancellationToken)
+- uid: Varig.IWorkflowClient.GetRunAsync*
+  name: GetRunAsync
+  href: api/Varig.IWorkflowClient.html#Varig_IWorkflowClient_GetRunAsync_
+  commentId: Overload:Varig.IWorkflowClient.GetRunAsync
+  isSpec: "True"
+  fullName: Varig.IWorkflowClient.GetRunAsync
+  nameWithType: IWorkflowClient.GetRunAsync
+- uid: Varig.IWorkflowClient.PublishEventAsync*
+  name: PublishEventAsync
+  href: api/Varig.IWorkflowClient.html#Varig_IWorkflowClient_PublishEventAsync_
+  commentId: Overload:Varig.IWorkflowClient.PublishEventAsync
+  isSpec: "True"
+  fullName: Varig.IWorkflowClient.PublishEventAsync
+  nameWithType: IWorkflowClient.PublishEventAsync
+- uid: Varig.IWorkflowClient.PublishEventAsync``1(System.String,``0,System.Threading.CancellationToken)
+  name: PublishEventAsync<TEvent>(string, TEvent, CancellationToken)
+  href: api/Varig.IWorkflowClient.html#Varig_IWorkflowClient_PublishEventAsync__1_System_String___0_System_Threading_CancellationToken_
+  commentId: M:Varig.IWorkflowClient.PublishEventAsync``1(System.String,``0,System.Threading.CancellationToken)
+  name.vb: PublishEventAsync(Of TEvent)(String, TEvent, CancellationToken)
+  fullName: Varig.IWorkflowClient.PublishEventAsync<TEvent>(string, TEvent, System.Threading.CancellationToken)
+  fullName.vb: Varig.IWorkflowClient.PublishEventAsync(Of TEvent)(String, TEvent, System.Threading.CancellationToken)
+  nameWithType: IWorkflowClient.PublishEventAsync<TEvent>(string, TEvent, CancellationToken)
+  nameWithType.vb: IWorkflowClient.PublishEventAsync(Of TEvent)(String, TEvent, CancellationToken)
+- uid: Varig.IWorkflowClient.StartAsync*
+  name: StartAsync
+  href: api/Varig.IWorkflowClient.html#Varig_IWorkflowClient_StartAsync_
+  commentId: Overload:Varig.IWorkflowClient.StartAsync
+  isSpec: "True"
+  fullName: Varig.IWorkflowClient.StartAsync
+  nameWithType: IWorkflowClient.StartAsync
+- uid: Varig.IWorkflowClient.StartAsync``1(System.String,System.Object,System.Threading.CancellationToken)
+  name: StartAsync<TWorkflow>(string, object, CancellationToken)
+  href: api/Varig.IWorkflowClient.html#Varig_IWorkflowClient_StartAsync__1_System_String_System_Object_System_Threading_CancellationToken_
+  commentId: M:Varig.IWorkflowClient.StartAsync``1(System.String,System.Object,System.Threading.CancellationToken)
+  name.vb: StartAsync(Of TWorkflow)(String, Object, CancellationToken)
+  fullName: Varig.IWorkflowClient.StartAsync<TWorkflow>(string, object, System.Threading.CancellationToken)
+  fullName.vb: Varig.IWorkflowClient.StartAsync(Of TWorkflow)(String, Object, System.Threading.CancellationToken)
+  nameWithType: IWorkflowClient.StartAsync<TWorkflow>(string, object, CancellationToken)
+  nameWithType.vb: IWorkflowClient.StartAsync(Of TWorkflow)(String, Object, CancellationToken)
 - uid: Varig.IWorkflowContext
   name: IWorkflowContext
   href: api/Varig.IWorkflowContext.html
@@ -1259,6 +1313,592 @@ references:
   commentId: F:Varig.Storage.WorkflowStatus.Pending
   fullName: Varig.Storage.WorkflowStatus.Pending
   nameWithType: WorkflowStatus.Pending
+- uid: Varig.Testing
+  name: Varig.Testing
+  href: api/Varig.Testing.html
+  commentId: N:Varig.Testing
+  fullName: Varig.Testing
+  nameWithType: Varig.Testing
+- uid: Varig.Testing.CrashPoint
+  name: CrashPoint
+  href: api/Varig.Testing.CrashPoint.html
+  commentId: T:Varig.Testing.CrashPoint
+  fullName: Varig.Testing.CrashPoint
+  nameWithType: CrashPoint
+- uid: Varig.Testing.CrashPoint.AfterSave
+  name: AfterSave
+  href: api/Varig.Testing.CrashPoint.html#Varig_Testing_CrashPoint_AfterSave
+  commentId: F:Varig.Testing.CrashPoint.AfterSave
+  fullName: Varig.Testing.CrashPoint.AfterSave
+  nameWithType: CrashPoint.AfterSave
+- uid: Varig.Testing.CrashPoint.BeforeSave
+  name: BeforeSave
+  href: api/Varig.Testing.CrashPoint.html#Varig_Testing_CrashPoint_BeforeSave
+  commentId: F:Varig.Testing.CrashPoint.BeforeSave
+  fullName: Varig.Testing.CrashPoint.BeforeSave
+  nameWithType: CrashPoint.BeforeSave
+- uid: Varig.Testing.InMemoryWorkflowStore
+  name: InMemoryWorkflowStore
+  href: api/Varig.Testing.InMemoryWorkflowStore.html
+  commentId: T:Varig.Testing.InMemoryWorkflowStore
+  fullName: Varig.Testing.InMemoryWorkflowStore
+  nameWithType: InMemoryWorkflowStore
+- uid: Varig.Testing.InMemoryWorkflowStore.AcquireDueRunsAsync(System.String,System.DateTimeOffset,System.TimeSpan,System.Int32,System.Threading.CancellationToken)
+  name: AcquireDueRunsAsync(string, DateTimeOffset, TimeSpan, int, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_AcquireDueRunsAsync_System_String_System_DateTimeOffset_System_TimeSpan_System_Int32_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.AcquireDueRunsAsync(System.String,System.DateTimeOffset,System.TimeSpan,System.Int32,System.Threading.CancellationToken)
+  name.vb: AcquireDueRunsAsync(String, DateTimeOffset, TimeSpan, Integer, CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.AcquireDueRunsAsync(string, System.DateTimeOffset, System.TimeSpan, int, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.InMemoryWorkflowStore.AcquireDueRunsAsync(String, System.DateTimeOffset, System.TimeSpan, Integer, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.AcquireDueRunsAsync(string, DateTimeOffset, TimeSpan, int, CancellationToken)
+  nameWithType.vb: InMemoryWorkflowStore.AcquireDueRunsAsync(String, DateTimeOffset, TimeSpan, Integer, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.AcquireDueRunsAsync*
+  name: AcquireDueRunsAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_AcquireDueRunsAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.AcquireDueRunsAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.AcquireDueRunsAsync
+  nameWithType: InMemoryWorkflowStore.AcquireDueRunsAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.CompleteRunAsync(Varig.Storage.WorkflowLease,System.String,System.DateTimeOffset,System.Threading.CancellationToken)
+  name: CompleteRunAsync(WorkflowLease, string, DateTimeOffset, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_CompleteRunAsync_Varig_Storage_WorkflowLease_System_String_System_DateTimeOffset_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.CompleteRunAsync(Varig.Storage.WorkflowLease,System.String,System.DateTimeOffset,System.Threading.CancellationToken)
+  name.vb: CompleteRunAsync(WorkflowLease, String, DateTimeOffset, CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.CompleteRunAsync(Varig.Storage.WorkflowLease, string, System.DateTimeOffset, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.InMemoryWorkflowStore.CompleteRunAsync(Varig.Storage.WorkflowLease, String, System.DateTimeOffset, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.CompleteRunAsync(WorkflowLease, string, DateTimeOffset, CancellationToken)
+  nameWithType.vb: InMemoryWorkflowStore.CompleteRunAsync(WorkflowLease, String, DateTimeOffset, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.CompleteRunAsync*
+  name: CompleteRunAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_CompleteRunAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.CompleteRunAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.CompleteRunAsync
+  nameWithType: InMemoryWorkflowStore.CompleteRunAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.CreateRunAsync(Varig.Storage.WorkflowRun,System.Threading.CancellationToken)
+  name: CreateRunAsync(WorkflowRun, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_CreateRunAsync_Varig_Storage_WorkflowRun_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.CreateRunAsync(Varig.Storage.WorkflowRun,System.Threading.CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.CreateRunAsync(Varig.Storage.WorkflowRun, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.CreateRunAsync(WorkflowRun, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.CreateRunAsync*
+  name: CreateRunAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_CreateRunAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.CreateRunAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.CreateRunAsync
+  nameWithType: InMemoryWorkflowStore.CreateRunAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.FailRunAsync(Varig.Storage.WorkflowLease,Varig.WorkflowError,System.DateTimeOffset,System.Threading.CancellationToken)
+  name: FailRunAsync(WorkflowLease, WorkflowError, DateTimeOffset, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_FailRunAsync_Varig_Storage_WorkflowLease_Varig_WorkflowError_System_DateTimeOffset_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.FailRunAsync(Varig.Storage.WorkflowLease,Varig.WorkflowError,System.DateTimeOffset,System.Threading.CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.FailRunAsync(Varig.Storage.WorkflowLease, Varig.WorkflowError, System.DateTimeOffset, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.FailRunAsync(WorkflowLease, WorkflowError, DateTimeOffset, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.FailRunAsync*
+  name: FailRunAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_FailRunAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.FailRunAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.FailRunAsync
+  nameWithType: InMemoryWorkflowStore.FailRunAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.FindEventAsync(System.String,System.String,System.String,System.Threading.CancellationToken)
+  name: FindEventAsync(string, string, string, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_FindEventAsync_System_String_System_String_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.FindEventAsync(System.String,System.String,System.String,System.Threading.CancellationToken)
+  name.vb: FindEventAsync(String, String, String, CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.FindEventAsync(string, string, string, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.InMemoryWorkflowStore.FindEventAsync(String, String, String, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.FindEventAsync(string, string, string, CancellationToken)
+  nameWithType.vb: InMemoryWorkflowStore.FindEventAsync(String, String, String, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.FindEventAsync*
+  name: FindEventAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_FindEventAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.FindEventAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.FindEventAsync
+  nameWithType: InMemoryWorkflowStore.FindEventAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.GetJournalAsync(System.String,System.Threading.CancellationToken)
+  name: GetJournalAsync(string, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_GetJournalAsync_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.GetJournalAsync(System.String,System.Threading.CancellationToken)
+  name.vb: GetJournalAsync(String, CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.GetJournalAsync(string, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.InMemoryWorkflowStore.GetJournalAsync(String, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.GetJournalAsync(string, CancellationToken)
+  nameWithType.vb: InMemoryWorkflowStore.GetJournalAsync(String, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.GetJournalAsync*
+  name: GetJournalAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_GetJournalAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.GetJournalAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.GetJournalAsync
+  nameWithType: InMemoryWorkflowStore.GetJournalAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.GetRunAsync(System.String,System.Threading.CancellationToken)
+  name: GetRunAsync(string, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_GetRunAsync_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.GetRunAsync(System.String,System.Threading.CancellationToken)
+  name.vb: GetRunAsync(String, CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.GetRunAsync(string, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.InMemoryWorkflowStore.GetRunAsync(String, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.GetRunAsync(string, CancellationToken)
+  nameWithType.vb: InMemoryWorkflowStore.GetRunAsync(String, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.GetRunAsync*
+  name: GetRunAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_GetRunAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.GetRunAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.GetRunAsync
+  nameWithType: InMemoryWorkflowStore.GetRunAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease,System.Nullable{System.DateTimeOffset},System.Collections.Generic.IReadOnlyList{Varig.Storage.EventWait},System.Threading.CancellationToken)
+  name: ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList<EventWait>, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_ParkRunAsync_Varig_Storage_WorkflowLease_System_Nullable_System_DateTimeOffset__System_Collections_Generic_IReadOnlyList_Varig_Storage_EventWait__System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease,System.Nullable{System.DateTimeOffset},System.Collections.Generic.IReadOnlyList{Varig.Storage.EventWait},System.Threading.CancellationToken)
+  name.vb: ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList(Of EventWait), CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease, System.DateTimeOffset?, System.Collections.Generic.IReadOnlyList<Varig.Storage.EventWait>, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.InMemoryWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease, System.DateTimeOffset?, System.Collections.Generic.IReadOnlyList(Of Varig.Storage.EventWait), System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList<EventWait>, CancellationToken)
+  nameWithType.vb: InMemoryWorkflowStore.ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList(Of EventWait), CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.ParkRunAsync*
+  name: ParkRunAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_ParkRunAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.ParkRunAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.ParkRunAsync
+  nameWithType: InMemoryWorkflowStore.ParkRunAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.PublishEventAsync(Varig.Storage.WorkflowEvent,System.Threading.CancellationToken)
+  name: PublishEventAsync(WorkflowEvent, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_PublishEventAsync_Varig_Storage_WorkflowEvent_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.PublishEventAsync(Varig.Storage.WorkflowEvent,System.Threading.CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.PublishEventAsync(Varig.Storage.WorkflowEvent, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.PublishEventAsync(WorkflowEvent, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.PublishEventAsync*
+  name: PublishEventAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_PublishEventAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.PublishEventAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.PublishEventAsync
+  nameWithType: InMemoryWorkflowStore.PublishEventAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.ReleaseLeaseAsync(Varig.Storage.WorkflowLease,System.Threading.CancellationToken)
+  name: ReleaseLeaseAsync(WorkflowLease, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_ReleaseLeaseAsync_Varig_Storage_WorkflowLease_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.ReleaseLeaseAsync(Varig.Storage.WorkflowLease,System.Threading.CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.ReleaseLeaseAsync(Varig.Storage.WorkflowLease, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.ReleaseLeaseAsync(WorkflowLease, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.ReleaseLeaseAsync*
+  name: ReleaseLeaseAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_ReleaseLeaseAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.ReleaseLeaseAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.ReleaseLeaseAsync
+  nameWithType: InMemoryWorkflowStore.ReleaseLeaseAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.RenewLeaseAsync(Varig.Storage.WorkflowLease,System.DateTimeOffset,System.Threading.CancellationToken)
+  name: RenewLeaseAsync(WorkflowLease, DateTimeOffset, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_RenewLeaseAsync_Varig_Storage_WorkflowLease_System_DateTimeOffset_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.RenewLeaseAsync(Varig.Storage.WorkflowLease,System.DateTimeOffset,System.Threading.CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.RenewLeaseAsync(Varig.Storage.WorkflowLease, System.DateTimeOffset, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.RenewLeaseAsync(WorkflowLease, DateTimeOffset, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.RenewLeaseAsync*
+  name: RenewLeaseAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_RenewLeaseAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.RenewLeaseAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.RenewLeaseAsync
+  nameWithType: InMemoryWorkflowStore.RenewLeaseAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.SaveJournalEntryAsync(Varig.Storage.WorkflowLease,Varig.Storage.JournalEntry,System.Threading.CancellationToken)
+  name: SaveJournalEntryAsync(WorkflowLease, JournalEntry, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_SaveJournalEntryAsync_Varig_Storage_WorkflowLease_Varig_Storage_JournalEntry_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.SaveJournalEntryAsync(Varig.Storage.WorkflowLease,Varig.Storage.JournalEntry,System.Threading.CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.SaveJournalEntryAsync(Varig.Storage.WorkflowLease, Varig.Storage.JournalEntry, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.SaveJournalEntryAsync(WorkflowLease, JournalEntry, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.SaveJournalEntryAsync*
+  name: SaveJournalEntryAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_SaveJournalEntryAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.SaveJournalEntryAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.SaveJournalEntryAsync
+  nameWithType: InMemoryWorkflowStore.SaveJournalEntryAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.SimulateCrash(System.String,Varig.Testing.CrashPoint)
+  name: SimulateCrash(string, CrashPoint)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_SimulateCrash_System_String_Varig_Testing_CrashPoint_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.SimulateCrash(System.String,Varig.Testing.CrashPoint)
+  name.vb: SimulateCrash(String, CrashPoint)
+  fullName: Varig.Testing.InMemoryWorkflowStore.SimulateCrash(string, Varig.Testing.CrashPoint)
+  fullName.vb: Varig.Testing.InMemoryWorkflowStore.SimulateCrash(String, Varig.Testing.CrashPoint)
+  nameWithType: InMemoryWorkflowStore.SimulateCrash(string, CrashPoint)
+  nameWithType.vb: InMemoryWorkflowStore.SimulateCrash(String, CrashPoint)
+- uid: Varig.Testing.InMemoryWorkflowStore.SimulateCrash*
+  name: SimulateCrash
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_SimulateCrash_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.SimulateCrash
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.SimulateCrash
+  nameWithType: InMemoryWorkflowStore.SimulateCrash
+- uid: Varig.Testing.SimulatedCrashException
+  name: SimulatedCrashException
+  href: api/Varig.Testing.SimulatedCrashException.html
+  commentId: T:Varig.Testing.SimulatedCrashException
+  fullName: Varig.Testing.SimulatedCrashException
+  nameWithType: SimulatedCrashException
+- uid: Varig.Testing.SimulatedCrashException.#ctor
+  name: SimulatedCrashException()
+  href: api/Varig.Testing.SimulatedCrashException.html#Varig_Testing_SimulatedCrashException__ctor
+  commentId: M:Varig.Testing.SimulatedCrashException.#ctor
+  name.vb: New()
+  fullName: Varig.Testing.SimulatedCrashException.SimulatedCrashException()
+  fullName.vb: Varig.Testing.SimulatedCrashException.New()
+  nameWithType: SimulatedCrashException.SimulatedCrashException()
+  nameWithType.vb: SimulatedCrashException.New()
+- uid: Varig.Testing.SimulatedCrashException.#ctor(System.String)
+  name: SimulatedCrashException(string)
+  href: api/Varig.Testing.SimulatedCrashException.html#Varig_Testing_SimulatedCrashException__ctor_System_String_
+  commentId: M:Varig.Testing.SimulatedCrashException.#ctor(System.String)
+  name.vb: New(String)
+  fullName: Varig.Testing.SimulatedCrashException.SimulatedCrashException(string)
+  fullName.vb: Varig.Testing.SimulatedCrashException.New(String)
+  nameWithType: SimulatedCrashException.SimulatedCrashException(string)
+  nameWithType.vb: SimulatedCrashException.New(String)
+- uid: Varig.Testing.SimulatedCrashException.#ctor(System.String,System.Exception)
+  name: SimulatedCrashException(string, Exception)
+  href: api/Varig.Testing.SimulatedCrashException.html#Varig_Testing_SimulatedCrashException__ctor_System_String_System_Exception_
+  commentId: M:Varig.Testing.SimulatedCrashException.#ctor(System.String,System.Exception)
+  name.vb: New(String, Exception)
+  fullName: Varig.Testing.SimulatedCrashException.SimulatedCrashException(string, System.Exception)
+  fullName.vb: Varig.Testing.SimulatedCrashException.New(String, System.Exception)
+  nameWithType: SimulatedCrashException.SimulatedCrashException(string, Exception)
+  nameWithType.vb: SimulatedCrashException.New(String, Exception)
+- uid: Varig.Testing.SimulatedCrashException.#ctor*
+  name: SimulatedCrashException
+  href: api/Varig.Testing.SimulatedCrashException.html#Varig_Testing_SimulatedCrashException__ctor_
+  commentId: Overload:Varig.Testing.SimulatedCrashException.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Varig.Testing.SimulatedCrashException.SimulatedCrashException
+  fullName.vb: Varig.Testing.SimulatedCrashException.New
+  nameWithType: SimulatedCrashException.SimulatedCrashException
+  nameWithType.vb: SimulatedCrashException.New
+- uid: Varig.Testing.WorkflowTestHost
+  name: WorkflowTestHost
+  href: api/Varig.Testing.WorkflowTestHost.html
+  commentId: T:Varig.Testing.WorkflowTestHost
+  fullName: Varig.Testing.WorkflowTestHost
+  nameWithType: WorkflowTestHost
+- uid: Varig.Testing.WorkflowTestHost.AdvanceTimeAsync(System.TimeSpan,System.Threading.CancellationToken)
+  name: AdvanceTimeAsync(TimeSpan, CancellationToken)
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_AdvanceTimeAsync_System_TimeSpan_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.WorkflowTestHost.AdvanceTimeAsync(System.TimeSpan,System.Threading.CancellationToken)
+  fullName: Varig.Testing.WorkflowTestHost.AdvanceTimeAsync(System.TimeSpan, System.Threading.CancellationToken)
+  nameWithType: WorkflowTestHost.AdvanceTimeAsync(TimeSpan, CancellationToken)
+- uid: Varig.Testing.WorkflowTestHost.AdvanceTimeAsync*
+  name: AdvanceTimeAsync
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_AdvanceTimeAsync_
+  commentId: Overload:Varig.Testing.WorkflowTestHost.AdvanceTimeAsync
+  isSpec: "True"
+  fullName: Varig.Testing.WorkflowTestHost.AdvanceTimeAsync
+  nameWithType: WorkflowTestHost.AdvanceTimeAsync
+- uid: Varig.Testing.WorkflowTestHost.Client
+  name: Client
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_Client
+  commentId: P:Varig.Testing.WorkflowTestHost.Client
+  fullName: Varig.Testing.WorkflowTestHost.Client
+  nameWithType: WorkflowTestHost.Client
+- uid: Varig.Testing.WorkflowTestHost.Client*
+  name: Client
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_Client_
+  commentId: Overload:Varig.Testing.WorkflowTestHost.Client
+  isSpec: "True"
+  fullName: Varig.Testing.WorkflowTestHost.Client
+  nameWithType: WorkflowTestHost.Client
+- uid: Varig.Testing.WorkflowTestHost.Create(System.Action{Varig.VarigBuilder})
+  name: Create(Action<VarigBuilder>)
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_Create_System_Action_Varig_VarigBuilder__
+  commentId: M:Varig.Testing.WorkflowTestHost.Create(System.Action{Varig.VarigBuilder})
+  name.vb: Create(Action(Of VarigBuilder))
+  fullName: Varig.Testing.WorkflowTestHost.Create(System.Action<Varig.VarigBuilder>)
+  fullName.vb: Varig.Testing.WorkflowTestHost.Create(System.Action(Of Varig.VarigBuilder))
+  nameWithType: WorkflowTestHost.Create(Action<VarigBuilder>)
+  nameWithType.vb: WorkflowTestHost.Create(Action(Of VarigBuilder))
+- uid: Varig.Testing.WorkflowTestHost.Create(System.Action{Varig.VarigBuilder},System.Action{Microsoft.Extensions.DependencyInjection.IServiceCollection})
+  name: Create(Action<VarigBuilder>, Action<IServiceCollection>)
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_Create_System_Action_Varig_VarigBuilder__System_Action_Microsoft_Extensions_DependencyInjection_IServiceCollection__
+  commentId: M:Varig.Testing.WorkflowTestHost.Create(System.Action{Varig.VarigBuilder},System.Action{Microsoft.Extensions.DependencyInjection.IServiceCollection})
+  name.vb: Create(Action(Of VarigBuilder), Action(Of IServiceCollection))
+  fullName: Varig.Testing.WorkflowTestHost.Create(System.Action<Varig.VarigBuilder>, System.Action<Microsoft.Extensions.DependencyInjection.IServiceCollection>)
+  fullName.vb: Varig.Testing.WorkflowTestHost.Create(System.Action(Of Varig.VarigBuilder), System.Action(Of Microsoft.Extensions.DependencyInjection.IServiceCollection))
+  nameWithType: WorkflowTestHost.Create(Action<VarigBuilder>, Action<IServiceCollection>)
+  nameWithType.vb: WorkflowTestHost.Create(Action(Of VarigBuilder), Action(Of IServiceCollection))
+- uid: Varig.Testing.WorkflowTestHost.Create*
+  name: Create
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_Create_
+  commentId: Overload:Varig.Testing.WorkflowTestHost.Create
+  isSpec: "True"
+  fullName: Varig.Testing.WorkflowTestHost.Create
+  nameWithType: WorkflowTestHost.Create
+- uid: Varig.Testing.WorkflowTestHost.DisposeAsync
+  name: DisposeAsync()
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_DisposeAsync
+  commentId: M:Varig.Testing.WorkflowTestHost.DisposeAsync
+  fullName: Varig.Testing.WorkflowTestHost.DisposeAsync()
+  nameWithType: WorkflowTestHost.DisposeAsync()
+- uid: Varig.Testing.WorkflowTestHost.DisposeAsync*
+  name: DisposeAsync
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_DisposeAsync_
+  commentId: Overload:Varig.Testing.WorkflowTestHost.DisposeAsync
+  isSpec: "True"
+  fullName: Varig.Testing.WorkflowTestHost.DisposeAsync
+  nameWithType: WorkflowTestHost.DisposeAsync
+- uid: Varig.Testing.WorkflowTestHost.GetResultAsync*
+  name: GetResultAsync
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_GetResultAsync_
+  commentId: Overload:Varig.Testing.WorkflowTestHost.GetResultAsync
+  isSpec: "True"
+  fullName: Varig.Testing.WorkflowTestHost.GetResultAsync
+  nameWithType: WorkflowTestHost.GetResultAsync
+- uid: Varig.Testing.WorkflowTestHost.GetResultAsync``1(System.String,System.Threading.CancellationToken)
+  name: GetResultAsync<TResult>(string, CancellationToken)
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_GetResultAsync__1_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.WorkflowTestHost.GetResultAsync``1(System.String,System.Threading.CancellationToken)
+  name.vb: GetResultAsync(Of TResult)(String, CancellationToken)
+  fullName: Varig.Testing.WorkflowTestHost.GetResultAsync<TResult>(string, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.WorkflowTestHost.GetResultAsync(Of TResult)(String, System.Threading.CancellationToken)
+  nameWithType: WorkflowTestHost.GetResultAsync<TResult>(string, CancellationToken)
+  nameWithType.vb: WorkflowTestHost.GetResultAsync(Of TResult)(String, CancellationToken)
+- uid: Varig.Testing.WorkflowTestHost.GetRunAsync(System.String,System.Threading.CancellationToken)
+  name: GetRunAsync(string, CancellationToken)
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_GetRunAsync_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.WorkflowTestHost.GetRunAsync(System.String,System.Threading.CancellationToken)
+  name.vb: GetRunAsync(String, CancellationToken)
+  fullName: Varig.Testing.WorkflowTestHost.GetRunAsync(string, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.WorkflowTestHost.GetRunAsync(String, System.Threading.CancellationToken)
+  nameWithType: WorkflowTestHost.GetRunAsync(string, CancellationToken)
+  nameWithType.vb: WorkflowTestHost.GetRunAsync(String, CancellationToken)
+- uid: Varig.Testing.WorkflowTestHost.GetRunAsync*
+  name: GetRunAsync
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_GetRunAsync_
+  commentId: Overload:Varig.Testing.WorkflowTestHost.GetRunAsync
+  isSpec: "True"
+  fullName: Varig.Testing.WorkflowTestHost.GetRunAsync
+  nameWithType: WorkflowTestHost.GetRunAsync
+- uid: Varig.Testing.WorkflowTestHost.PublishEventAsync*
+  name: PublishEventAsync
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_PublishEventAsync_
+  commentId: Overload:Varig.Testing.WorkflowTestHost.PublishEventAsync
+  isSpec: "True"
+  fullName: Varig.Testing.WorkflowTestHost.PublishEventAsync
+  nameWithType: WorkflowTestHost.PublishEventAsync
+- uid: Varig.Testing.WorkflowTestHost.PublishEventAsync``1(System.String,``0,System.Threading.CancellationToken)
+  name: PublishEventAsync<TEvent>(string, TEvent, CancellationToken)
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_PublishEventAsync__1_System_String___0_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.WorkflowTestHost.PublishEventAsync``1(System.String,``0,System.Threading.CancellationToken)
+  name.vb: PublishEventAsync(Of TEvent)(String, TEvent, CancellationToken)
+  fullName: Varig.Testing.WorkflowTestHost.PublishEventAsync<TEvent>(string, TEvent, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.WorkflowTestHost.PublishEventAsync(Of TEvent)(String, TEvent, System.Threading.CancellationToken)
+  nameWithType: WorkflowTestHost.PublishEventAsync<TEvent>(string, TEvent, CancellationToken)
+  nameWithType.vb: WorkflowTestHost.PublishEventAsync(Of TEvent)(String, TEvent, CancellationToken)
+- uid: Varig.Testing.WorkflowTestHost.RunUntilIdleAsync(System.Threading.CancellationToken)
+  name: RunUntilIdleAsync(CancellationToken)
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_RunUntilIdleAsync_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.WorkflowTestHost.RunUntilIdleAsync(System.Threading.CancellationToken)
+  fullName: Varig.Testing.WorkflowTestHost.RunUntilIdleAsync(System.Threading.CancellationToken)
+  nameWithType: WorkflowTestHost.RunUntilIdleAsync(CancellationToken)
+- uid: Varig.Testing.WorkflowTestHost.RunUntilIdleAsync*
+  name: RunUntilIdleAsync
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_RunUntilIdleAsync_
+  commentId: Overload:Varig.Testing.WorkflowTestHost.RunUntilIdleAsync
+  isSpec: "True"
+  fullName: Varig.Testing.WorkflowTestHost.RunUntilIdleAsync
+  nameWithType: WorkflowTestHost.RunUntilIdleAsync
+- uid: Varig.Testing.WorkflowTestHost.Services
+  name: Services
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_Services
+  commentId: P:Varig.Testing.WorkflowTestHost.Services
+  fullName: Varig.Testing.WorkflowTestHost.Services
+  nameWithType: WorkflowTestHost.Services
+- uid: Varig.Testing.WorkflowTestHost.Services*
+  name: Services
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_Services_
+  commentId: Overload:Varig.Testing.WorkflowTestHost.Services
+  isSpec: "True"
+  fullName: Varig.Testing.WorkflowTestHost.Services
+  nameWithType: WorkflowTestHost.Services
+- uid: Varig.Testing.WorkflowTestHost.SimulateCrash(System.String,Varig.Testing.CrashPoint)
+  name: SimulateCrash(string, CrashPoint)
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_SimulateCrash_System_String_Varig_Testing_CrashPoint_
+  commentId: M:Varig.Testing.WorkflowTestHost.SimulateCrash(System.String,Varig.Testing.CrashPoint)
+  name.vb: SimulateCrash(String, CrashPoint)
+  fullName: Varig.Testing.WorkflowTestHost.SimulateCrash(string, Varig.Testing.CrashPoint)
+  fullName.vb: Varig.Testing.WorkflowTestHost.SimulateCrash(String, Varig.Testing.CrashPoint)
+  nameWithType: WorkflowTestHost.SimulateCrash(string, CrashPoint)
+  nameWithType.vb: WorkflowTestHost.SimulateCrash(String, CrashPoint)
+- uid: Varig.Testing.WorkflowTestHost.SimulateCrash*
+  name: SimulateCrash
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_SimulateCrash_
+  commentId: Overload:Varig.Testing.WorkflowTestHost.SimulateCrash
+  isSpec: "True"
+  fullName: Varig.Testing.WorkflowTestHost.SimulateCrash
+  nameWithType: WorkflowTestHost.SimulateCrash
+- uid: Varig.Testing.WorkflowTestHost.StartAsync*
+  name: StartAsync
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_StartAsync_
+  commentId: Overload:Varig.Testing.WorkflowTestHost.StartAsync
+  isSpec: "True"
+  fullName: Varig.Testing.WorkflowTestHost.StartAsync
+  nameWithType: WorkflowTestHost.StartAsync
+- uid: Varig.Testing.WorkflowTestHost.StartAsync``1(System.String,System.Object,System.Threading.CancellationToken)
+  name: StartAsync<TWorkflow>(string, object, CancellationToken)
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_StartAsync__1_System_String_System_Object_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.WorkflowTestHost.StartAsync``1(System.String,System.Object,System.Threading.CancellationToken)
+  name.vb: StartAsync(Of TWorkflow)(String, Object, CancellationToken)
+  fullName: Varig.Testing.WorkflowTestHost.StartAsync<TWorkflow>(string, object, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.WorkflowTestHost.StartAsync(Of TWorkflow)(String, Object, System.Threading.CancellationToken)
+  nameWithType: WorkflowTestHost.StartAsync<TWorkflow>(string, object, CancellationToken)
+  nameWithType.vb: WorkflowTestHost.StartAsync(Of TWorkflow)(String, Object, CancellationToken)
+- uid: Varig.Testing.WorkflowTestHost.Store
+  name: Store
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_Store
+  commentId: P:Varig.Testing.WorkflowTestHost.Store
+  fullName: Varig.Testing.WorkflowTestHost.Store
+  nameWithType: WorkflowTestHost.Store
+- uid: Varig.Testing.WorkflowTestHost.Store*
+  name: Store
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_Store_
+  commentId: Overload:Varig.Testing.WorkflowTestHost.Store
+  isSpec: "True"
+  fullName: Varig.Testing.WorkflowTestHost.Store
+  nameWithType: WorkflowTestHost.Store
+- uid: Varig.Testing.WorkflowTestHost.TimeProvider
+  name: TimeProvider
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_TimeProvider
+  commentId: P:Varig.Testing.WorkflowTestHost.TimeProvider
+  fullName: Varig.Testing.WorkflowTestHost.TimeProvider
+  nameWithType: WorkflowTestHost.TimeProvider
+- uid: Varig.Testing.WorkflowTestHost.TimeProvider*
+  name: TimeProvider
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_TimeProvider_
+  commentId: Overload:Varig.Testing.WorkflowTestHost.TimeProvider
+  isSpec: "True"
+  fullName: Varig.Testing.WorkflowTestHost.TimeProvider
+  nameWithType: WorkflowTestHost.TimeProvider
+- uid: Varig.VarigBuilder
+  name: VarigBuilder
+  href: api/Varig.VarigBuilder.html
+  commentId: T:Varig.VarigBuilder
+  fullName: Varig.VarigBuilder
+  nameWithType: VarigBuilder
+- uid: Varig.VarigBuilder.AddEvent*
+  name: AddEvent
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_AddEvent_
+  commentId: Overload:Varig.VarigBuilder.AddEvent
+  isSpec: "True"
+  fullName: Varig.VarigBuilder.AddEvent
+  nameWithType: VarigBuilder.AddEvent
+- uid: Varig.VarigBuilder.AddEvent``1(System.String)
+  name: AddEvent<TEvent>(string)
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_AddEvent__1_System_String_
+  commentId: M:Varig.VarigBuilder.AddEvent``1(System.String)
+  name.vb: AddEvent(Of TEvent)(String)
+  fullName: Varig.VarigBuilder.AddEvent<TEvent>(string)
+  fullName.vb: Varig.VarigBuilder.AddEvent(Of TEvent)(String)
+  nameWithType: VarigBuilder.AddEvent<TEvent>(string)
+  nameWithType.vb: VarigBuilder.AddEvent(Of TEvent)(String)
+- uid: Varig.VarigBuilder.AddWorkflow*
+  name: AddWorkflow
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_AddWorkflow_
+  commentId: Overload:Varig.VarigBuilder.AddWorkflow
+  isSpec: "True"
+  fullName: Varig.VarigBuilder.AddWorkflow
+  nameWithType: VarigBuilder.AddWorkflow
+- uid: Varig.VarigBuilder.AddWorkflow``1
+  name: AddWorkflow<TWorkflow>()
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_AddWorkflow__1
+  commentId: M:Varig.VarigBuilder.AddWorkflow``1
+  name.vb: AddWorkflow(Of TWorkflow)()
+  fullName: Varig.VarigBuilder.AddWorkflow<TWorkflow>()
+  fullName.vb: Varig.VarigBuilder.AddWorkflow(Of TWorkflow)()
+  nameWithType: VarigBuilder.AddWorkflow<TWorkflow>()
+  nameWithType.vb: VarigBuilder.AddWorkflow(Of TWorkflow)()
+- uid: Varig.VarigBuilder.AddWorkflow``1(System.String)
+  name: AddWorkflow<TWorkflow>(string)
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_AddWorkflow__1_System_String_
+  commentId: M:Varig.VarigBuilder.AddWorkflow``1(System.String)
+  name.vb: AddWorkflow(Of TWorkflow)(String)
+  fullName: Varig.VarigBuilder.AddWorkflow<TWorkflow>(string)
+  fullName.vb: Varig.VarigBuilder.AddWorkflow(Of TWorkflow)(String)
+  nameWithType: VarigBuilder.AddWorkflow<TWorkflow>(string)
+  nameWithType.vb: VarigBuilder.AddWorkflow(Of TWorkflow)(String)
+- uid: Varig.VarigBuilder.DefaultRetryPolicy
+  name: DefaultRetryPolicy
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_DefaultRetryPolicy
+  commentId: P:Varig.VarigBuilder.DefaultRetryPolicy
+  fullName: Varig.VarigBuilder.DefaultRetryPolicy
+  nameWithType: VarigBuilder.DefaultRetryPolicy
+- uid: Varig.VarigBuilder.DefaultRetryPolicy*
+  name: DefaultRetryPolicy
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_DefaultRetryPolicy_
+  commentId: Overload:Varig.VarigBuilder.DefaultRetryPolicy
+  isSpec: "True"
+  fullName: Varig.VarigBuilder.DefaultRetryPolicy
+  nameWithType: VarigBuilder.DefaultRetryPolicy
+- uid: Varig.VarigBuilder.JsonSerializerOptions
+  name: JsonSerializerOptions
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_JsonSerializerOptions
+  commentId: P:Varig.VarigBuilder.JsonSerializerOptions
+  fullName: Varig.VarigBuilder.JsonSerializerOptions
+  nameWithType: VarigBuilder.JsonSerializerOptions
+- uid: Varig.VarigBuilder.JsonSerializerOptions*
+  name: JsonSerializerOptions
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_JsonSerializerOptions_
+  commentId: Overload:Varig.VarigBuilder.JsonSerializerOptions
+  isSpec: "True"
+  fullName: Varig.VarigBuilder.JsonSerializerOptions
+  nameWithType: VarigBuilder.JsonSerializerOptions
+- uid: Varig.VarigBuilder.LeaseDuration
+  name: LeaseDuration
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_LeaseDuration
+  commentId: P:Varig.VarigBuilder.LeaseDuration
+  fullName: Varig.VarigBuilder.LeaseDuration
+  nameWithType: VarigBuilder.LeaseDuration
+- uid: Varig.VarigBuilder.LeaseDuration*
+  name: LeaseDuration
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_LeaseDuration_
+  commentId: Overload:Varig.VarigBuilder.LeaseDuration
+  isSpec: "True"
+  fullName: Varig.VarigBuilder.LeaseDuration
+  nameWithType: VarigBuilder.LeaseDuration
+- uid: Varig.VarigBuilder.Services
+  name: Services
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_Services
+  commentId: P:Varig.VarigBuilder.Services
+  fullName: Varig.VarigBuilder.Services
+  nameWithType: VarigBuilder.Services
+- uid: Varig.VarigBuilder.Services*
+  name: Services
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_Services_
+  commentId: Overload:Varig.VarigBuilder.Services
+  isSpec: "True"
+  fullName: Varig.VarigBuilder.Services
+  nameWithType: VarigBuilder.Services
+- uid: Varig.VarigServiceCollectionExtensions
+  name: VarigServiceCollectionExtensions
+  href: api/Varig.VarigServiceCollectionExtensions.html
+  commentId: T:Varig.VarigServiceCollectionExtensions
+  fullName: Varig.VarigServiceCollectionExtensions
+  nameWithType: VarigServiceCollectionExtensions
+- uid: Varig.VarigServiceCollectionExtensions.AddVarig(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{Varig.VarigBuilder})
+  name: AddVarig(IServiceCollection, Action<VarigBuilder>)
+  href: api/Varig.VarigServiceCollectionExtensions.html#Varig_VarigServiceCollectionExtensions_AddVarig_Microsoft_Extensions_DependencyInjection_IServiceCollection_System_Action_Varig_VarigBuilder__
+  commentId: M:Varig.VarigServiceCollectionExtensions.AddVarig(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{Varig.VarigBuilder})
+  name.vb: AddVarig(IServiceCollection, Action(Of VarigBuilder))
+  fullName: Varig.VarigServiceCollectionExtensions.AddVarig(Microsoft.Extensions.DependencyInjection.IServiceCollection, System.Action<Varig.VarigBuilder>)
+  fullName.vb: Varig.VarigServiceCollectionExtensions.AddVarig(Microsoft.Extensions.DependencyInjection.IServiceCollection, System.Action(Of Varig.VarigBuilder))
+  nameWithType: VarigServiceCollectionExtensions.AddVarig(IServiceCollection, Action<VarigBuilder>)
+  nameWithType.vb: VarigServiceCollectionExtensions.AddVarig(IServiceCollection, Action(Of VarigBuilder))
+- uid: Varig.VarigServiceCollectionExtensions.AddVarig*
+  name: AddVarig
+  href: api/Varig.VarigServiceCollectionExtensions.html#Varig_VarigServiceCollectionExtensions_AddVarig_
+  commentId: Overload:Varig.VarigServiceCollectionExtensions.AddVarig
+  isSpec: "True"
+  fullName: Varig.VarigServiceCollectionExtensions.AddVarig
+  nameWithType: VarigServiceCollectionExtensions.AddVarig
 - uid: Varig.WorkflowContextExtensions
   name: WorkflowContextExtensions
   href: api/Varig.WorkflowContextExtensions.html
@@ -1359,6 +1999,28 @@ references:
   fullName.vb: Varig.WorkflowContextExtensions.WaitForEventAsync(Of TEvent)(Varig.IWorkflowContext, System.Enum, String, System.TimeSpan)
   nameWithType: WorkflowContextExtensions.WaitForEventAsync<TEvent>(IWorkflowContext, Enum, string, TimeSpan)
   nameWithType.vb: WorkflowContextExtensions.WaitForEventAsync(Of TEvent)(IWorkflowContext, Enum, String, TimeSpan)
+- uid: Varig.WorkflowEngine
+  name: WorkflowEngine
+  href: api/Varig.WorkflowEngine.html
+  commentId: T:Varig.WorkflowEngine
+  fullName: Varig.WorkflowEngine
+  nameWithType: WorkflowEngine
+- uid: Varig.WorkflowEngine.ExecuteDueRunsAsync(System.Int32,System.Threading.CancellationToken)
+  name: ExecuteDueRunsAsync(int, CancellationToken)
+  href: api/Varig.WorkflowEngine.html#Varig_WorkflowEngine_ExecuteDueRunsAsync_System_Int32_System_Threading_CancellationToken_
+  commentId: M:Varig.WorkflowEngine.ExecuteDueRunsAsync(System.Int32,System.Threading.CancellationToken)
+  name.vb: ExecuteDueRunsAsync(Integer, CancellationToken)
+  fullName: Varig.WorkflowEngine.ExecuteDueRunsAsync(int, System.Threading.CancellationToken)
+  fullName.vb: Varig.WorkflowEngine.ExecuteDueRunsAsync(Integer, System.Threading.CancellationToken)
+  nameWithType: WorkflowEngine.ExecuteDueRunsAsync(int, CancellationToken)
+  nameWithType.vb: WorkflowEngine.ExecuteDueRunsAsync(Integer, CancellationToken)
+- uid: Varig.WorkflowEngine.ExecuteDueRunsAsync*
+  name: ExecuteDueRunsAsync
+  href: api/Varig.WorkflowEngine.html#Varig_WorkflowEngine_ExecuteDueRunsAsync_
+  commentId: Overload:Varig.WorkflowEngine.ExecuteDueRunsAsync
+  isSpec: "True"
+  fullName: Varig.WorkflowEngine.ExecuteDueRunsAsync
+  nameWithType: WorkflowEngine.ExecuteDueRunsAsync
 - uid: Varig.WorkflowError
   name: WorkflowError
   href: api/Varig.WorkflowError.html

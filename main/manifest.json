@@ -1,5 +1,5 @@
 {
-  "docfx_version": "2.81.0+ba844df625370a6bd7c1ecab0d0ec4d1d9128ac4",
+  "docfx_version": "2.82.0+313077c44426d596596696a799f0d672bf347920",
   "source_base_path": "/home/runner/work/Varig/Varig/docs",
   "xrefmap": "xrefmap.yml",
   "files": [
@@ -10,6 +10,20 @@
           "relative_path": "index.json"
         }
       }
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.IWorkflowClient.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.IWorkflowClient.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.IWorkflowClient",
+      "Summary": "<p sourcefile=\"api/Varig.IWorkflowClient.yml\" sourcestartlinenumber=\"1\">Starts workflow runs, publishes the events they wait for, and reads their state.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -223,6 +237,104 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Testing.CrashPoint.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Testing.CrashPoint.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Testing.CrashPoint",
+      "Summary": "<p sourcefile=\"api/Varig.Testing.CrashPoint.yml\" sourcestartlinenumber=\"1\">When a simulated crash happens, relative to the save of an operation's journal entry.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Testing.InMemoryWorkflowStore.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Testing.InMemoryWorkflowStore.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Testing.InMemoryWorkflowStore",
+      "Summary": "<p sourcefile=\"api/Varig.Testing.InMemoryWorkflowStore.yml\" sourcestartlinenumber=\"1\">An <xref href=\"Varig.Storage.IWorkflowStore\" data-throw-if-not-resolved=\"false\"></xref> that keeps everything in memory, for tests. It keeps every promise of the store\ncontract, and it can simulate a crash around the save of a journal entry.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Testing.SimulatedCrashException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Testing.SimulatedCrashException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Testing.SimulatedCrashException",
+      "Summary": "<p sourcefile=\"api/Varig.Testing.SimulatedCrashException.yml\" sourcestartlinenumber=\"1\">Thrown by <xref href=\"Varig.Testing.InMemoryWorkflowStore\" data-throw-if-not-resolved=\"false\"></xref> at a crash point that <xref href=\"Varig.Testing.InMemoryWorkflowStore.SimulateCrash(System.String%2cVarig.Testing.CrashPoint)\" data-throw-if-not-resolved=\"false\"></xref>\nset. The engine treats it like any store failure: it stops the execution, and the run resumes from its journal.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Testing.WorkflowTestHost.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Testing.WorkflowTestHost.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Testing.WorkflowTestHost",
+      "Summary": "<p sourcefile=\"api/Varig.Testing.WorkflowTestHost.yml\" sourcestartlinenumber=\"1\">Runs workflows in memory for a test: an <xref href=\"Varig.Testing.InMemoryWorkflowStore\" data-throw-if-not-resolved=\"false\"></xref>, a <xref href=\"Microsoft.Extensions.Time.Testing.FakeTimeProvider\" data-throw-if-not-resolved=\"false\"></xref> that\nmoves only when the test moves it, and an engine that executes runs only when the test asks.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Testing.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Testing.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Testing",
+      "Summary": null
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.VarigBuilder.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.VarigBuilder.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.VarigBuilder",
+      "Summary": "<p sourcefile=\"api/Varig.VarigBuilder.yml\" sourcestartlinenumber=\"1\">Registers workflows and events, and configures the engine, inside <xref href=\"Varig.VarigServiceCollectionExtensions.AddVarig(Microsoft.Extensions.DependencyInjection.IServiceCollection%2cSystem.Action%7bVarig.VarigBuilder%7d)\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.VarigServiceCollectionExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.VarigServiceCollectionExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.VarigServiceCollectionExtensions",
+      "Summary": "<p sourcefile=\"api/Varig.VarigServiceCollectionExtensions.yml\" sourcestartlinenumber=\"1\">Adds Varig to a service collection.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Varig.Workflow-2.yml",
       "output": {
         ".html": {
@@ -248,6 +360,20 @@
       "IsMRef": true,
       "Title": "Varig.WorkflowContextExtensions",
       "Summary": "<p sourcefile=\"api/Varig.WorkflowContextExtensions.yml\" sourcestartlinenumber=\"1\">Durable operations named by an enum member, and deterministic identifiers, for an <xref href=\"Varig.IWorkflowContext\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.WorkflowEngine.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.WorkflowEngine.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.WorkflowEngine",
+      "Summary": "<p sourcefile=\"api/Varig.WorkflowEngine.yml\" sourcestartlinenumber=\"1\">Executes workflow runs that are due: it leases them from the <xref href=\"Varig.Storage.IWorkflowStore\" data-throw-if-not-resolved=\"false\"></xref>, replays each one, and\nstores where it ends: completed, failed, or parked until a timer or an event wakes it.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -316,6 +442,16 @@
       "output": {
         ".html": {
           "relative_path": "articles/index.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/testing.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/testing.html"
         }
       },
       "version": ""

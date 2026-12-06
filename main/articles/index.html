@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -88,7 +94,7 @@
 <h1 id="introduction">Introduction</h1>
 
 <p>Varig runs workflows: C# methods whose steps are journaled to your database. After a crash, another instance replays the workflow from the top. Completed steps return their saved result instead of running again, and execution continues at the first unfinished step.</p>
-<p>Varig is in early development. <a href="concepts.html">Concepts</a> shows the workflow API. The getting started, determinism and testing guides arrive with the first preview.</p>
+<p>Varig is in early development. <a href="concepts.html">Concepts</a> shows the workflow API, and <a href="testing.html">Testing</a> shows how to test a workflow. The getting started and determinism guides arrive with the first preview.</p>
 
 </article>
 

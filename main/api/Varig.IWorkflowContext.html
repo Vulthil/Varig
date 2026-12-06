@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -89,7 +95,8 @@
 
 
   <h1 id="Varig_IWorkflowContext" data-uid="Varig.IWorkflowContext" class="text-break">
-Interface IWorkflowContext  <a class="header-action link-secondary" title="View source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L16"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Interface IWorkflowContext</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L16"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -159,11 +166,11 @@ every replay. A name is unique within a run, stays the same when the code around
 </h2>
 
 
-  <a id="Varig_IWorkflowContext_Now_" data-uid="Varig.IWorkflowContext.Now*"></a>
+  <a id="Varig_IWorkflowContext_Now_" data-uid="Varig.IWorkflowContext.Now*" data-overload></a>
 
   <h3 id="Varig_IWorkflowContext_Now" data-uid="Varig.IWorkflowContext.Now">
-  Now
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L27"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Now</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L27"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the run's current time, which is the same on every replay.</p>
@@ -193,11 +200,11 @@ every replay. A name is unique within a run, stays the same when the code around
 
 
 
-  <a id="Varig_IWorkflowContext_WorkflowId_" data-uid="Varig.IWorkflowContext.WorkflowId*"></a>
+  <a id="Varig_IWorkflowContext_WorkflowId_" data-uid="Varig.IWorkflowContext.WorkflowId*" data-overload></a>
 
   <h3 id="Varig_IWorkflowContext_WorkflowId" data-uid="Varig.IWorkflowContext.WorkflowId">
-  WorkflowId
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L20"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">WorkflowId</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L20"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the id of the run, which the caller chose when it started the run.</p>
@@ -230,11 +237,11 @@ every replay. A name is unique within a run, stays the same when the code around
 </h2>
 
 
-  <a id="Varig_IWorkflowContext_SleepAsync_" data-uid="Varig.IWorkflowContext.SleepAsync*"></a>
+  <a id="Varig_IWorkflowContext_SleepAsync_" data-uid="Varig.IWorkflowContext.SleepAsync*" data-overload></a>
 
   <h3 id="Varig_IWorkflowContext_SleepAsync_System_String_System_TimeSpan_" data-uid="Varig.IWorkflowContext.SleepAsync(System.String,System.TimeSpan)">
-  SleepAsync(string, TimeSpan)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L84"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">SleepAsync(string, TimeSpan)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L84"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Parks the run in the store until the duration has passed. Nothing is held in memory meanwhile.</p>
@@ -272,11 +279,11 @@ every replay. A name is unique within a run, stays the same when the code around
 
 
 
-  <a id="Varig_IWorkflowContext_StepAsync_" data-uid="Varig.IWorkflowContext.StepAsync*"></a>
+  <a id="Varig_IWorkflowContext_StepAsync_" data-uid="Varig.IWorkflowContext.StepAsync*" data-overload></a>
 
   <h3 id="Varig_IWorkflowContext_StepAsync_System_String_System_Func_Varig_StepContext_System_Threading_Tasks_Task__" data-uid="Varig.IWorkflowContext.StepAsync(System.String,System.Func{Varig.StepContext,System.Threading.Tasks.Task})">
-  StepAsync(string, Func&lt;StepContext, Task&gt;)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L78"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">StepAsync(string, Func&lt;StepContext, Task&gt;)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L78"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Runs a step that returns no result with the engine's default retry policy, or returns at once when the step has
@@ -322,11 +329,11 @@ completed.</p>
 
 
 
-  <a id="Varig_IWorkflowContext_StepAsync_" data-uid="Varig.IWorkflowContext.StepAsync*"></a>
+  <a id="Varig_IWorkflowContext_StepAsync_" data-uid="Varig.IWorkflowContext.StepAsync*" data-overload></a>
 
   <h3 id="Varig_IWorkflowContext_StepAsync_System_String_System_Func_Varig_StepContext_System_Threading_Tasks_Task__Varig_RetryPolicy_" data-uid="Varig.IWorkflowContext.StepAsync(System.String,System.Func{Varig.StepContext,System.Threading.Tasks.Task},Varig.RetryPolicy)">
-  StepAsync(string, Func&lt;StepContext, Task&gt;, RetryPolicy?)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L65"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">StepAsync(string, Func&lt;StepContext, Task&gt;, RetryPolicy?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L65"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Runs a step that returns no result, or returns at once when the step has completed.</p>
@@ -374,11 +381,11 @@ completed.</p>
 
 
 
-  <a id="Varig_IWorkflowContext_StepAsync_" data-uid="Varig.IWorkflowContext.StepAsync*"></a>
+  <a id="Varig_IWorkflowContext_StepAsync_" data-uid="Varig.IWorkflowContext.StepAsync*" data-overload></a>
 
   <h3 id="Varig_IWorkflowContext_StepAsync__1_System_String_System_Func_Varig_StepContext_System_Threading_Tasks_Task___0___" data-uid="Varig.IWorkflowContext.StepAsync``1(System.String,System.Func{Varig.StepContext,System.Threading.Tasks.Task{``0}})">
-  StepAsync&lt;TResult&gt;(string, Func&lt;StepContext, Task&lt;TResult&gt;&gt;)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L53"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">StepAsync&lt;TResult&gt;(string, Func&lt;StepContext, Task&lt;TResult&gt;&gt;)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L53"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Runs a step that returns a result with the engine's default retry policy, or returns its journaled result when
@@ -430,11 +437,11 @@ the step has completed.</p>
 
 
 
-  <a id="Varig_IWorkflowContext_StepAsync_" data-uid="Varig.IWorkflowContext.StepAsync*"></a>
+  <a id="Varig_IWorkflowContext_StepAsync_" data-uid="Varig.IWorkflowContext.StepAsync*" data-overload></a>
 
   <h3 id="Varig_IWorkflowContext_StepAsync__1_System_String_System_Func_Varig_StepContext_System_Threading_Tasks_Task___0___Varig_RetryPolicy_" data-uid="Varig.IWorkflowContext.StepAsync``1(System.String,System.Func{Varig.StepContext,System.Threading.Tasks.Task{``0}},Varig.RetryPolicy)">
-  StepAsync&lt;TResult&gt;(string, Func&lt;StepContext, Task&lt;TResult&gt;&gt;, RetryPolicy?)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L39"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">StepAsync&lt;TResult&gt;(string, Func&lt;StepContext, Task&lt;TResult&gt;&gt;, RetryPolicy?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L39"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Runs a step that returns a result, or returns its journaled result when the step has completed.</p>
@@ -488,11 +495,11 @@ the step has completed.</p>
 
 
 
-  <a id="Varig_IWorkflowContext_WaitForEventAsync_" data-uid="Varig.IWorkflowContext.WaitForEventAsync*"></a>
+  <a id="Varig_IWorkflowContext_WaitForEventAsync_" data-uid="Varig.IWorkflowContext.WaitForEventAsync*" data-overload></a>
 
   <h3 id="Varig_IWorkflowContext_WaitForEventAsync__1_System_String_System_String_System_TimeSpan_" data-uid="Varig.IWorkflowContext.WaitForEventAsync``1(System.String,System.String,System.TimeSpan)">
-  WaitForEventAsync&lt;TEvent&gt;(string, string, TimeSpan)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L96"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">WaitForEventAsync&lt;TEvent&gt;(string, string, TimeSpan)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L99"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Parks the run until an event of type <code class="typeparamref">TEvent</code> with the correlation key arrives.</p>
@@ -528,7 +535,8 @@ not lost. Each event satisfies at most one wait of a run.</p>
   <h4 class="section">Type Parameters</h4>
   <dl class="parameters">
     <dt><code>TEvent</code></dt>
-    <dd><p>The event's type. Its registration says how to read the correlation key from an event.</p>
+    <dd><p>The event's type. The wait matches events by the type's stable name: the class name, unless
+<a class="xref" href="Varig.VarigBuilder.html#Varig_VarigBuilder_AddEvent__1_System_String_">AddEvent&lt;TEvent&gt;(string)</a> registered another.</p>
 </dd>
   </dl>
 
