@@ -1,0 +1,97 @@
+# Concepts
+
+This article shows the workflow API. The runtime that starts and runs workflows arrives in a later preview.
+
+## A workflow is a class
+
+A workflow derives from `Workflow<TInput, TResult>` and overrides `RunAsync`. The workflow reaches the engine only through the `IWorkflowContext` it receives.
+
+```csharp
+public sealed class SubscriptionOnboarding(IProvisioning provisioning, IPayments payments)
+    : Workflow<OnboardingInput, OnboardingResult>
+{
+    public override async Task<OnboardingResult> RunAsync(OnboardingInput input, IWorkflowContext context)
+    {
+        var serviceId = await context.StepAsync(
+            "provision",
+            step => provisioning.ProvisionAsync(input.CustomerId, step.IdempotencyKey, step.CancellationToken),
+            RetryPolicy.Exponential(maxAttempts: 5));
+
+        await context.StepAsync(
+            "charge",
+            step => payments.ChargeAsync(input.OrderId, step.IdempotencyKey, step.CancellationToken));
+
+        var confirmed = await context.WaitForEventAsync<ProvisionConfirmed>(
+            "provision-confirmed", correlationKey: serviceId, timeout: TimeSpan.FromHours(2));
+
+        if (confirmed is null)
+        {
+            return OnboardingResult.TimedOut;
+        }
+
+        await context.SleepAsync("trial-period", TimeSpan.FromDays(14));
+
+        return OnboardingResult.Completed;
+    }
+}
+```
+
+After a crash, another instance runs `RunAsync` again from the top. This is a *replay*. A completed step returns its saved result and does not run again.
+
+## Every durable operation has a name
+
+Steps, timers and event waits each take a name. The journal saves each result under the workflow id and that name. Because the name identifies the operation, and its position does not, you can add or move an operation while runs are parked.
+
+- A name is unique within a run.
+- A name never changes after runs use it.
+- A name contains no `:`.
+
+A name is a string or an enum member. An enum member journals under its member name, so `OnboardingStep.Charge` and `"Charge"` are the same operation.
+
+```csharp
+await context.StepAsync(OnboardingStep.Charge, step => payments.ChargeAsync(input.OrderId, step.IdempotencyKey, step.CancellationToken));
+```
+
+## Steps run at least once
+
+A step can finish its work and then crash before the journal saves its result. The replay then runs the step again. Pass `StepContext.IdempotencyKey` to the downstream service, so that it can ignore the second call. The key is `{WorkflowId}:{StepName}`, and it is the same on every attempt and every replay.
+
+`StepContext` also gives the attempt number (1 for the first attempt) and a cancellation token.
+
+## Retry policies
+
+A step without a policy uses the engine's default. To retry a step, pass a `RetryPolicy`:
+
+| Policy | Behavior |
+| --- | --- |
+| `RetryPolicy.None` | One attempt. A failure fails the step. |
+| `RetryPolicy.Fixed(4, TimeSpan.FromSeconds(5))` | Four attempts, with 5 seconds between attempts. |
+| `RetryPolicy.Exponential(5)` | Five attempts. The delay starts at 1 second, doubles after each failure, and stops at 10 minutes. |
+
+To retry only some exceptions, set `ShouldRetry`:
+
+```csharp
+var policy = RetryPolicy.Exponential(maxAttempts: 5) with
+{
+    ShouldRetry = exception => exception is HttpRequestException or TimeoutException,
+};
+```
+
+When the last attempt fails, the step throws `StepFailedException`. The exception gives the step name, the number of attempts and the stored `WorkflowError`.
+
+## Timers and events park the run
+
+`SleepAsync` parks the run in the database until the duration has passed. Nothing stays in memory, so a wait of days is safe.
+
+`WaitForEventAsync<TEvent>` parks the run until an event of that type with the same *correlation key* arrives. A correlation key is a string that both sides know, such as an order id. It returns `null` when the timeout passes first. An event that arrives after the run starts, but before the run waits, is kept, so the wait still finds it.
+
+## Code outside a step is deterministic
+
+A replay must make the same decisions as the first run. So code outside a step reads time and ids from the context, and does I/O only inside a step:
+
+| Use | Instead of |
+| --- | --- |
+| `context.Now` | `DateTimeOffset.UtcNow` or `DateTime.Now` |
+| `context.NewGuid("invoice-id")` | `Guid.NewGuid()` |
+
+`NewGuid(name)` derives the id from the workflow id and the name. The same run and name always give the same id, in any order and after any redeploy.

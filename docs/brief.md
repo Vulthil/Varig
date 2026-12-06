@@ -20,7 +20,7 @@ A workflow is a method whose steps are journaled to the database, so it can be r
 - **Step:** a unit of side-effecting work (DB write, HTTP call, payment). Its result is saved when it completes. On replay, completed steps return their saved result instead of running again.
 - **Replay:** after a crash, another instance re-runs the workflow method from the top. Completed steps are skipped, and execution continues at the first unfinished step.
 - **Durable timer:** `Sleep(TimeSpan)` parks the workflow in the database. Nothing is held in memory, so waits of days are fine.
-- **Wait for event:** `WaitForEvent<T>(predicate, timeout)` parks the workflow until a matching message arrives, then wakes it on whichever instance receives it.
+- **Wait for event:** `WaitForEventAsync<T>(name, correlationKey, timeout)` parks the workflow until a message of that type with that correlation key arrives, then wakes it on whichever instance receives it. A correlation key, not a predicate, so the database can do the match.
 - **Retries and compensation:** per-step retry policies, plus undo actions when a later step fails.
 - **Determinism rule:** code outside steps must produce the same decisions on every replay. No `DateTime.Now`, `Guid.NewGuid()`, randomness or direct I/O outside a step; the engine provides deterministic replacements.
 
@@ -128,7 +128,7 @@ v1 ships a single-database, Postgres-first engine that is correct under crashes 
 
 ## Draft API sketch
 
-The API below is a starting point to refine in the first Claude Code session, not a decision.
+The API below was the starting point. The decided API is in `src/Varig`, with usage in `docs/articles/concepts.md`.
 
 **Defining a workflow**
 
@@ -223,7 +223,8 @@ Varig is a separate repo and brand with no dependency on Vulthil.SharedKernel; t
 - [x] Target frameworks: .NET 10 only, or .NET 9 and 10? *Decided: net10.0 and net11.0, like Vulthil.SharedKernel.*
 - [x] Named vs. position-based step identity. *Decided: named; the name is a string or an enum value.*
 - [x] Class-per-workflow vs. attribute-on-method API. *Decided: class per workflow.*
-- [ ] `ctx` passed explicitly vs. ambient static API. *Assumed explicit (CLAUDE.md); confirm in step 2.*
+- [x] `ctx` passed explicitly vs. ambient static API. *Decided: explicit, named `context` in full.*
+- [x] How a wait matches an event. *Decided: event type + correlation key, not a predicate. An event published after the run started and not yet used by it matches.*
 - [x] Package versioning. *Decided: one version for all packages, tagged vX.Y.Z.*
 - [ ] Does DBOS or another project already offer a .NET SDK on Postgres?
 - [ ] License: MIT core confirmed; which features are reserved for paid add-ons?
