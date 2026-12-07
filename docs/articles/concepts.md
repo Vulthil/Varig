@@ -60,7 +60,19 @@ await client.PublishEventAsync("service-7", new ProvisionConfirmed());
 
 You choose the workflow id. If you start the same id again, you get the existing run, so a retry never starts a second run.
 
-`WorkflowEngine` executes the runs. `ExecuteDueRunsAsync` leases the runs that are due. It runs each one until the run completes, fails or parks. A store failure never fails a run: the engine stops, and the run resumes from its journal on its next lease.
+In a .NET host, such as an ASP.NET Core application or a worker service, `AddVarig` adds a background worker that executes the runs. The worker leases the runs that are due. It runs each one until the run completes, fails or parks. A store failure never fails a run: the engine stops, and the run resumes from its journal on its next lease.
+
+- When the worker finds no due run, it looks again after `PollingInterval` (one second by default).
+- It executes at most `MaxConcurrentRuns` runs at the same time (10 by default). It leases a run only when it can start it at once.
+- While a run executes, the engine renews its lease every third of `LeaseDuration` (five minutes by default), so a step can run longer than the lease. When the engine cannot renew the lease before it expires, or another instance took the run over, it cancels the step's `CancellationToken` and stops the run. Pass the token to the calls the step makes.
+
+To execute runs yourself, for example from a scheduled function, turn the worker off and call `WorkflowEngine.ExecuteDueRunsAsync`:
+
+```csharp
+services.AddVarig(varig => varig.WorkerEnabled = false);
+
+await engine.ExecuteDueRunsAsync(maxCount: 10, cancellationToken);
+```
 
 Varig keeps every time to the microsecond, which is the precision PostgreSQL and most other databases store. A replay therefore reads the same `context.Now` from the store as the first execution saw.
 

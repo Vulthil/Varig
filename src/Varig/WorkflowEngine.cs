@@ -11,9 +11,14 @@ namespace Varig;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A host calls <see cref="ExecuteDueRunsAsync"/> whenever it wants to make progress, for example in a loop or from a
-/// scheduled function. Instances that share a store can call it at the same time: the lease gives each run to one
-/// instance at a time.
+/// In a .NET host, the background worker that <see cref="VarigServiceCollectionExtensions.AddVarig"/> registers executes
+/// due runs. Without one, or with <see cref="VarigBuilder.WorkerEnabled"/> turned off, call
+/// <see cref="ExecuteDueRunsAsync"/> whenever you want to make progress, for example from a scheduled function.
+/// Instances that share a store can execute runs at the same time: the lease gives each run to one instance at a time.
+/// </para>
+/// <para>
+/// While a run executes, the engine renews its lease. When the engine cannot renew it, it cancels the step's
+/// <see cref="StepContext.CancellationToken"/> and stops the run, so that two instances never execute it at once.
 /// </para>
 /// <para>
 /// A store failure never fails a run. The engine stops the execution, gives up the lease, and the run resumes from its
@@ -61,27 +66,39 @@ public sealed class WorkflowEngine
     public async Task<int> ExecuteDueRunsAsync(int maxCount, CancellationToken cancellationToken)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxCount, 1);
-        var now = _timeProvider.GetUtcNowInMicroseconds();
-        var runs = await _store
-            .AcquireDueRunsAsync(_options.Owner, now, _options.LeaseDuration, maxCount, cancellationToken)
-            .ConfigureAwait(false);
-
+        var runs = await AcquireDueRunsAsync(maxCount, cancellationToken).ConfigureAwait(false);
         foreach (var run in runs)
         {
-            var lease = run.Lease ?? throw new InvalidOperationException(
-                $"The store returned workflow run '{run.Id}' without a lease.");
-            if (cancellationToken.IsCancellationRequested)
-            {
-                await ReleaseAsync(lease).ConfigureAwait(false);
-                continue;
-            }
-
-            await ExecuteAsync(run, lease, cancellationToken).ConfigureAwait(false);
+            await ExecuteLeasedRunAsync(run, cancellationToken).ConfigureAwait(false);
         }
 
         cancellationToken.ThrowIfCancellationRequested();
         return runs.Count;
     }
+
+    internal Task<IReadOnlyList<WorkflowRun>> AcquireDueRunsAsync(int maxCount, CancellationToken cancellationToken) =>
+        _store.AcquireDueRunsAsync(
+            _options.Owner,
+            _timeProvider.GetUtcNowInMicroseconds(),
+            _options.LeaseDuration,
+            maxCount,
+            cancellationToken);
+
+    internal async Task ExecuteLeasedRunAsync(WorkflowRun run, CancellationToken cancellationToken)
+    {
+        var lease = run.Lease ?? throw new InvalidOperationException(
+            $"The store returned workflow run '{run.Id}' without a lease.");
+        if (cancellationToken.IsCancellationRequested)
+        {
+            await ReleaseAsync(lease).ConfigureAwait(false);
+            return;
+        }
+
+        await ExecuteAsync(run, lease, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static Exception ToInterruption(LeaseRenewal renewal, Exception exception) =>
+        renewal.IsLeaseLost ? new LeaseLostException(renewal.Lease) : exception;
 
     private static void ObserveAbandoned(Task task) =>
         _ = task.ContinueWith(
@@ -104,34 +121,53 @@ public sealed class WorkflowEngine
             }
 
             var journal = await _store.GetJournalAsync(run.Id, cancellationToken).ConfigureAwait(false);
-            var scope = _scopeFactory.CreateAsyncScope();
-            await using (scope.ConfigureAwait(false))
+            var renewal = new LeaseRenewal(_store, lease, _timeProvider, _options.LeaseDuration, _logger, cancellationToken);
+            await using (renewal.ConfigureAwait(false))
             {
-                var context = new WorkflowContext(
-                    run,
-                    lease,
-                    journal,
-                    _store,
-                    _timeProvider,
-                    _options,
-                    _logger,
-                    cancellationToken);
-                var execution = StartWorkflow(scope.ServiceProvider, registration, run.Input, context);
-                await Task.WhenAny(execution, context.Halted).ConfigureAwait(false);
-                if (context.Halted.IsCompleted)
-                {
-                    ObserveAbandoned(execution);
-                    await StopAsync(context, lease, cancellationToken).ConfigureAwait(false);
-                }
-                else
-                {
-                    await FinishAsync(run, lease, execution, cancellationToken).ConfigureAwait(false);
-                }
+                await ExecuteWorkflowAsync(run, lease, registration, journal, renewal, cancellationToken).ConfigureAwait(false);
             }
         }
         catch (Exception exception)
         {
             await HandleInterruptionAsync(run.Id, lease, exception, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private async Task ExecuteWorkflowAsync(
+        WorkflowRun run,
+        WorkflowLease lease,
+        WorkflowRegistration registration,
+        IReadOnlyList<JournalEntry> journal,
+        LeaseRenewal renewal,
+        CancellationToken cancellationToken)
+    {
+        var scope = _scopeFactory.CreateAsyncScope();
+        await using (scope.ConfigureAwait(false))
+        {
+            var context = new WorkflowContext(
+                run,
+                lease,
+                journal,
+                _store,
+                _timeProvider,
+                _options,
+                _logger,
+                renewal.ExecutionToken);
+            var execution = StartWorkflow(scope.ServiceProvider, registration, run.Input, context);
+            await Task.WhenAny(execution, context.Halted).ConfigureAwait(false);
+
+            // The final write clears the lease, so a renewal that ran during it would find the lease gone and cancel
+            // a run that ended correctly.
+            await renewal.StopAsync().ConfigureAwait(false);
+            if (context.Halted.IsCompleted)
+            {
+                ObserveAbandoned(execution);
+                await StopAsync(context, lease, renewal, cancellationToken).ConfigureAwait(false);
+            }
+            else
+            {
+                await FinishAsync(run, lease, execution, renewal, cancellationToken).ConfigureAwait(false);
+            }
         }
     }
 
@@ -152,7 +188,11 @@ public sealed class WorkflowEngine
         }
     }
 
-    private async Task StopAsync(WorkflowContext context, WorkflowLease lease, CancellationToken cancellationToken)
+    private async Task StopAsync(
+        WorkflowContext context,
+        WorkflowLease lease,
+        LeaseRenewal renewal,
+        CancellationToken cancellationToken)
     {
         if (context.ParkRequest is { } park)
         {
@@ -160,8 +200,8 @@ public sealed class WorkflowEngine
         }
         else
         {
-            await HandleInterruptionAsync(lease.WorkflowId, lease, context.Interruption!, cancellationToken)
-                .ConfigureAwait(false);
+            var interruption = ToInterruption(renewal, context.Interruption!);
+            await HandleInterruptionAsync(lease.WorkflowId, lease, interruption, cancellationToken).ConfigureAwait(false);
         }
     }
 
@@ -169,6 +209,7 @@ public sealed class WorkflowEngine
         WorkflowRun run,
         WorkflowLease lease,
         Task<string> execution,
+        LeaseRenewal renewal,
         CancellationToken cancellationToken)
     {
         string result;
@@ -176,9 +217,10 @@ public sealed class WorkflowEngine
         {
             result = await execution.ConfigureAwait(false);
         }
-        catch (Exception exception) when (cancellationToken.IsCancellationRequested)
+        catch (Exception exception) when (renewal.ExecutionToken.IsCancellationRequested)
         {
-            await HandleInterruptionAsync(run.Id, lease, exception, cancellationToken).ConfigureAwait(false);
+            var interruption = ToInterruption(renewal, exception);
+            await HandleInterruptionAsync(run.Id, lease, interruption, cancellationToken).ConfigureAwait(false);
             return;
         }
         catch (Exception exception)
