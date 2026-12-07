@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Varig.Storage;
 
 namespace Varig.EntityFrameworkCore;
@@ -21,6 +23,12 @@ public static class EntityFrameworkCoreVarigBuilderExtensions
     /// writes therefore never save changes that the application has pending in its own instance.
     /// </para>
     /// <para>
+    /// The one exception is the application's choice: <see cref="IDbContextWorkflowStarter"/>, which this method
+    /// registers, adds a new run to an instance that the application passes, and the application's own save stores the
+    /// run together with its data. This method also adds a save interceptor to the options of
+    /// <typeparamref name="TDbContext"/>, so such a save wakes the workers when a provider package sends notifications.
+    /// </para>
+    /// <para>
     /// The store works with any relational EF Core provider. A provider package, such as Varig.Npgsql, adds row locking
     /// so instances that share the database pick up different runs.
     /// </para>
@@ -34,6 +42,14 @@ public static class EntityFrameworkCoreVarigBuilderExtensions
                 provider.GetRequiredService<IServiceScopeFactory>(),
                 provider.GetService<IRunPickupQuery>(),
                 provider.GetService<IDueRunNotification>())));
+        varig.Services.TryAddSingleton(provider => new DueRunSaveChangesInterceptor(
+            provider.GetService<IDueRunNotification>(),
+            (provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance).CreateLogger<DueRunSaveChangesInterceptor>()));
+        varig.Services.TryAddSingleton<IDbContextWorkflowStarter>(provider => new DbContextWorkflowStarter(
+            provider.GetRequiredService<IWorkflowRunFactory>(),
+            provider.GetRequiredService<DueRunSaveChangesInterceptor>()));
+        varig.Services.ConfigureDbContext<TDbContext>((provider, options) =>
+            options.AddInterceptors(provider.GetRequiredService<DueRunSaveChangesInterceptor>()));
         return varig;
     }
 }

@@ -35,7 +35,20 @@ builder.Services.AddVarig(varig => varig
 - The store works with any relational EF Core provider, and leases each run to one instance at a time. Without a provider package, instances that look for work at the same time try the same runs, and the worker finds due runs by polling. Varig tests the store on PostgreSQL only.
 - Varig uses the EF Core version of your target framework: EF Core 10 on .NET 10, and EF Core 11 on .NET 11. Your other EF Core packages must have the same major version.
 
+## Start a run with your own data
+
+`IWorkflowClient.StartAsync` stores a run in a transaction of its own. To store it in the same `SaveChanges` as your own data, add it to your `DbContext` with `IDbContextWorkflowStarter`:
+
+```csharp
+db.Orders.Add(order);
+workflows.AddRun<OrderFulfillment>(db, $"order-{order.Id}", new FulfillmentInput(order.Id));
+await db.SaveChangesAsync();
+```
+
+- The run and your data commit together, or not at all, also in a transaction of your own.
+- When a run with the same id is already stored, the save fails with a `DbUpdateException`, and nothing in it commits.
+
 ## Learn more
 
-- [PostgreSQL and the store](https://vulthil.github.io/Varig/main/articles/postgresql.html)
+- [PostgreSQL and the store](https://vulthil.github.io/Varig/main/articles/postgresql.html), with [Start a run with your own data](https://vulthil.github.io/Varig/main/articles/postgresql.html#start-a-run-with-your-own-data)
 - [Documentation](https://vulthil.github.io/Varig/) and [source code](https://github.com/Vulthil/Varig)
