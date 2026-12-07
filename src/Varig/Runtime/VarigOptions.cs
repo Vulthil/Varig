@@ -15,6 +15,12 @@ internal sealed class VarigOptions
 
     public TimeSpan LeaseDuration { get; set; } = TimeSpan.FromMinutes(5);
 
+    public bool WorkerEnabled { get; set; } = true;
+
+    public TimeSpan PollingInterval { get; set; } = TimeSpan.FromSeconds(1);
+
+    public int MaxConcurrentRuns { get; set; } = 10;
+
     public string Owner { get; } = $"{Environment.MachineName}/{Environment.ProcessId}";
 
     public void AddWorkflow(string name, Type workflowType)

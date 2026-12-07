@@ -11,14 +11,21 @@ namespace Varig;
 public static class VarigServiceCollectionExtensions
 {
     /// <summary>
-    /// Adds the <see cref="IWorkflowClient"/> and the <see cref="WorkflowEngine"/>, and registers workflows and events.
+    /// Adds the <see cref="IWorkflowClient"/>, the <see cref="WorkflowEngine"/>, and a background worker that executes
+    /// due runs, and registers workflows and events.
     /// </summary>
     /// <param name="services">The services to add Varig to.</param>
     /// <param name="configure">
     /// Registers workflows and configures the engine. A storage provider adds its <see cref="IWorkflowStore"/> here too.
     /// </param>
     /// <returns>The same services, to chain calls.</returns>
-    /// <remarks>Calling it again adds to the earlier registrations.</remarks>
+    /// <remarks>
+    /// <para>Calling it again adds to the earlier registrations.</para>
+    /// <para>
+    /// The worker is an <see cref="Microsoft.Extensions.Hosting.IHostedService"/>, so it runs when the application runs
+    /// as a .NET host. Turn it off with <see cref="VarigBuilder.WorkerEnabled"/>.
+    /// </para>
+    /// </remarks>
     public static IServiceCollection AddVarig(this IServiceCollection services, Action<VarigBuilder> configure)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -49,6 +56,11 @@ public static class VarigServiceCollectionExtensions
             provider.GetRequiredService<IServiceScopeFactory>(),
             provider.GetRequiredService<TimeProvider>(),
             options,
+            provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance));
+        services.AddHostedService(provider => new WorkflowWorker(
+            provider.GetRequiredService<WorkflowEngine>(),
+            options,
+            provider.GetRequiredService<TimeProvider>(),
             provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance));
         return options;
     }
