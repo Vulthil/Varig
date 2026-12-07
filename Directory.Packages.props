@@ -9,9 +9,13 @@
     <Net10FrameworkVersion>10.0.15</Net10FrameworkVersion>
     <FrameworkVersion>$(Net10FrameworkVersion)</FrameworkVersion>
     <FrameworkVersion Condition="'$(TargetFramework)' == 'net11.0'">11.0.0</FrameworkVersion>
-    <!-- EF Core is on the 10.x line on every TFM; EF Core 10 runs on .NET 11. A provider package needs one EF Core
-         major per TFM, and the Npgsql provider follows EF Core's major. -->
-    <EfCoreVersion>$(Net10FrameworkVersion)</EfCoreVersion>
+    <!-- EF Core ships with the train too, so each TFM leg takes the EF Core major of its own runtime. EF Core 11
+         supports net11.0 only, and an application on .NET 11 gets it by default. The application's EF Core provider
+         must have the same major as Varig's EF Core: an EF Core 10 provider fails at run time on EF Core 11. The
+         Npgsql provider's major follows EF Core's, so it versions per TFM too, but its patches are not on the train. -->
+    <EfCoreVersion>$(FrameworkVersion)</EfCoreVersion>
+    <NpgsqlEfCoreVersion>10.0.4</NpgsqlEfCoreVersion>
+    <NpgsqlEfCoreVersion Condition="'$(TargetFramework)' == 'net11.0'">11.0.0</NpgsqlEfCoreVersion>
   </PropertyGroup>
   <!-- The PackageVersion items are split by the projects that use them, so that a version bump gives the packages a
        new version only when a shipped package depends on it. MSBuild imports only the nearest
