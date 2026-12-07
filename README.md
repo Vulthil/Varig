@@ -86,7 +86,7 @@ await client.PublishEventAsync(serviceId, new ProvisionConfirmed(serviceId));
 
 You choose the workflow id. Starting the same id again returns the existing run, so a retry never starts a second run.
 
-The [SubscriptionOnboarding sample](samples/SubscriptionOnboarding) is the complete application, with tests. The [docs](docs/articles/index.md) explain the [concepts](docs/articles/concepts.md), [PostgreSQL](docs/articles/postgresql.md), [testing](docs/articles/testing.md), and the [analyzers](docs/articles/analyzers.md).
+The [SubscriptionOnboarding sample](samples/SubscriptionOnboarding) is the complete application, with tests. [Getting started](docs/articles/getting-started.md) builds a smaller application step by step. The [docs](docs/articles/index.md) also explain the [concepts](docs/articles/concepts.md), the [determinism rules](docs/articles/determinism.md), [PostgreSQL](docs/articles/postgresql.md), [testing](docs/articles/testing.md), and the [analyzers](docs/articles/analyzers.md).
 
 ## Packages
 

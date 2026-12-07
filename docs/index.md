@@ -8,6 +8,7 @@ Durable execution for .NET. Write a multi-step business process as one plain C# 
 
 ## Quick Links
 
+- [Getting started](articles/getting-started.md)
 - [Articles](articles/index.md)
 - [API Reference](api/index.md)
 - [GitHub Repository](https://github.com/Vulthil/Varig)

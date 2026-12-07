@@ -1,7 +1,11 @@
 - name: Introduction
   href: index.md
+- name: Getting started
+  href: getting-started.md
 - name: Concepts
   href: concepts.md
+- name: Determinism rules
+  href: determinism.md
 - name: PostgreSQL
   href: postgresql.md
 - name: Testing

@@ -16,6 +16,8 @@ await using var host = WorkflowTestHost.Create(
 
 Every host method that changes something then executes due runs until no run is due. So you can assert at once.
 
+To check what a fake received, keep a reference to it: register an instance, as in [Getting started](getting-started.md#test-it), or resolve it from `host.Services`.
+
 ## Start a run
 
 ```csharp
@@ -35,6 +37,32 @@ A timer, a wait timeout or a retry delay parks the run. `AdvanceTimeAsync` moves
 ```csharp
 await host.AdvanceTimeAsync(TimeSpan.FromDays(14));
 ```
+
+## Test a retry
+
+A failed attempt with a retry left parks the run until the retry delay has passed. Move the clock by the delay to run the next attempt. With `RetryPolicy.Exponential`, the first delay is one second:
+
+```csharp
+payments.FailNextCharge = true;
+await host.StartAsync<SubscriptionOnboarding>("onboarding-42", input);
+
+await host.AdvanceTimeAsync(TimeSpan.FromSeconds(1));
+```
+
+Every attempt of a step gets the same `IdempotencyKey`. A fake that records the keys can check that the downstream service got the same key on each attempt.
+
+## Test a failure
+
+When the last attempt of a step fails, and the workflow does not catch the `StepFailedException`, the run fails. `GetRunAsync` gives the run's status and error:
+
+```csharp
+var run = await host.GetRunAsync("onboarding-42");
+
+Assert.Equal(WorkflowStatus.Failed, run.Status);
+Assert.Equal("Varig.StepFailedException", run.Error?.Type);
+```
+
+The error's message names the step, the number of attempts and the last exception. `GetResultAsync` throws for a run that did not complete, and its message includes the error.
 
 ## Publish events
 
@@ -64,3 +92,10 @@ Use `CrashPoint.BeforeSave` to prove that a step is safe to run twice.
 ## Look inside
 
 `host.Store` is the `InMemoryWorkflowStore`. `GetJournalAsync` gives the journal of a run, one entry per operation name, with its status, attempt number and result.
+
+## What to test
+
+- Every path through the workflow: each outcome and each timeout.
+- A `CrashPoint.BeforeSave` crash for every step that changes something outside the workflow, to prove that the step is safe to run twice.
+- A `CrashPoint.AfterSave` crash on the operation before each decision. The replay must reach the same outcome. The [determinism rules](determinism.md#test-the-replay) explain what such a test can find.
+- Every retry policy that retries only some exceptions.
