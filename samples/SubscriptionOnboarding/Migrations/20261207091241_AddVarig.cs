@@ -1,0 +1,132 @@
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace Onboarding.Migrations
+{
+    /// <inheritdoc />
+    public partial class AddVarig : Migration
+    {
+        /// <inheritdoc />
+        protected override void Up(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.CreateTable(
+                name: "varig_events",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    EventType = table.Column<string>(type: "text", nullable: false),
+                    CorrelationKey = table.Column<string>(type: "text", nullable: false),
+                    Payload = table.Column<string>(type: "text", nullable: false),
+                    PublishedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_varig_events", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "varig_workflow_runs",
+                columns: table => new
+                {
+                    Id = table.Column<string>(type: "text", nullable: false),
+                    WorkflowName = table.Column<string>(type: "text", nullable: false),
+                    Input = table.Column<string>(type: "text", nullable: false),
+                    Status = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
+                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    WakeAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    LeaseId = table.Column<Guid>(type: "uuid", nullable: true),
+                    LeaseOwner = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    LeaseExpiresAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    FinishedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    Result = table.Column<string>(type: "text", nullable: true),
+                    ErrorType = table.Column<string>(type: "text", nullable: true),
+                    ErrorMessage = table.Column<string>(type: "text", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_varig_workflow_runs", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "varig_event_waits",
+                columns: table => new
+                {
+                    WorkflowId = table.Column<string>(type: "text", nullable: false),
+                    Name = table.Column<string>(type: "text", nullable: false),
+                    EventType = table.Column<string>(type: "text", nullable: false),
+                    CorrelationKey = table.Column<string>(type: "text", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_varig_event_waits", x => new { x.WorkflowId, x.Name });
+                    table.ForeignKey(
+                        name: "FK_varig_event_waits_varig_workflow_runs_WorkflowId",
+                        column: x => x.WorkflowId,
+                        principalTable: "varig_workflow_runs",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "varig_journal_entries",
+                columns: table => new
+                {
+                    WorkflowId = table.Column<string>(type: "text", nullable: false),
+                    Name = table.Column<string>(type: "text", nullable: false),
+                    Kind = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
+                    Status = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
+                    StartedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    Attempt = table.Column<int>(type: "integer", nullable: false),
+                    DueAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    FinishedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    Result = table.Column<string>(type: "text", nullable: true),
+                    EventId = table.Column<Guid>(type: "uuid", nullable: true),
+                    ErrorType = table.Column<string>(type: "text", nullable: true),
+                    ErrorMessage = table.Column<string>(type: "text", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_varig_journal_entries", x => new { x.WorkflowId, x.Name });
+                    table.ForeignKey(
+                        name: "FK_varig_journal_entries_varig_workflow_runs_WorkflowId",
+                        column: x => x.WorkflowId,
+                        principalTable: "varig_workflow_runs",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_varig_event_waits_EventType_CorrelationKey",
+                table: "varig_event_waits",
+                columns: new[] { "EventType", "CorrelationKey" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_varig_events_EventType_CorrelationKey_PublishedAt",
+                table: "varig_events",
+                columns: new[] { "EventType", "CorrelationKey", "PublishedAt" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_varig_workflow_runs_WakeAt",
+                table: "varig_workflow_runs",
+                column: "WakeAt");
+        }
+
+        /// <inheritdoc />
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.DropTable(
+                name: "varig_event_waits");
+
+            migrationBuilder.DropTable(
+                name: "varig_events");
+
+            migrationBuilder.DropTable(
+                name: "varig_journal_entries");
+
+            migrationBuilder.DropTable(
+                name: "varig_workflow_runs");
+        }
+    }
+}

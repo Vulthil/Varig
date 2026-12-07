@@ -61,7 +61,9 @@ if ($NoCoverage) {
 
 dotnet tool restore
 
-dotnet reportgenerator -reports:"**/TestResults/*.cobertura.xml" -targetdir:"./CoverageReport" -reporttypes:"Html;Badges"
+# The report measures the shipped packages. The sample's tests still run and add
+# coverage to the packages, but the sample's own code is left out.
+dotnet reportgenerator -reports:"**/TestResults/*.cobertura.xml" -targetdir:"./CoverageReport" -reporttypes:"Html;Badges" -assemblyfilters:"-SubscriptionOnboarding*"
 
 $reportPath = Join-Path $PWD "CoverageReport" "index.html"
 Write-Host "Coverage report: $reportPath"

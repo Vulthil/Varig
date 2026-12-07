@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Samples do not import tests/Varig.TestRunner.props, so the sample's tests set up the runner themselves.
+	     eng/coverage.ps1 collects coverage from every test project, so this one needs the coverage extension too. -->
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+		<RootNamespace>Onboarding.Tests</RootNamespace>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+		<PackageReference Include="Shouldly" />
+		<PackageReference Include="xunit.v3" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="Shouldly" />
+		<Using Include="Xunit" />
+	</ItemGroup>
+
+	<!-- An application references the Varig.Testing package; the sample references its project. -->
+	<ItemGroup>
+		<ProjectReference Include="..\SubscriptionOnboarding\SubscriptionOnboarding.csproj" />
+		<ProjectReference Include="..\..\src\Varig.Testing\Varig.Testing.csproj" />
+	</ItemGroup>
+
+</Project>

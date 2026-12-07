@@ -33,6 +33,8 @@
   </Folder>
   <Folder Name="/samples/">
     <File Path="samples/Directory.Build.props" />
+    <Project Path="samples/SubscriptionOnboarding/SubscriptionOnboarding.csproj" />
+    <Project Path="samples/SubscriptionOnboarding.Tests/SubscriptionOnboarding.Tests.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
