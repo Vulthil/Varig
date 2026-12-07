@@ -24,15 +24,18 @@ internal static class AnalyzerVerifier
             .Select(path => MetadataReference.CreateFromFile(path)),
     ];
 
-    public static async Task VerifyAsync(string markup)
+    public static async Task VerifyAsync<TAnalyzer>(string markup)
+        where TAnalyzer : DiagnosticAnalyzer, new()
     {
         var (source, expectedSpans) = ParseMarkup(markup);
-        var diagnostics = await AnalyzeAsync(source);
-        diagnostics.Select(diagnostic => diagnostic.Id).ShouldAllBe(id => id == "VARIG001");
+        var ruleIds = new TAnalyzer().SupportedDiagnostics.Select(rule => rule.Id).ToList();
+        var diagnostics = await AnalyzeAsync<TAnalyzer>(source);
+        diagnostics.Select(diagnostic => diagnostic.Id).ShouldAllBe(id => ruleIds.Contains(id));
         diagnostics.Select(diagnostic => diagnostic.Location.SourceSpan).ShouldBe(expectedSpans);
     }
 
-    public static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(string source)
+    public static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync<TAnalyzer>(string source)
+        where TAnalyzer : DiagnosticAnalyzer, new()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         var parseOptions = new CSharpParseOptions(LanguageVersion.Latest);
@@ -49,7 +52,7 @@ internal static class AnalyzerVerifier
             .ShouldBeEmpty();
 
         var diagnostics = await compilation
-            .WithAnalyzers([new ClockReadAnalyzer()])
+            .WithAnalyzers([new TAnalyzer()])
             .GetAnalyzerDiagnosticsAsync(cancellationToken);
         return [.. diagnostics.OrderBy(diagnostic => diagnostic.Location.SourceSpan.Start)];
     }

@@ -8,6 +8,15 @@ dotnet add package Varig.Analyzers --prerelease
 
 The analyzers run only in the compiler. The package adds no dependency to your application.
 
+| Rule | Reports, outside a step | Instead |
+| --- | --- | --- |
+| [VARIG001](#varig001) | A clock read, such as `DateTime.UtcNow` | Read `context.Now`. |
+| [VARIG002](#varig002) | A new id: `Guid.NewGuid()` or `Guid.CreateVersion7()` | Call `context.NewGuid(name)`. |
+| [VARIG003](#varig003) | A random number: `Random.Shared`, `new Random()` or `RandomNumberGenerator` | Make the number in a step. |
+| [VARIG004](#varig004) | I/O: `HttpClient`, files, databases, sockets or processes | Do the I/O in a step. |
+
+Every rule is a warning. All rules check the same code: see [What the rules check](#what-the-rules-check).
+
 ## VARIG001
 
 **Read the time from context.Now in workflow code.** Severity: warning.
@@ -43,21 +52,118 @@ if (context.Now > input.Deadline)
 var stampedAt = await context.StepAsync("stamp", _ => Task.FromResult(DateTimeOffset.UtcNow));
 ```
 
-### What the rule checks
+## VARIG002
 
-The rule checks every class that derives from `Workflow<TInput, TResult>`: its `RunAsync`, its constructors, and its field and property initializers. It follows calls to the class's own methods, properties and local functions:
+**Make new ids with context.NewGuid in workflow code.** Severity: warning.
+
+The rule reports workflow code that makes a new id outside a step:
+
+- `Guid.NewGuid()`
+- `Guid.CreateVersion7()`, also with a time such as `Guid.CreateVersion7(context.Now)`
+
+### Why
+
+A replay makes another id. The workflow then sends another id to a service, or stores another key, than the first execution did. A version 7 GUID has random bits after its timestamp, so it is a new id on every call, also with a fixed time. `context.NewGuid(name)` derives the id from the workflow id and the name, so the same run and name always give the same id.
+
+### How to fix
+
+Call `context.NewGuid(name)`, with a name that no other id in the run uses. When a step needs an id, make it inside the step, or give the step an id from `context.NewGuid`.
+
+```csharp
+// VARIG002: a replay makes another id.
+var invoiceId = Guid.NewGuid();
+
+// The same id on every replay.
+var invoiceId = context.NewGuid("invoice-id");
+```
+
+## VARIG003
+
+**Make random numbers inside a step.** Severity: warning.
+
+The rule reports workflow code that makes a random number outside a step:
+
+- `Random.Shared`
+- `new Random()` without a seed
+- every method and property of `RandomNumberGenerator`, such as `RandomNumberGenerator.GetInt32(10)`
+
+### Why
+
+A replay gets another number, so the workflow can take another branch than the first execution did. A step saves its result in the journal, so a number that a step makes is the same on every replay.
+
+### How to fix
+
+Make the number in a step:
+
+```csharp
+// VARIG003: a replay can pick the other variant.
+var variant = Random.Shared.Next(2);
+
+// The journal keeps the step's result, so every replay gets the same variant.
+var variant = await context.StepAsync("pick-variant", _ => Task.FromResult(Random.Shared.Next(2)));
+```
+
+A `Random` with a seed gives the same numbers for the same seed, so the rule does not report `new Random(seed)`. Take the seed from the input. .NET does not promise the same numbers for a seed in a later major version, so a run that parks across a .NET upgrade can get other numbers. When that matters, make the number in a step.
+
+The rule reports where a workflow creates or reads a `Random`, not each call to it. It does not check a `Random` that the workflow gets from somewhere else, such as its constructor.
+
+## VARIG004
+
+**Do I/O inside a step.** Severity: warning.
+
+The rule reports workflow code that uses an I/O type outside a step: a call to one of its methods, a use of one of its properties, or an extension method on it. It knows these types, and every type that derives from them or implements them:
+
+| Kind | Types |
+| --- | --- |
+| HTTP | `HttpClient`, with extension methods such as `GetFromJsonAsync` |
+| Files | `File`, `Directory`, `FileInfo` and `DirectoryInfo` (`FileSystemInfo`), `FileStream` |
+| Databases | EF Core's `DbContext`; `IDbConnection` and `IDbCommand`, such as `SqlConnection`, `NpgsqlConnection` and Dapper's extension methods; `DbDataSource` |
+| Network | `Socket`, `TcpClient`, `UdpClient` |
+| Processes | `Process` |
+
+To create a client or a connection does no I/O, so the rule does not report `new HttpClient()` or `new SqlConnection(...)`. It reports `new FileStream(...)`, because that opens the file.
+
+### Why
+
+Code outside a step runs again on every replay, and so does its I/O. A replay sends the HTTP request again, or reads a row that changed after the first execution, and can take another branch. A step runs its work at least once and saves the result in the journal, so a replay reads the saved result and does not do the work again.
+
+### How to fix
+
+Move the I/O into a step. Give `step.IdempotencyKey` to a service that changes data, so that the service can recognize a second call of the same step.
+
+```csharp
+// VARIG004: every replay sends the request again.
+var quote = await http.GetFromJsonAsync<Quote>($"quotes/{input.OrderId}");
+
+// The journal keeps the quote, so a replay does not send the request again.
+var quote = await context.StepAsync("get-quote", step =>
+    http.GetFromJsonAsync<Quote>($"quotes/{input.OrderId}", step.CancellationToken));
+```
+
+### What the rule does not check
+
+- Your own services, such as `IPayments.ChargeAsync`. The rule cannot know which of them do I/O. Call them in a step.
+- I/O types that are not on the list, such as a message bus client or a cloud SDK.
+- `Console` and logging. A log line outside a step is written again on every replay, but it does not change a decision.
+
+The rule reports every member of a listed type, also a few that do no I/O, such as `FileInfo.Name`. Move that code into the step too.
+
+## What the rules check
+
+The rules check every class that derives from `Workflow<TInput, TResult>`: its `RunAsync`, its constructors, and its field and property initializers. They follow calls to the class's own methods, properties and local functions:
 
 - A helper that code outside a step calls is checked like `RunAsync`.
-- A helper that only steps call is step code, so it may read the clock.
+- A helper that only steps call is step code, so the rules do not check it.
 - A method passed as a step, such as `context.StepAsync("stamp", StampAsync)`, is step code too.
 
-The rule does not follow calls into other classes. If code outside a step calls another class that reads the clock, move that call into a step.
+The rules do not follow calls into other classes. If code outside a step calls another class that reads the clock or does I/O, move that call into a step.
 
-### Change the severity
+## Change the severity
 
-To make the rule an error, set its severity in `.editorconfig`:
+To make a rule an error, or to turn it off, set its severity in `.editorconfig`:
 
 ```ini
 [*.cs]
 dotnet_diagnostic.VARIG001.severity = error
+dotnet_diagnostic.VARIG004.severity = none
 ```
