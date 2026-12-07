@@ -103,6 +103,7 @@
         .AddSingleton&lt;IPayments, FakePayments&gt;());
 </code></pre>
 <p>Every host method that changes something then executes due runs until no run is due. So you can assert at once.</p>
+<p>To check what a fake received, keep a reference to it: register an instance, as in <a href="getting-started.html#test-it">Getting started</a>, or resolve it from <code>host.Services</code>.</p>
 <h2 id="start-a-run">Start a run</h2>
 <pre><code class="lang-csharp">var run = await host.StartAsync&lt;SubscriptionOnboarding&gt;(&quot;onboarding-42&quot;, input);
 </code></pre>
@@ -113,6 +114,22 @@
 <p>A timer, a wait timeout or a retry delay parks the run. <code>AdvanceTimeAsync</code> moves the clock and executes the runs that became due:</p>
 <pre><code class="lang-csharp">await host.AdvanceTimeAsync(TimeSpan.FromDays(14));
 </code></pre>
+<h2 id="test-a-retry">Test a retry</h2>
+<p>A failed attempt with a retry left parks the run until the retry delay has passed. Move the clock by the delay to run the next attempt. With <code>RetryPolicy.Exponential</code>, the first delay is one second:</p>
+<pre><code class="lang-csharp">payments.FailNextCharge = true;
+await host.StartAsync&lt;SubscriptionOnboarding&gt;(&quot;onboarding-42&quot;, input);
+
+await host.AdvanceTimeAsync(TimeSpan.FromSeconds(1));
+</code></pre>
+<p>Every attempt of a step gets the same <code>IdempotencyKey</code>. A fake that records the keys can check that the downstream service got the same key on each attempt.</p>
+<h2 id="test-a-failure">Test a failure</h2>
+<p>When the last attempt of a step fails, and the workflow does not catch the <code>StepFailedException</code>, the run fails. <code>GetRunAsync</code> gives the run's status and error:</p>
+<pre><code class="lang-csharp">var run = await host.GetRunAsync(&quot;onboarding-42&quot;);
+
+Assert.Equal(WorkflowStatus.Failed, run.Status);
+Assert.Equal(&quot;Varig.StepFailedException&quot;, run.Error?.Type);
+</code></pre>
+<p>The error's message names the step, the number of attempts and the last exception. <code>GetResultAsync</code> throws for a run that did not complete, and its message includes the error.</p>
 <h2 id="publish-events">Publish events</h2>
 <p><code>PublishEventAsync</code> stores the event and executes the runs it woke:</p>
 <pre><code class="lang-csharp">await host.PublishEventAsync(&quot;service-7&quot;, new ProvisionConfirmed());
@@ -144,6 +161,13 @@ await host.StartAsync&lt;SubscriptionOnboarding&gt;(&quot;onboarding-42&quot;, i
 <p>Use <code>CrashPoint.BeforeSave</code> to prove that a step is safe to run twice.</p>
 <h2 id="look-inside">Look inside</h2>
 <p><code>host.Store</code> is the <code>InMemoryWorkflowStore</code>. <code>GetJournalAsync</code> gives the journal of a run, one entry per operation name, with its status, attempt number and result.</p>
+<h2 id="what-to-test">What to test</h2>
+<ul>
+<li>Every path through the workflow: each outcome and each timeout.</li>
+<li>A <code>CrashPoint.BeforeSave</code> crash for every step that changes something outside the workflow, to prove that the step is safe to run twice.</li>
+<li>A <code>CrashPoint.AfterSave</code> crash on the operation before each decision. The replay must reach the same outcome. The <a href="determinism.html#test-the-replay">determinism rules</a> explain what such a test can find.</li>
+<li>Every retry policy that retries only some exceptions.</li>
+</ul>
 
 </article>
 
