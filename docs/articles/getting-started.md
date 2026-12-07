@@ -19,7 +19,7 @@ dotnet add package Microsoft.EntityFrameworkCore.Design
 Varig uses the EF Core version of your target framework: EF Core 11 on .NET 11, and EF Core 10 on .NET 10. The design package must have the same major version. The last command gets EF Core 11. If your project targets .NET 10, add `--version "10.*"` to it.
 
 > [!NOTE]
-> The packages arrive on NuGet with the first preview. Until then, clone the [repository](https://github.com/Vulthil/Varig) and reference its projects, as the [SubscriptionOnboarding sample](https://github.com/Vulthil/Varig/blob/main/samples/SubscriptionOnboarding/SubscriptionOnboarding.csproj) does.
+> Varig has only preview versions on NuGet. Without `--prerelease`, `dotnet add package` finds no version to install.
 
 ## Write the workflow
 
