@@ -2,9 +2,91 @@
 
 Durable execution for .NET. Write a multi-step business process as one plain C# method. If the process crashes, restarts or is redeployed mid-way, it resumes exactly where it stopped. No extra cluster, sidecar or cloud lock-in: Varig needs only a NuGet package and your existing EF Core database.
 
-> **Status:** early development. There is no usable release yet.
+> **Status:** early development. There is no release yet. Until the first preview, build from source. The [SubscriptionOnboarding sample](samples/SubscriptionOnboarding) references the projects directly.
 
 *Varig* is Danish for "lasting" or "durable".
+
+## Quick start
+
+Install the packages (from the first preview on):
+
+```bash
+dotnet add package Varig --prerelease
+dotnet add package Varig.Npgsql --prerelease
+dotnet add package Varig.Analyzers --prerelease
+```
+
+Write the process as a workflow. Each durable operation has a name that never changes:
+
+```csharp
+using Varig;
+
+public sealed class SubscriptionOnboarding(IProvisioning provisioning, IPayments payments)
+    : Workflow<OnboardingInput, OnboardingResult>
+{
+    public override async Task<OnboardingResult> RunAsync(OnboardingInput input, IWorkflowContext context)
+    {
+        var serviceId = await context.StepAsync(
+            "provision",
+            step => provisioning.ProvisionAsync(input.CustomerId, step.IdempotencyKey, step.CancellationToken),
+            RetryPolicy.Exponential(maxAttempts: 5));
+
+        await context.StepAsync(
+            "charge",
+            step => payments.ChargeAsync(input.OrderId, step.IdempotencyKey, step.CancellationToken));
+
+        var confirmed = await context.WaitForEventAsync<ProvisionConfirmed>(
+            "provision-confirmed", correlationKey: serviceId, timeout: TimeSpan.FromHours(2));
+        if (confirmed is null)
+        {
+            return OnboardingResult.ProvisioningTimedOut;
+        }
+
+        await context.SleepAsync("trial-period", TimeSpan.FromDays(14));
+        return OnboardingResult.Completed;
+    }
+}
+```
+
+- Varig saves the result of each step in a journal in your database. After a crash, another instance runs the workflow again from the top. A completed step returns its saved result and does not run again.
+- A step can run more than once, so give `step.IdempotencyKey` to the services it calls.
+- `SleepAsync` and `WaitForEventAsync` park the run in the database. Nothing stays in memory, so a wait of days is safe.
+- Code outside a step must make the same decisions on every run: read the time from `context.Now`, and do I/O only inside a step. `Varig.Analyzers` warns when workflow code reads the clock.
+
+Map Varig's tables in your `DbContext`, then add a migration as usual (`dotnet ef migrations add AddVarig`):
+
+```csharp
+using Microsoft.EntityFrameworkCore;
+using Varig.EntityFrameworkCore;
+
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+{
+    protected override void OnModelCreating(ModelBuilder modelBuilder) => modelBuilder.ApplyVarig();
+}
+```
+
+Register the workflow and the store. `AddVarig` also adds a background worker that executes the runs:
+
+```csharp
+using Varig;
+using Varig.Npgsql;
+
+builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddVarig(varig => varig
+    .AddWorkflow<SubscriptionOnboarding>()
+    .UseNpgsql<AppDbContext>());
+```
+
+Start runs and publish events with `IWorkflowClient`:
+
+```csharp
+await client.StartAsync<SubscriptionOnboarding>($"onboarding-{order.Id}", input);
+await client.PublishEventAsync(serviceId, new ProvisionConfirmed(serviceId));
+```
+
+You choose the workflow id. Starting the same id again returns the existing run, so a retry never starts a second run.
+
+The [SubscriptionOnboarding sample](samples/SubscriptionOnboarding) is the complete application, with tests. The [docs](docs/articles/index.md) explain the [concepts](docs/articles/concepts.md), [PostgreSQL](docs/articles/postgresql.md), [testing](docs/articles/testing.md), and the [analyzers](docs/articles/analyzers.md).
 
 ## Packages
 

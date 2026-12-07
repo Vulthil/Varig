@@ -1,0 +1,21 @@
+@baseUrl = http://localhost:5080
+
+# The simulated provisioning system derives the service id from the step's idempotency key, so order 1001 always gets
+# this service. For another order, copy the service id from the log.
+@serviceId = svc-ea438b2a
+
+### Start an onboarding
+POST {{baseUrl}}/onboardings
+Content-Type: application/json
+
+{
+  "orderId": "1001",
+  "customerId": "customer-42",
+  "plan": "pro"
+}
+
+### Confirm the service, as the provisioning system would
+POST {{baseUrl}}/services/{{serviceId}}/confirmation
+
+### See where the run is
+GET {{baseUrl}}/onboardings/1001

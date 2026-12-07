@@ -1,6 +1,6 @@
 # Concepts
 
-This article shows the workflow API and how runs start. A database store arrives in a later preview. Until then, [Testing](testing.md) runs workflows in memory.
+This article shows the workflow API and how runs start. The [SubscriptionOnboarding sample](https://github.com/Vulthil/Varig/tree/main/samples/SubscriptionOnboarding) shows it in a complete application.
 
 ## A workflow is a class
 

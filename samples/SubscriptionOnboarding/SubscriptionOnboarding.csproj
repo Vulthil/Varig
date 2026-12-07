@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+	<!-- The workflow class has the project's name, so the namespace takes another one. -->
+	<PropertyGroup>
+		<RootNamespace>Onboarding</RootNamespace>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+	</ItemGroup>
+
+	<!-- An application references the Varig.Npgsql and Varig.Analyzers packages; the sample references their projects. -->
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\Varig.Npgsql\Varig.Npgsql.csproj" />
+		<ProjectReference Include="..\..\src\Varig.Analyzers\Varig.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+	</ItemGroup>
+
+</Project>
