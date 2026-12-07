@@ -290,7 +290,7 @@ resume the runs of a crashed instance sooner.</p>
 
   <h3 id="Varig_VarigBuilder_MaxConcurrentRuns" data-uid="Varig.VarigBuilder.MaxConcurrentRuns">
     <span dir="auto">MaxConcurrentRuns</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L97"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L100"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets or sets the most runs the worker of this process executes at the same time.</p>
@@ -330,7 +330,7 @@ slot while its lease runs out.</p>
 
   <h3 id="Varig_VarigBuilder_PollingInterval" data-uid="Varig.VarigBuilder.PollingInterval">
     <span dir="auto">PollingInterval</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L81"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L84"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets or sets how long the worker waits before it looks for due runs again after it found too few.</p>
@@ -349,7 +349,10 @@ slot while its lease runs out.</p>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.timespan">TimeSpan</a></dt>
     <dd><p>One second by default. It is the longest delay before the worker starts a run that became due, such as a run
-that an event woke. A shorter interval queries the store more often.</p>
+that an event woke or a run whose timer came due. A shorter interval queries the store more often. A storage
+provider with an <a class="xref" href="Varig.Storage.IDueRunSignal.html">IDueRunSignal</a>, such as Varig.Npgsql, wakes the worker at once for a new
+run, an event that wakes a run, and a released lease, so the interval then delays mainly the runs whose timers
+came due.</p>
 </dd>
   </dl>
 
@@ -442,7 +445,7 @@ that calls <a class="xref" href="Varig.WorkflowEngine.html#Varig_WorkflowEngine_
 
   <h3 id="Varig_VarigBuilder_AddEvent__1_System_String_" data-uid="Varig.VarigBuilder.AddEvent``1(System.String)">
     <span dir="auto">AddEvent&lt;TEvent&gt;(string)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L138"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L141"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers an event type under a name of your choice, for example to keep the name after a class rename.</p>
@@ -496,7 +499,7 @@ that calls <a class="xref" href="Varig.WorkflowEngine.html#Varig_WorkflowEngine_
 
   <h3 id="Varig_VarigBuilder_AddWorkflow__1" data-uid="Varig.VarigBuilder.AddWorkflow``1">
     <span dir="auto">AddWorkflow&lt;TWorkflow&gt;()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L112"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L115"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers a workflow under its class name.</p>
@@ -544,7 +547,7 @@ that calls <a class="xref" href="Varig.WorkflowEngine.html#Varig_WorkflowEngine_
 
   <h3 id="Varig_VarigBuilder_AddWorkflow__1_System_String_" data-uid="Varig.VarigBuilder.AddWorkflow``1(System.String)">
     <span dir="auto">AddWorkflow&lt;TWorkflow&gt;(string)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L124"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L127"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers a workflow under a name of your choice, for example to keep the name after a class rename.</p>

@@ -170,8 +170,17 @@ builder.Services.AddVarig(varig =&gt; varig
 <li><code>UseNpgsql</code> picks up due runs with <code>SELECT ... FOR UPDATE SKIP LOCKED</code>. Instances that look for work at the same time do not wait for each other: each one skips the runs that another one is leasing.</li>
 <li>A park and a publish run as serializable transactions. When a run parks while a matching event arrives, the database aborts one of the two, and Varig runs it again. The run therefore never misses the event.</li>
 </ul>
+<h2 id="wake-ups">Wake-ups</h2>
+<p><code>UseNpgsql</code> wakes the worker with PostgreSQL's <code>LISTEN</code> and <code>NOTIFY</code>. A run therefore starts as soon as it is due, not at the end of the polling interval.</p>
+<ul>
+<li>A write that makes a run due at once sends a <code>NOTIFY</code> in its own transaction: a new run, an event that wakes a parked run, a park that finds a stored event, and a released lease. PostgreSQL delivers the notification when the transaction commits, to every instance that shares the database.</li>
+<li>The worker of each instance listens on one connection of its own. The worker opens it when it first waits, with the settings and credentials of your <code>DbContext</code>. A process with <code>WorkerEnabled = false</code> does not listen.</li>
+<li>The worker still looks for due runs every <code>PollingInterval</code>. Polling finds a run whose timer came due, because no write announces it. It also finds a run whose notification was lost while the listener was not connected.</li>
+<li>When the connection breaks, the listener connects again after five seconds. Then the worker looks for due runs once, because notifications may have been lost. While the connection is quiet, the listener sends a query every 30 seconds, so it finds a dead connection.</li>
+</ul>
+<p><code>LISTEN</code> needs a session of its own. Through a connection pooler in transaction mode, such as PgBouncer with <code>pool_mode = transaction</code>, the notifications do not reach the listener reliably. Runs then start at the end of the polling interval.</p>
 <h2 id="other-databases">Other databases</h2>
-<p><code>UseEntityFrameworkCore&lt;AppDbContext&gt;()</code> keeps runs through any relational EF Core provider. It leases each run to one instance at a time too, but without row locking: instances that look for work at the same time try the same runs, and all but one of them find nothing. Varig tests it on PostgreSQL only.</p>
+<p><code>UseEntityFrameworkCore&lt;AppDbContext&gt;()</code> keeps runs through any relational EF Core provider. It leases each run to one instance at a time too, but without row locking: instances that look for work at the same time try the same runs, and all but one of them find nothing. It has no wake-ups either: the worker finds due runs by polling. Varig tests it on PostgreSQL only.</p>
 
 </article>
 

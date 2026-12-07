@@ -73,6 +73,25 @@ references:
   fullName.vb: Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore(Of TDbContext)(Varig.VarigBuilder)
   nameWithType: EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore<TDbContext>(VarigBuilder)
   nameWithType.vb: EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore(Of TDbContext)(VarigBuilder)
+- uid: Varig.EntityFrameworkCore.IDueRunNotification
+  name: IDueRunNotification
+  href: api/Varig.EntityFrameworkCore.IDueRunNotification.html
+  commentId: T:Varig.EntityFrameworkCore.IDueRunNotification
+  fullName: Varig.EntityFrameworkCore.IDueRunNotification
+  nameWithType: IDueRunNotification
+- uid: Varig.EntityFrameworkCore.IDueRunNotification.CreateCommand
+  name: CreateCommand()
+  href: api/Varig.EntityFrameworkCore.IDueRunNotification.html#Varig_EntityFrameworkCore_IDueRunNotification_CreateCommand
+  commentId: M:Varig.EntityFrameworkCore.IDueRunNotification.CreateCommand
+  fullName: Varig.EntityFrameworkCore.IDueRunNotification.CreateCommand()
+  nameWithType: IDueRunNotification.CreateCommand()
+- uid: Varig.EntityFrameworkCore.IDueRunNotification.CreateCommand*
+  name: CreateCommand
+  href: api/Varig.EntityFrameworkCore.IDueRunNotification.html#Varig_EntityFrameworkCore_IDueRunNotification_CreateCommand_
+  commentId: Overload:Varig.EntityFrameworkCore.IDueRunNotification.CreateCommand
+  isSpec: "True"
+  fullName: Varig.EntityFrameworkCore.IDueRunNotification.CreateCommand
+  nameWithType: IDueRunNotification.CreateCommand
 - uid: Varig.EntityFrameworkCore.IRunPickupQuery
   name: IRunPickupQuery
   href: api/Varig.EntityFrameworkCore.IRunPickupQuery.html
@@ -763,6 +782,25 @@ references:
   isSpec: "True"
   fullName: Varig.Storage.EventWait.Name
   nameWithType: EventWait.Name
+- uid: Varig.Storage.IDueRunSignal
+  name: IDueRunSignal
+  href: api/Varig.Storage.IDueRunSignal.html
+  commentId: T:Varig.Storage.IDueRunSignal
+  fullName: Varig.Storage.IDueRunSignal
+  nameWithType: IDueRunSignal
+- uid: Varig.Storage.IDueRunSignal.WaitAsync(System.Threading.CancellationToken)
+  name: WaitAsync(CancellationToken)
+  href: api/Varig.Storage.IDueRunSignal.html#Varig_Storage_IDueRunSignal_WaitAsync_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IDueRunSignal.WaitAsync(System.Threading.CancellationToken)
+  fullName: Varig.Storage.IDueRunSignal.WaitAsync(System.Threading.CancellationToken)
+  nameWithType: IDueRunSignal.WaitAsync(CancellationToken)
+- uid: Varig.Storage.IDueRunSignal.WaitAsync*
+  name: WaitAsync
+  href: api/Varig.Storage.IDueRunSignal.html#Varig_Storage_IDueRunSignal_WaitAsync_
+  commentId: Overload:Varig.Storage.IDueRunSignal.WaitAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IDueRunSignal.WaitAsync
+  nameWithType: IDueRunSignal.WaitAsync
 - uid: Varig.Storage.IWorkflowStore
   name: IWorkflowStore
   href: api/Varig.Storage.IWorkflowStore.html

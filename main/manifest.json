@@ -55,6 +55,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Varig.EntityFrameworkCore.IDueRunNotification.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.EntityFrameworkCore.IDueRunNotification.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.EntityFrameworkCore.IDueRunNotification",
+      "Summary": "<p sourcefile=\"api/Varig.EntityFrameworkCore.IDueRunNotification.yml\" sourcestartlinenumber=\"1\">Writes the SQL that tells every instance that runs became due, in one database's dialect, so their workers look for\nthe runs at once instead of at the end of the polling interval. A provider package, such as Varig.Npgsql, registers\nit together with the <xref href=\"Varig.Storage.IDueRunSignal\" data-throw-if-not-resolved=\"false\"></xref> that receives the notification.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Varig.EntityFrameworkCore.IRunPickupQuery.yml",
       "output": {
         ".html": {
@@ -220,6 +234,20 @@
       "IsMRef": true,
       "Title": "Varig.Storage.EventWait",
       "Summary": "<p sourcefile=\"api/Varig.Storage.EventWait.yml\" sourcestartlinenumber=\"1\">An event a parked run waits for. A published event with the same type and correlation key wakes the run.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.IDueRunSignal.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.IDueRunSignal.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.IDueRunSignal",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.IDueRunSignal.yml\" sourcestartlinenumber=\"1\">Tells the worker that runs may have become due, so it looks for them at once instead of at the end of the polling\ninterval. A storage provider registers it, such as Varig.Npgsql with PostgreSQL's <code>LISTEN</code> and <code>NOTIFY</code>.</p>\n"
     },
     {
       "type": "ManagedReference",

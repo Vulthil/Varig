@@ -120,6 +120,13 @@ Classes
 Interfaces
 </h3>
     <dl class="jumplist">
+      <dt><a class="xref" href="Varig.EntityFrameworkCore.IDueRunNotification.html">IDueRunNotification</a></dt>
+      <dd><p>Writes the SQL that tells every instance that runs became due, in one database's dialect, so their workers look for
+the runs at once instead of at the end of the polling interval. A provider package, such as Varig.Npgsql, registers
+it together with the <a class="xref" href="Varig.Storage.IDueRunSignal.html">IDueRunSignal</a> that receives the notification.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
       <dt><a class="xref" href="Varig.EntityFrameworkCore.IRunPickupQuery.html">IRunPickupQuery</a></dt>
       <dd><p>Writes the SQL that picks up due runs with row locks in one database's dialect, so instances that share the database
 lease different runs at the same time instead of trying the same ones. A provider package, such as Varig.Npgsql,

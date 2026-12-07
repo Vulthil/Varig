@@ -96,7 +96,7 @@
 
   <h1 id="Varig_Npgsql_NpgsqlVarigBuilderExtensions" data-uid="Varig.Npgsql.NpgsqlVarigBuilderExtensions" class="text-break">
     <span dir="auto">Class NpgsqlVarigBuilderExtensions</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Npgsql/NpgsqlVarigBuilderExtensions.cs/#L9"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Npgsql/NpgsqlVarigBuilderExtensions.cs/#L13"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -164,12 +164,12 @@
 
   <h3 id="Varig_Npgsql_NpgsqlVarigBuilderExtensions_UseNpgsql__1_Varig_VarigBuilder_" data-uid="Varig.Npgsql.NpgsqlVarigBuilderExtensions.UseNpgsql``1(Varig.VarigBuilder)">
     <span dir="auto">UseNpgsql&lt;TDbContext&gt;(VarigBuilder)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Npgsql/NpgsqlVarigBuilderExtensions.cs/#L26"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Npgsql/NpgsqlVarigBuilderExtensions.cs/#L39"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Keeps workflow runs, their journals, and events in the PostgreSQL database of <code class="typeparamref">TDbContext</code>,
-as <a class="xref" href="Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.html#Varig_EntityFrameworkCore_EntityFrameworkCoreVarigBuilderExtensions_UseEntityFrameworkCore__1_Varig_VarigBuilder_">UseEntityFrameworkCore&lt;TDbContext&gt;(VarigBuilder)</a> does, and picks up due runs
-with <code>SELECT ... FOR UPDATE SKIP LOCKED</code>.</p>
+as <a class="xref" href="Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.html#Varig_EntityFrameworkCore_EntityFrameworkCoreVarigBuilderExtensions_UseEntityFrameworkCore__1_Varig_VarigBuilder_">UseEntityFrameworkCore&lt;TDbContext&gt;(VarigBuilder)</a> does, picks up due runs with
+<code>SELECT ... FOR UPDATE SKIP LOCKED</code>, and wakes the worker with <code>LISTEN</code> and <code>NOTIFY</code>.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -205,8 +205,17 @@ with <code>SELECT ... FOR UPDATE SKIP LOCKED</code>.</p>
 
 
   <h4 class="section" id="Varig_Npgsql_NpgsqlVarigBuilderExtensions_UseNpgsql__1_Varig_VarigBuilder__remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>Instances that share the database look for due runs at the same time without waiting for each other: each one
-skips the runs that another one is leasing, and leases the next ones.</p>
+  <div class="markdown level1 remarks"><p>
+Instances that share the database look for due runs at the same time without waiting for each other: each one
+skips the runs that another one is leasing, and leases the next ones.
+</p>
+<p>
+A write that makes a run due at once sends a <code>NOTIFY</code> when its transaction commits: a new run, an event that
+wakes parked runs, a park that finds a stored event, and a released lease. The worker of every instance listens
+on a connection of its own, and looks for due runs as soon as a notification arrives. It still looks every
+<a class="xref" href="Varig.VarigBuilder.html#Varig_VarigBuilder_PollingInterval">PollingInterval</a>, which finds the runs whose timers came due, and the runs whose
+notification was lost while the listener was not connected.
+</p>
 </div>
 
 
@@ -216,7 +225,7 @@ skips the runs that another one is leasing, and leases the next ones.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Npgsql/NpgsqlVarigBuilderExtensions.cs/#L9" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Npgsql/NpgsqlVarigBuilderExtensions.cs/#L13" class="edit-link">Edit this page</a>
         </div>
 
 

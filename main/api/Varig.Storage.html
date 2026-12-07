@@ -135,6 +135,12 @@ the lease expired and another instance acquired the run. The execution that hold
 Interfaces
 </h3>
     <dl class="jumplist">
+      <dt><a class="xref" href="Varig.Storage.IDueRunSignal.html">IDueRunSignal</a></dt>
+      <dd><p>Tells the worker that runs may have become due, so it looks for them at once instead of at the end of the polling
+interval. A storage provider registers it, such as Varig.Npgsql with PostgreSQL's <code>LISTEN</code> and <code>NOTIFY</code>.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
       <dt><a class="xref" href="Varig.Storage.IWorkflowStore.html">IWorkflowStore</a></dt>
       <dd><p>Persists workflow runs, their journals, and the events that wake them. Storage providers implement it; workflow code
 never uses it.</p>
