@@ -106,6 +106,24 @@ Classes
 <code>RunAsync</code>.</p>
 </dd>
     </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.Analyzers.DirectIoAnalyzer.html">DirectIoAnalyzer</a></dt>
+      <dd><p>Reports workflow code that does I/O outside a step (VARIG004), such as an <code>HttpClient</code> call or a
+<code>DbContext</code> query in <code>RunAsync</code>.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.Analyzers.NewGuidAnalyzer.html">NewGuidAnalyzer</a></dt>
+      <dd><p>Reports workflow code that makes a new id outside a step (VARIG002), such as <code>Guid.NewGuid()</code> in
+<code>RunAsync</code>.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.Analyzers.RandomnessAnalyzer.html">RandomnessAnalyzer</a></dt>
+      <dd><p>Reports workflow code that makes a random number outside a step (VARIG003), such as <code>Random.Shared.Next()</code> in
+<code>RunAsync</code>.</p>
+</dd>
+    </dl>
 
 
 </article>

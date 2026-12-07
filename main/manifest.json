@@ -27,6 +27,48 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Analyzers.DirectIoAnalyzer.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Analyzers.DirectIoAnalyzer.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Analyzers.DirectIoAnalyzer",
+      "Summary": "<p sourcefile=\"api/Varig.Analyzers.DirectIoAnalyzer.yml\" sourcestartlinenumber=\"1\">Reports workflow code that does I/O outside a step (VARIG004), such as an <code>HttpClient</code> call or a\n<code>DbContext</code> query in <code>RunAsync</code>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Analyzers.NewGuidAnalyzer.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Analyzers.NewGuidAnalyzer.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Analyzers.NewGuidAnalyzer",
+      "Summary": "<p sourcefile=\"api/Varig.Analyzers.NewGuidAnalyzer.yml\" sourcestartlinenumber=\"1\">Reports workflow code that makes a new id outside a step (VARIG002), such as <code>Guid.NewGuid()</code> in\n<code>RunAsync</code>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Analyzers.RandomnessAnalyzer.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Analyzers.RandomnessAnalyzer.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Analyzers.RandomnessAnalyzer",
+      "Summary": "<p sourcefile=\"api/Varig.Analyzers.RandomnessAnalyzer.yml\" sourcestartlinenumber=\"1\">Reports workflow code that makes a random number outside a step (VARIG003), such as <code>Random.Shared.Next()</code> in\n<code>RunAsync</code>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Varig.Analyzers.yml",
       "output": {
         ".html": {

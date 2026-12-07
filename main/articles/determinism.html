@@ -163,7 +163,7 @@
 <pre><code class="lang-csharp">var input = new OnboardingInput(request.OrderId, request.CustomerId, request.Plan, options.Value.TrialPeriod);
 await client.StartAsync&lt;SubscriptionOnboarding&gt;($&quot;onboarding-{request.OrderId}&quot;, input);
 </code></pre>
-<p>The <a href="analyzers.html"><code>Varig.Analyzers</code></a> package reports clock reads outside a step (VARIG001). The other rules in the table have no analyzer yet.</p>
+<p>The <a href="analyzers.html"><code>Varig.Analyzers</code></a> package checks the first four rows of the table: clock reads (VARIG001), new ids (VARIG002), random numbers (VARIG003), and I/O through <code>HttpClient</code>, files, databases, sockets and processes (VARIG004). The other rows have no analyzer yet.</p>
 <h2 id="what-code-outside-a-step-may-do">What code outside a step may do</h2>
 <ul>
 <li>Compute with the input and with the results of durable operations: branches, loops, LINQ and string formatting.</li>

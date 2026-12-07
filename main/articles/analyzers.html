@@ -97,6 +97,38 @@
 <pre><code class="lang-shell">dotnet add package Varig.Analyzers --prerelease
 </code></pre>
 <p>The analyzers run only in the compiler. The package adds no dependency to your application.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Reports, outside a step</th>
+<th>Instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#varig001">VARIG001</a></td>
+<td>A clock read, such as <code>DateTime.UtcNow</code></td>
+<td>Read <code>context.Now</code>.</td>
+</tr>
+<tr>
+<td><a href="#varig002">VARIG002</a></td>
+<td>A new id: <code>Guid.NewGuid()</code> or <code>Guid.CreateVersion7()</code></td>
+<td>Call <code>context.NewGuid(name)</code>.</td>
+</tr>
+<tr>
+<td><a href="#varig003">VARIG003</a></td>
+<td>A random number: <code>Random.Shared</code>, <code>new Random()</code> or <code>RandomNumberGenerator</code></td>
+<td>Make the number in a step.</td>
+</tr>
+<tr>
+<td><a href="#varig004">VARIG004</a></td>
+<td>I/O: <code>HttpClient</code>, files, databases, sockets or processes</td>
+<td>Do the I/O in a step.</td>
+</tr>
+</tbody>
+</table>
+<p>Every rule is a warning. All rules check the same code: see <a href="#what-the-rules-check">What the rules check</a>.</p>
 <h2 id="varig001">VARIG001</h2>
 <p><strong>Read the time from context.Now in workflow code.</strong> Severity: warning.</p>
 <p>The rule reports workflow code that reads the clock outside a step:</p>
@@ -124,18 +156,108 @@ if (context.Now &gt; input.Deadline)
 // A step may read the clock: the journal keeps its result.
 var stampedAt = await context.StepAsync(&quot;stamp&quot;, _ =&gt; Task.FromResult(DateTimeOffset.UtcNow));
 </code></pre>
-<h3 id="what-the-rule-checks">What the rule checks</h3>
-<p>The rule checks every class that derives from <code>Workflow&lt;TInput, TResult&gt;</code>: its <code>RunAsync</code>, its constructors, and its field and property initializers. It follows calls to the class's own methods, properties and local functions:</p>
+<h2 id="varig002">VARIG002</h2>
+<p><strong>Make new ids with context.NewGuid in workflow code.</strong> Severity: warning.</p>
+<p>The rule reports workflow code that makes a new id outside a step:</p>
+<ul>
+<li><code>Guid.NewGuid()</code></li>
+<li><code>Guid.CreateVersion7()</code>, also with a time such as <code>Guid.CreateVersion7(context.Now)</code></li>
+</ul>
+<h3 id="why-1">Why</h3>
+<p>A replay makes another id. The workflow then sends another id to a service, or stores another key, than the first execution did. A version 7 GUID has random bits after its timestamp, so it is a new id on every call, also with a fixed time. <code>context.NewGuid(name)</code> derives the id from the workflow id and the name, so the same run and name always give the same id.</p>
+<h3 id="how-to-fix-1">How to fix</h3>
+<p>Call <code>context.NewGuid(name)</code>, with a name that no other id in the run uses. When a step needs an id, make it inside the step, or give the step an id from <code>context.NewGuid</code>.</p>
+<pre><code class="lang-csharp">// VARIG002: a replay makes another id.
+var invoiceId = Guid.NewGuid();
+
+// The same id on every replay.
+var invoiceId = context.NewGuid(&quot;invoice-id&quot;);
+</code></pre>
+<h2 id="varig003">VARIG003</h2>
+<p><strong>Make random numbers inside a step.</strong> Severity: warning.</p>
+<p>The rule reports workflow code that makes a random number outside a step:</p>
+<ul>
+<li><code>Random.Shared</code></li>
+<li><code>new Random()</code> without a seed</li>
+<li>every method and property of <code>RandomNumberGenerator</code>, such as <code>RandomNumberGenerator.GetInt32(10)</code></li>
+</ul>
+<h3 id="why-2">Why</h3>
+<p>A replay gets another number, so the workflow can take another branch than the first execution did. A step saves its result in the journal, so a number that a step makes is the same on every replay.</p>
+<h3 id="how-to-fix-2">How to fix</h3>
+<p>Make the number in a step:</p>
+<pre><code class="lang-csharp">// VARIG003: a replay can pick the other variant.
+var variant = Random.Shared.Next(2);
+
+// The journal keeps the step's result, so every replay gets the same variant.
+var variant = await context.StepAsync(&quot;pick-variant&quot;, _ =&gt; Task.FromResult(Random.Shared.Next(2)));
+</code></pre>
+<p>A <code>Random</code> with a seed gives the same numbers for the same seed, so the rule does not report <code>new Random(seed)</code>. Take the seed from the input. .NET does not promise the same numbers for a seed in a later major version, so a run that parks across a .NET upgrade can get other numbers. When that matters, make the number in a step.</p>
+<p>The rule reports where a workflow creates or reads a <code>Random</code>, not each call to it. It does not check a <code>Random</code> that the workflow gets from somewhere else, such as its constructor.</p>
+<h2 id="varig004">VARIG004</h2>
+<p><strong>Do I/O inside a step.</strong> Severity: warning.</p>
+<p>The rule reports workflow code that uses an I/O type outside a step: a call to one of its methods, a use of one of its properties, or an extension method on it. It knows these types, and every type that derives from them or implements them:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Types</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP</td>
+<td><code>HttpClient</code>, with extension methods such as <code>GetFromJsonAsync</code></td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>File</code>, <code>Directory</code>, <code>FileInfo</code> and <code>DirectoryInfo</code> (<code>FileSystemInfo</code>), <code>FileStream</code></td>
+</tr>
+<tr>
+<td>Databases</td>
+<td>EF Core's <code>DbContext</code>; <code>IDbConnection</code> and <code>IDbCommand</code>, such as <code>SqlConnection</code>, <code>NpgsqlConnection</code> and Dapper's extension methods; <code>DbDataSource</code></td>
+</tr>
+<tr>
+<td>Network</td>
+<td><code>Socket</code>, <code>TcpClient</code>, <code>UdpClient</code></td>
+</tr>
+<tr>
+<td>Processes</td>
+<td><code>Process</code></td>
+</tr>
+</tbody>
+</table>
+<p>To create a client or a connection does no I/O, so the rule does not report <code>new HttpClient()</code> or <code>new SqlConnection(...)</code>. It reports <code>new FileStream(...)</code>, because that opens the file.</p>
+<h3 id="why-3">Why</h3>
+<p>Code outside a step runs again on every replay, and so does its I/O. A replay sends the HTTP request again, or reads a row that changed after the first execution, and can take another branch. A step runs its work at least once and saves the result in the journal, so a replay reads the saved result and does not do the work again.</p>
+<h3 id="how-to-fix-3">How to fix</h3>
+<p>Move the I/O into a step. Give <code>step.IdempotencyKey</code> to a service that changes data, so that the service can recognize a second call of the same step.</p>
+<pre><code class="lang-csharp">// VARIG004: every replay sends the request again.
+var quote = await http.GetFromJsonAsync&lt;Quote&gt;($&quot;quotes/{input.OrderId}&quot;);
+
+// The journal keeps the quote, so a replay does not send the request again.
+var quote = await context.StepAsync(&quot;get-quote&quot;, step =&gt;
+    http.GetFromJsonAsync&lt;Quote&gt;($&quot;quotes/{input.OrderId}&quot;, step.CancellationToken));
+</code></pre>
+<h3 id="what-the-rule-does-not-check">What the rule does not check</h3>
+<ul>
+<li>Your own services, such as <code>IPayments.ChargeAsync</code>. The rule cannot know which of them do I/O. Call them in a step.</li>
+<li>I/O types that are not on the list, such as a message bus client or a cloud SDK.</li>
+<li><code>Console</code> and logging. A log line outside a step is written again on every replay, but it does not change a decision.</li>
+</ul>
+<p>The rule reports every member of a listed type, also a few that do no I/O, such as <code>FileInfo.Name</code>. Move that code into the step too.</p>
+<h2 id="what-the-rules-check">What the rules check</h2>
+<p>The rules check every class that derives from <code>Workflow&lt;TInput, TResult&gt;</code>: its <code>RunAsync</code>, its constructors, and its field and property initializers. They follow calls to the class's own methods, properties and local functions:</p>
 <ul>
 <li>A helper that code outside a step calls is checked like <code>RunAsync</code>.</li>
-<li>A helper that only steps call is step code, so it may read the clock.</li>
+<li>A helper that only steps call is step code, so the rules do not check it.</li>
 <li>A method passed as a step, such as <code>context.StepAsync(&quot;stamp&quot;, StampAsync)</code>, is step code too.</li>
 </ul>
-<p>The rule does not follow calls into other classes. If code outside a step calls another class that reads the clock, move that call into a step.</p>
-<h3 id="change-the-severity">Change the severity</h3>
-<p>To make the rule an error, set its severity in <code>.editorconfig</code>:</p>
+<p>The rules do not follow calls into other classes. If code outside a step calls another class that reads the clock or does I/O, move that call into a step.</p>
+<h2 id="change-the-severity">Change the severity</h2>
+<p>To make a rule an error, or to turn it off, set its severity in <code>.editorconfig</code>:</p>
 <pre><code class="lang-ini">[*.cs]
 dotnet_diagnostic.VARIG001.severity = error
+dotnet_diagnostic.VARIG004.severity = none
 </code></pre>
 
 </article>
