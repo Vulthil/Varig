@@ -126,10 +126,11 @@
 </code></pre>
 <p>After a crash, another instance runs <code>RunAsync</code> again from the top. This is a <em>replay</em>. A completed step returns its saved result and does not run again.</p>
 <h2 id="register-and-start-workflows">Register and start workflows</h2>
-<p>Register each workflow in <code>AddVarig</code>. A storage provider adds its store in the same call.</p>
+<p>Register each workflow in <code>AddVarig</code>. A storage provider adds its store in the same call. <a href="postgresql.html">PostgreSQL</a> shows how to keep runs in your own database.</p>
 <pre><code class="lang-csharp">services.AddVarig(varig =&gt; varig
     .AddWorkflow&lt;SubscriptionOnboarding&gt;()
-    .AddEvent&lt;ProvisionConfirmed&gt;(&quot;provision-confirmed&quot;));
+    .AddEvent&lt;ProvisionConfirmed&gt;(&quot;provision-confirmed&quot;)
+    .UseNpgsql&lt;AppDbContext&gt;());
 </code></pre>
 <p>The store saves a name for the workflow of each run and for each event type. A parked run finds both by that name. The name is the class name by default. If you rename a class while runs are parked, register it under its old name: <code>AddWorkflow&lt;SubscriptionSignup&gt;(&quot;SubscriptionOnboarding&quot;)</code>.</p>
 <p>Start runs and publish events with <code>IWorkflowClient</code>:</p>
@@ -138,6 +139,7 @@ await client.PublishEventAsync(&quot;service-7&quot;, new ProvisionConfirmed());
 </code></pre>
 <p>You choose the workflow id. If you start the same id again, you get the existing run, so a retry never starts a second run.</p>
 <p><code>WorkflowEngine</code> executes the runs. <code>ExecuteDueRunsAsync</code> leases the runs that are due. It runs each one until the run completes, fails or parks. A store failure never fails a run: the engine stops, and the run resumes from its journal on its next lease.</p>
+<p>Varig keeps every time to the microsecond, which is the precision PostgreSQL and most other databases store. A replay therefore reads the same <code>context.Now</code> from the store as the first execution saw.</p>
 <h2 id="every-durable-operation-has-a-name">Every durable operation has a name</h2>
 <p>Steps, timers and event waits each take a name. The journal saves each result under the workflow id and that name. Because the name identifies the operation, and its position does not, you can add or move an operation while runs are parked.</p>
 <ul>

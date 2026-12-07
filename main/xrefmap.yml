@@ -7,6 +7,152 @@ references:
   commentId: N:Varig
   fullName: Varig
   nameWithType: Varig
+- uid: Varig.EntityFrameworkCore
+  name: Varig.EntityFrameworkCore
+  href: api/Varig.EntityFrameworkCore.html
+  commentId: N:Varig.EntityFrameworkCore
+  fullName: Varig.EntityFrameworkCore
+  nameWithType: Varig.EntityFrameworkCore
+- uid: Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions
+  name: EntityFrameworkCoreVarigBuilderExtensions
+  href: api/Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.html
+  commentId: T:Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions
+  fullName: Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions
+  nameWithType: EntityFrameworkCoreVarigBuilderExtensions
+- uid: Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore*
+  name: UseEntityFrameworkCore
+  href: api/Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.html#Varig_EntityFrameworkCore_EntityFrameworkCoreVarigBuilderExtensions_UseEntityFrameworkCore_
+  commentId: Overload:Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore
+  isSpec: "True"
+  fullName: Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore
+  nameWithType: EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore
+- uid: Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore``1(Varig.VarigBuilder)
+  name: UseEntityFrameworkCore<TDbContext>(VarigBuilder)
+  href: api/Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.html#Varig_EntityFrameworkCore_EntityFrameworkCoreVarigBuilderExtensions_UseEntityFrameworkCore__1_Varig_VarigBuilder_
+  commentId: M:Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore``1(Varig.VarigBuilder)
+  name.vb: UseEntityFrameworkCore(Of TDbContext)(VarigBuilder)
+  fullName: Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore<TDbContext>(Varig.VarigBuilder)
+  fullName.vb: Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore(Of TDbContext)(Varig.VarigBuilder)
+  nameWithType: EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore<TDbContext>(VarigBuilder)
+  nameWithType.vb: EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore(Of TDbContext)(VarigBuilder)
+- uid: Varig.EntityFrameworkCore.IRunPickupQuery
+  name: IRunPickupQuery
+  href: api/Varig.EntityFrameworkCore.IRunPickupQuery.html
+  commentId: T:Varig.EntityFrameworkCore.IRunPickupQuery
+  fullName: Varig.EntityFrameworkCore.IRunPickupQuery
+  nameWithType: IRunPickupQuery
+- uid: Varig.EntityFrameworkCore.IRunPickupQuery.CreateQuery(Varig.EntityFrameworkCore.RunTableIdentifiers,System.DateTimeOffset,System.Int32)
+  name: CreateQuery(RunTableIdentifiers, DateTimeOffset, int)
+  href: api/Varig.EntityFrameworkCore.IRunPickupQuery.html#Varig_EntityFrameworkCore_IRunPickupQuery_CreateQuery_Varig_EntityFrameworkCore_RunTableIdentifiers_System_DateTimeOffset_System_Int32_
+  commentId: M:Varig.EntityFrameworkCore.IRunPickupQuery.CreateQuery(Varig.EntityFrameworkCore.RunTableIdentifiers,System.DateTimeOffset,System.Int32)
+  name.vb: CreateQuery(RunTableIdentifiers, DateTimeOffset, Integer)
+  fullName: Varig.EntityFrameworkCore.IRunPickupQuery.CreateQuery(Varig.EntityFrameworkCore.RunTableIdentifiers, System.DateTimeOffset, int)
+  fullName.vb: Varig.EntityFrameworkCore.IRunPickupQuery.CreateQuery(Varig.EntityFrameworkCore.RunTableIdentifiers, System.DateTimeOffset, Integer)
+  nameWithType: IRunPickupQuery.CreateQuery(RunTableIdentifiers, DateTimeOffset, int)
+  nameWithType.vb: IRunPickupQuery.CreateQuery(RunTableIdentifiers, DateTimeOffset, Integer)
+- uid: Varig.EntityFrameworkCore.IRunPickupQuery.CreateQuery*
+  name: CreateQuery
+  href: api/Varig.EntityFrameworkCore.IRunPickupQuery.html#Varig_EntityFrameworkCore_IRunPickupQuery_CreateQuery_
+  commentId: Overload:Varig.EntityFrameworkCore.IRunPickupQuery.CreateQuery
+  isSpec: "True"
+  fullName: Varig.EntityFrameworkCore.IRunPickupQuery.CreateQuery
+  nameWithType: IRunPickupQuery.CreateQuery
+- uid: Varig.EntityFrameworkCore.RunTableIdentifiers
+  name: RunTableIdentifiers
+  href: api/Varig.EntityFrameworkCore.RunTableIdentifiers.html
+  commentId: T:Varig.EntityFrameworkCore.RunTableIdentifiers
+  fullName: Varig.EntityFrameworkCore.RunTableIdentifiers
+  nameWithType: RunTableIdentifiers
+- uid: Varig.EntityFrameworkCore.RunTableIdentifiers.#ctor(System.String,System.String,System.String,System.String)
+  name: RunTableIdentifiers(string, string, string, string)
+  href: api/Varig.EntityFrameworkCore.RunTableIdentifiers.html#Varig_EntityFrameworkCore_RunTableIdentifiers__ctor_System_String_System_String_System_String_System_String_
+  commentId: M:Varig.EntityFrameworkCore.RunTableIdentifiers.#ctor(System.String,System.String,System.String,System.String)
+  name.vb: New(String, String, String, String)
+  fullName: Varig.EntityFrameworkCore.RunTableIdentifiers.RunTableIdentifiers(string, string, string, string)
+  fullName.vb: Varig.EntityFrameworkCore.RunTableIdentifiers.New(String, String, String, String)
+  nameWithType: RunTableIdentifiers.RunTableIdentifiers(string, string, string, string)
+  nameWithType.vb: RunTableIdentifiers.New(String, String, String, String)
+- uid: Varig.EntityFrameworkCore.RunTableIdentifiers.#ctor*
+  name: RunTableIdentifiers
+  href: api/Varig.EntityFrameworkCore.RunTableIdentifiers.html#Varig_EntityFrameworkCore_RunTableIdentifiers__ctor_
+  commentId: Overload:Varig.EntityFrameworkCore.RunTableIdentifiers.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Varig.EntityFrameworkCore.RunTableIdentifiers.RunTableIdentifiers
+  fullName.vb: Varig.EntityFrameworkCore.RunTableIdentifiers.New
+  nameWithType: RunTableIdentifiers.RunTableIdentifiers
+  nameWithType.vb: RunTableIdentifiers.New
+- uid: Varig.EntityFrameworkCore.RunTableIdentifiers.CreatedAt
+  name: CreatedAt
+  href: api/Varig.EntityFrameworkCore.RunTableIdentifiers.html#Varig_EntityFrameworkCore_RunTableIdentifiers_CreatedAt
+  commentId: P:Varig.EntityFrameworkCore.RunTableIdentifiers.CreatedAt
+  fullName: Varig.EntityFrameworkCore.RunTableIdentifiers.CreatedAt
+  nameWithType: RunTableIdentifiers.CreatedAt
+- uid: Varig.EntityFrameworkCore.RunTableIdentifiers.CreatedAt*
+  name: CreatedAt
+  href: api/Varig.EntityFrameworkCore.RunTableIdentifiers.html#Varig_EntityFrameworkCore_RunTableIdentifiers_CreatedAt_
+  commentId: Overload:Varig.EntityFrameworkCore.RunTableIdentifiers.CreatedAt
+  isSpec: "True"
+  fullName: Varig.EntityFrameworkCore.RunTableIdentifiers.CreatedAt
+  nameWithType: RunTableIdentifiers.CreatedAt
+- uid: Varig.EntityFrameworkCore.RunTableIdentifiers.LeaseExpiresAt
+  name: LeaseExpiresAt
+  href: api/Varig.EntityFrameworkCore.RunTableIdentifiers.html#Varig_EntityFrameworkCore_RunTableIdentifiers_LeaseExpiresAt
+  commentId: P:Varig.EntityFrameworkCore.RunTableIdentifiers.LeaseExpiresAt
+  fullName: Varig.EntityFrameworkCore.RunTableIdentifiers.LeaseExpiresAt
+  nameWithType: RunTableIdentifiers.LeaseExpiresAt
+- uid: Varig.EntityFrameworkCore.RunTableIdentifiers.LeaseExpiresAt*
+  name: LeaseExpiresAt
+  href: api/Varig.EntityFrameworkCore.RunTableIdentifiers.html#Varig_EntityFrameworkCore_RunTableIdentifiers_LeaseExpiresAt_
+  commentId: Overload:Varig.EntityFrameworkCore.RunTableIdentifiers.LeaseExpiresAt
+  isSpec: "True"
+  fullName: Varig.EntityFrameworkCore.RunTableIdentifiers.LeaseExpiresAt
+  nameWithType: RunTableIdentifiers.LeaseExpiresAt
+- uid: Varig.EntityFrameworkCore.RunTableIdentifiers.Table
+  name: Table
+  href: api/Varig.EntityFrameworkCore.RunTableIdentifiers.html#Varig_EntityFrameworkCore_RunTableIdentifiers_Table
+  commentId: P:Varig.EntityFrameworkCore.RunTableIdentifiers.Table
+  fullName: Varig.EntityFrameworkCore.RunTableIdentifiers.Table
+  nameWithType: RunTableIdentifiers.Table
+- uid: Varig.EntityFrameworkCore.RunTableIdentifiers.Table*
+  name: Table
+  href: api/Varig.EntityFrameworkCore.RunTableIdentifiers.html#Varig_EntityFrameworkCore_RunTableIdentifiers_Table_
+  commentId: Overload:Varig.EntityFrameworkCore.RunTableIdentifiers.Table
+  isSpec: "True"
+  fullName: Varig.EntityFrameworkCore.RunTableIdentifiers.Table
+  nameWithType: RunTableIdentifiers.Table
+- uid: Varig.EntityFrameworkCore.RunTableIdentifiers.WakeAt
+  name: WakeAt
+  href: api/Varig.EntityFrameworkCore.RunTableIdentifiers.html#Varig_EntityFrameworkCore_RunTableIdentifiers_WakeAt
+  commentId: P:Varig.EntityFrameworkCore.RunTableIdentifiers.WakeAt
+  fullName: Varig.EntityFrameworkCore.RunTableIdentifiers.WakeAt
+  nameWithType: RunTableIdentifiers.WakeAt
+- uid: Varig.EntityFrameworkCore.RunTableIdentifiers.WakeAt*
+  name: WakeAt
+  href: api/Varig.EntityFrameworkCore.RunTableIdentifiers.html#Varig_EntityFrameworkCore_RunTableIdentifiers_WakeAt_
+  commentId: Overload:Varig.EntityFrameworkCore.RunTableIdentifiers.WakeAt
+  isSpec: "True"
+  fullName: Varig.EntityFrameworkCore.RunTableIdentifiers.WakeAt
+  nameWithType: RunTableIdentifiers.WakeAt
+- uid: Varig.EntityFrameworkCore.VarigModelBuilderExtensions
+  name: VarigModelBuilderExtensions
+  href: api/Varig.EntityFrameworkCore.VarigModelBuilderExtensions.html
+  commentId: T:Varig.EntityFrameworkCore.VarigModelBuilderExtensions
+  fullName: Varig.EntityFrameworkCore.VarigModelBuilderExtensions
+  nameWithType: VarigModelBuilderExtensions
+- uid: Varig.EntityFrameworkCore.VarigModelBuilderExtensions.ApplyVarig(Microsoft.EntityFrameworkCore.ModelBuilder)
+  name: ApplyVarig(ModelBuilder)
+  href: api/Varig.EntityFrameworkCore.VarigModelBuilderExtensions.html#Varig_EntityFrameworkCore_VarigModelBuilderExtensions_ApplyVarig_Microsoft_EntityFrameworkCore_ModelBuilder_
+  commentId: M:Varig.EntityFrameworkCore.VarigModelBuilderExtensions.ApplyVarig(Microsoft.EntityFrameworkCore.ModelBuilder)
+  fullName: Varig.EntityFrameworkCore.VarigModelBuilderExtensions.ApplyVarig(Microsoft.EntityFrameworkCore.ModelBuilder)
+  nameWithType: VarigModelBuilderExtensions.ApplyVarig(ModelBuilder)
+- uid: Varig.EntityFrameworkCore.VarigModelBuilderExtensions.ApplyVarig*
+  name: ApplyVarig
+  href: api/Varig.EntityFrameworkCore.VarigModelBuilderExtensions.html#Varig_EntityFrameworkCore_VarigModelBuilderExtensions_ApplyVarig_
+  commentId: Overload:Varig.EntityFrameworkCore.VarigModelBuilderExtensions.ApplyVarig
+  isSpec: "True"
+  fullName: Varig.EntityFrameworkCore.VarigModelBuilderExtensions.ApplyVarig
+  nameWithType: VarigModelBuilderExtensions.ApplyVarig
 - uid: Varig.IWorkflowClient
   name: IWorkflowClient
   href: api/Varig.IWorkflowClient.html
@@ -168,6 +314,34 @@ references:
   isSpec: "True"
   fullName: Varig.IWorkflowContext.WorkflowId
   nameWithType: IWorkflowContext.WorkflowId
+- uid: Varig.Npgsql
+  name: Varig.Npgsql
+  href: api/Varig.Npgsql.html
+  commentId: N:Varig.Npgsql
+  fullName: Varig.Npgsql
+  nameWithType: Varig.Npgsql
+- uid: Varig.Npgsql.NpgsqlVarigBuilderExtensions
+  name: NpgsqlVarigBuilderExtensions
+  href: api/Varig.Npgsql.NpgsqlVarigBuilderExtensions.html
+  commentId: T:Varig.Npgsql.NpgsqlVarigBuilderExtensions
+  fullName: Varig.Npgsql.NpgsqlVarigBuilderExtensions
+  nameWithType: NpgsqlVarigBuilderExtensions
+- uid: Varig.Npgsql.NpgsqlVarigBuilderExtensions.UseNpgsql*
+  name: UseNpgsql
+  href: api/Varig.Npgsql.NpgsqlVarigBuilderExtensions.html#Varig_Npgsql_NpgsqlVarigBuilderExtensions_UseNpgsql_
+  commentId: Overload:Varig.Npgsql.NpgsqlVarigBuilderExtensions.UseNpgsql
+  isSpec: "True"
+  fullName: Varig.Npgsql.NpgsqlVarigBuilderExtensions.UseNpgsql
+  nameWithType: NpgsqlVarigBuilderExtensions.UseNpgsql
+- uid: Varig.Npgsql.NpgsqlVarigBuilderExtensions.UseNpgsql``1(Varig.VarigBuilder)
+  name: UseNpgsql<TDbContext>(VarigBuilder)
+  href: api/Varig.Npgsql.NpgsqlVarigBuilderExtensions.html#Varig_Npgsql_NpgsqlVarigBuilderExtensions_UseNpgsql__1_Varig_VarigBuilder_
+  commentId: M:Varig.Npgsql.NpgsqlVarigBuilderExtensions.UseNpgsql``1(Varig.VarigBuilder)
+  name.vb: UseNpgsql(Of TDbContext)(VarigBuilder)
+  fullName: Varig.Npgsql.NpgsqlVarigBuilderExtensions.UseNpgsql<TDbContext>(Varig.VarigBuilder)
+  fullName.vb: Varig.Npgsql.NpgsqlVarigBuilderExtensions.UseNpgsql(Of TDbContext)(Varig.VarigBuilder)
+  nameWithType: NpgsqlVarigBuilderExtensions.UseNpgsql<TDbContext>(VarigBuilder)
+  nameWithType.vb: NpgsqlVarigBuilderExtensions.UseNpgsql(Of TDbContext)(VarigBuilder)
 - uid: Varig.RetryPolicy
   name: RetryPolicy
   href: api/Varig.RetryPolicy.html

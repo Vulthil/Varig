@@ -13,6 +13,76 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions",
+      "Summary": "<p sourcefile=\"api/Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.yml\" sourcestartlinenumber=\"1\">Keeps Varig's runs in an application's own database, through EF Core.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.EntityFrameworkCore.IRunPickupQuery.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.EntityFrameworkCore.IRunPickupQuery.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.EntityFrameworkCore.IRunPickupQuery",
+      "Summary": "<p sourcefile=\"api/Varig.EntityFrameworkCore.IRunPickupQuery.yml\" sourcestartlinenumber=\"1\">Writes the SQL that picks up due runs with row locks in one database's dialect, so instances that share the database\nlease different runs at the same time instead of trying the same ones. A provider package, such as Varig.Npgsql,\nregisters it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.EntityFrameworkCore.RunTableIdentifiers.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.EntityFrameworkCore.RunTableIdentifiers.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.EntityFrameworkCore.RunTableIdentifiers",
+      "Summary": "<p sourcefile=\"api/Varig.EntityFrameworkCore.RunTableIdentifiers.yml\" sourcestartlinenumber=\"1\">The names of the runs table and the columns that an <xref href=\"Varig.EntityFrameworkCore.IRunPickupQuery\" data-throw-if-not-resolved=\"false\"></xref> needs, as the application's\n<code>DbContext</code> maps them. Each name is delimited for SQL, so the query can use it as it is.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.EntityFrameworkCore.VarigModelBuilderExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.EntityFrameworkCore.VarigModelBuilderExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.EntityFrameworkCore.VarigModelBuilderExtensions",
+      "Summary": "<p sourcefile=\"api/Varig.EntityFrameworkCore.VarigModelBuilderExtensions.yml\" sourcestartlinenumber=\"1\">Maps Varig's tables in an application's <xref href=\"Microsoft.EntityFrameworkCore.DbContext\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.EntityFrameworkCore.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.EntityFrameworkCore.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.EntityFrameworkCore",
+      "Summary": null
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Varig.IWorkflowClient.yml",
       "output": {
         ".html": {
@@ -38,6 +108,34 @@
       "IsMRef": true,
       "Title": "Varig.IWorkflowContext",
       "Summary": "<p sourcefile=\"api/Varig.IWorkflowContext.yml\" sourcestartlinenumber=\"1\">The engine's handle to one workflow run. Every durable operation a workflow performs goes through it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Npgsql.NpgsqlVarigBuilderExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Npgsql.NpgsqlVarigBuilderExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Npgsql.NpgsqlVarigBuilderExtensions",
+      "Summary": "<p sourcefile=\"api/Varig.Npgsql.NpgsqlVarigBuilderExtensions.yml\" sourcestartlinenumber=\"1\">Keeps Varig's runs in an application's PostgreSQL database.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Npgsql.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Npgsql.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Npgsql",
+      "Summary": null
     },
     {
       "type": "ManagedReference",
@@ -442,6 +540,16 @@
       "output": {
         ".html": {
           "relative_path": "articles/index.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/postgresql.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/postgresql.html"
         }
       },
       "version": ""
