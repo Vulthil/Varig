@@ -12,7 +12,7 @@ env:
 
 # Cancel a PR's superseded runs (each push re-queues a full build+test); never
 # cancel main/servicing/preview-train pushes, which run once per merge and
-# whose coverage/preview-publish side effects should always complete.
+# whose coverage/badge/preview-publish side effects should always complete.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -116,7 +116,7 @@ jobs:
           path: ~/.nuget/packages
           key: ${{ steps.setup.outputs.nuget-cache-key }}
 
-      # Coverage is published only from main pushes (the report artifact below), so every other run
+      # Coverage is published only from main pushes (the report artifact and the badge below), so every other run
       # skips collecting it.
       - name: Test
         shell: pwsh
@@ -129,6 +129,23 @@ jobs:
         with:
           name: coverage-report
           path: ./CoverageReport
+
+      # Uses gh api directly instead of a third-party gist-deploy action -- one
+      # less individual-maintainer action holding a token in its supply chain.
+      # Without the GIST_TOKEN secret the badge keeps its last value, and main
+      # stays green: the badge is not worth a failed build.
+      - name: Publish coverage badge to Gist
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && hashFiles('CoverageReport/badge_combined.svg') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GIST_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::The GIST_TOKEN secret is not set, so the coverage badge was not updated."
+            exit 0
+          fi
+          jq -n --rawfile content ./CoverageReport/badge_combined.svg \
+            '{files: {"badge_combined.svg": {content: $content}}}' \
+          | gh api --method PATCH /gists/6f96c51170b5925c498d8c8dee1cf81a --input -
 
       # Preview (prerelease) packages. No branch is a public release ref
       # (version.json), so every CI build carries a prerelease suffix. PRs pack

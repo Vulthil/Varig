@@ -1,6 +1,15 @@
 <Project>
 	<Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
+	<!-- Package icon. eng/icon/render.ps1 renders it from eng/icon/Varig.svg. -->
+	<PropertyGroup>
+		<PackageIcon>Varig.png</PackageIcon>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Include="$(MSBuildThisFileDirectory)..\Varig.png" Pack="true" PackagePath="\" />
+	</ItemGroup>
+
 	<!-- Package validation baseline. eng/mark_api_shipped.py sets it to the newest stable release when the Release
 	     workflow ships one. Empty until the first stable release: the packages then validate without a baseline.
 	     While the packages are on a preview line it stays at the latest STABLE release: every intentional break is

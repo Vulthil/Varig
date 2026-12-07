@@ -1,4 +1,23 @@
+<div align="center">
+
 # Varig
+
+<img src="Varig.png" alt="Varig" width="200" />
+
+**Durable execution for .NET, in your own EF Core database.**
+
+[![Build and Test](https://github.com/Vulthil/Varig/actions/workflows/ci.yml/badge.svg)](https://github.com/Vulthil/Varig/actions/workflows/ci.yml)
+[![Release](https://github.com/Vulthil/Varig/actions/workflows/release.yml/badge.svg)](https://github.com/Vulthil/Varig/actions/workflows/release.yml)
+[![Coverage](https://gist.githubusercontent.com/Vulthil/6f96c51170b5925c498d8c8dee1cf81a/raw/badge_combined.svg)](https://github.com/Vulthil/Varig/actions/workflows/ci.yml)
+
+[Documentation](https://vulthil.github.io/Varig/) ·
+[Getting started](docs/articles/getting-started.md) ·
+[Report a Bug](https://github.com/Vulthil/Varig/issues/new?template=bug_report.yml) ·
+[Request a Feature](https://github.com/Vulthil/Varig/issues/new?template=feature_request.yml)
+
+</div>
+
+---
 
 Durable execution for .NET. Write a multi-step business process as one plain C# method. If the process crashes, restarts or is redeployed mid-way, it resumes exactly where it stopped. No extra cluster, sidecar or cloud lock-in: Varig needs only a NuGet package and your existing EF Core database.
 
