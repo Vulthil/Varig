@@ -93,7 +93,7 @@
         <article data-uid="">
 <h1 id="concepts">Concepts</h1>
 
-<p>This article shows the workflow API and how runs start. A database store arrives in a later preview. Until then, <a href="testing.html">Testing</a> runs workflows in memory.</p>
+<p>This article shows the workflow API and how runs start. The <a href="https://github.com/Vulthil/Varig/tree/main/samples/SubscriptionOnboarding">SubscriptionOnboarding sample</a> shows it in a complete application.</p>
 <h2 id="a-workflow-is-a-class">A workflow is a class</h2>
 <p>A workflow derives from <code>Workflow&lt;TInput, TResult&gt;</code> and overrides <code>RunAsync</code>. The workflow reaches the engine only through the <code>IWorkflowContext</code> it receives.</p>
 <pre><code class="lang-csharp">public sealed class SubscriptionOnboarding(IProvisioning provisioning, IPayments payments)
