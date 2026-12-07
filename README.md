@@ -9,6 +9,7 @@
 [![Build and Test](https://github.com/Vulthil/Varig/actions/workflows/ci.yml/badge.svg)](https://github.com/Vulthil/Varig/actions/workflows/ci.yml)
 [![Release](https://github.com/Vulthil/Varig/actions/workflows/release.yml/badge.svg)](https://github.com/Vulthil/Varig/actions/workflows/release.yml)
 [![Coverage](https://gist.githubusercontent.com/Vulthil/6f96c51170b5925c498d8c8dee1cf81a/raw/badge_combined.svg)](https://github.com/Vulthil/Varig/actions/workflows/ci.yml)
+[![NuGet](https://img.shields.io/nuget/vpre/Varig?label=NuGet)](https://www.nuget.org/packages/Varig)
 
 [Documentation](https://vulthil.github.io/Varig/) ·
 [Getting started](docs/articles/getting-started.md) ·
@@ -21,13 +22,13 @@
 
 Durable execution for .NET. Write a multi-step business process as one plain C# method. If the process crashes, restarts or is redeployed mid-way, it resumes exactly where it stopped. No extra cluster, sidecar or cloud lock-in: Varig needs only a NuGet package and your existing EF Core database.
 
-> **Status:** early development. There is no release yet. Until the first preview, build from source. The [SubscriptionOnboarding sample](samples/SubscriptionOnboarding) references the projects directly.
+> **Status:** preview. The packages are on [NuGet](https://www.nuget.org/packages/Varig) as preview versions, so add `--prerelease` when you install them. The API can still change before version 1.0.
 
 *Varig* is Danish for "lasting" or "durable".
 
 ## Quick start
 
-Install the packages (from the first preview on):
+Install the packages:
 
 ```bash
 dotnet add package Varig --prerelease
@@ -112,7 +113,7 @@ The [SubscriptionOnboarding sample](samples/SubscriptionOnboarding) is the compl
 | Package | Responsibility |
 | --- | --- |
 | `Varig` | Runtime, step journal, replay, durable timers, wait for event, retries |
-| `Varig.EntityFrameworkCore` | Workflow state and outbox in your own DbContext, in the same transaction as your data |
+| `Varig.EntityFrameworkCore` | Runs, journals and events in your own `DbContext`, in tables that your migrations create |
 | `Varig.Npgsql` | PostgreSQL work pickup (`FOR UPDATE SKIP LOCKED`) and `LISTEN/NOTIFY` wake-ups |
 | `Varig.Testing` | In-memory runtime, controllable clock, crash simulation between steps |
 | `Varig.Analyzers` | Compile-time warnings for code that breaks workflow determinism |

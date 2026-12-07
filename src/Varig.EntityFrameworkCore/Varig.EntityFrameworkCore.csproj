@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<Description>EF Core store for Varig: keeps workflow state and the outbox in your own DbContext, in the same transaction as your data.</Description>
-		<PackageTags>durable-execution;workflow;workflows;entity-framework-core;efcore;outbox</PackageTags>
+		<Description>EF Core store for Varig: keeps workflow runs, their journals, and events in your own DbContext, in tables that your migrations create.</Description>
+		<PackageTags>durable-execution;workflow;workflows;entity-framework-core;efcore</PackageTags>
 	</PropertyGroup>
 
 	<ItemGroup>

@@ -1,0 +1,70 @@
+# Varig
+
+Durable execution for .NET. Write a multi-step business process as one plain C# method. If the process crashes, restarts or is redeployed mid-way, it resumes where it stopped. Varig keeps its state in your own EF Core database: no extra cluster, sidecar or cloud service.
+
+This is the core package: workflows, the engine, the client, and the background worker. Add a store too. For PostgreSQL, install `Varig.Npgsql`, which brings this package with it.
+
+```shell
+dotnet add package Varig.Npgsql --prerelease
+dotnet add package Varig.Analyzers --prerelease
+```
+
+## Write a workflow
+
+A workflow is a class. Each durable operation has a name that never changes:
+
+```csharp
+using Varig;
+
+public sealed class SubscriptionOnboarding(IProvisioning provisioning, IPayments payments)
+    : Workflow<OnboardingInput, OnboardingResult>
+{
+    public override async Task<OnboardingResult> RunAsync(OnboardingInput input, IWorkflowContext context)
+    {
+        var serviceId = await context.StepAsync(
+            "provision",
+            step => provisioning.ProvisionAsync(input.CustomerId, step.IdempotencyKey, step.CancellationToken),
+            RetryPolicy.Exponential(maxAttempts: 5));
+
+        await context.StepAsync(
+            "charge",
+            step => payments.ChargeAsync(input.OrderId, step.IdempotencyKey, step.CancellationToken));
+
+        var confirmed = await context.WaitForEventAsync<ProvisionConfirmed>(
+            "provision-confirmed", correlationKey: serviceId, timeout: TimeSpan.FromHours(2));
+        if (confirmed is null)
+        {
+            return OnboardingResult.ProvisioningTimedOut;
+        }
+
+        await context.SleepAsync("trial-period", TimeSpan.FromDays(14));
+        return OnboardingResult.Completed;
+    }
+}
+```
+
+- The journal saves the result of each step. After a crash, the workflow runs again from the top, and a completed step returns its saved result.
+- A step can run more than once, so give `step.IdempotencyKey` to the services it calls.
+- `SleepAsync` and `WaitForEventAsync` park the run in the database, so a wait of days is safe.
+- Code outside a step must make the same decisions on every run: read the time from `context.Now`, and do I/O only inside a step.
+
+## Register and start
+
+```csharp
+builder.Services.AddVarig(varig => varig
+    .AddWorkflow<SubscriptionOnboarding>()
+    .UseNpgsql<AppDbContext>());
+```
+
+`AddVarig` also adds a background worker that executes the runs. Start runs and publish events with `IWorkflowClient`:
+
+```csharp
+await client.StartAsync<SubscriptionOnboarding>($"onboarding-{order.Id}", input);
+await client.PublishEventAsync(serviceId, new ProvisionConfirmed(serviceId));
+```
+
+## Learn more
+
+- [Getting started](https://vulthil.github.io/Varig/main/articles/getting-started.html): a small application, step by step.
+- [Concepts](https://vulthil.github.io/Varig/main/articles/concepts.html) and [determinism rules](https://vulthil.github.io/Varig/main/articles/determinism.html).
+- [Source code and issues](https://github.com/Vulthil/Varig).

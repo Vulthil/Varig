@@ -3,7 +3,7 @@
 The `Varig.Analyzers` package checks workflow code while you build. It warns about code that breaks determinism, so you find the problem before a replay does.
 
 ```shell
-dotnet add package Varig.Analyzers
+dotnet add package Varig.Analyzers --prerelease
 ```
 
 The analyzers run only in the compiler. The package adds no dependency to your application.
