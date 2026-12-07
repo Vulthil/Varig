@@ -6,4 +6,8 @@
 		<ProjectReference Include="..\..\src\Varig.Testing\Varig.Testing.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<Compile Include="..\Shared\WorkflowStoreContractTests.cs" Link="Shared\WorkflowStoreContractTests.cs" />
+	</ItemGroup>
+
 </Project>

@@ -40,12 +40,13 @@ After a crash, another instance runs `RunAsync` again from the top. This is a *r
 
 ## Register and start workflows
 
-Register each workflow in `AddVarig`. A storage provider adds its store in the same call.
+Register each workflow in `AddVarig`. A storage provider adds its store in the same call. [PostgreSQL](postgresql.md) shows how to keep runs in your own database.
 
 ```csharp
 services.AddVarig(varig => varig
     .AddWorkflow<SubscriptionOnboarding>()
-    .AddEvent<ProvisionConfirmed>("provision-confirmed"));
+    .AddEvent<ProvisionConfirmed>("provision-confirmed")
+    .UseNpgsql<AppDbContext>());
 ```
 
 The store saves a name for the workflow of each run and for each event type. A parked run finds both by that name. The name is the class name by default. If you rename a class while runs are parked, register it under its old name: `AddWorkflow<SubscriptionSignup>("SubscriptionOnboarding")`.
@@ -60,6 +61,8 @@ await client.PublishEventAsync("service-7", new ProvisionConfirmed());
 You choose the workflow id. If you start the same id again, you get the existing run, so a retry never starts a second run.
 
 `WorkflowEngine` executes the runs. `ExecuteDueRunsAsync` leases the runs that are due. It runs each one until the run completes, fails or parks. A store failure never fails a run: the engine stops, and the run resumes from its journal on its next lease.
+
+Varig keeps every time to the microsecond, which is the precision PostgreSQL and most other databases store. A replay therefore reads the same `context.Now` from the store as the first execution saw.
 
 ## Every durable operation has a name
 

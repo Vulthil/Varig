@@ -26,6 +26,8 @@ dotnet build -c Release
 pwsh ./eng/coverage.ps1 -NoBuild -NoCoverage
 ```
 
+The PostgreSQL tests start a database in a container, so they need Docker.
+
 ## Contributing
 
 See [CONTRIBUTING.md](.github/CONTRIBUTING.md).

@@ -1,0 +1,65 @@
+using Varig.Storage;
+
+namespace Varig.EntityFrameworkCore.Rows;
+
+internal sealed class WorkflowRunRow
+{
+    public required string Id { get; set; }
+
+    public required string WorkflowName { get; set; }
+
+    public required string Input { get; set; }
+
+    public WorkflowStatus Status { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public DateTimeOffset? WakeAt { get; set; }
+
+    public Guid? LeaseId { get; set; }
+
+    public string? LeaseOwner { get; set; }
+
+    public DateTimeOffset? LeaseExpiresAt { get; set; }
+
+    public DateTimeOffset? FinishedAt { get; set; }
+
+    public string? Result { get; set; }
+
+    public string? ErrorType { get; set; }
+
+    public string? ErrorMessage { get; set; }
+
+    public static WorkflowRunRow From(WorkflowRun run) => new()
+    {
+        Id = run.Id,
+        WorkflowName = run.WorkflowName,
+        Input = run.Input,
+        Status = run.Status,
+        CreatedAt = run.CreatedAt.ToUniversalTime(),
+        WakeAt = run.WakeAt?.ToUniversalTime(),
+        LeaseId = run.Lease?.Id,
+        LeaseOwner = run.Lease?.Owner,
+        LeaseExpiresAt = run.Lease?.ExpiresAt.ToUniversalTime(),
+        FinishedAt = run.FinishedAt?.ToUniversalTime(),
+        Result = run.Result,
+        ErrorType = run.Error?.Type,
+        ErrorMessage = run.Error?.Message,
+    };
+
+    public WorkflowRun ToRun() => new()
+    {
+        Id = Id,
+        WorkflowName = WorkflowName,
+        Input = Input,
+        Status = Status,
+        CreatedAt = CreatedAt,
+        WakeAt = WakeAt,
+        Lease = LeaseId is { } leaseId
+            ? new WorkflowLease(Id, leaseId, LeaseOwner ?? string.Empty, LeaseExpiresAt ?? CreatedAt)
+            : null,
+        FinishedAt = FinishedAt,
+        Result = Result,
+        Error = ErrorType is { } errorType ? new WorkflowError(errorType, ErrorMessage ?? string.Empty) : null,
+    };
+}

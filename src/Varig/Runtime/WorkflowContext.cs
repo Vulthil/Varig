@@ -390,5 +390,5 @@ internal sealed class WorkflowContext : IWorkflowContext
     private T Deserialize<T>(string? json) =>
         json is null ? default! : JsonSerializer.Deserialize<T>(json, _options.JsonSerializerOptions)!;
 
-    private DateTimeOffset GetUtcNow() => _timeProvider.GetUtcNow();
+    private DateTimeOffset GetUtcNow() => _timeProvider.GetUtcNowInMicroseconds();
 }

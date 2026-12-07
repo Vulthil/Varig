@@ -1,0 +1,16 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Varig.EntityFrameworkCore.Rows;
+
+internal sealed class WorkflowRunRowConfiguration : IEntityTypeConfiguration<WorkflowRunRow>
+{
+    public void Configure(EntityTypeBuilder<WorkflowRunRow> builder)
+    {
+        builder.ToTable("varig_workflow_runs");
+        builder.HasKey(run => run.Id);
+        builder.Property(run => run.Status).HasConversion<string>().HasMaxLength(16);
+        builder.Property(run => run.LeaseOwner).HasMaxLength(256);
+        builder.HasIndex(run => run.WakeAt);
+    }
+}
