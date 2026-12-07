@@ -3,36 +3,19 @@ using Varig.Storage;
 
 namespace Varig.Runtime;
 
-internal sealed class WorkflowClient(IWorkflowStore store, TimeProvider timeProvider, VarigOptions options) : IWorkflowClient
+internal sealed class WorkflowClient(
+    IWorkflowStore store,
+    IWorkflowRunFactory runFactory,
+    TimeProvider timeProvider,
+    VarigOptions options)
+    : IWorkflowClient
 {
     public Task<WorkflowRun> StartAsync<TWorkflow>(
         string workflowId,
         object input,
         CancellationToken cancellationToken = default)
-        where TWorkflow : class
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(workflowId);
-        ArgumentNullException.ThrowIfNull(input);
-        var registration = options.GetWorkflow(typeof(TWorkflow));
-        if (!registration.InputType.IsInstanceOfType(input))
-        {
-            throw new ArgumentException(
-                $"The input of '{registration.Name}' is '{registration.InputType}', not '{input.GetType()}'.",
-                nameof(input));
-        }
-
-        var now = timeProvider.GetUtcNowInMicroseconds();
-        var run = new WorkflowRun
-        {
-            Id = workflowId,
-            WorkflowName = registration.Name,
-            Input = JsonSerializer.Serialize(input, registration.InputType, options.JsonSerializerOptions),
-            Status = WorkflowStatus.Pending,
-            CreatedAt = now,
-            WakeAt = now,
-        };
-        return store.CreateRunAsync(run, cancellationToken);
-    }
+        where TWorkflow : class =>
+        store.CreateRunAsync(runFactory.CreateRun<TWorkflow>(workflowId, input), cancellationToken);
 
     public Task<int> PublishEventAsync<TEvent>(
         string correlationKey,

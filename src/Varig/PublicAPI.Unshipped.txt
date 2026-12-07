@@ -128,6 +128,8 @@ Varig.Storage.IWorkflowStore.PublishEventAsync(Varig.Storage.WorkflowEvent! work
 Varig.Storage.IWorkflowStore.ReleaseLeaseAsync(Varig.Storage.WorkflowLease! lease, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Varig.Storage.IWorkflowStore.RenewLeaseAsync(Varig.Storage.WorkflowLease! lease, System.DateTimeOffset expiresAt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowLease?>!
 Varig.Storage.IWorkflowStore.SaveJournalEntryAsync(Varig.Storage.WorkflowLease! lease, Varig.Storage.JournalEntry! entry, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Varig.Storage.IWorkflowRunFactory
+Varig.Storage.IWorkflowRunFactory.CreateRun<TWorkflow>(string! workflowId, object! input) -> Varig.Storage.WorkflowRun!
 Varig.Storage.JournalEntry
 Varig.Storage.JournalEntry.<Clone>$() -> Varig.Storage.JournalEntry!
 Varig.Storage.JournalEntry.Attempt.get -> int

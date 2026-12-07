@@ -116,6 +116,7 @@ v1 ships a single-database, Postgres-first engine that is correct under crashes 
 - [x] One analyzer rule: `DateTime.Now`/`UtcNow` inside a workflow *(since joined by VARIG002 new ids, VARIG003 randomness and VARIG004 I/O)*
 - [x] SubscriptionOnboarding sample
 - [x] Docs: getting started, determinism rules, testing
+- [x] Transactional start: a run created in the same `SaveChanges` as the application's data (`IDbContextWorkflowStarter`)
 
 **Deferred**
 
@@ -123,7 +124,6 @@ v1 ships a single-database, Postgres-first engine that is correct under crashes 
 - RabbitMQ / Azure Service Bus transports and the MassTransit bridge
 - Compensation helpers
 - Workflow versioning (changing code while runs are in flight)
-- Transactional start: a run created in the same `SaveChanges` as the application's data
 - Child workflows
 - Dashboard
 

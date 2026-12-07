@@ -8,7 +8,11 @@ public sealed class PostgresServer : IAsyncLifetime
 {
     private const string TemplateDatabase = "varig_template";
 
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18.1").Build();
+    // Every test database keeps its own pool of idle connections for the rest of the run, so the tests together hold
+    // more than PostgreSQL's default of 100 connections.
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18.1")
+        .WithCommand("-c", "max_connections=500")
+        .Build();
 
     // Two copies of one template made at the same time can fail with "source database is being accessed by other
     // users", so the copies are made one at a time.

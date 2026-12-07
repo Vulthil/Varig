@@ -501,15 +501,6 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
             Column(nameof(WorkflowRunRow.CreatedAt)));
     }
 
-    private static void EnsureMapped(TDbContext context)
-    {
-        if (context.Model.FindEntityType(typeof(WorkflowRunRow)) is null)
-        {
-            throw new InvalidOperationException(
-                $"'{typeof(TDbContext).Name}' does not map Varig's tables. Call modelBuilder.ApplyVarig() in its OnModelCreating.");
-        }
-    }
-
     private static async Task<WorkflowRun?> FindRunAsync(TDbContext context, string workflowId, CancellationToken cancellationToken)
     {
         var row = await context.Set<WorkflowRunRow>()
@@ -597,7 +588,7 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
         await using (scope.ConfigureAwait(false))
         {
             var context = scope.ServiceProvider.GetRequiredService<TDbContext>();
-            EnsureMapped(context);
+            VarigMapping.EnsureMapped(context);
             return await operation(context).ConfigureAwait(false);
         }
     }
