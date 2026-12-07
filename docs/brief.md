@@ -123,6 +123,7 @@ v1 ships a single-database, Postgres-first engine that is correct under crashes 
 - RabbitMQ / Azure Service Bus transports and the MassTransit bridge
 - Compensation helpers
 - Workflow versioning (changing code while runs are in flight)
+- Transactional start: a run created in the same `SaveChanges` as the application's data
 - Child workflows
 - Dashboard
 
@@ -230,6 +231,8 @@ Varig is a separate repo and brand with no dependency on Vulthil.SharedKernel; t
 - [ ] License: MIT core confirmed; which features are reserved for paid add-ons?
 
 ## First Claude Code session
+
+**Status:** all 8 steps are done. What is left of v1 is in [v1 scope](#v1-scope) and [Open questions](#open-questions).
 
 This brief lives at `docs/brief.md`. Work through these in order:
 
