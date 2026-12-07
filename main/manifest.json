@@ -97,6 +97,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Varig.EntityFrameworkCore.IDbContextWorkflowStarter.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.EntityFrameworkCore.IDbContextWorkflowStarter.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.EntityFrameworkCore.IDbContextWorkflowStarter",
+      "Summary": "<p sourcefile=\"api/Varig.EntityFrameworkCore.IDbContextWorkflowStarter.yml\" sourcestartlinenumber=\"1\">Adds a new workflow run to the application's own <xref href=\"Microsoft.EntityFrameworkCore.DbContext\" data-throw-if-not-resolved=\"false\"></xref>, so the run commits in the same\n<xref href=\"Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(System.Threading.CancellationToken)\" data-throw-if-not-resolved=\"false\"></xref>, and the same transaction, as the application's data, or\nnot at all.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Varig.EntityFrameworkCore.IDueRunNotification.yml",
       "output": {
         ".html": {
@@ -290,6 +304,20 @@
       "IsMRef": true,
       "Title": "Varig.Storage.IDueRunSignal",
       "Summary": "<p sourcefile=\"api/Varig.Storage.IDueRunSignal.yml\" sourcestartlinenumber=\"1\">Tells the worker that runs may have become due, so it looks for them at once instead of at the end of the polling\ninterval. A storage provider registers it, such as Varig.Npgsql with PostgreSQL's <code>LISTEN</code> and <code>NOTIFY</code>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.IWorkflowRunFactory.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.IWorkflowRunFactory.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.IWorkflowRunFactory",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.IWorkflowRunFactory.yml\" sourcestartlinenumber=\"1\">Builds a new run the way <xref href=\"Varig.IWorkflowClient.StartAsync%60%601(System.String%2cSystem.Object%2cSystem.Threading.CancellationToken)\" data-throw-if-not-resolved=\"false\"></xref> does, without storing it. A store package\nuses it to add a run to a write of its own, such as one in the application's own transaction.</p>\n"
     },
     {
       "type": "ManagedReference",

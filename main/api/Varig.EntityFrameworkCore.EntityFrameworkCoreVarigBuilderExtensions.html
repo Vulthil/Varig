@@ -96,7 +96,7 @@
 
   <h1 id="Varig_EntityFrameworkCore_EntityFrameworkCoreVarigBuilderExtensions" data-uid="Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions" class="text-break">
     <span dir="auto">Class EntityFrameworkCoreVarigBuilderExtensions</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/EntityFrameworkCoreVarigBuilderExtensions.cs/#L9"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/EntityFrameworkCoreVarigBuilderExtensions.cs/#L11"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -164,7 +164,7 @@
 
   <h3 id="Varig_EntityFrameworkCore_EntityFrameworkCoreVarigBuilderExtensions_UseEntityFrameworkCore__1_Varig_VarigBuilder_" data-uid="Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore``1(Varig.VarigBuilder)">
     <span dir="auto">UseEntityFrameworkCore&lt;TDbContext&gt;(VarigBuilder)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/EntityFrameworkCoreVarigBuilderExtensions.cs/#L28"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/EntityFrameworkCoreVarigBuilderExtensions.cs/#L36"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Keeps workflow runs, their journals, and events in the database of <code class="typeparamref">TDbContext</code>, in the
@@ -208,6 +208,12 @@ Every store call resolves its own instance of <code class="typeparamref">TDbCont
 writes therefore never save changes that the application has pending in its own instance.
 </p>
 <p>
+The one exception is the application's choice: <a class="xref" href="Varig.EntityFrameworkCore.IDbContextWorkflowStarter.html">IDbContextWorkflowStarter</a>, which this method
+registers, adds a new run to an instance that the application passes, and the application's own save stores the
+run together with its data. This method also adds a save interceptor to the options of
+<code class="typeparamref">TDbContext</code>, so such a save wakes the workers when a provider package sends notifications.
+</p>
+<p>
 The store works with any relational EF Core provider. A provider package, such as Varig.Npgsql, adds row locking
 so instances that share the database pick up different runs.
 </p>
@@ -220,7 +226,7 @@ so instances that share the database pick up different runs.
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/EntityFrameworkCoreVarigBuilderExtensions.cs/#L9" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/EntityFrameworkCoreVarigBuilderExtensions.cs/#L11" class="edit-link">Edit this page</a>
         </div>
 
 

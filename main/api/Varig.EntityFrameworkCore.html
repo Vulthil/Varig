@@ -120,6 +120,13 @@ Classes
 Interfaces
 </h3>
     <dl class="jumplist">
+      <dt><a class="xref" href="Varig.EntityFrameworkCore.IDbContextWorkflowStarter.html">IDbContextWorkflowStarter</a></dt>
+      <dd><p>Adds a new workflow run to the application's own <a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.entityframeworkcore.dbcontext">DbContext</a>, so the run commits in the same
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.entityframeworkcore.dbcontext.savechangesasync#microsoft-entityframeworkcore-dbcontext-savechangesasync(system-threading-cancellationtoken)">SaveChangesAsync(CancellationToken)</a>, and the same transaction, as the application's data, or
+not at all.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
       <dt><a class="xref" href="Varig.EntityFrameworkCore.IDueRunNotification.html">IDueRunNotification</a></dt>
       <dd><p>Writes the SQL that tells every instance that runs became due, in one database's dialect, so their workers look for
 the runs at once instead of at the end of the polling interval. A provider package, such as Varig.Npgsql, registers

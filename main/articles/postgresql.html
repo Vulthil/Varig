@@ -138,7 +138,24 @@ builder.Services.AddVarig(varig =&gt; varig
     .AddWorkflow&lt;SubscriptionOnboarding&gt;()
     .UseNpgsql&lt;AppDbContext&gt;());
 </code></pre>
-<p>Every store call resolves its own <code>AppDbContext</code> in a new service scope. Varig's writes therefore never save changes that your code has pending in its own instance.</p>
+<p>Every store call resolves its own <code>AppDbContext</code> in a new service scope. Varig's writes therefore never save changes that your code has pending in its own instance. The one exception is your choice: a run that you <a href="#start-a-run-with-your-own-data">start with your own data</a>.</p>
+<h2 id="start-a-run-with-your-own-data">Start a run with your own data</h2>
+<p><code>IWorkflowClient.StartAsync</code> stores a run in a transaction of its own. When your code saves an order and then starts its workflow, a crash between the two leaves an order without a workflow. To make the two one write, add the run to your own <code>AppDbContext</code> with <code>IDbContextWorkflowStarter</code>. Your next save stores the run together with your data:</p>
+<pre><code class="lang-csharp">app.MapPost(&quot;/orders&quot;, async (PlaceOrder request, AppDbContext db, IDbContextWorkflowStarter workflows) =&gt;
+{
+    var order = new Order(request.OrderId, request.CustomerId);
+    db.Orders.Add(order);
+    workflows.AddRun&lt;OrderFulfillment&gt;(db, $&quot;order-{order.Id}&quot;, new FulfillmentInput(order.Id));
+    await db.SaveChangesAsync();
+    return Results.Accepted();
+});
+</code></pre>
+<ul>
+<li>The run and your data commit together, or not at all. When the save fails, no run exists.</li>
+<li>It works in a transaction of your own too. Call <code>BeginTransactionAsync</code>, save, and commit: the run exists from the commit. When you roll back, no run exists.</li>
+<li>The workflow id must be unique. When a run with the same id is already stored, the save fails with a <code>DbUpdateException</code>, and nothing in it commits, your data included. This differs from <code>StartAsync</code>, which returns the existing run.</li>
+<li>After the save, the worker of every instance starts the run at once. <code>UseNpgsql</code> adds a save interceptor to your <code>AppDbContext</code> that sends a <code>NOTIFY</code> (see <a href="#wake-ups">Wake-ups</a>). The interceptor is in every instance that the services create: with <code>AddDbContext</code>, <code>AddDbContextPool</code>, or <code>AddDbContextFactory</code>. In an instance that you create with <code>new</code>, the run starts when the worker next polls.</li>
+</ul>
 <h2 id="ef-core-versions">EF Core versions</h2>
 <p>Varig uses the EF Core version of your target framework:</p>
 <table>
@@ -174,13 +191,14 @@ builder.Services.AddVarig(varig =&gt; varig
 <p><code>UseNpgsql</code> wakes the worker with PostgreSQL's <code>LISTEN</code> and <code>NOTIFY</code>. A run therefore starts as soon as it is due, not at the end of the polling interval.</p>
 <ul>
 <li>A write that makes a run due at once sends a <code>NOTIFY</code> in its own transaction: a new run, an event that wakes a parked run, a park that finds a stored event, and a released lease. PostgreSQL delivers the notification when the transaction commits, to every instance that shares the database.</li>
+<li>A save of your own that adds a run through <code>IDbContextWorkflowStarter</code> sends a <code>NOTIFY</code> too. In a transaction of your own, it goes out when you commit, and never when you roll back. Without one, it goes out just after the save commits. When that <code>NOTIFY</code> fails, the save still succeeds: Varig logs a warning, and the worker finds the run when it next polls.</li>
 <li>The worker of each instance listens on one connection of its own. The worker opens it when it first waits, with the settings and credentials of your <code>DbContext</code>. A process with <code>WorkerEnabled = false</code> does not listen.</li>
 <li>The worker still looks for due runs every <code>PollingInterval</code>. Polling finds a run whose timer came due, because no write announces it. It also finds a run whose notification was lost while the listener was not connected.</li>
 <li>When the connection breaks, the listener connects again after five seconds. Then the worker looks for due runs once, because notifications may have been lost. While the connection is quiet, the listener sends a query every 30 seconds, so it finds a dead connection.</li>
 </ul>
 <p><code>LISTEN</code> needs a session of its own. Through a connection pooler in transaction mode, such as PgBouncer with <code>pool_mode = transaction</code>, the notifications do not reach the listener reliably. Runs then start at the end of the polling interval.</p>
 <h2 id="other-databases">Other databases</h2>
-<p><code>UseEntityFrameworkCore&lt;AppDbContext&gt;()</code> keeps runs through any relational EF Core provider. It leases each run to one instance at a time too, but without row locking: instances that look for work at the same time try the same runs, and all but one of them find nothing. It has no wake-ups either: the worker finds due runs by polling. Varig tests it on PostgreSQL only.</p>
+<p><code>UseEntityFrameworkCore&lt;AppDbContext&gt;()</code> keeps runs through any relational EF Core provider. It leases each run to one instance at a time too, but without row locking: instances that look for work at the same time try the same runs, and all but one of them find nothing. It has no wake-ups either: the worker finds due runs by polling, also the runs that you <a href="#start-a-run-with-your-own-data">start with your own data</a>. Varig tests it on PostgreSQL only.</p>
 
 </article>
 

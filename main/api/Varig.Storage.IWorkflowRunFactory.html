@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Interface IWorkflowRunFactory | Varig </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Interface IWorkflowRunFactory | Varig ">
+      
+      <meta name="description" content="Builds a new run the way  does, without storing it. A store package uses it to add a run to a write of its own, such as one in the application&#39;s own transaction.">
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Vulthil/Varig/new/main/docs/api/new?filename=Varig_Storage_IWorkflowRunFactory.md&amp;value=---%0Auid%3A%20Varig.Storage.IWorkflowRunFactory%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/logo.png" alt="Varig">
+            Varig
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Varig.Storage.IWorkflowRunFactory">
+
+
+
+  <h1 id="Varig_Storage_IWorkflowRunFactory" data-uid="Varig.Storage.IWorkflowRunFactory" class="text-break">
+    <span dir="auto">Interface IWorkflowRunFactory</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowRunFactory.cs/#L12"><i class="bi bi-code-slash"></i></a>
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Varig.html">Varig</a>.<a class="xref" href="Varig.Storage.html">Storage</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Varig.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>Builds a new run the way <a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_StartAsync__1_System_String_System_Object_System_Threading_CancellationToken_">StartAsync&lt;TWorkflow&gt;(string, object, CancellationToken)</a> does, without storing it. A store package
+uses it to add a run to a write of its own, such as one in the application's own transaction.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public interface IWorkflowRunFactory</code></pre>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+  <h2 id="Varig_Storage_IWorkflowRunFactory_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p><a class="xref" href="Varig.VarigServiceCollectionExtensions.html#Varig_VarigServiceCollectionExtensions_AddVarig_Microsoft_Extensions_DependencyInjection_IServiceCollection_System_Action_Varig_VarigBuilder__">AddVarig(IServiceCollection, Action&lt;VarigBuilder&gt;)</a> registers it. The run it builds is pending and due at once: its
+<a class="xref" href="Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_CreatedAt">CreatedAt</a> and <a class="xref" href="Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_WakeAt">WakeAt</a> are the current time of the registered
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.timeprovider">TimeProvider</a>, to the microsecond, and its input is serialized with Varig's JSON settings.</p>
+</div>
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Varig_Storage_IWorkflowRunFactory_CreateRun_" data-uid="Varig.Storage.IWorkflowRunFactory.CreateRun*" data-overload></a>
+
+  <h3 id="Varig_Storage_IWorkflowRunFactory_CreateRun__1_System_String_System_Object_" data-uid="Varig.Storage.IWorkflowRunFactory.CreateRun``1(System.String,System.Object)">
+    <span dir="auto">CreateRun&lt;TWorkflow&gt;(string, object)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowRunFactory.cs/#L23"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Builds a new pending run of a registered workflow.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">WorkflowRun CreateRun&lt;TWorkflow&gt;(string workflowId, object input) where TWorkflow : class</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>workflowId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The run's id, chosen by the caller, such as an order id. It must be unique in the store.</p>
+</dd>
+    <dt><code>input</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></dt>
+    <dd><p>The run's input. Its type must be the workflow's <code>TInput</code>.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Varig.Storage.WorkflowRun.html">WorkflowRun</a></dt>
+    <dd><p>The run, ready to store.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TWorkflow</code></dt>
+    <dd><p>The workflow to run. It must be registered with <a class="xref" href="Varig.VarigBuilder.html#Varig_VarigBuilder_AddWorkflow__1">AddWorkflow&lt;TWorkflow&gt;()</a>.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">workflowId</code> is empty, or <code class="paramref">input</code> is not the workflow's input type.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p><code class="typeparamref">TWorkflow</code> is not registered.</p>
+</dd>
+  </dl>
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowRunFactory.cs/#L12" class="edit-link">Edit this page</a>
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

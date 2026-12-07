@@ -169,6 +169,28 @@ references:
   fullName.vb: Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore(Of TDbContext)(Varig.VarigBuilder)
   nameWithType: EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore<TDbContext>(VarigBuilder)
   nameWithType.vb: EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore(Of TDbContext)(VarigBuilder)
+- uid: Varig.EntityFrameworkCore.IDbContextWorkflowStarter
+  name: IDbContextWorkflowStarter
+  href: api/Varig.EntityFrameworkCore.IDbContextWorkflowStarter.html
+  commentId: T:Varig.EntityFrameworkCore.IDbContextWorkflowStarter
+  fullName: Varig.EntityFrameworkCore.IDbContextWorkflowStarter
+  nameWithType: IDbContextWorkflowStarter
+- uid: Varig.EntityFrameworkCore.IDbContextWorkflowStarter.AddRun*
+  name: AddRun
+  href: api/Varig.EntityFrameworkCore.IDbContextWorkflowStarter.html#Varig_EntityFrameworkCore_IDbContextWorkflowStarter_AddRun_
+  commentId: Overload:Varig.EntityFrameworkCore.IDbContextWorkflowStarter.AddRun
+  isSpec: "True"
+  fullName: Varig.EntityFrameworkCore.IDbContextWorkflowStarter.AddRun
+  nameWithType: IDbContextWorkflowStarter.AddRun
+- uid: Varig.EntityFrameworkCore.IDbContextWorkflowStarter.AddRun``1(Microsoft.EntityFrameworkCore.DbContext,System.String,System.Object)
+  name: AddRun<TWorkflow>(DbContext, string, object)
+  href: api/Varig.EntityFrameworkCore.IDbContextWorkflowStarter.html#Varig_EntityFrameworkCore_IDbContextWorkflowStarter_AddRun__1_Microsoft_EntityFrameworkCore_DbContext_System_String_System_Object_
+  commentId: M:Varig.EntityFrameworkCore.IDbContextWorkflowStarter.AddRun``1(Microsoft.EntityFrameworkCore.DbContext,System.String,System.Object)
+  name.vb: AddRun(Of TWorkflow)(DbContext, String, Object)
+  fullName: Varig.EntityFrameworkCore.IDbContextWorkflowStarter.AddRun<TWorkflow>(Microsoft.EntityFrameworkCore.DbContext, string, object)
+  fullName.vb: Varig.EntityFrameworkCore.IDbContextWorkflowStarter.AddRun(Of TWorkflow)(Microsoft.EntityFrameworkCore.DbContext, String, Object)
+  nameWithType: IDbContextWorkflowStarter.AddRun<TWorkflow>(DbContext, string, object)
+  nameWithType.vb: IDbContextWorkflowStarter.AddRun(Of TWorkflow)(DbContext, String, Object)
 - uid: Varig.EntityFrameworkCore.IDueRunNotification
   name: IDueRunNotification
   href: api/Varig.EntityFrameworkCore.IDueRunNotification.html
@@ -897,6 +919,28 @@ references:
   isSpec: "True"
   fullName: Varig.Storage.IDueRunSignal.WaitAsync
   nameWithType: IDueRunSignal.WaitAsync
+- uid: Varig.Storage.IWorkflowRunFactory
+  name: IWorkflowRunFactory
+  href: api/Varig.Storage.IWorkflowRunFactory.html
+  commentId: T:Varig.Storage.IWorkflowRunFactory
+  fullName: Varig.Storage.IWorkflowRunFactory
+  nameWithType: IWorkflowRunFactory
+- uid: Varig.Storage.IWorkflowRunFactory.CreateRun*
+  name: CreateRun
+  href: api/Varig.Storage.IWorkflowRunFactory.html#Varig_Storage_IWorkflowRunFactory_CreateRun_
+  commentId: Overload:Varig.Storage.IWorkflowRunFactory.CreateRun
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowRunFactory.CreateRun
+  nameWithType: IWorkflowRunFactory.CreateRun
+- uid: Varig.Storage.IWorkflowRunFactory.CreateRun``1(System.String,System.Object)
+  name: CreateRun<TWorkflow>(string, object)
+  href: api/Varig.Storage.IWorkflowRunFactory.html#Varig_Storage_IWorkflowRunFactory_CreateRun__1_System_String_System_Object_
+  commentId: M:Varig.Storage.IWorkflowRunFactory.CreateRun``1(System.String,System.Object)
+  name.vb: CreateRun(Of TWorkflow)(String, Object)
+  fullName: Varig.Storage.IWorkflowRunFactory.CreateRun<TWorkflow>(string, object)
+  fullName.vb: Varig.Storage.IWorkflowRunFactory.CreateRun(Of TWorkflow)(String, Object)
+  nameWithType: IWorkflowRunFactory.CreateRun<TWorkflow>(string, object)
+  nameWithType.vb: IWorkflowRunFactory.CreateRun(Of TWorkflow)(String, Object)
 - uid: Varig.Storage.IWorkflowStore
   name: IWorkflowStore
   href: api/Varig.Storage.IWorkflowStore.html

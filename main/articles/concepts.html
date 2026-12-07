@@ -138,6 +138,7 @@
 await client.PublishEventAsync(&quot;service-7&quot;, new ProvisionConfirmed());
 </code></pre>
 <p>You choose the workflow id. If you start the same id again, you get the existing run, so a retry never starts a second run.</p>
+<p><code>StartAsync</code> stores the run in a transaction of its own. To store a run in the same <code>SaveChanges</code> as your own data, so both commit or neither does, add it to your <code>DbContext</code> with <code>IDbContextWorkflowStarter</code>: see <a href="postgresql.html#start-a-run-with-your-own-data">Start a run with your own data</a>.</p>
 <p>In a .NET host, such as an ASP.NET Core application or a worker service, <code>AddVarig</code> adds a background worker that executes the runs. The worker leases the runs that are due. It runs each one until the run completes, fails or parks. A store failure never fails a run: the engine stops, and the run resumes from its journal on its next lease.</p>
 <ul>
 <li>When the worker finds no due run, it looks again after <code>PollingInterval</code> (one second by default). With <code>UseNpgsql</code>, a new run or an event wakes it at once: see <a href="postgresql.html#wake-ups">Wake-ups</a>.</li>

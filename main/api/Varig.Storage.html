@@ -141,6 +141,12 @@ interval. A storage provider registers it, such as Varig.Npgsql with PostgreSQL'
 </dd>
     </dl>
     <dl class="jumplist">
+      <dt><a class="xref" href="Varig.Storage.IWorkflowRunFactory.html">IWorkflowRunFactory</a></dt>
+      <dd><p>Builds a new run the way <a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_StartAsync__1_System_String_System_Object_System_Threading_CancellationToken_">StartAsync&lt;TWorkflow&gt;(string, object, CancellationToken)</a> does, without storing it. A store package
+uses it to add a run to a write of its own, such as one in the application's own transaction.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
       <dt><a class="xref" href="Varig.Storage.IWorkflowStore.html">IWorkflowStore</a></dt>
       <dd><p>Persists workflow runs, their journals, and the events that wake them. Storage providers implement it; workflow code
 never uses it.</p>
