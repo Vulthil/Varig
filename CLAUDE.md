@@ -3,22 +3,31 @@
 Varig is a durable execution library for .NET. The vision, scope, and the open design questions are in `docs/brief.md`; read it before design work.
 
 ## Design decisions
+
+### Workflow code
 - A workflow is a class: `Workflow<TInput, TResult>` with `RunAsync(TInput input, IWorkflowContext context)`. Workflow code reaches the engine only through the `context` it receives.
 - Every durable operation (step, timer, event wait) is identified by a stable name the user writes: a string or an enum member, unique within a run, with no `:`. The journal keys results by workflow id + name. Position never identifies an operation, so adding or moving one leaves parked runs replayable.
 - Steps run at least once. A step receives a `StepContext` whose `IdempotencyKey` (`{WorkflowId}:{StepName}`) it passes to downstream calls.
 - Workflow code outside a step is deterministic: it reads time from `context.Now` and new ids from `context.NewGuid(name)` (derived from workflow id + name, not call order), and does I/O only inside a step.
 - An event wait matches on event type + correlation key, so the store matches it in the database. An event published after the run was created and not yet used by the run matches too, so an event that arrives before the wait is kept.
-- The store keeps a run's workflow and an event type by name: the class name, or the name passed to `AddWorkflow`/`AddEvent`.
 - A workflow runs one durable operation at a time; a second one that starts while another runs fails the run.
+- An analyzer rule (`VARIGnnn`, listed in `docs/articles/analyzers.md`) checks a workflow class's `RunAsync`, constructors and initializers, and follows calls to the class's own members. A member that only steps reach is step code, so a rule never reports it.
+
+### Engine and store
+- A parked run replays against what an older Varig version stored, so stored data stays readable from one version to the next: the journal keys, the JSON of inputs, results and events, and the `NewGuid(name)` derivation, which `NewGuidNeverChangesBetweenVersionsOfVarig` pins.
+- The store keeps a run's workflow and an event type by name: the class name, or the name passed to `AddWorkflow`/`AddEvent`.
+- Instances of two versions share one store during a rolling deploy. An instance that does not know a run's workflow parks the run for a minute instead of failing it, because another instance may know it.
 - A run stops (parks, or is interrupted by a store failure, a lost lease or shutdown) by awaiting a task that never completes, never by an exception, so a catch-all in workflow code cannot swallow it. A store failure never fails a run: the engine releases the lease and the run replays later.
 - Varig keeps every time to the microsecond (`GetUtcNowInMicroseconds`), the precision PostgreSQL stores, so a replay reads the same `context.Now` from any store as the first execution saw.
 - The EF Core store maps its tables in the application's DbContext (`modelBuilder.ApplyVarig()`), so the application's migrations create them. Every store call resolves its own DbContext in a new scope, so Varig never saves the application's pending changes.
 - A park and a publish run as serializable transactions, so they never miss each other; the store runs again a transaction the database rolled back (SQLSTATE class 40). A provider package adds row-locking pickup through `IRunPickupQuery`; without one, a conditional update still leases a run to one instance at a time.
-- `AddVarig` registers a hosted worker; `WorkerEnabled = false` turns it off. The worker leases only as many runs as it has free slots (`MaxConcurrentRuns`), so a leased run never waits for a slot while its lease runs out.
+- Every lease acquisition gets a new lease id, and the store rejects a write under an older one (`LeaseLostException`), so an instance that lost its lease never overwrites the new owner.
 - While a run executes, the engine renews its lease every third of `LeaseDuration`. When the store says the lease is no longer current, or it expires before a renewal succeeds, the engine cancels the step's token and stops the run.
+- `AddVarig` registers a hosted worker; `WorkerEnabled = false` turns it off. The worker leases only as many runs as it has free slots (`MaxConcurrentRuns`), so a leased run never waits for a slot while its lease runs out.
+
+### Dependencies
 - `Varig` (the core) depends on Microsoft.Extensions.* abstractions only. Provider and transport packages depend on the core, never the reverse.
 - Varig depends on no Vulthil.* package, tests included. Ideas from Vulthil.SharedKernel are ported, not referenced; the integration lives in the kernel repo as `Vulthil.SharedKernel.Varig`.
-- An analyzer rule (`VARIGnnn`, listed in `docs/articles/analyzers.md`) checks a workflow class's `RunAsync`, constructors and initializers, and follows calls to the class's own members. A member that only steps reach is step code, so a rule never reports it.
 
 ## Git
 - Do not commit without explicit permission. Allow the developers a chance to review the code and give feedback before committing.
@@ -41,4 +50,4 @@ Varig is a durable execution library for .NET. The vision, scope, and the open d
 - Library code under `src/` must call `ConfigureAwait(false)` on every `await` (including the implicit awaits in `await using`/`await foreach`) — `CA2007` is enforced as an error for `src/` only. Tests and samples are exempt and should not add it.
 - Run the tests with `./eng/coverage.ps1 -NoCoverage` (the same script CI runs).
 
-The rules for C# style, documentation and the public API, and tests are in `.claude/rules/`; each one loads when you work on files that match its `paths`.
+The rules for C# style, documentation and the public API, tests, and samples are in `.claude/rules/`; each one loads when you work on files that match its `paths`.

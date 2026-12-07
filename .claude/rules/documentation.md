@@ -23,6 +23,8 @@ This project uses `Microsoft.CodeAnalysis.PublicApiAnalyzers` to track changes t
 
 *   **Requirement:** When you add a public entry point, change a public member's signature, or remove a public member, update the `PublicAPI.Unshipped.txt` file of that project; the PublicAPI analyzer reports every mismatch.
 *   **Formatting:** Ensure the fully qualified signature matches the analyzer's exact required format.
+*   **Shipped files:** Edit only the `Unshipped` files: `PublicAPI.Unshipped.txt`, and `AnalyzerReleases.Unshipped.md` for a new analyzer rule. The **Release** workflow moves their entries to the `Shipped` files (`eng/mark_api_shipped.py`).
+*   **Overloads:** The analyzer (RS0026) does not allow two public overloads with optional parameters. Give the full overload required parameters, with a nullable one where `null` means the default, and write each shorter overload as a plain overload; on an interface, as a default interface method (see `IWorkflowContext.StepAsync`).
 
 ## 3. Conceptual documentation and usage patterns
 The conceptual documentation is housed in the `docs` folder and is built using DocFX.
