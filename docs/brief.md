@@ -113,7 +113,7 @@ v1 ships a single-database, Postgres-first engine that is correct under crashes 
 - [x] EF Core store and Postgres provider
 - [ ] Multiple app instances safely sharing work (row locking + leases)
 - [x] Varig.Testing: in-memory runtime, fake clock, crash-between-steps simulation
-- [ ] One analyzer rule: `DateTime.Now`/`UtcNow` inside a workflow
+- [x] One analyzer rule: `DateTime.Now`/`UtcNow` inside a workflow
 - [ ] SubscriptionOnboarding sample
 - [ ] Docs: getting started, determinism rules, testing
 

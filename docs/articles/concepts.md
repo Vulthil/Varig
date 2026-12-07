@@ -123,3 +123,5 @@ A replay must make the same decisions as the first run. So code outside a step r
 | `context.NewGuid("invoice-id")` | `Guid.NewGuid()` |
 
 `NewGuid(name)` derives the id from the workflow id and the name. The same run and name always give the same id, in any order and after any redeploy.
+
+The [`Varig.Analyzers`](analyzers.md) package warns when workflow code reads the clock outside a step.

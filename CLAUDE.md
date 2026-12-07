@@ -16,6 +16,7 @@ Varig is a durable execution library for .NET. The vision, scope, and the open d
 - A park and a publish run as serializable transactions, so they never miss each other; the store runs again a transaction the database rolled back (SQLSTATE class 40). A provider package adds row-locking pickup through `IRunPickupQuery`; without one, a conditional update still leases a run to one instance at a time.
 - `Varig` (the core) depends on Microsoft.Extensions.* abstractions only. Provider and transport packages depend on the core, never the reverse.
 - Varig depends on no Vulthil.* package, tests included. Ideas from Vulthil.SharedKernel are ported, not referenced; the integration lives in the kernel repo as `Vulthil.SharedKernel.Varig`.
+- An analyzer rule (`VARIGnnn`, listed in `docs/articles/analyzers.md`) checks a workflow class's `RunAsync`, constructors and initializers, and follows calls to the class's own members. A member that only steps reach is step code, so a rule never reports it.
 
 ## Git
 - Do not commit without explicit permission. Allow the developers a chance to review the code and give feedback before committing.
