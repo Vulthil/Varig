@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Analyzers | Varig </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Analyzers | Varig ">
+      
+      
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Vulthil/Varig/blob/main/docs/articles/analyzers.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Varig">
+            Varig
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="analyzers">Analyzers</h1>
+
+<p>The <code>Varig.Analyzers</code> package checks workflow code while you build. It warns about code that breaks determinism, so you find the problem before a replay does.</p>
+<pre><code class="lang-shell">dotnet add package Varig.Analyzers
+</code></pre>
+<p>The analyzers run only in the compiler. The package adds no dependency to your application.</p>
+<h2 id="varig001">VARIG001</h2>
+<p><strong>Read the time from context.Now in workflow code.</strong> Severity: warning.</p>
+<p>The rule reports workflow code that reads the clock outside a step:</p>
+<ul>
+<li><code>DateTime.Now</code>, <code>DateTime.UtcNow</code> and <code>DateTime.Today</code></li>
+<li><code>DateTimeOffset.Now</code> and <code>DateTimeOffset.UtcNow</code></li>
+<li><code>TimeProvider.GetUtcNow()</code> and <code>TimeProvider.GetLocalNow()</code></li>
+</ul>
+<h3 id="why">Why</h3>
+<p>Varig runs a workflow's code again on every replay. A clock read returns another time on a replay, so the workflow can take another branch than the first execution did. <code>context.Now</code> returns the same time on every replay.</p>
+<h3 id="how-to-fix">How to fix</h3>
+<p>Read <code>context.Now</code> instead. When a step needs the current time, for example to stamp a record, read the clock inside the step. The journal saves the step's result, so a replay gets the same time back.</p>
+<pre><code class="lang-csharp">// VARIG001: a replay reads another time, and can take the other branch.
+if (DateTimeOffset.UtcNow &gt; input.Deadline)
+{
+    return OnboardingOutcome.Expired;
+}
+
+// The same time on every replay.
+if (context.Now &gt; input.Deadline)
+{
+    return OnboardingOutcome.Expired;
+}
+
+// A step may read the clock: the journal keeps its result.
+var stampedAt = await context.StepAsync(&quot;stamp&quot;, _ =&gt; Task.FromResult(DateTimeOffset.UtcNow));
+</code></pre>
+<h3 id="what-the-rule-checks">What the rule checks</h3>
+<p>The rule checks every class that derives from <code>Workflow&lt;TInput, TResult&gt;</code>: its <code>RunAsync</code>, its constructors, and its field and property initializers. It follows calls to the class's own methods, properties and local functions:</p>
+<ul>
+<li>A helper that code outside a step calls is checked like <code>RunAsync</code>.</li>
+<li>A helper that only steps call is step code, so it may read the clock.</li>
+<li>A method passed as a step, such as <code>context.StepAsync(&quot;stamp&quot;, StampAsync)</code>, is step code too.</li>
+</ul>
+<p>The rule does not follow calls into other classes. If code outside a step calls another class that reads the clock, move that call into a step.</p>
+<h3 id="change-the-severity">Change the severity</h3>
+<p>To make the rule an error, set its severity in <code>.editorconfig</code>:</p>
+<pre><code class="lang-ini">[*.cs]
+dotnet_diagnostic.VARIG001.severity = error
+</code></pre>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/Vulthil/Varig/blob/main/docs/articles/analyzers.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -7,6 +7,44 @@ references:
   commentId: N:Varig
   fullName: Varig
   nameWithType: Varig
+- uid: Varig.Analyzers
+  name: Varig.Analyzers
+  href: api/Varig.Analyzers.html
+  commentId: N:Varig.Analyzers
+  fullName: Varig.Analyzers
+  nameWithType: Varig.Analyzers
+- uid: Varig.Analyzers.ClockReadAnalyzer
+  name: ClockReadAnalyzer
+  href: api/Varig.Analyzers.ClockReadAnalyzer.html
+  commentId: T:Varig.Analyzers.ClockReadAnalyzer
+  fullName: Varig.Analyzers.ClockReadAnalyzer
+  nameWithType: ClockReadAnalyzer
+- uid: Varig.Analyzers.ClockReadAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext)
+  name: Initialize(AnalysisContext)
+  href: api/Varig.Analyzers.ClockReadAnalyzer.html#Varig_Analyzers_ClockReadAnalyzer_Initialize_Microsoft_CodeAnalysis_Diagnostics_AnalysisContext_
+  commentId: M:Varig.Analyzers.ClockReadAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext)
+  fullName: Varig.Analyzers.ClockReadAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext)
+  nameWithType: ClockReadAnalyzer.Initialize(AnalysisContext)
+- uid: Varig.Analyzers.ClockReadAnalyzer.Initialize*
+  name: Initialize
+  href: api/Varig.Analyzers.ClockReadAnalyzer.html#Varig_Analyzers_ClockReadAnalyzer_Initialize_
+  commentId: Overload:Varig.Analyzers.ClockReadAnalyzer.Initialize
+  isSpec: "True"
+  fullName: Varig.Analyzers.ClockReadAnalyzer.Initialize
+  nameWithType: ClockReadAnalyzer.Initialize
+- uid: Varig.Analyzers.ClockReadAnalyzer.SupportedDiagnostics
+  name: SupportedDiagnostics
+  href: api/Varig.Analyzers.ClockReadAnalyzer.html#Varig_Analyzers_ClockReadAnalyzer_SupportedDiagnostics
+  commentId: P:Varig.Analyzers.ClockReadAnalyzer.SupportedDiagnostics
+  fullName: Varig.Analyzers.ClockReadAnalyzer.SupportedDiagnostics
+  nameWithType: ClockReadAnalyzer.SupportedDiagnostics
+- uid: Varig.Analyzers.ClockReadAnalyzer.SupportedDiagnostics*
+  name: SupportedDiagnostics
+  href: api/Varig.Analyzers.ClockReadAnalyzer.html#Varig_Analyzers_ClockReadAnalyzer_SupportedDiagnostics_
+  commentId: Overload:Varig.Analyzers.ClockReadAnalyzer.SupportedDiagnostics
+  isSpec: "True"
+  fullName: Varig.Analyzers.ClockReadAnalyzer.SupportedDiagnostics
+  nameWithType: ClockReadAnalyzer.SupportedDiagnostics
 - uid: Varig.EntityFrameworkCore
   name: Varig.EntityFrameworkCore
   href: api/Varig.EntityFrameworkCore.html

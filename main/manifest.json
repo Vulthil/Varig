@@ -13,6 +13,34 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Analyzers.ClockReadAnalyzer.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Analyzers.ClockReadAnalyzer.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Analyzers.ClockReadAnalyzer",
+      "Summary": "<p sourcefile=\"api/Varig.Analyzers.ClockReadAnalyzer.yml\" sourcestartlinenumber=\"1\">Reports workflow code that reads the clock outside a step (VARIG001), such as <code>DateTime.UtcNow</code> in\n<code>RunAsync</code>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Analyzers.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Analyzers.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Analyzers",
+      "Summary": null
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.yml",
       "output": {
         ".html": {
@@ -520,6 +548,16 @@
         },
         ".json": {
           "relative_path": "api/toc.json"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/analyzers.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/analyzers.html"
         }
       },
       "version": ""

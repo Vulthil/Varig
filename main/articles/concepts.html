@@ -219,6 +219,7 @@ await engine.ExecuteDueRunsAsync(maxCount: 10, cancellationToken);
 </tbody>
 </table>
 <p><code>NewGuid(name)</code> derives the id from the workflow id and the name. The same run and name always give the same id, in any order and after any redeploy.</p>
+<p>The <a href="analyzers.html"><code>Varig.Analyzers</code></a> package warns when workflow code reads the clock outside a step.</p>
 
 </article>
 
