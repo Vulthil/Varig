@@ -115,7 +115,7 @@ v1 ships a single-database, Postgres-first engine that is correct under crashes 
 - [x] Varig.Testing: in-memory runtime, fake clock, crash-between-steps simulation
 - [x] One analyzer rule: `DateTime.Now`/`UtcNow` inside a workflow
 - [x] SubscriptionOnboarding sample
-- [ ] Docs: getting started, determinism rules, testing
+- [x] Docs: getting started, determinism rules, testing
 
 **Deferred**
 
@@ -232,7 +232,7 @@ Varig is a separate repo and brand with no dependency on Vulthil.SharedKernel; t
 
 ## First Claude Code session
 
-**Status:** all 8 steps are done. What is left of v1 is in [v1 scope](#v1-scope) and [Open questions](#open-questions).
+**Status:** all 8 steps are done, and every item in [v1 scope](#v1-scope) is ticked. Some [open questions](#open-questions) are still open.
 
 This brief lives at `docs/brief.md`. Work through these in order:
 
