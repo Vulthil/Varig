@@ -11,10 +11,12 @@ dotnet new web -n Signup
 cd Signup
 dotnet add package Varig.Npgsql --prerelease
 dotnet add package Varig.Analyzers --prerelease
-dotnet add package Microsoft.EntityFrameworkCore.Design --version "10.*"
+dotnet add package Microsoft.EntityFrameworkCore.Design
 ```
 
-`Varig.Npgsql` brings `Varig` and `Varig.EntityFrameworkCore` with it. `Varig.Analyzers` checks your workflow code while you build. `Microsoft.EntityFrameworkCore.Design` lets the EF Core tools create a migration. Varig uses EF Core 10, so the design package must be version 10 too.
+`Varig.Npgsql` brings `Varig` and `Varig.EntityFrameworkCore` with it. `Varig.Analyzers` checks your workflow code while you build. `Microsoft.EntityFrameworkCore.Design` lets the EF Core tools create a migration.
+
+Varig uses the EF Core version of your target framework: EF Core 11 on .NET 11, and EF Core 10 on .NET 10. The design package must have the same major version. The last command gets EF Core 11. If your project targets .NET 10, add `--version "10.*"` to it.
 
 > [!NOTE]
 > The packages arrive on NuGet with the first preview. Until then, clone the [repository](https://github.com/Vulthil/Varig) and reference its projects, as the [SubscriptionOnboarding sample](https://github.com/Vulthil/Varig/blob/main/samples/SubscriptionOnboarding/SubscriptionOnboarding.csproj) does.

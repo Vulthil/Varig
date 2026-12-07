@@ -13,6 +13,6 @@
     <!-- TimeProvider.Testing is not part of the .NET servicing train; it versions on its own out-of-band cadence.
          Varig.Testing ships it, so the tests take the same version from here. -->
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.1" />
-    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="$(NpgsqlEfCoreVersion)" />
   </ItemGroup>
 </Project>
