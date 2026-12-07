@@ -230,7 +230,13 @@ Varig.VarigBuilder.DefaultRetryPolicy.set -> void
 Varig.VarigBuilder.JsonSerializerOptions.get -> System.Text.Json.JsonSerializerOptions!
 Varig.VarigBuilder.LeaseDuration.get -> System.TimeSpan
 Varig.VarigBuilder.LeaseDuration.set -> void
+Varig.VarigBuilder.MaxConcurrentRuns.get -> int
+Varig.VarigBuilder.MaxConcurrentRuns.set -> void
+Varig.VarigBuilder.PollingInterval.get -> System.TimeSpan
+Varig.VarigBuilder.PollingInterval.set -> void
 Varig.VarigBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Varig.VarigBuilder.WorkerEnabled.get -> bool
+Varig.VarigBuilder.WorkerEnabled.set -> void
 Varig.VarigServiceCollectionExtensions
 Varig.Workflow<TInput, TResult>
 Varig.Workflow<TInput, TResult>.Workflow() -> void

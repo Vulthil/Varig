@@ -30,7 +30,7 @@ internal static partial class Log
     [LoggerMessage(
         EventId = 4,
         Level = LogLevel.Warning,
-        Message = "Workflow run '{WorkflowId}' stopped: another instance holds its lease now.")]
+        Message = "Workflow run '{WorkflowId}' stopped: this instance lost its lease, so another instance can take the run over.")]
     public static partial void LeaseLost(ILogger logger, string workflowId);
 
     [LoggerMessage(
@@ -38,4 +38,22 @@ internal static partial class Log
         Level = LogLevel.Error,
         Message = "Workflow run '{WorkflowId}' stopped because the store failed. It resumes when an instance leases it again.")]
     public static partial void StoreFailed(ILogger logger, Exception exception, string workflowId);
+
+    [LoggerMessage(
+        EventId = 6,
+        Level = LogLevel.Warning,
+        Message = "The lease of workflow run '{WorkflowId}' could not be renewed. The engine tries again, and stops the run if the lease expires first.")]
+    public static partial void LeaseRenewalFailed(ILogger logger, Exception exception, string workflowId);
+
+    [LoggerMessage(
+        EventId = 7,
+        Level = LogLevel.Error,
+        Message = "The worker could not lease due workflow runs. It tries again in {PollingInterval}.")]
+    public static partial void PickupFailed(ILogger logger, Exception exception, TimeSpan pollingInterval);
+
+    [LoggerMessage(
+        EventId = 8,
+        Level = LogLevel.Error,
+        Message = "The worker could not execute workflow run '{WorkflowId}'.")]
+    public static partial void ExecutionFailed(ILogger logger, Exception exception, string workflowId);
 }

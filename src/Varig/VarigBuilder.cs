@@ -44,17 +44,63 @@ public sealed class VarigBuilder
 
     /// <summary>Gets or sets how long an instance holds a run it executes before another instance can take it over.</summary>
     /// <value>
-    /// Five minutes by default. A step that runs longer than the lease can run on two instances at once, so set it
-    /// above the longest step.
+    /// Five minutes by default. While a run executes, the engine renews its lease every third of this duration, so a
+    /// step can run longer than the lease. When the engine cannot renew the lease before it expires, it cancels the
+    /// step's <see cref="StepContext.CancellationToken"/> and stops the run. A shorter lease lets another instance
+    /// resume the runs of a crashed instance sooner.
     /// </value>
-    /// <exception cref="ArgumentOutOfRangeException">The value is not positive.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The value is less than one second.</exception>
     public TimeSpan LeaseDuration
     {
         get => _options.LeaseDuration;
         set
         {
-            ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(value, TimeSpan.Zero);
+            ArgumentOutOfRangeException.ThrowIfLessThan(value, TimeSpan.FromSeconds(1));
             _options.LeaseDuration = value;
+        }
+    }
+
+    /// <summary>Gets or sets whether this process executes runs in the background.</summary>
+    /// <value>
+    /// <see langword="true"/> by default: when the application runs as a .NET host, a background worker leases due runs
+    /// and executes them. Set it to <see langword="false"/> in a process that only starts runs and publishes events, or
+    /// that calls <see cref="WorkflowEngine.ExecuteDueRunsAsync"/> itself.
+    /// </value>
+    public bool WorkerEnabled
+    {
+        get => _options.WorkerEnabled;
+        set => _options.WorkerEnabled = value;
+    }
+
+    /// <summary>Gets or sets how long the worker waits before it looks for due runs again after it found too few.</summary>
+    /// <value>
+    /// One second by default. It is the longest delay before the worker starts a run that became due, such as a run
+    /// that an event woke. A shorter interval queries the store more often.
+    /// </value>
+    /// <exception cref="ArgumentOutOfRangeException">The value is not positive.</exception>
+    public TimeSpan PollingInterval
+    {
+        get => _options.PollingInterval;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(value, TimeSpan.Zero);
+            _options.PollingInterval = value;
+        }
+    }
+
+    /// <summary>Gets or sets the most runs the worker of this process executes at the same time.</summary>
+    /// <value>
+    /// 10 by default. The worker leases a run only when it can start it at once, so a leased run never waits for a free
+    /// slot while its lease runs out.
+    /// </value>
+    /// <exception cref="ArgumentOutOfRangeException">The value is less than 1.</exception>
+    public int MaxConcurrentRuns
+    {
+        get => _options.MaxConcurrentRuns;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
+            _options.MaxConcurrentRuns = value;
         }
     }
 
