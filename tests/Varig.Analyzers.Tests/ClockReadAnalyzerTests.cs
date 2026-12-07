@@ -25,7 +25,7 @@ public sealed class ClockReadAnalyzerTests
             """;
 
         // Act & Assert
-        await AnalyzerVerifier.VerifyAsync(markup);
+        await AnalyzerVerifier.VerifyAsync<ClockReadAnalyzer>(markup);
     }
 
     [Theory]
@@ -46,7 +46,7 @@ public sealed class ClockReadAnalyzerTests
             """;
 
         // Act & Assert
-        await AnalyzerVerifier.VerifyAsync(markup);
+        await AnalyzerVerifier.VerifyAsync<ClockReadAnalyzer>(markup);
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed class ClockReadAnalyzerTests
             """;
 
         // Act
-        var diagnostics = await AnalyzerVerifier.AnalyzeAsync(Source);
+        var diagnostics = await AnalyzerVerifier.AnalyzeAsync<ClockReadAnalyzer>(Source);
 
         // Assert
         diagnostics.ShouldHaveSingleItem().GetMessage(System.Globalization.CultureInfo.InvariantCulture)
@@ -101,7 +101,7 @@ public sealed class ClockReadAnalyzerTests
             """;
 
         // Act & Assert
-        await AnalyzerVerifier.VerifyAsync(Markup);
+        await AnalyzerVerifier.VerifyAsync<ClockReadAnalyzer>(Markup);
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public sealed class ClockReadAnalyzerTests
             """;
 
         // Act & Assert
-        await AnalyzerVerifier.VerifyAsync(Markup);
+        await AnalyzerVerifier.VerifyAsync<ClockReadAnalyzer>(Markup);
     }
 
     [Fact]
@@ -140,7 +140,7 @@ public sealed class ClockReadAnalyzerTests
             """;
 
         // Act & Assert
-        await AnalyzerVerifier.VerifyAsync(Markup);
+        await AnalyzerVerifier.VerifyAsync<ClockReadAnalyzer>(Markup);
     }
 
     [Fact]
@@ -158,7 +158,7 @@ public sealed class ClockReadAnalyzerTests
             """;
 
         // Act & Assert
-        await AnalyzerVerifier.VerifyAsync(Markup);
+        await AnalyzerVerifier.VerifyAsync<ClockReadAnalyzer>(Markup);
     }
 
     [Fact]
@@ -176,7 +176,7 @@ public sealed class ClockReadAnalyzerTests
             """;
 
         // Act & Assert
-        await AnalyzerVerifier.VerifyAsync(Markup);
+        await AnalyzerVerifier.VerifyAsync<ClockReadAnalyzer>(Markup);
     }
 
     [Fact]
@@ -194,7 +194,7 @@ public sealed class ClockReadAnalyzerTests
             """;
 
         // Act & Assert
-        await AnalyzerVerifier.VerifyAsync(Markup);
+        await AnalyzerVerifier.VerifyAsync<ClockReadAnalyzer>(Markup);
     }
 
     [Fact]
@@ -218,7 +218,7 @@ public sealed class ClockReadAnalyzerTests
             """;
 
         // Act & Assert
-        await AnalyzerVerifier.VerifyAsync(Markup);
+        await AnalyzerVerifier.VerifyAsync<ClockReadAnalyzer>(Markup);
     }
 
     [Fact]
@@ -241,7 +241,7 @@ public sealed class ClockReadAnalyzerTests
             """;
 
         // Act & Assert
-        await AnalyzerVerifier.VerifyAsync(Markup);
+        await AnalyzerVerifier.VerifyAsync<ClockReadAnalyzer>(Markup);
     }
 
     [Fact]
@@ -264,7 +264,7 @@ public sealed class ClockReadAnalyzerTests
             """;
 
         // Act & Assert
-        await AnalyzerVerifier.VerifyAsync(Markup);
+        await AnalyzerVerifier.VerifyAsync<ClockReadAnalyzer>(Markup);
     }
 
     [Fact]
@@ -288,7 +288,7 @@ public sealed class ClockReadAnalyzerTests
             """;
 
         // Act & Assert
-        await AnalyzerVerifier.VerifyAsync(Markup);
+        await AnalyzerVerifier.VerifyAsync<ClockReadAnalyzer>(Markup);
     }
 
     [Fact]
@@ -309,6 +309,6 @@ public sealed class ClockReadAnalyzerTests
             """;
 
         // Act & Assert
-        await AnalyzerVerifier.VerifyAsync(Markup);
+        await AnalyzerVerifier.VerifyAsync<ClockReadAnalyzer>(Markup);
     }
 }

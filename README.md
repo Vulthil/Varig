@@ -71,7 +71,7 @@ public sealed class SubscriptionOnboarding(IProvisioning provisioning, IPayments
 - Varig saves the result of each step in a journal in your database. After a crash, another instance runs the workflow again from the top. A completed step returns its saved result and does not run again.
 - A step can run more than once, so give `step.IdempotencyKey` to the services it calls.
 - `SleepAsync` and `WaitForEventAsync` park the run in the database. Nothing stays in memory, so a wait of days is safe.
-- Code outside a step must make the same decisions on every run: read the time from `context.Now`, and do I/O only inside a step. `Varig.Analyzers` warns when workflow code reads the clock.
+- Code outside a step must make the same decisions on every run: read the time from `context.Now`, and do I/O only inside a step. `Varig.Analyzers` warns when workflow code reads the clock, makes a new id or a random number, or does I/O outside a step.
 
 Map Varig's tables in your `DbContext`, then add a migration as usual (`dotnet ef migrations add AddVarig`):
 

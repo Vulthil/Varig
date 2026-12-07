@@ -6,3 +6,6 @@
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
 VARIG001 | Determinism | Warning | ClockReadAnalyzer
+VARIG002 | Determinism | Warning | NewGuidAnalyzer
+VARIG003 | Determinism | Warning | RandomnessAnalyzer
+VARIG004 | Determinism | Warning | DirectIoAnalyzer

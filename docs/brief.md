@@ -97,7 +97,7 @@ Varig/
 | Varig.SqlServer | `READPAST`/`UPDLOCK` work pickup | SQL Server EF provider |
 | Varig.RabbitMq, Varig.AzureServiceBus | Send commands via the outbox, correlate incoming events to waiting workflows | Broker client |
 | Varig.Testing | In-memory runtime, controllable time, crash simulation between steps | Varig |
-| Varig.Analyzers | Compile-time determinism warnings (DateTime.Now, Guid.NewGuid, I/O outside steps) | Roslyn |
+| Varig.Analyzers | Compile-time determinism warnings (DateTime.Now, Guid.NewGuid, randomness, I/O outside steps) | Roslyn |
 
 Kept out of this repo: `Varig.Dashboard` (future paid add-on) and `Vulthil.SharedKernel.Varig` (lives in the kernel repo).
 
@@ -113,7 +113,7 @@ v1 ships a single-database, Postgres-first engine that is correct under crashes 
 - [x] EF Core store and Postgres provider
 - [x] Multiple app instances safely sharing work (row locking + leases)
 - [x] Varig.Testing: in-memory runtime, fake clock, crash-between-steps simulation
-- [x] One analyzer rule: `DateTime.Now`/`UtcNow` inside a workflow
+- [x] One analyzer rule: `DateTime.Now`/`UtcNow` inside a workflow *(since joined by VARIG002 new ids, VARIG003 randomness and VARIG004 I/O)*
 - [x] SubscriptionOnboarding sample
 - [x] Docs: getting started, determinism rules, testing
 
@@ -202,7 +202,7 @@ Correctness under crashes and concurrency is the product; every design choice be
 **Hard problems**
 
 1. **Exactly-once illusion.** A step can run, then crash before its result is saved. Steps are at-least-once; downstream calls need a stable idempotency key (workflow id + step name), which the engine must supply.
-2. **Determinism.** Replay breaks if workflow code branches on time, randomness or external state. Enforce with analyzers plus deterministic `ctx.Now` and `ctx.NewGuid()`.
+2. **Determinism.** Replay breaks if workflow code branches on time, randomness or external state. Enforce with analyzers plus deterministic `ctx.Now` and `ctx.NewGuid()`. *Done: Varig.Analyzers reports clock reads (VARIG001), new ids (VARIG002), random numbers (VARIG003) and I/O (VARIG004) outside a step.*
 3. **Concurrency across instances.** Two nodes must never run the same workflow at once. Use leases with expiry plus `SKIP LOCKED` pickup; handle lease loss mid-step.
 4. **Versioning.** Changing workflow code while runs are parked can break replay. Defer for v1, but keep step names in the journal so a later version check is possible.
 5. **Serialization.** Step results and inputs are persisted; pick System.Text.Json with explicit contracts and plan for schema evolution.

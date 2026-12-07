@@ -4,23 +4,44 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Varig.Analyzers;
 
-// Collects, for one workflow class, every clock read and every call between the class's own members, then reports the
-// reads that code outside a step can reach. A helper that only a step calls may read the clock, like the step itself.
-internal sealed class WorkflowClockReads
+// Collects, for one workflow class, every use of a step-only API and every call between the class's own members, then
+// reports the uses that code outside a step can reach. A helper that only a step calls may use the API, like the step
+// itself. Every rule shares this scan, so every rule checks the same code.
+internal sealed class WorkflowCodeScan
 {
     private readonly VarigSymbols _symbols;
     private readonly INamedTypeSymbol _workflowType;
+    private readonly DiagnosticDescriptor _rule;
+    private readonly IStepOnlyApi _api;
     private readonly object _gate = new();
-    private readonly List<ClockRead> _reads = [];
+    private readonly List<StepOnlyUse> _uses = [];
     private readonly Dictionary<ISymbol, HashSet<ISymbol>> _calls = new(SymbolEqualityComparer.Default);
 
-    private WorkflowClockReads(VarigSymbols symbols, INamedTypeSymbol workflowType)
+    private WorkflowCodeScan(VarigSymbols symbols, INamedTypeSymbol workflowType, DiagnosticDescriptor rule, IStepOnlyApi api)
     {
         _symbols = symbols;
         _workflowType = workflowType;
+        _rule = rule;
+        _api = api;
     }
 
-    public static void Start(SymbolStartAnalysisContext context, VarigSymbols symbols)
+    public static void Start(CompilationStartAnalysisContext context, DiagnosticDescriptor rule, IStepOnlyApi? api)
+    {
+        if (api is null || VarigSymbols.Find(context.Compilation) is not { } symbols)
+        {
+            return;
+        }
+
+        context.RegisterSymbolStartAction(
+            symbolContext => StartWorkflow(symbolContext, symbols, rule, api),
+            SymbolKind.NamedType);
+    }
+
+    private static void StartWorkflow(
+        SymbolStartAnalysisContext context,
+        VarigSymbols symbols,
+        DiagnosticDescriptor rule,
+        IStepOnlyApi api)
     {
         var type = (INamedTypeSymbol)context.Symbol;
         if (type.TypeKind != TypeKind.Class || !symbols.IsWorkflow(type))
@@ -28,11 +49,12 @@ internal sealed class WorkflowClockReads
             return;
         }
 
-        var reads = new WorkflowClockReads(symbols, type);
-        context.RegisterOperationAction(reads.AnalyzePropertyReference, OperationKind.PropertyReference);
-        context.RegisterOperationAction(reads.AnalyzeInvocation, OperationKind.Invocation);
-        context.RegisterOperationAction(reads.AnalyzeMethodReference, OperationKind.MethodReference);
-        context.RegisterSymbolEndAction(reads.ReportReachableReads);
+        var scan = new WorkflowCodeScan(symbols, type, rule, api);
+        context.RegisterOperationAction(scan.AnalyzePropertyReference, OperationKind.PropertyReference);
+        context.RegisterOperationAction(scan.AnalyzeInvocation, OperationKind.Invocation);
+        context.RegisterOperationAction(scan.AnalyzeObjectCreation, OperationKind.ObjectCreation);
+        context.RegisterOperationAction(scan.AnalyzeMethodReference, OperationKind.MethodReference);
+        context.RegisterSymbolEndAction(scan.ReportReachableUses);
     }
 
     private static bool IsRoot(ISymbol unit) => unit switch
@@ -54,9 +76,9 @@ internal sealed class WorkflowClockReads
         }
 
         var property = reference.Property;
-        if (_symbols.IsClockProperty(property))
+        if (_api.FindUse(reference) is { } member)
         {
-            AddRead(unit, reference, $"{property.ContainingType.Name}.{property.Name}");
+            AddUse(unit, reference, member);
         }
         else if (IsOwnMember(property))
         {
@@ -74,13 +96,22 @@ internal sealed class WorkflowClockReads
         }
 
         var method = invocation.TargetMethod;
-        if (_symbols.IsClockMethod(method))
+        if (_api.FindUse(invocation) is { } member)
         {
-            AddRead(unit, invocation, $"{method.ContainingType.Name}.{method.Name}()");
+            AddUse(unit, invocation, member);
         }
         else if (IsOwnMember(method))
         {
             AddCall(unit, method.OriginalDefinition);
+        }
+    }
+
+    private void AnalyzeObjectCreation(OperationAnalysisContext context)
+    {
+        var creation = (IObjectCreationOperation)context.Operation;
+        if (FindUnit(creation, context.ContainingSymbol) is { } unit && _api.FindUse(creation) is { } member)
+        {
+            AddUse(unit, creation, member);
         }
     }
 
@@ -134,11 +165,11 @@ internal sealed class WorkflowClockReads
         member is IMethodSymbol { MethodKind: MethodKind.LocalFunction }
         || SymbolEqualityComparer.Default.Equals(member.ContainingType?.OriginalDefinition, _workflowType);
 
-    private void AddRead(ISymbol unit, IOperation read, string member)
+    private void AddUse(ISymbol unit, IOperation use, string member)
     {
         lock (_gate)
         {
-            _reads.Add(new ClockRead(unit, read.Syntax.GetLocation(), member));
+            _uses.Add(new StepOnlyUse(unit, use.Syntax.GetLocation(), member));
         }
     }
 
@@ -161,21 +192,21 @@ internal sealed class WorkflowClockReads
         }
     }
 
-    private void ReportReachableReads(SymbolAnalysisContext context)
+    private void ReportReachableUses(SymbolAnalysisContext context)
     {
         lock (_gate)
         {
             var reachable = FindReachableUnits();
-            foreach (var read in _reads.Where(read => reachable.Contains(read.Unit)))
+            foreach (var use in _uses.Where(use => reachable.Contains(use.Unit)))
             {
-                context.ReportDiagnostic(Diagnostic.Create(ClockReadAnalyzer.Rule, read.Location, read.Member));
+                context.ReportDiagnostic(Diagnostic.Create(_rule, use.Location, use.Member));
             }
         }
     }
 
     private HashSet<ISymbol> FindReachableUnits()
     {
-        var units = _calls.Keys.Concat(_reads.Select(read => read.Unit));
+        var units = _calls.Keys.Concat(_uses.Select(use => use.Unit));
         var reachable = new HashSet<ISymbol>(units.Where(IsRoot), SymbolEqualityComparer.Default);
         var pending = new Stack<ISymbol>(reachable);
         while (pending.Count > 0)
