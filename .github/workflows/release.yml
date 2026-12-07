@@ -169,7 +169,7 @@ jobs:
 
       - uses: ./.github/actions/setup-build
 
-      - name: Promote unshipped public API
+      - name: Promote unshipped public API and analyzer rules
         run: python3 eng/mark_api_shipped.py --root src --version "${{ needs.release.outputs.version }}"
 
       - name: Require automation token
@@ -226,6 +226,7 @@ jobs:
           token: ${{ secrets.AUTOMATION_TOKEN }}
           add-paths: |
             src/**/PublicAPI.*.txt
+            src/**/AnalyzerReleases.*.md
             src/**/CompatibilitySuppressions.xml
             src/Directory.Build.props
           branch: chore/mark-api-shipped-${{ needs.release.outputs.tag }}
@@ -236,7 +237,7 @@ jobs:
           body: |
             Promotes the unshipped public API surface to shipped for **${{ needs.release.outputs.tag }}** and bumps `PackageValidationBaselineVersion` in `src/Directory.Build.props` to match.
 
-            Each `PublicAPI.Unshipped.txt` was folded into its sibling `PublicAPI.Shipped.txt` and reset to the `#nullable enable` header. Merge this so the next development cycle starts from a clean unshipped surface and package validation compares against the release that just shipped.
+            Each `PublicAPI.Unshipped.txt` was folded into its sibling `PublicAPI.Shipped.txt` and reset to the `#nullable enable` header. Each `AnalyzerReleases.Unshipped.md` moved its rules into its sibling `AnalyzerReleases.Shipped.md` under this release's heading. Merge this so the next development cycle starts from a clean unshipped surface and package validation compares against the release that just shipped.
 
             Any `CompatibilitySuppressions.xml` entry the new baseline no longer needs was pruned (or the file removed, if none remain) in the same commit.
 

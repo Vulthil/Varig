@@ -18,6 +18,12 @@ The search root is the folder of the released packages (src). When --version
 is given, this also bumps the PackageValidationBaselineVersion in that folder's
 Directory.Build.props to that version, so the next pack validates against the
 release that just shipped instead of going stale.
+
+When --version is given, this also promotes analyzer rules. The release tracking
+analyzer (RS2008) keeps an analyzer project's rules in AnalyzerReleases.Shipped.md
+and AnalyzerReleases.Unshipped.md. The unshipped rule tables move into the shipped
+file under a "## Release <version>" heading, and the unshipped file keeps only its
+";" comment lines.
 """
 import argparse
 import glob
@@ -29,6 +35,9 @@ NULLABLE_HEADER = "#nullable enable"
 REMOVED_PREFIX = "*REMOVED*"
 UNSHIPPED_NAME = "PublicAPI.Unshipped.txt"
 SHIPPED_NAME = "PublicAPI.Shipped.txt"
+ANALYZER_UNSHIPPED_NAME = "AnalyzerReleases.Unshipped.md"
+ANALYZER_SHIPPED_NAME = "AnalyzerReleases.Shipped.md"
+ANALYZER_COMMENT_PREFIX = ";"
 BASELINE_FILE_NAME = "Directory.Build.props"
 BASELINE_PATTERN = re.compile(
     r"(<PackageValidationBaselineVersion>)[^<]*(</PackageValidationBaselineVersion>)"
@@ -93,6 +102,44 @@ def promote(unshipped_path):
     return True
 
 
+def read_analyzer_release(path):
+    """Splits an analyzer release file into its ";" comment lines and its body."""
+    if not os.path.exists(path):
+        return [], []
+    with open(path, encoding="utf-8-sig") as handle:
+        lines = [line.rstrip("\n").rstrip("\r") for line in handle]
+    comments = [line for line in lines if line.startswith(ANALYZER_COMMENT_PREFIX)]
+    body = [line for line in lines if not line.startswith(ANALYZER_COMMENT_PREFIX)]
+    while body and not body[0].strip():
+        body.pop(0)
+    while body and not body[-1].strip():
+        body.pop()
+    return comments, body
+
+
+def write_analyzer_release(path, comments, body):
+    lines = comments + ([""] + body if body else [])
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write("\n".join(lines) + "\n")
+
+
+def promote_analyzer_release(unshipped_path, version):
+    shipped_path = os.path.join(os.path.dirname(unshipped_path), ANALYZER_SHIPPED_NAME)
+
+    unshipped_comments, unshipped_body = read_analyzer_release(unshipped_path)
+    if not unshipped_body:
+        return False
+
+    shipped_comments, shipped_body = read_analyzer_release(shipped_path)
+    release = [f"## Release {version}", ""] + unshipped_body
+    merged = shipped_body + [""] + release if shipped_body else release
+
+    write_analyzer_release(shipped_path, shipped_comments, merged)
+    write_analyzer_release(unshipped_path, unshipped_comments, [])
+    print(f"Promoted analyzer rules for {version}: {unshipped_path} -> {shipped_path}")
+    return True
+
+
 def bump_validation_baseline(version, path):
     with open(path, encoding="utf-8") as handle:
         content = handle.read()
@@ -123,6 +170,13 @@ def main():
 
     if args.version:
         bump_validation_baseline(args.version, os.path.join(args.root, BASELINE_FILE_NAME))
+        analyzer_pattern = os.path.join(args.root, "**", ANALYZER_UNSHIPPED_NAME)
+        analyzers = sum(
+            1
+            for path in sorted(glob.glob(analyzer_pattern, recursive=True))
+            if promote_analyzer_release(path, args.version)
+        )
+        print(f"Promoted analyzer rules in {analyzers} project(s).")
 
     output = os.environ.get("GITHUB_OUTPUT")
     if output:

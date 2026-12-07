@@ -28,6 +28,13 @@
 		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
 	</ItemGroup>
 
+	<!-- Release tracking (RS2008): every rule is listed with its category and severity, so a change to a shipped rule
+	     shows in review. -->
+	<ItemGroup>
+		<AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+		<AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
+	</ItemGroup>
+
 	<Target Name="AddAnalyzerToPackage">
 		<ItemGroup>
 			<TfmSpecificPackageFile Include="$(OutputPath)$(AssemblyName).dll" PackagePath="analyzers/dotnet/cs" />

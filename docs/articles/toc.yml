@@ -6,3 +6,5 @@
   href: postgresql.md
 - name: Testing
   href: testing.md
+- name: Analyzers
+  href: analyzers.md

@@ -1,1 +1,5 @@
 #nullable enable
+override Varig.Analyzers.ClockReadAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Varig.Analyzers.ClockReadAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Varig.Analyzers.ClockReadAnalyzer
+Varig.Analyzers.ClockReadAnalyzer.ClockReadAnalyzer() -> void
