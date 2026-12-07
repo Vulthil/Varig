@@ -1,4 +1,4 @@
-namespace Varig.Tests.Runtime.Fixtures;
+namespace Varig.Shared;
 
 internal static class HangGuard
 {

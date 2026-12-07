@@ -32,7 +32,8 @@ public static class EntityFrameworkCoreVarigBuilderExtensions
         varig.Services.Replace(ServiceDescriptor.Singleton<IWorkflowStore>(provider =>
             new EntityFrameworkWorkflowStore<TDbContext>(
                 provider.GetRequiredService<IServiceScopeFactory>(),
-                provider.GetService<IRunPickupQuery>())));
+                provider.GetService<IRunPickupQuery>(),
+                provider.GetService<IDueRunNotification>())));
         return varig;
     }
 }

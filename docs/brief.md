@@ -206,7 +206,7 @@ Correctness under crashes and concurrency is the product; every design choice be
 3. **Concurrency across instances.** Two nodes must never run the same workflow at once. Use leases with expiry plus `SKIP LOCKED` pickup; handle lease loss mid-step.
 4. **Versioning.** Changing workflow code while runs are parked can break replay. Defer for v1, but keep step names in the journal so a later version check is possible.
 5. **Serialization.** Step results and inputs are persisted; pick System.Text.Json with explicit contracts and plan for schema evolution.
-6. **Wake-up latency.** Polling is simple but slow; Postgres `LISTEN/NOTIFY` gives near-instant wake-ups with polling as fallback.
+6. **Wake-up latency.** Polling is simple but slow; Postgres `LISTEN/NOTIFY` gives near-instant wake-ups with polling as fallback. *Done: Varig.Npgsql notifies in the transaction of each write that makes a run due at once, and the worker still polls for timers and lost notifications.*
 7. **Replay cost.** Long workflows replay many steps. Keep replay cheap (journal lookups only) and consider snapshots later.
 
 ## Relationship to Vulthil.SharedKernel

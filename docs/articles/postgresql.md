@@ -57,6 +57,17 @@ Instances of your application can share the database and execute runs at the sam
 - `UseNpgsql` picks up due runs with `SELECT ... FOR UPDATE SKIP LOCKED`. Instances that look for work at the same time do not wait for each other: each one skips the runs that another one is leasing.
 - A park and a publish run as serializable transactions. When a run parks while a matching event arrives, the database aborts one of the two, and Varig runs it again. The run therefore never misses the event.
 
+## Wake-ups
+
+`UseNpgsql` wakes the worker with PostgreSQL's `LISTEN` and `NOTIFY`. A run therefore starts as soon as it is due, not at the end of the polling interval.
+
+- A write that makes a run due at once sends a `NOTIFY` in its own transaction: a new run, an event that wakes a parked run, a park that finds a stored event, and a released lease. PostgreSQL delivers the notification when the transaction commits, to every instance that shares the database.
+- The worker of each instance listens on one connection of its own. The worker opens it when it first waits, with the settings and credentials of your `DbContext`. A process with `WorkerEnabled = false` does not listen.
+- The worker still looks for due runs every `PollingInterval`. Polling finds a run whose timer came due, because no write announces it. It also finds a run whose notification was lost while the listener was not connected.
+- When the connection breaks, the listener connects again after five seconds. Then the worker looks for due runs once, because notifications may have been lost. While the connection is quiet, the listener sends a query every 30 seconds, so it finds a dead connection.
+
+`LISTEN` needs a session of its own. Through a connection pooler in transaction mode, such as PgBouncer with `pool_mode = transaction`, the notifications do not reach the listener reliably. Runs then start at the end of the polling interval.
+
 ## Other databases
 
-`UseEntityFrameworkCore<AppDbContext>()` keeps runs through any relational EF Core provider. It leases each run to one instance at a time too, but without row locking: instances that look for work at the same time try the same runs, and all but one of them find nothing. Varig tests it on PostgreSQL only.
+`UseEntityFrameworkCore<AppDbContext>()` keeps runs through any relational EF Core provider. It leases each run to one instance at a time too, but without row locking: instances that look for work at the same time try the same runs, and all but one of them find nothing. It has no wake-ups either: the worker finds due runs by polling. Varig tests it on PostgreSQL only.

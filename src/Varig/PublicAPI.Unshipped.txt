@@ -113,6 +113,8 @@ Varig.Storage.EventWait.EventType.init -> void
 Varig.Storage.EventWait.EventWait(string! Name, string! EventType, string! CorrelationKey) -> void
 Varig.Storage.EventWait.Name.get -> string!
 Varig.Storage.EventWait.Name.init -> void
+Varig.Storage.IDueRunSignal
+Varig.Storage.IDueRunSignal.WaitAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Varig.Storage.IWorkflowStore
 Varig.Storage.IWorkflowStore.AcquireDueRunsAsync(string! owner, System.DateTimeOffset now, System.TimeSpan leaseDuration, int maxCount, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Varig.Storage.WorkflowRun!>!>!
 Varig.Storage.IWorkflowStore.CompleteRunAsync(Varig.Storage.WorkflowLease! lease, string! result, System.DateTimeOffset finishedAt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!

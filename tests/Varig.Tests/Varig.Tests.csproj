@@ -7,4 +7,9 @@
 		<ProjectReference Include="..\..\src\Varig.Testing\Varig.Testing.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<Compile Include="..\Shared\HangGuard.cs" Link="Shared\HangGuard.cs" />
+		<Compile Include="..\Shared\ObservableTimeProvider.cs" Link="Shared\ObservableTimeProvider.cs" />
+	</ItemGroup>
+
 </Project>

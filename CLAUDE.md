@@ -24,6 +24,7 @@ Varig is a durable execution library for .NET. The vision, scope, and the open d
 - Every lease acquisition gets a new lease id, and the store rejects a write under an older one (`LeaseLostException`), so an instance that lost its lease never overwrites the new owner.
 - While a run executes, the engine renews its lease every third of `LeaseDuration`. When the store says the lease is no longer current, or it expires before a renewal succeeds, the engine cancels the step's token and stops the run.
 - `AddVarig` registers a hosted worker; `WorkerEnabled = false` turns it off. The worker leases only as many runs as it has free slots (`MaxConcurrentRuns`), so a leased run never waits for a slot while its lease runs out.
+- The worker looks for due runs when the provider's `IDueRunSignal` fires, and every `PollingInterval` as the fallback that also finds timers that came due. Varig.Npgsql sends a `NOTIFY` in the transaction of each write that makes a run due at once (a new run, an event that wakes a run, a park that finds a stored event, a released lease), and each worker process listens on one connection of its own.
 
 ### Dependencies
 - `Varig` (the core) depends on Microsoft.Extensions.* abstractions only. Provider and transport packages depend on the core, never the reverse.

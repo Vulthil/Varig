@@ -61,6 +61,7 @@ public static class VarigServiceCollectionExtensions
             provider.GetRequiredService<WorkflowEngine>(),
             options,
             provider.GetRequiredService<TimeProvider>(),
+            provider.GetService<IDueRunSignal>(),
             provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance));
         return options;
     }

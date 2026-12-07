@@ -75,7 +75,10 @@ public sealed class VarigBuilder
     /// <summary>Gets or sets how long the worker waits before it looks for due runs again after it found too few.</summary>
     /// <value>
     /// One second by default. It is the longest delay before the worker starts a run that became due, such as a run
-    /// that an event woke. A shorter interval queries the store more often.
+    /// that an event woke or a run whose timer came due. A shorter interval queries the store more often. A storage
+    /// provider with an <see cref="Storage.IDueRunSignal"/>, such as Varig.Npgsql, wakes the worker at once for a new
+    /// run, an event that wakes a run, and a released lease, so the interval then delays mainly the runs whose timers
+    /// came due.
     /// </value>
     /// <exception cref="ArgumentOutOfRangeException">The value is not positive.</exception>
     public TimeSpan PollingInterval
