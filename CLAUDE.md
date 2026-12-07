@@ -11,6 +11,9 @@ Varig is a durable execution library for .NET. The vision, scope, and the open d
 - The store keeps a run's workflow and an event type by name: the class name, or the name passed to `AddWorkflow`/`AddEvent`.
 - A workflow runs one durable operation at a time; a second one that starts while another runs fails the run.
 - A run stops (parks, or is interrupted by a store failure, a lost lease or shutdown) by awaiting a task that never completes, never by an exception, so a catch-all in workflow code cannot swallow it. A store failure never fails a run: the engine releases the lease and the run replays later.
+- Varig keeps every time to the microsecond (`GetUtcNowInMicroseconds`), the precision PostgreSQL stores, so a replay reads the same `context.Now` from any store as the first execution saw.
+- The EF Core store maps its tables in the application's DbContext (`modelBuilder.ApplyVarig()`), so the application's migrations create them. Every store call resolves its own DbContext in a new scope, so Varig never saves the application's pending changes.
+- A park and a publish run as serializable transactions, so they never miss each other; the store runs again a transaction the database rolled back (SQLSTATE class 40). A provider package adds row-locking pickup through `IRunPickupQuery`; without one, a conditional update still leases a run to one instance at a time.
 - `Varig` (the core) depends on Microsoft.Extensions.* abstractions only. Provider and transport packages depend on the core, never the reverse.
 - Varig depends on no Vulthil.* package, tests included. Ideas from Vulthil.SharedKernel are ported, not referenced; the integration lives in the kernel repo as `Vulthil.SharedKernel.Varig`.
 

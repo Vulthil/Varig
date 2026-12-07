@@ -1,0 +1,561 @@
+using System.Data;
+using System.Data.Common;
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Query;
+using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.DependencyInjection;
+using Varig.EntityFrameworkCore.Rows;
+using Varig.Storage;
+
+namespace Varig.EntityFrameworkCore;
+
+internal sealed class EntityFrameworkWorkflowStore<TDbContext>(IServiceScopeFactory scopeFactory, IRunPickupQuery? pickupQuery)
+    : IWorkflowStore
+    where TDbContext : DbContext
+{
+    // The database aborts one of two transactions that conflict, such as a park and a publish that each read what the
+    // other writes. The aborted one runs again and then sees the other one's write. The limit only stops a loop that a
+    // database which always aborts would cause.
+    private const int MaxTransactionAttempts = 10;
+
+    private RunTableIdentifiers? _runTable;
+
+    public Task<WorkflowRun> CreateRunAsync(WorkflowRun run, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        return ExecuteAsync(async context =>
+        {
+            if (await FindRunAsync(context, run.Id, cancellationToken).ConfigureAwait(false) is { } existing)
+            {
+                return existing;
+            }
+
+            context.Add(WorkflowRunRow.From(run));
+            try
+            {
+                await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                return run;
+            }
+            catch (DbUpdateException)
+            {
+                // Another client created a run with the same id between the check and the insert.
+                context.ChangeTracker.Clear();
+                var winner = await FindRunAsync(context, run.Id, cancellationToken).ConfigureAwait(false);
+                if (winner is null)
+                {
+                    throw;
+                }
+
+                return winner;
+            }
+        });
+    }
+
+    public Task<WorkflowRun?> GetRunAsync(string workflowId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(workflowId);
+        return ExecuteAsync(context => FindRunAsync(context, workflowId, cancellationToken));
+    }
+
+    public Task<IReadOnlyList<WorkflowRun>> AcquireDueRunsAsync(
+        string owner,
+        DateTimeOffset now,
+        TimeSpan leaseDuration,
+        int maxCount,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        var at = now.ToUniversalTime();
+        var expiresAt = at + leaseDuration;
+        if (pickupQuery is null)
+        {
+            return ExecuteAsync(context =>
+                LeaseAsync(context, SelectDueRunIds(context, at, maxCount), owner, at, expiresAt, cancellationToken));
+        }
+
+        // The pickup query's row locks last until the transaction ends, so the leases are written inside it.
+        return InTransactionAsync(
+            IsolationLevel.ReadCommitted,
+            context => LeaseAsync(
+                context,
+                SelectLockedDueRunIds(context, pickupQuery, at, maxCount),
+                owner,
+                at,
+                expiresAt,
+                cancellationToken),
+            cancellationToken);
+    }
+
+    public Task<WorkflowLease?> RenewLeaseAsync(WorkflowLease lease, DateTimeOffset expiresAt, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        var newExpiry = expiresAt.ToUniversalTime();
+        return ExecuteAsync<WorkflowLease?>(async context =>
+        {
+            var updated = await CurrentRun(context, lease)
+                .ExecuteUpdateAsync(set => set.SetProperty(run => run.LeaseExpiresAt, newExpiry), cancellationToken)
+                .ConfigureAwait(false);
+            return updated == 1 ? lease with { ExpiresAt = newExpiry } : null;
+        });
+    }
+
+    public Task ReleaseLeaseAsync(WorkflowLease lease, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        return ExecuteAsync(context => CurrentRun(context, lease).ExecuteUpdateAsync(ClearLease, cancellationToken));
+    }
+
+    public Task<IReadOnlyList<JournalEntry>> GetJournalAsync(string workflowId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(workflowId);
+        return ExecuteAsync<IReadOnlyList<JournalEntry>>(async context =>
+        {
+            var rows = await context.Set<JournalEntryRow>()
+                .AsNoTracking()
+                .Where(entry => entry.WorkflowId == workflowId)
+                .OrderBy(entry => entry.StartedAt)
+                .ThenBy(entry => entry.Name)
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+            return [.. rows.Select(row => row.ToEntry())];
+        });
+    }
+
+    public Task SaveJournalEntryAsync(WorkflowLease lease, JournalEntry entry, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        ArgumentNullException.ThrowIfNull(entry);
+        return InTransactionAsync(
+            IsolationLevel.ReadCommitted,
+            async context =>
+            {
+                await FenceAsync(context, lease, cancellationToken).ConfigureAwait(false);
+                var workflowId = lease.WorkflowId;
+                var row = await context.Set<JournalEntryRow>()
+                    .AsTracking()
+                    .FirstOrDefaultAsync(saved => saved.WorkflowId == workflowId && saved.Name == entry.Name, cancellationToken)
+                    .ConfigureAwait(false);
+                if (row is null)
+                {
+                    context.Add(JournalEntryRow.From(workflowId, entry));
+                }
+                else
+                {
+                    row.CopyFrom(entry);
+                }
+
+                return await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            },
+            cancellationToken);
+    }
+
+    public Task ParkRunAsync(
+        WorkflowLease lease,
+        DateTimeOffset? wakeAt,
+        IReadOnlyList<EventWait> waits,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        ArgumentNullException.ThrowIfNull(waits);
+        var wake = wakeAt?.ToUniversalTime();
+
+        // A park reads the stored events and writes the waits; a publish writes an event and reads the waits. As
+        // serializable transactions, two that overlap cannot both miss the other's write: the database aborts one.
+        return InTransactionAsync(
+            IsolationLevel.Serializable,
+            async context =>
+            {
+                var run = await CurrentRun(context, lease).AsTracking().FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false)
+                    ?? throw new LeaseLostException(lease);
+                await context.Set<EventWaitRow>()
+                    .Where(wait => wait.WorkflowId == run.Id)
+                    .ExecuteDeleteAsync(cancellationToken)
+                    .ConfigureAwait(false);
+                context.AddRange(waits.Select(wait => EventWaitRow.From(run.Id, wait)));
+                var earliestEvent = await FindEarliestEventAsync(context, run.Id, waits, cancellationToken).ConfigureAwait(false);
+                run.Status = WorkflowStatus.Parked;
+                run.WakeAt = Earliest(wake, earliestEvent);
+                run.LeaseId = null;
+                run.LeaseOwner = null;
+                run.LeaseExpiresAt = null;
+                return await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            },
+            cancellationToken);
+    }
+
+    public Task CompleteRunAsync(WorkflowLease lease, string result, DateTimeOffset finishedAt, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        ArgumentNullException.ThrowIfNull(result);
+        var finished = finishedAt.ToUniversalTime();
+        return FinishAsync(
+            lease,
+            set => set
+                .SetProperty(run => run.Status, WorkflowStatus.Completed)
+                .SetProperty(run => run.Result, result)
+                .SetProperty(run => run.FinishedAt, finished),
+            cancellationToken);
+    }
+
+    public Task FailRunAsync(WorkflowLease lease, WorkflowError error, DateTimeOffset finishedAt, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        ArgumentNullException.ThrowIfNull(error);
+        var finished = finishedAt.ToUniversalTime();
+        return FinishAsync(
+            lease,
+            set => set
+                .SetProperty(run => run.Status, WorkflowStatus.Failed)
+                .SetProperty(run => run.ErrorType, error.Type)
+                .SetProperty(run => run.ErrorMessage, error.Message)
+                .SetProperty(run => run.FinishedAt, finished),
+            cancellationToken);
+    }
+
+    public async Task<int> PublishEventAsync(WorkflowEvent workflowEvent, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(workflowEvent);
+        try
+        {
+            return await InTransactionAsync(
+                    IsolationLevel.Serializable,
+                    context => StoreAndWakeAsync(context, workflowEvent, cancellationToken),
+                    cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (DbUpdateException)
+        {
+            // Another publish stored an event with the same id between this one's check and its insert.
+            if (!await ExecuteAsync(context => EventExistsAsync(context, workflowEvent.Id, cancellationToken)).ConfigureAwait(false))
+            {
+                throw;
+            }
+
+            return 0;
+        }
+    }
+
+    public Task<WorkflowEvent?> FindEventAsync(
+        string workflowId,
+        string eventType,
+        string correlationKey,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(workflowId);
+        ArgumentNullException.ThrowIfNull(eventType);
+        ArgumentNullException.ThrowIfNull(correlationKey);
+        return ExecuteAsync(async context =>
+        {
+            var row = await MatchingEvents(context, workflowId, eventType, correlationKey)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(cancellationToken)
+                .ConfigureAwait(false);
+            return row?.ToEvent();
+        });
+    }
+
+    private static Expression<Func<WorkflowRunRow, bool>> IsDue(DateTimeOffset now) =>
+        run => (run.Status == WorkflowStatus.Pending || run.Status == WorkflowStatus.Parked)
+            && run.WakeAt <= now
+            && (run.LeaseExpiresAt == null || run.LeaseExpiresAt <= now);
+
+    private static IQueryable<string> SelectDueRunIds(TDbContext context, DateTimeOffset now, int maxCount) =>
+        context.Set<WorkflowRunRow>()
+            .Where(IsDue(now))
+            .OrderBy(run => run.WakeAt)
+            .ThenBy(run => run.CreatedAt)
+            .Take(maxCount)
+            .Select(run => run.Id);
+
+    private static async Task<IReadOnlyList<WorkflowRun>> LeaseAsync(
+        TDbContext context,
+        IQueryable<string> candidates,
+        string owner,
+        DateTimeOffset now,
+        DateTimeOffset expiresAt,
+        CancellationToken cancellationToken)
+    {
+        var candidateIds = await candidates.ToListAsync(cancellationToken).ConfigureAwait(false);
+        var leasedIds = new List<string>(candidateIds.Count);
+        foreach (var workflowId in candidateIds)
+        {
+            var leaseId = Guid.NewGuid();
+
+            // Another instance may have leased the run since the candidates were selected. The update checks again
+            // that the run is due, so only one instance's update changes the row.
+            var updated = await context.Set<WorkflowRunRow>()
+                .Where(run => run.Id == workflowId)
+                .Where(IsDue(now))
+                .ExecuteUpdateAsync(
+                    set => set
+                        .SetProperty(run => run.LeaseId, leaseId)
+                        .SetProperty(run => run.LeaseOwner, owner)
+                        .SetProperty(run => run.LeaseExpiresAt, expiresAt),
+                    cancellationToken)
+                .ConfigureAwait(false);
+            if (updated == 1)
+            {
+                leasedIds.Add(workflowId);
+            }
+        }
+
+        if (leasedIds.Count == 0)
+        {
+            return [];
+        }
+
+        var rows = await context.Set<WorkflowRunRow>()
+            .AsNoTracking()
+            .Where(run => leasedIds.Contains(run.Id))
+            .OrderBy(run => run.WakeAt)
+            .ThenBy(run => run.CreatedAt)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        return [.. rows.Select(row => row.ToRun())];
+    }
+
+    private static IQueryable<WorkflowRunRow> CurrentRun(TDbContext context, WorkflowLease lease)
+    {
+        var workflowId = lease.WorkflowId;
+        var leaseId = lease.Id;
+        return context.Set<WorkflowRunRow>().Where(run => run.Id == workflowId && run.LeaseId == leaseId);
+    }
+
+    private static async Task FenceAsync(TDbContext context, WorkflowLease lease, CancellationToken cancellationToken)
+    {
+        // The update locks the run's row until the transaction ends, so no instance can take the lease between this
+        // check and the write it guards.
+        var updated = await CurrentRun(context, lease)
+            .ExecuteUpdateAsync(set => set.SetProperty(run => run.LeaseId, run => run.LeaseId), cancellationToken)
+            .ConfigureAwait(false);
+        if (updated == 0)
+        {
+            throw new LeaseLostException(lease);
+        }
+    }
+
+    private static void ClearLease(UpdateSettersBuilder<WorkflowRunRow> set) => set
+        .SetProperty(run => run.LeaseId, (Guid?)null)
+        .SetProperty(run => run.LeaseOwner, (string?)null)
+        .SetProperty(run => run.LeaseExpiresAt, (DateTimeOffset?)null);
+
+    private static IQueryable<WorkflowEventRow> MatchingEvents(
+        TDbContext context,
+        string workflowId,
+        string eventType,
+        string correlationKey)
+    {
+        var runs = context.Set<WorkflowRunRow>();
+        var journal = context.Set<JournalEntryRow>();
+        return context.Set<WorkflowEventRow>()
+            .Where(workflowEvent => workflowEvent.EventType == eventType
+                && workflowEvent.CorrelationKey == correlationKey
+                && runs.Any(run => run.Id == workflowId && run.CreatedAt <= workflowEvent.PublishedAt)
+                && !journal.Any(entry => entry.WorkflowId == workflowId && entry.EventId == workflowEvent.Id))
+            .OrderBy(workflowEvent => workflowEvent.PublishedAt)
+            .ThenBy(workflowEvent => workflowEvent.Id);
+    }
+
+    private static async Task<DateTimeOffset?> FindEarliestEventAsync(
+        TDbContext context,
+        string workflowId,
+        IReadOnlyList<EventWait> waits,
+        CancellationToken cancellationToken)
+    {
+        DateTimeOffset? earliest = null;
+        foreach (var wait in waits)
+        {
+            var publishedAt = await MatchingEvents(context, workflowId, wait.EventType, wait.CorrelationKey)
+                .Select(workflowEvent => (DateTimeOffset?)workflowEvent.PublishedAt)
+                .FirstOrDefaultAsync(cancellationToken)
+                .ConfigureAwait(false);
+            earliest = Earliest(earliest, publishedAt);
+        }
+
+        return earliest;
+    }
+
+    private static DateTimeOffset? Earliest(DateTimeOffset? first, DateTimeOffset? second)
+    {
+        if (first is null)
+        {
+            return second;
+        }
+
+        return second < first ? second : first;
+    }
+
+    private static Task<bool> EventExistsAsync(TDbContext context, Guid eventId, CancellationToken cancellationToken) =>
+        context.Set<WorkflowEventRow>().AnyAsync(workflowEvent => workflowEvent.Id == eventId, cancellationToken);
+
+    private static async Task<int> StoreAndWakeAsync(TDbContext context, WorkflowEvent workflowEvent, CancellationToken cancellationToken)
+    {
+        if (await EventExistsAsync(context, workflowEvent.Id, cancellationToken).ConfigureAwait(false))
+        {
+            return 0;
+        }
+
+        var row = WorkflowEventRow.From(workflowEvent);
+        context.Add(row);
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        var publishedAt = row.PublishedAt;
+        var eventType = row.EventType;
+        var correlationKey = row.CorrelationKey;
+        var waits = context.Set<EventWaitRow>();
+        return await context.Set<WorkflowRunRow>()
+            .Where(run => run.Status == WorkflowStatus.Parked
+                && run.CreatedAt <= publishedAt
+                && waits.Any(wait => wait.WorkflowId == run.Id
+                    && wait.EventType == eventType
+                    && wait.CorrelationKey == correlationKey))
+            .ExecuteUpdateAsync(
+                set => set.SetProperty(
+                    run => run.WakeAt,
+                    run => run.WakeAt == null || run.WakeAt > publishedAt ? publishedAt : run.WakeAt),
+                cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private static bool IsTransactionRollback(Exception exception)
+    {
+        // SQLSTATE class 40 is "transaction rollback": a serialization failure or a deadlock. The database rolled the
+        // transaction back, so running it again is safe.
+        for (var current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is DbException { SqlState: { } sqlState } && sqlState.StartsWith("40", StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static async Task<T> RunTransactionAsync<T>(
+        TDbContext context,
+        IsolationLevel isolationLevel,
+        Func<TDbContext, Task<T>> operation,
+        CancellationToken cancellationToken)
+    {
+        // An execution strategy that retries runs this again after a failed attempt, which may have tracked rows.
+        context.ChangeTracker.Clear();
+        var attempt = 0;
+        while (true)
+        {
+            attempt++;
+            try
+            {
+                var transaction = await context.Database.BeginTransactionAsync(isolationLevel, cancellationToken).ConfigureAwait(false);
+                await using (transaction.ConfigureAwait(false))
+                {
+                    var result = await operation(context).ConfigureAwait(false);
+                    await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+                    return result;
+                }
+            }
+            catch (Exception exception) when (attempt < MaxTransactionAttempts && IsTransactionRollback(exception))
+            {
+                context.ChangeTracker.Clear();
+            }
+        }
+    }
+
+    private static RunTableIdentifiers ResolveRunTable(TDbContext context)
+    {
+        var entityType = context.Model.FindEntityType(typeof(WorkflowRunRow))!;
+        var table = StoreObjectIdentifier.Table(entityType.GetTableName()!, entityType.GetSchema());
+        var sql = context.GetService<ISqlGenerationHelper>();
+        string Column(string propertyName) =>
+            sql.DelimitIdentifier(entityType.FindProperty(propertyName)!.GetColumnName(table)!);
+
+        return new RunTableIdentifiers(
+            sql.DelimitIdentifier(table.Name, table.Schema),
+            Column(nameof(WorkflowRunRow.WakeAt)),
+            Column(nameof(WorkflowRunRow.LeaseExpiresAt)),
+            Column(nameof(WorkflowRunRow.CreatedAt)));
+    }
+
+    private static void EnsureMapped(TDbContext context)
+    {
+        if (context.Model.FindEntityType(typeof(WorkflowRunRow)) is null)
+        {
+            throw new InvalidOperationException(
+                $"'{typeof(TDbContext).Name}' does not map Varig's tables. Call modelBuilder.ApplyVarig() in its OnModelCreating.");
+        }
+    }
+
+    private static async Task<WorkflowRun?> FindRunAsync(TDbContext context, string workflowId, CancellationToken cancellationToken)
+    {
+        var row = await context.Set<WorkflowRunRow>()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(run => run.Id == workflowId, cancellationToken)
+            .ConfigureAwait(false);
+        return row?.ToRun();
+    }
+
+    private IQueryable<string> SelectLockedDueRunIds(
+        TDbContext context,
+        IRunPickupQuery query,
+        DateTimeOffset now,
+        int maxCount)
+    {
+        _runTable ??= ResolveRunTable(context);
+        return context.Set<WorkflowRunRow>()
+            .FromSql(query.CreateQuery(_runTable, now, maxCount))
+            .Select(run => run.Id);
+    }
+
+    private Task<int> FinishAsync(
+        WorkflowLease lease,
+        Action<UpdateSettersBuilder<WorkflowRunRow>> finish,
+        CancellationToken cancellationToken) =>
+        InTransactionAsync(
+            IsolationLevel.ReadCommitted,
+            async context =>
+            {
+                var updated = await CurrentRun(context, lease)
+                    .ExecuteUpdateAsync(
+                        set =>
+                        {
+                            finish(set);
+                            set.SetProperty(run => run.WakeAt, (DateTimeOffset?)null);
+                            ClearLease(set);
+                        },
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                if (updated == 0)
+                {
+                    throw new LeaseLostException(lease);
+                }
+
+                var workflowId = lease.WorkflowId;
+                return await context.Set<EventWaitRow>()
+                    .Where(wait => wait.WorkflowId == workflowId)
+                    .ExecuteDeleteAsync(cancellationToken)
+                    .ConfigureAwait(false);
+            },
+            cancellationToken);
+
+    private Task<T> InTransactionAsync<T>(
+        IsolationLevel isolationLevel,
+        Func<TDbContext, Task<T>> operation,
+        CancellationToken cancellationToken) =>
+        ExecuteAsync(context => context.Database.CreateExecutionStrategy().ExecuteAsync(
+            token => RunTransactionAsync(context, isolationLevel, operation, token),
+            cancellationToken));
+
+    private async Task<T> ExecuteAsync<T>(Func<TDbContext, Task<T>> operation)
+    {
+        var scope = scopeFactory.CreateAsyncScope();
+        await using (scope.ConfigureAwait(false))
+        {
+            var context = scope.ServiceProvider.GetRequiredService<TDbContext>();
+            EnsureMapped(context);
+            return await operation(context).ConfigureAwait(false);
+        }
+    }
+}

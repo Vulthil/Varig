@@ -110,7 +110,7 @@ v1 ships a single-database, Postgres-first engine that is correct under crashes 
 - [x] Core engine: workflow registration, start, replay, step journal
 - [x] `Step`, `Sleep`, `WaitForEvent` (signal API, no broker yet)
 - [x] Per-step retry policies with backoff
-- [ ] EF Core store and Postgres provider
+- [x] EF Core store and Postgres provider
 - [ ] Multiple app instances safely sharing work (row locking + leases)
 - [x] Varig.Testing: in-memory runtime, fake clock, crash-between-steps simulation
 - [ ] One analyzer rule: `DateTime.Now`/`UtcNow` inside a workflow

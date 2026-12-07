@@ -1,1 +1,25 @@
 #nullable enable
+override Varig.EntityFrameworkCore.RunTableIdentifiers.Equals(object? obj) -> bool
+override Varig.EntityFrameworkCore.RunTableIdentifiers.GetHashCode() -> int
+override Varig.EntityFrameworkCore.RunTableIdentifiers.ToString() -> string!
+static Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore<TDbContext>(this Varig.VarigBuilder! varig) -> Varig.VarigBuilder!
+static Varig.EntityFrameworkCore.RunTableIdentifiers.operator !=(Varig.EntityFrameworkCore.RunTableIdentifiers? left, Varig.EntityFrameworkCore.RunTableIdentifiers? right) -> bool
+static Varig.EntityFrameworkCore.RunTableIdentifiers.operator ==(Varig.EntityFrameworkCore.RunTableIdentifiers? left, Varig.EntityFrameworkCore.RunTableIdentifiers? right) -> bool
+static Varig.EntityFrameworkCore.VarigModelBuilderExtensions.ApplyVarig(this Microsoft.EntityFrameworkCore.ModelBuilder! modelBuilder) -> Microsoft.EntityFrameworkCore.ModelBuilder!
+Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions
+Varig.EntityFrameworkCore.IRunPickupQuery
+Varig.EntityFrameworkCore.IRunPickupQuery.CreateQuery(Varig.EntityFrameworkCore.RunTableIdentifiers! table, System.DateTimeOffset now, int maxCount) -> System.FormattableString!
+Varig.EntityFrameworkCore.RunTableIdentifiers
+Varig.EntityFrameworkCore.RunTableIdentifiers.<Clone>$() -> Varig.EntityFrameworkCore.RunTableIdentifiers!
+Varig.EntityFrameworkCore.RunTableIdentifiers.CreatedAt.get -> string!
+Varig.EntityFrameworkCore.RunTableIdentifiers.CreatedAt.init -> void
+Varig.EntityFrameworkCore.RunTableIdentifiers.Deconstruct(out string! Table, out string! WakeAt, out string! LeaseExpiresAt, out string! CreatedAt) -> void
+Varig.EntityFrameworkCore.RunTableIdentifiers.Equals(Varig.EntityFrameworkCore.RunTableIdentifiers? other) -> bool
+Varig.EntityFrameworkCore.RunTableIdentifiers.LeaseExpiresAt.get -> string!
+Varig.EntityFrameworkCore.RunTableIdentifiers.LeaseExpiresAt.init -> void
+Varig.EntityFrameworkCore.RunTableIdentifiers.RunTableIdentifiers(string! Table, string! WakeAt, string! LeaseExpiresAt, string! CreatedAt) -> void
+Varig.EntityFrameworkCore.RunTableIdentifiers.Table.get -> string!
+Varig.EntityFrameworkCore.RunTableIdentifiers.Table.init -> void
+Varig.EntityFrameworkCore.RunTableIdentifiers.WakeAt.get -> string!
+Varig.EntityFrameworkCore.RunTableIdentifiers.WakeAt.init -> void
+Varig.EntityFrameworkCore.VarigModelBuilderExtensions

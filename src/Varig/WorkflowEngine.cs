@@ -61,8 +61,9 @@ public sealed class WorkflowEngine
     public async Task<int> ExecuteDueRunsAsync(int maxCount, CancellationToken cancellationToken)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxCount, 1);
+        var now = _timeProvider.GetUtcNowInMicroseconds();
         var runs = await _store
-            .AcquireDueRunsAsync(_options.Owner, _timeProvider.GetUtcNow(), _options.LeaseDuration, maxCount, cancellationToken)
+            .AcquireDueRunsAsync(_options.Owner, now, _options.LeaseDuration, maxCount, cancellationToken)
             .ConfigureAwait(false);
 
         foreach (var run in runs)
@@ -97,7 +98,7 @@ public sealed class WorkflowEngine
             {
                 Log.WorkflowNotRegistered(_logger, run.Id, run.WorkflowName);
                 await _store
-                    .ParkRunAsync(lease, _timeProvider.GetUtcNow() + UnregisteredWorkflowDelay, [], cancellationToken)
+                    .ParkRunAsync(lease, _timeProvider.GetUtcNowInMicroseconds() + UnregisteredWorkflowDelay, [], cancellationToken)
                     .ConfigureAwait(false);
                 return;
             }
@@ -184,12 +185,12 @@ public sealed class WorkflowEngine
         {
             Log.RunFailed(_logger, exception, run.Id, run.WorkflowName);
             await _store
-                .FailRunAsync(lease, WorkflowError.FromException(exception), _timeProvider.GetUtcNow(), cancellationToken)
+                .FailRunAsync(lease, WorkflowError.FromException(exception), _timeProvider.GetUtcNowInMicroseconds(), cancellationToken)
                 .ConfigureAwait(false);
             return;
         }
 
-        await _store.CompleteRunAsync(lease, result, _timeProvider.GetUtcNow(), cancellationToken).ConfigureAwait(false);
+        await _store.CompleteRunAsync(lease, result, _timeProvider.GetUtcNowInMicroseconds(), cancellationToken).ConfigureAwait(false);
     }
 
     private async Task HandleInterruptionAsync(

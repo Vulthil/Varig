@@ -21,7 +21,7 @@ internal sealed class WorkflowClient(IWorkflowStore store, TimeProvider timeProv
                 nameof(input));
         }
 
-        var now = timeProvider.GetUtcNow();
+        var now = timeProvider.GetUtcNowInMicroseconds();
         var run = new WorkflowRun
         {
             Id = workflowId,
@@ -42,7 +42,7 @@ internal sealed class WorkflowClient(IWorkflowStore store, TimeProvider timeProv
     {
         ArgumentNullException.ThrowIfNull(correlationKey);
         ArgumentNullException.ThrowIfNull(workflowEvent);
-        var now = timeProvider.GetUtcNow();
+        var now = timeProvider.GetUtcNowInMicroseconds();
         var storedEvent = new WorkflowEvent(
             Guid.CreateVersion7(now),
             options.GetEventName(typeof(TEvent)),

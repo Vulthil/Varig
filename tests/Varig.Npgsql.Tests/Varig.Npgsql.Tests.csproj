@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<Import Project="$([MSBuild]::GetPathOfFileAbove('Varig.TestRunner.props', '$(MSBuildThisFileDirectory)'))" />
+
+	<ItemGroup>
+		<PackageReference Include="Testcontainers.PostgreSql" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\Varig.Npgsql\Varig.Npgsql.csproj" />
+		<ProjectReference Include="..\..\src\Varig.Testing\Varig.Testing.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Include="..\Shared\WorkflowStoreContractTests.cs" Link="Shared\WorkflowStoreContractTests.cs" />
+	</ItemGroup>
+
+</Project>
