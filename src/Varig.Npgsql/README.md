@@ -35,7 +35,7 @@ builder.Services.AddVarig(varig => varig
 ## What it adds
 
 - **Work pickup with `FOR UPDATE SKIP LOCKED`.** Instances that share the database look for due runs at the same time without waiting for each other.
-- **Wake-ups with `LISTEN` and `NOTIFY`.** A new run, an event that wakes a run, and a released lease wake the worker of every instance at once. The worker still polls every `PollingInterval`, which finds the runs whose timers came due.
+- **Wake-ups with `LISTEN` and `NOTIFY`.** A new run, an event that wakes a run, and a released lease wake the worker of every instance at once. So does a run that your own save stores through `IDbContextWorkflowStarter`, when the save commits. The worker still polls every `PollingInterval`, which finds the runs whose timers came due.
 - **Serializable park and publish.** A run that parks while a matching event arrives never misses the event.
 
 Varig uses the EF Core version of your target framework:

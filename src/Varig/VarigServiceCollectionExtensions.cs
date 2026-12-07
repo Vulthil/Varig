@@ -47,8 +47,12 @@ public static class VarigServiceCollectionExtensions
         var options = new VarigOptions();
         services.AddSingleton(options);
         services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton<IWorkflowRunFactory>(provider => new WorkflowRunFactory(
+            provider.GetRequiredService<TimeProvider>(),
+            options));
         services.TryAddSingleton<IWorkflowClient>(provider => new WorkflowClient(
             provider.GetRequiredService<IWorkflowStore>(),
+            provider.GetRequiredService<IWorkflowRunFactory>(),
             provider.GetRequiredService<TimeProvider>(),
             options));
         services.TryAddSingleton(provider => new WorkflowEngine(

@@ -7,6 +7,8 @@ static Varig.EntityFrameworkCore.RunTableIdentifiers.operator !=(Varig.EntityFra
 static Varig.EntityFrameworkCore.RunTableIdentifiers.operator ==(Varig.EntityFrameworkCore.RunTableIdentifiers? left, Varig.EntityFrameworkCore.RunTableIdentifiers? right) -> bool
 static Varig.EntityFrameworkCore.VarigModelBuilderExtensions.ApplyVarig(this Microsoft.EntityFrameworkCore.ModelBuilder! modelBuilder) -> Microsoft.EntityFrameworkCore.ModelBuilder!
 Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions
+Varig.EntityFrameworkCore.IDbContextWorkflowStarter
+Varig.EntityFrameworkCore.IDbContextWorkflowStarter.AddRun<TWorkflow>(Microsoft.EntityFrameworkCore.DbContext! context, string! workflowId, object! input) -> void
 Varig.EntityFrameworkCore.IDueRunNotification
 Varig.EntityFrameworkCore.IDueRunNotification.CreateCommand() -> System.FormattableString!
 Varig.EntityFrameworkCore.IRunPickupQuery

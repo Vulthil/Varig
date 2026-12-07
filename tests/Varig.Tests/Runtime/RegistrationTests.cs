@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Varig.Storage;
 using Varig.Testing;
 using Varig.Tests.Runtime.Fixtures;
 
@@ -75,6 +76,34 @@ public sealed class RegistrationTests
 
         // Assert
         await act.ShouldThrowAsync<InvalidOperationException>();
+    }
+
+    [Fact]
+    public async Task TheRunFactoryBuildsTheRunThatStartAsyncStores()
+    {
+        // Arrange
+        await using var host = TestHost.Create();
+        var started = await host.Client.StartAsync<OrderWorkflow>("order-1", new OrderInput("1"), _cancellationToken);
+
+        // Act
+        var run = host.Services.GetRequiredService<IWorkflowRunFactory>().CreateRun<OrderWorkflow>("order-2", new OrderInput("1"));
+
+        // Assert
+        run.ShouldBe(started with { Id = "order-2" });
+    }
+
+    [Fact]
+    public async Task TheRunFactoryRejectsInputOfAnotherType()
+    {
+        // Arrange
+        await using var host = TestHost.Create();
+        var factory = host.Services.GetRequiredService<IWorkflowRunFactory>();
+
+        // Act
+        var act = () => factory.CreateRun<OrderWorkflow>("order-1", "not an order");
+
+        // Assert
+        act.ShouldThrow<ArgumentException>();
     }
 
     [Fact]
