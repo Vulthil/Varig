@@ -1,4 +1,5 @@
 using System.Threading.Channels;
+using Varig.Shared;
 
 namespace Varig.Tests.Runtime.Fixtures;
 

@@ -12,7 +12,10 @@ using Varig.Storage;
 
 namespace Varig.EntityFrameworkCore;
 
-internal sealed class EntityFrameworkWorkflowStore<TDbContext>(IServiceScopeFactory scopeFactory, IRunPickupQuery? pickupQuery)
+internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
+    IServiceScopeFactory scopeFactory,
+    IRunPickupQuery? pickupQuery,
+    IDueRunNotification? dueRunNotification)
     : IWorkflowStore
     where TDbContext : DbContext
 {
@@ -23,35 +26,28 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(IServiceScopeFact
 
     private RunTableIdentifiers? _runTable;
 
-    public Task<WorkflowRun> CreateRunAsync(WorkflowRun run, CancellationToken cancellationToken)
+    public async Task<WorkflowRun> CreateRunAsync(WorkflowRun run, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(run);
-        return ExecuteAsync(async context =>
+        try
         {
-            if (await FindRunAsync(context, run.Id, cancellationToken).ConfigureAwait(false) is { } existing)
+            return await InTransactionAsync(
+                    IsolationLevel.ReadCommitted,
+                    context => InsertRunAsync(context, run, cancellationToken),
+                    cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (DbUpdateException)
+        {
+            // Another client created a run with the same id between the check and the insert.
+            var winner = await ExecuteAsync(context => FindRunAsync(context, run.Id, cancellationToken)).ConfigureAwait(false);
+            if (winner is null)
             {
-                return existing;
+                throw;
             }
 
-            context.Add(WorkflowRunRow.From(run));
-            try
-            {
-                await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-                return run;
-            }
-            catch (DbUpdateException)
-            {
-                // Another client created a run with the same id between the check and the insert.
-                context.ChangeTracker.Clear();
-                var winner = await FindRunAsync(context, run.Id, cancellationToken).ConfigureAwait(false);
-                if (winner is null)
-                {
-                    throw;
-                }
-
-                return winner;
-            }
-        });
+            return winner;
+        }
     }
 
     public Task<WorkflowRun?> GetRunAsync(string workflowId, CancellationToken cancellationToken)
@@ -105,7 +101,19 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(IServiceScopeFact
     public Task ReleaseLeaseAsync(WorkflowLease lease, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lease);
-        return ExecuteAsync(context => CurrentRun(context, lease).ExecuteUpdateAsync(ClearLease, cancellationToken));
+        return InTransactionAsync(
+            IsolationLevel.ReadCommitted,
+            async context =>
+            {
+                var released = await CurrentRun(context, lease).ExecuteUpdateAsync(ClearLease, cancellationToken).ConfigureAwait(false);
+                if (released == 1)
+                {
+                    await NotifyAsync(context, cancellationToken).ConfigureAwait(false);
+                }
+
+                return released;
+            },
+            cancellationToken);
     }
 
     public Task<IReadOnlyList<JournalEntry>> GetJournalAsync(string workflowId, CancellationToken cancellationToken)
@@ -181,7 +189,15 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(IServiceScopeFact
                 run.LeaseId = null;
                 run.LeaseOwner = null;
                 run.LeaseExpiresAt = null;
-                return await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                var saved = await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+                // A stored event that matches a wait makes the run due at once.
+                if (earliestEvent is not null)
+                {
+                    await NotifyAsync(context, cancellationToken).ConfigureAwait(false);
+                }
+
+                return saved;
             },
             cancellationToken);
     }
@@ -391,7 +407,7 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(IServiceScopeFact
     private static Task<bool> EventExistsAsync(TDbContext context, Guid eventId, CancellationToken cancellationToken) =>
         context.Set<WorkflowEventRow>().AnyAsync(workflowEvent => workflowEvent.Id == eventId, cancellationToken);
 
-    private static async Task<int> StoreAndWakeAsync(TDbContext context, WorkflowEvent workflowEvent, CancellationToken cancellationToken)
+    private async Task<int> StoreAndWakeAsync(TDbContext context, WorkflowEvent workflowEvent, CancellationToken cancellationToken)
     {
         if (await EventExistsAsync(context, workflowEvent.Id, cancellationToken).ConfigureAwait(false))
         {
@@ -406,7 +422,7 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(IServiceScopeFact
         var eventType = row.EventType;
         var correlationKey = row.CorrelationKey;
         var waits = context.Set<EventWaitRow>();
-        return await context.Set<WorkflowRunRow>()
+        var woken = await context.Set<WorkflowRunRow>()
             .Where(run => run.Status == WorkflowStatus.Parked
                 && run.CreatedAt <= publishedAt
                 && waits.Any(wait => wait.WorkflowId == run.Id
@@ -418,6 +434,12 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(IServiceScopeFact
                     run => run.WakeAt == null || run.WakeAt > publishedAt ? publishedAt : run.WakeAt),
                 cancellationToken)
             .ConfigureAwait(false);
+        if (woken > 0)
+        {
+            await NotifyAsync(context, cancellationToken).ConfigureAwait(false);
+        }
+
+        return woken;
     }
 
     private static bool IsTransactionRollback(Exception exception)
@@ -495,6 +517,27 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(IServiceScopeFact
             .FirstOrDefaultAsync(run => run.Id == workflowId, cancellationToken)
             .ConfigureAwait(false);
         return row?.ToRun();
+    }
+
+    private async Task<WorkflowRun> InsertRunAsync(TDbContext context, WorkflowRun run, CancellationToken cancellationToken)
+    {
+        if (await FindRunAsync(context, run.Id, cancellationToken).ConfigureAwait(false) is { } existing)
+        {
+            return existing;
+        }
+
+        context.Add(WorkflowRunRow.From(run));
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await NotifyAsync(context, cancellationToken).ConfigureAwait(false);
+        return run;
+    }
+
+    private async Task NotifyAsync(TDbContext context, CancellationToken cancellationToken)
+    {
+        if (dueRunNotification is not null)
+        {
+            await context.Database.ExecuteSqlAsync(dueRunNotification.CreateCommand(), cancellationToken).ConfigureAwait(false);
+        }
     }
 
     private IQueryable<string> SelectLockedDueRunIds(

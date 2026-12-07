@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Varig.Shared;
 using Varig.Storage;
 
 namespace Varig.Tests.Runtime.Fixtures;
@@ -10,12 +11,18 @@ internal sealed class ExecutionHarness : IAsyncDisposable
 
     private readonly ServiceProvider _services;
 
-    public ExecutionHarness(Action<VarigBuilder>? configure = null)
+    public ExecutionHarness(Action<VarigBuilder>? configure = null, IDueRunSignal? dueRunSignal = null)
     {
-        _services = new ServiceCollection()
+        var services = new ServiceCollection()
             .AddSingleton<TimeProvider>(TimeProvider)
             .AddSingleton<IWorkflowStore>(Store)
-            .AddSingleton<StepGate>()
+            .AddSingleton<StepGate>();
+        if (dueRunSignal is not null)
+        {
+            services.AddSingleton(dueRunSignal);
+        }
+
+        _services = services
             .AddVarig(varig =>
             {
                 varig.AddWorkflow<GatedWorkflow>();

@@ -1,4 +1,5 @@
 using System.Threading.Channels;
+using Varig.Shared;
 using Varig.Storage;
 using Varig.Testing;
 

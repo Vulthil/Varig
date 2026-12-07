@@ -62,7 +62,7 @@ You choose the workflow id. If you start the same id again, you get the existing
 
 In a .NET host, such as an ASP.NET Core application or a worker service, `AddVarig` adds a background worker that executes the runs. The worker leases the runs that are due. It runs each one until the run completes, fails or parks. A store failure never fails a run: the engine stops, and the run resumes from its journal on its next lease.
 
-- When the worker finds no due run, it looks again after `PollingInterval` (one second by default).
+- When the worker finds no due run, it looks again after `PollingInterval` (one second by default). With `UseNpgsql`, a new run or an event wakes it at once: see [Wake-ups](postgresql.md#wake-ups).
 - It executes at most `MaxConcurrentRuns` runs at the same time (10 by default). It leases a run only when it can start it at once.
 - While a run executes, the engine renews its lease every third of `LeaseDuration` (five minutes by default), so a step can run longer than the lease. When the engine cannot renew the lease before it expires, or another instance took the run over, it cancels the step's `CancellationToken` and stops the run. Pass the token to the calls the step makes.
 

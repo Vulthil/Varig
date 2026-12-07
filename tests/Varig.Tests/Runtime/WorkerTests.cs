@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Varig.Runtime;
+using Varig.Shared;
 using Varig.Storage;
 using Varig.Testing;
 using Varig.Tests.Runtime.Fixtures;
@@ -54,6 +55,66 @@ public sealed class WorkerTests
         // Assert
         leaseBeforeTheInterval.ShouldBeNull();
         completed.ShouldBe("run-1");
+    }
+
+    [Fact]
+    public async Task TheWorkerLooksForDueRunsAtOnceWhenTheDueRunSignalFires()
+    {
+        // Arrange
+        var signal = new ManualDueRunSignal();
+        await using var harness = new ExecutionHarness(dueRunSignal: signal);
+        harness.Gate.Open();
+        await harness.Worker.StartAsync(_cancellationToken);
+        await harness.TimeProvider.WaitForTimerAsync(PollingInterval, _cancellationToken);
+        await harness.StartRunsAsync("run-1");
+
+        // Act
+        signal.Fire();
+        var completed = await harness.Store.WaitForCompletionAsync(_cancellationToken);
+        await harness.Worker.StopAsync(_cancellationToken);
+
+        // Assert
+        completed.ShouldBe("run-1");
+        harness.Store.Acquisitions.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task TheWorkerStillLooksForDueRunsAfterThePollingIntervalWhenTheDueRunSignalStaysQuiet()
+    {
+        // Arrange
+        await using var harness = new ExecutionHarness(dueRunSignal: new ManualDueRunSignal());
+        harness.Gate.Open();
+        await harness.Worker.StartAsync(_cancellationToken);
+        await harness.TimeProvider.WaitForTimerAsync(PollingInterval, _cancellationToken);
+        await harness.StartRunsAsync("run-1");
+
+        // Act
+        harness.TimeProvider.Advance(PollingInterval);
+        var completed = await harness.Store.WaitForCompletionAsync(_cancellationToken);
+        await harness.Worker.StopAsync(_cancellationToken);
+
+        // Assert
+        completed.ShouldBe("run-1");
+    }
+
+    [Fact]
+    public async Task TheWorkerFallsBackToThePollingIntervalWhenTheDueRunSignalFails()
+    {
+        // Arrange
+        await using var harness = new ExecutionHarness(dueRunSignal: new FailingDueRunSignal());
+        harness.Gate.Open();
+        await harness.Worker.StartAsync(_cancellationToken);
+        await harness.TimeProvider.WaitForTimerAsync(PollingInterval, _cancellationToken);
+        await harness.StartRunsAsync("run-1");
+
+        // Act
+        harness.TimeProvider.Advance(PollingInterval);
+        var completed = await harness.Store.WaitForCompletionAsync(_cancellationToken);
+        await harness.Worker.StopAsync(_cancellationToken);
+
+        // Assert
+        completed.ShouldBe("run-1");
+        harness.Store.Acquisitions.ShouldBe(2);
     }
 
     [Fact]

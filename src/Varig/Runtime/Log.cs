@@ -56,4 +56,10 @@ internal static partial class Log
         Level = LogLevel.Error,
         Message = "The worker could not execute workflow run '{WorkflowId}'.")]
     public static partial void ExecutionFailed(ILogger logger, Exception exception, string workflowId);
+
+    [LoggerMessage(
+        EventId = 9,
+        Level = LogLevel.Warning,
+        Message = "The due-run signal failed. The worker looks for due workflow runs again in {PollingInterval}.")]
+    public static partial void DueRunSignalFailed(ILogger logger, Exception exception, TimeSpan pollingInterval);
 }

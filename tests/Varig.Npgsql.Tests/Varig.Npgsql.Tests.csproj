@@ -12,6 +12,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Compile Include="..\Shared\HangGuard.cs" Link="Shared\HangGuard.cs" />
+		<Compile Include="..\Shared\ObservableTimeProvider.cs" Link="Shared\ObservableTimeProvider.cs" />
 		<Compile Include="..\Shared\WorkflowStoreContractTests.cs" Link="Shared\WorkflowStoreContractTests.cs" />
 	</ItemGroup>
 

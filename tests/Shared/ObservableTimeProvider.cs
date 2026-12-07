@@ -1,7 +1,7 @@
 using System.Threading.Channels;
 using Microsoft.Extensions.Time.Testing;
 
-namespace Varig.Tests.Runtime.Fixtures;
+namespace Varig.Shared;
 
 internal sealed class ObservableTimeProvider(DateTimeOffset start) : FakeTimeProvider(start)
 {
