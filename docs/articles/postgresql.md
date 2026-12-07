@@ -42,7 +42,7 @@ Every store call resolves its own `AppDbContext` in a new service scope. Varig's
 
 Instances of your application can share the database and execute runs at the same time:
 
-- A run is leased to one instance at a time. Every write for the run carries the lease. When an instance stops, its lease expires, and another instance takes the run over. The old instance's writes then fail, so it can never overwrite the newer execution.
+- A run is leased to one instance at a time. The instance renews the lease while it executes the run. When an instance stops, its lease expires, and another instance takes the run over. Every write for the run carries the lease, so the old instance's writes then fail, and it can never overwrite the newer execution.
 - `UseNpgsql` picks up due runs with `SELECT ... FOR UPDATE SKIP LOCKED`. Instances that look for work at the same time do not wait for each other: each one skips the runs that another one is leasing.
 - A park and a publish run as serializable transactions. When a run parks while a matching event arrives, the database aborts one of the two, and Varig runs it again. The run therefore never misses the event.
 
