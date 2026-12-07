@@ -1,5 +1,17 @@
 #nullable enable
 override Varig.Analyzers.ClockReadAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override Varig.Analyzers.ClockReadAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override Varig.Analyzers.DirectIoAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Varig.Analyzers.DirectIoAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override Varig.Analyzers.NewGuidAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Varig.Analyzers.NewGuidAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override Varig.Analyzers.RandomnessAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Varig.Analyzers.RandomnessAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
 Varig.Analyzers.ClockReadAnalyzer
 Varig.Analyzers.ClockReadAnalyzer.ClockReadAnalyzer() -> void
+Varig.Analyzers.DirectIoAnalyzer
+Varig.Analyzers.DirectIoAnalyzer.DirectIoAnalyzer() -> void
+Varig.Analyzers.NewGuidAnalyzer
+Varig.Analyzers.NewGuidAnalyzer.NewGuidAnalyzer() -> void
+Varig.Analyzers.RandomnessAnalyzer
+Varig.Analyzers.RandomnessAnalyzer.RandomnessAnalyzer() -> void

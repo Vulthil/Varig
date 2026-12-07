@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<Description>Roslyn analyzers for Varig: compile-time warnings for code that breaks workflow determinism, such as DateTime.Now inside a workflow.</Description>
+		<Description>Roslyn analyzers for Varig: compile-time warnings for code that breaks workflow determinism, such as DateTime.Now, Guid.NewGuid() or an HttpClient call outside a step.</Description>
 		<PackageTags>durable-execution;workflow;workflows;analyzers;roslyn;determinism</PackageTags>
 	</PropertyGroup>
 

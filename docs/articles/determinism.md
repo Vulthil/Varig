@@ -49,7 +49,7 @@ var input = new OnboardingInput(request.OrderId, request.CustomerId, request.Pla
 await client.StartAsync<SubscriptionOnboarding>($"onboarding-{request.OrderId}", input);
 ```
 
-The [`Varig.Analyzers`](analyzers.md) package reports clock reads outside a step (VARIG001). The other rules in the table have no analyzer yet.
+The [`Varig.Analyzers`](analyzers.md) package checks the first four rows of the table: clock reads (VARIG001), new ids (VARIG002), random numbers (VARIG003), and I/O through `HttpClient`, files, databases, sockets and processes (VARIG004). The other rows have no analyzer yet.
 
 ## What code outside a step may do
 

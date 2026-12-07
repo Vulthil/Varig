@@ -11,7 +11,7 @@ Varig is a durable execution library for .NET. The vision, scope, and the open d
 - Workflow code outside a step is deterministic: it reads time from `context.Now` and new ids from `context.NewGuid(name)` (derived from workflow id + name, not call order), and does I/O only inside a step.
 - An event wait matches on event type + correlation key, so the store matches it in the database. An event published after the run was created and not yet used by the run matches too, so an event that arrives before the wait is kept.
 - A workflow runs one durable operation at a time; a second one that starts while another runs fails the run.
-- An analyzer rule (`VARIGnnn`, listed in `docs/articles/analyzers.md`) checks a workflow class's `RunAsync`, constructors and initializers, and follows calls to the class's own members. A member that only steps reach is step code, so a rule never reports it.
+- An analyzer rule (`VARIGnnn`, listed in `docs/articles/analyzers.md`) checks a workflow class's `RunAsync`, constructors and initializers, and follows calls to the class's own members. A member that only steps reach is step code, so a rule never reports it. Every rule shares that scan (`WorkflowCodeScan`) and gives it only the API it reports (`IStepOnlyApi`). The I/O rule knows a list of types, not namespaces, so `Path` or `MemoryStream` never warns, and the randomness rule allows a `Random` with a seed.
 
 ### Engine and store
 - A parked run replays against what an older Varig version stored, so stored data stays readable from one version to the next: the journal keys, the JSON of inputs, results and events, and the `NewGuid(name)` derivation, which `NewGuidNeverChangesBetweenVersionsOfVarig` pins.

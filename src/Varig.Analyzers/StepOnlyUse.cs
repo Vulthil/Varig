@@ -2,9 +2,9 @@ using Microsoft.CodeAnalysis;
 
 namespace Varig.Analyzers;
 
-internal sealed class ClockRead
+internal sealed class StepOnlyUse
 {
-    public ClockRead(ISymbol unit, Location location, string member)
+    public StepOnlyUse(ISymbol unit, Location location, string member)
     {
         Unit = unit;
         Location = location;

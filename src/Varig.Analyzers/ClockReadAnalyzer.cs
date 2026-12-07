@@ -41,13 +41,6 @@ public sealed class ClockReadAnalyzer : DiagnosticAnalyzer
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
         context.RegisterCompilationStartAction(static compilationContext =>
-        {
-            if (VarigSymbols.Find(compilationContext.Compilation) is { } symbols)
-            {
-                compilationContext.RegisterSymbolStartAction(
-                    symbolContext => WorkflowClockReads.Start(symbolContext, symbols),
-                    SymbolKind.NamedType);
-            }
-        });
+            WorkflowCodeScan.Start(compilationContext, Rule, ClockApi.Find(compilationContext.Compilation)));
     }
 }
