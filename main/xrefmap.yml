@@ -2038,6 +2038,32 @@ references:
   isSpec: "True"
   fullName: Varig.VarigBuilder.LeaseDuration
   nameWithType: VarigBuilder.LeaseDuration
+- uid: Varig.VarigBuilder.MaxConcurrentRuns
+  name: MaxConcurrentRuns
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_MaxConcurrentRuns
+  commentId: P:Varig.VarigBuilder.MaxConcurrentRuns
+  fullName: Varig.VarigBuilder.MaxConcurrentRuns
+  nameWithType: VarigBuilder.MaxConcurrentRuns
+- uid: Varig.VarigBuilder.MaxConcurrentRuns*
+  name: MaxConcurrentRuns
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_MaxConcurrentRuns_
+  commentId: Overload:Varig.VarigBuilder.MaxConcurrentRuns
+  isSpec: "True"
+  fullName: Varig.VarigBuilder.MaxConcurrentRuns
+  nameWithType: VarigBuilder.MaxConcurrentRuns
+- uid: Varig.VarigBuilder.PollingInterval
+  name: PollingInterval
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_PollingInterval
+  commentId: P:Varig.VarigBuilder.PollingInterval
+  fullName: Varig.VarigBuilder.PollingInterval
+  nameWithType: VarigBuilder.PollingInterval
+- uid: Varig.VarigBuilder.PollingInterval*
+  name: PollingInterval
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_PollingInterval_
+  commentId: Overload:Varig.VarigBuilder.PollingInterval
+  isSpec: "True"
+  fullName: Varig.VarigBuilder.PollingInterval
+  nameWithType: VarigBuilder.PollingInterval
 - uid: Varig.VarigBuilder.Services
   name: Services
   href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_Services
@@ -2051,6 +2077,19 @@ references:
   isSpec: "True"
   fullName: Varig.VarigBuilder.Services
   nameWithType: VarigBuilder.Services
+- uid: Varig.VarigBuilder.WorkerEnabled
+  name: WorkerEnabled
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_WorkerEnabled
+  commentId: P:Varig.VarigBuilder.WorkerEnabled
+  fullName: Varig.VarigBuilder.WorkerEnabled
+  nameWithType: VarigBuilder.WorkerEnabled
+- uid: Varig.VarigBuilder.WorkerEnabled*
+  name: WorkerEnabled
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_WorkerEnabled_
+  commentId: Overload:Varig.VarigBuilder.WorkerEnabled
+  isSpec: "True"
+  fullName: Varig.VarigBuilder.WorkerEnabled
+  nameWithType: VarigBuilder.WorkerEnabled
 - uid: Varig.VarigServiceCollectionExtensions
   name: VarigServiceCollectionExtensions
   href: api/Varig.VarigServiceCollectionExtensions.html

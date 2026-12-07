@@ -164,10 +164,11 @@
 
   <h3 id="Varig_VarigServiceCollectionExtensions_AddVarig_Microsoft_Extensions_DependencyInjection_IServiceCollection_System_Action_Varig_VarigBuilder__" data-uid="Varig.VarigServiceCollectionExtensions.AddVarig(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{Varig.VarigBuilder})">
     <span dir="auto">AddVarig(IServiceCollection, Action&lt;VarigBuilder&gt;)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigServiceCollectionExtensions.cs/#L22"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigServiceCollectionExtensions.cs/#L29"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Adds the <a class="xref" href="Varig.IWorkflowClient.html">IWorkflowClient</a> and the <a class="xref" href="Varig.WorkflowEngine.html">WorkflowEngine</a>, and registers workflows and events.</p>
+  <div class="markdown level1 summary"><p>Adds the <a class="xref" href="Varig.IWorkflowClient.html">IWorkflowClient</a>, the <a class="xref" href="Varig.WorkflowEngine.html">WorkflowEngine</a>, and a background worker that executes
+due runs, and registers workflows and events.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -200,6 +201,10 @@
 
   <h4 class="section" id="Varig_VarigServiceCollectionExtensions_AddVarig_Microsoft_Extensions_DependencyInjection_IServiceCollection_System_Action_Varig_VarigBuilder___remarks">Remarks</h4>
   <div class="markdown level1 remarks"><p>Calling it again adds to the earlier registrations.</p>
+<p>
+The worker is an <a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.extensions.hosting.ihostedservice">IHostedService</a>, so it runs when the application runs
+as a .NET host. Turn it off with <a class="xref" href="Varig.VarigBuilder.html#Varig_VarigBuilder_WorkerEnabled">WorkerEnabled</a>.
+</p>
 </div>
 
 

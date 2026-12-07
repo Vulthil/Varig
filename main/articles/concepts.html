@@ -138,7 +138,17 @@
 await client.PublishEventAsync(&quot;service-7&quot;, new ProvisionConfirmed());
 </code></pre>
 <p>You choose the workflow id. If you start the same id again, you get the existing run, so a retry never starts a second run.</p>
-<p><code>WorkflowEngine</code> executes the runs. <code>ExecuteDueRunsAsync</code> leases the runs that are due. It runs each one until the run completes, fails or parks. A store failure never fails a run: the engine stops, and the run resumes from its journal on its next lease.</p>
+<p>In a .NET host, such as an ASP.NET Core application or a worker service, <code>AddVarig</code> adds a background worker that executes the runs. The worker leases the runs that are due. It runs each one until the run completes, fails or parks. A store failure never fails a run: the engine stops, and the run resumes from its journal on its next lease.</p>
+<ul>
+<li>When the worker finds no due run, it looks again after <code>PollingInterval</code> (one second by default).</li>
+<li>It executes at most <code>MaxConcurrentRuns</code> runs at the same time (10 by default). It leases a run only when it can start it at once.</li>
+<li>While a run executes, the engine renews its lease every third of <code>LeaseDuration</code> (five minutes by default), so a step can run longer than the lease. When the engine cannot renew the lease before it expires, or another instance took the run over, it cancels the step's <code>CancellationToken</code> and stops the run. Pass the token to the calls the step makes.</li>
+</ul>
+<p>To execute runs yourself, for example from a scheduled function, turn the worker off and call <code>WorkflowEngine.ExecuteDueRunsAsync</code>:</p>
+<pre><code class="lang-csharp">services.AddVarig(varig =&gt; varig.WorkerEnabled = false);
+
+await engine.ExecuteDueRunsAsync(maxCount: 10, cancellationToken);
+</code></pre>
 <p>Varig keeps every time to the microsecond, which is the precision PostgreSQL and most other databases store. A replay therefore reads the same <code>context.Now</code> from the store as the first execution saw.</p>
 <h2 id="every-durable-operation-has-a-name">Every durable operation has a name</h2>
 <p>Steps, timers and event waits each take a name. The journal saves each result under the workflow id and that name. Because the name identifies the operation, and its position does not, you can add or move an operation while runs are parked.</p>

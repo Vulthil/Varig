@@ -96,7 +96,7 @@
 
   <h1 id="Varig_WorkflowEngine" data-uid="Varig.WorkflowEngine" class="text-break">
     <span dir="auto">Class WorkflowEngine</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowEngine.cs/#L23"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowEngine.cs/#L28"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -154,9 +154,14 @@ stores where it ends: completed, failed, or parked until a timer or an event wak
 
   <h2 id="Varig_WorkflowEngine_remarks">Remarks</h2>
   <div class="markdown level0 remarks"><p>
-A host calls <a class="xref" href="Varig.WorkflowEngine.html#Varig_WorkflowEngine_ExecuteDueRunsAsync_System_Int32_System_Threading_CancellationToken_">ExecuteDueRunsAsync(int, CancellationToken)</a> whenever it wants to make progress, for example in a loop or from a
-scheduled function. Instances that share a store can call it at the same time: the lease gives each run to one
-instance at a time.
+In a .NET host, the background worker that <a class="xref" href="Varig.VarigServiceCollectionExtensions.html#Varig_VarigServiceCollectionExtensions_AddVarig_Microsoft_Extensions_DependencyInjection_IServiceCollection_System_Action_Varig_VarigBuilder__">AddVarig(IServiceCollection, Action&lt;VarigBuilder&gt;)</a> registers executes
+due runs. Without one, or with <a class="xref" href="Varig.VarigBuilder.html#Varig_VarigBuilder_WorkerEnabled">WorkerEnabled</a> turned off, call
+<a class="xref" href="Varig.WorkflowEngine.html#Varig_WorkflowEngine_ExecuteDueRunsAsync_System_Int32_System_Threading_CancellationToken_">ExecuteDueRunsAsync(int, CancellationToken)</a> whenever you want to make progress, for example from a scheduled function.
+Instances that share a store can execute runs at the same time: the lease gives each run to one instance at a time.
+</p>
+<p>
+While a run executes, the engine renews its lease. When the engine cannot renew it, it cancels the step's
+<a class="xref" href="Varig.StepContext.html#Varig_StepContext_CancellationToken">CancellationToken</a> and stops the run, so that two instances never execute it at once.
 </p>
 <p>
 A store failure never fails a run. The engine stops the execution, gives up the lease, and the run resumes from its
@@ -173,7 +178,7 @@ journal the next time an instance leases it.
 
   <h3 id="Varig_WorkflowEngine_ExecuteDueRunsAsync_System_Int32_System_Threading_CancellationToken_" data-uid="Varig.WorkflowEngine.ExecuteDueRunsAsync(System.Int32,System.Threading.CancellationToken)">
     <span dir="auto">ExecuteDueRunsAsync(int, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowEngine.cs/#L61"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowEngine.cs/#L66"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Leases up to <code class="paramref">maxCount</code> due runs and executes them one after another, each until it completes,
@@ -226,7 +231,7 @@ it resumes on the next lease.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowEngine.cs/#L23" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowEngine.cs/#L28" class="edit-link">Edit this page</a>
         </div>
 
 
