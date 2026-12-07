@@ -139,6 +139,30 @@ builder.Services.AddVarig(varig =&gt; varig
     .UseNpgsql&lt;AppDbContext&gt;());
 </code></pre>
 <p>Every store call resolves its own <code>AppDbContext</code> in a new service scope. Varig's writes therefore never save changes that your code has pending in its own instance.</p>
+<h2 id="ef-core-versions">EF Core versions</h2>
+<p>Varig uses the EF Core version of your target framework:</p>
+<table>
+<thead>
+<tr>
+<th>Target framework</th>
+<th>EF Core</th>
+<th><code>Npgsql.EntityFrameworkCore.PostgreSQL</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>net10.0</code></td>
+<td>10</td>
+<td>10</td>
+</tr>
+<tr>
+<td><code>net11.0</code></td>
+<td>11</td>
+<td>11</td>
+</tr>
+</tbody>
+</table>
+<p>Every EF Core package that your application references itself, such as <code>Microsoft.EntityFrameworkCore.Design</code> or another provider, must have the same major version. An application on .NET 11 cannot stay on EF Core 10: the restore fails with <code>NU1107</code>.</p>
 <h2 id="many-instances-one-database">Many instances, one database</h2>
 <p>Instances of your application can share the database and execute runs at the same time:</p>
 <ul>
