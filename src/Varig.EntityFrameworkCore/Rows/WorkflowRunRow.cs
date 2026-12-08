@@ -8,6 +8,8 @@ internal sealed class WorkflowRunRow
 
     public required string WorkflowName { get; set; }
 
+    public int WorkflowVersion { get; set; }
+
     public required string Input { get; set; }
 
     public WorkflowStatus Status { get; set; }
@@ -34,6 +36,7 @@ internal sealed class WorkflowRunRow
     {
         Id = run.Id,
         WorkflowName = run.WorkflowName,
+        WorkflowVersion = run.WorkflowVersion,
         Input = run.Input,
         Status = run.Status,
         CreatedAt = run.CreatedAt.ToUniversalTime(),
@@ -51,6 +54,7 @@ internal sealed class WorkflowRunRow
     {
         Id = Id,
         WorkflowName = WorkflowName,
+        WorkflowVersion = WorkflowVersion,
         Input = Input,
         Status = Status,
         CreatedAt = CreatedAt,

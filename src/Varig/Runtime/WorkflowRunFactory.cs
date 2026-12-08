@@ -23,6 +23,7 @@ internal sealed class WorkflowRunFactory(TimeProvider timeProvider, VarigOptions
         {
             Id = workflowId,
             WorkflowName = registration.Name,
+            WorkflowVersion = registration.Version,
             Input = JsonSerializer.Serialize(input, registration.InputType, options.JsonSerializerOptions),
             Status = WorkflowStatus.Pending,
             CreatedAt = now,

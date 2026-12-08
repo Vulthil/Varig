@@ -19,6 +19,14 @@ public interface IWorkflowContext
     /// <value>The workflow id.</value>
     string WorkflowId { get; }
 
+    /// <summary>Gets the version of the workflow that the run started on. It stays the same for the run's whole life.</summary>
+    /// <value>
+    /// The <see cref="WorkflowVersionAttribute.Version"/> the workflow had when the run was created; 1 for a workflow
+    /// without the attribute. Branch on it to keep the path of older runs when you change the workflow: see
+    /// <see cref="WorkflowVersionAttribute"/>.
+    /// </value>
+    int WorkflowVersion { get; }
+
     /// <summary>Gets the run's current time, which is the same on every replay.</summary>
     /// <value>
     /// The time the run started or last completed a durable operation, whichever is later. Use it instead of

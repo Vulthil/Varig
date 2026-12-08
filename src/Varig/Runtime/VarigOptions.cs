@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 using System.Text.Json;
 
 namespace Varig.Runtime;
@@ -42,7 +43,24 @@ internal sealed class VarigOptions
                 $"'{workflowType}' is already registered under the workflow name '{existing.Name}'.");
         }
 
-        var registration = new WorkflowRegistration(name, workflowType, inputType);
+        var versionAttribute = workflowType.GetCustomAttribute<WorkflowVersionAttribute>(inherit: false);
+        var version = versionAttribute?.Version ?? 1;
+        var minimumVersion = versionAttribute?.MinimumVersion ?? 1;
+        if (version < 1)
+        {
+            throw new ArgumentException(
+                $"The version of '{workflowType}' is {version}. A workflow version is 1 or higher.",
+                nameof(workflowType));
+        }
+
+        if (minimumVersion < 1 || minimumVersion > version)
+        {
+            throw new ArgumentException(
+                $"The minimum version of '{workflowType}' is {minimumVersion}. It must be from 1 to the workflow's version, {version}.",
+                nameof(workflowType));
+        }
+
+        var registration = new WorkflowRegistration(name, workflowType, inputType, version, minimumVersion);
         _workflowsByName[name] = registration;
         _workflowsByType[workflowType] = registration;
     }

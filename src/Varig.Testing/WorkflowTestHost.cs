@@ -102,6 +102,35 @@ public sealed class WorkflowTestHost : IAsyncDisposable
         return await GetRunAsync(workflowId, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Starts a run on an earlier version of the workflow, then executes due runs until no run is due. Use it to test the
+    /// path that parked runs of that version still take.
+    /// </summary>
+    /// <typeparam name="TWorkflow">The workflow to run.</typeparam>
+    /// <param name="workflowId">The run's id.</param>
+    /// <param name="input">The run's input.</param>
+    /// <param name="workflowVersion">
+    /// The version the run starts on, which <see cref="IWorkflowContext.WorkflowVersion"/> returns. A version that the
+    /// workflow's <see cref="WorkflowVersionAttribute"/> does not support parks the run, as it does in production.
+    /// </param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>The run as it is after the executions: completed, failed, or parked.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="workflowVersion"/> is less than 1.</exception>
+    public async Task<WorkflowRun> StartOnVersionAsync<TWorkflow>(
+        string workflowId,
+        object input,
+        int workflowVersion,
+        CancellationToken cancellationToken = default)
+        where TWorkflow : class
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(workflowVersion, 1);
+        var run = Services.GetRequiredService<IWorkflowRunFactory>().CreateRun<TWorkflow>(workflowId, input)
+            with { WorkflowVersion = workflowVersion };
+        await Store.CreateRunAsync(run, cancellationToken).ConfigureAwait(false);
+        await RunUntilIdleAsync(cancellationToken).ConfigureAwait(false);
+        return await GetRunAsync(workflowId, cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Publishes an event, then executes due runs until no run is due.</summary>
     /// <typeparam name="TEvent">The event's type.</typeparam>
     /// <param name="correlationKey">The key that matches the event to waits.</param>

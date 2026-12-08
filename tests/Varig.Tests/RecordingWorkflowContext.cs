@@ -6,6 +6,8 @@ internal sealed class RecordingWorkflowContext(string workflowId) : IWorkflowCon
 
     public string WorkflowId { get; } = workflowId;
 
+    public int WorkflowVersion => 1;
+
     public DateTimeOffset Now { get; } = DateTimeOffset.UnixEpoch;
 
     public Task<TResult> StepAsync<TResult>(string name, Func<StepContext, Task<TResult>> action, RetryPolicy? retryPolicy)

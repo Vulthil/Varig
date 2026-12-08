@@ -36,3 +36,4 @@ Varig.Testing.WorkflowTestHost.SimulateCrash(string! operationName, Varig.Testin
 Varig.Testing.WorkflowTestHost.StartAsync<TWorkflow>(string! workflowId, object! input, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowRun!>!
 Varig.Testing.WorkflowTestHost.Store.get -> Varig.Testing.InMemoryWorkflowStore!
 Varig.Testing.WorkflowTestHost.TimeProvider.get -> Microsoft.Extensions.Time.Testing.FakeTimeProvider!
+Varig.Testing.WorkflowTestHost.StartOnVersionAsync<TWorkflow>(string! workflowId, object! input, int workflowVersion, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowRun!>!

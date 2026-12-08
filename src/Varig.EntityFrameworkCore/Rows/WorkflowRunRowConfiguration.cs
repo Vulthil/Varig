@@ -10,6 +10,9 @@ internal sealed class WorkflowRunRowConfiguration : IEntityTypeConfiguration<Wor
         builder.ToTable("varig_workflow_runs");
         builder.HasKey(run => run.Id);
         builder.Property(run => run.Status).HasConversion<string>().HasMaxLength(16);
+
+        // A row that a Varig without versions stored, or inserts during a rolling deploy, holds a run of version 1.
+        builder.Property(run => run.WorkflowVersion).HasDefaultValue(1);
         builder.Property(run => run.LeaseOwner).HasMaxLength(256);
         builder.HasIndex(run => run.WakeAt);
     }
