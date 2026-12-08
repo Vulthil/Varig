@@ -32,6 +32,7 @@ namespace Onboarding.Migrations
                 {
                     Id = table.Column<string>(type: "text", nullable: false),
                     WorkflowName = table.Column<string>(type: "text", nullable: false),
+                    WorkflowVersion = table.Column<int>(type: "integer", nullable: false, defaultValue: 1),
                     Input = table.Column<string>(type: "text", nullable: false),
                     Status = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                     CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),

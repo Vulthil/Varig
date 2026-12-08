@@ -139,3 +139,25 @@ A replay must make the same decisions as the first run. So code outside a step r
 `NewGuid(name)` derives the id from the workflow id and the name. The same run and name always give the same id, in any order and after any redeploy.
 
 The [`Varig.Analyzers`](analyzers.md) package warns when workflow code reads the clock, makes a new id or a random number, or does I/O outside a step. The [determinism rules](determinism.md) list everything that code outside a step must not do, and explain how to change a workflow while runs are parked.
+
+## Workflow versions
+
+A deploy changes the code of parked runs too. To keep the path of the runs that started before a change, give the workflow a new version, and branch on the run's version:
+
+```csharp
+[WorkflowVersion(2)]
+public sealed class SubscriptionOnboarding : Workflow<OnboardingInput, OnboardingResult>
+{
+    public override async Task<OnboardingResult> RunAsync(OnboardingInput input, IWorkflowContext context)
+    {
+        if (context.WorkflowVersion >= 2)
+        {
+            // The new path. Runs of version 1 never take it.
+        }
+
+        // ...
+    }
+}
+```
+
+A run keeps the version that it started on for its whole life. A workflow without the attribute is version 1. [Change a workflow while runs are parked](determinism.md#change-a-workflow-while-runs-are-parked) explains when you need a version and how to remove an old one.

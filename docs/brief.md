@@ -117,13 +117,13 @@ v1 ships a single-database, Postgres-first engine that is correct under crashes 
 - [x] SubscriptionOnboarding sample
 - [x] Docs: getting started, determinism rules, testing
 - [x] Transactional start: a run created in the same `SaveChanges` as the application's data (`IDbContextWorkflowStarter`)
+- [x] Workflow versioning: `[WorkflowVersion]` on the class, a version per run, and `context.WorkflowVersion` to keep the path of parked runs
 
 **Deferred**
 
 - SQL Server provider
 - RabbitMQ / Azure Service Bus transports and the MassTransit bridge
 - Compensation helpers
-- Workflow versioning (changing code while runs are in flight)
 - Child workflows
 - Dashboard
 
@@ -204,7 +204,7 @@ Correctness under crashes and concurrency is the product; every design choice be
 1. **Exactly-once illusion.** A step can run, then crash before its result is saved. Steps are at-least-once; downstream calls need a stable idempotency key (workflow id + step name), which the engine must supply.
 2. **Determinism.** Replay breaks if workflow code branches on time, randomness or external state. Enforce with analyzers plus deterministic `ctx.Now` and `ctx.NewGuid()`. *Done: Varig.Analyzers reports clock reads (VARIG001), new ids (VARIG002), random numbers (VARIG003) and I/O (VARIG004) outside a step.*
 3. **Concurrency across instances.** Two nodes must never run the same workflow at once. Use leases with expiry plus `SKIP LOCKED` pickup; handle lease loss mid-step.
-4. **Versioning.** Changing workflow code while runs are parked can break replay. Defer for v1, but keep step names in the journal so a later version check is possible.
+4. **Versioning.** Changing workflow code while runs are parked can break replay. Defer for v1, but keep step names in the journal so a later version check is possible. *Done: each run keeps the workflow version it was created with (`[WorkflowVersion]`, 1 by default) in the runs table, and code branches on `context.WorkflowVersion`. An instance parks a run whose version it does not support, for a minute, instead of failing it.*
 5. **Serialization.** Step results and inputs are persisted; pick System.Text.Json with explicit contracts and plan for schema evolution.
 6. **Wake-up latency.** Polling is simple but slow; Postgres `LISTEN/NOTIFY` gives near-instant wake-ups with polling as fallback. *Done: Varig.Npgsql notifies in the transaction of each write that makes a run due at once, and the worker still polls for timers and lost notifications.*
 7. **Replay cost.** Long workflows replay many steps. Keep replay cheap (journal lookups only) and consider snapshots later.

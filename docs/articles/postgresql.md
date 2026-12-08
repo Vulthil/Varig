@@ -20,7 +20,7 @@ Then add a migration as usual, for example `dotnet ef migrations add AddVarig`. 
 
 | Table | What it keeps |
 | --- | --- |
-| `varig_workflow_runs` | One row per run: its input, status, wake time, lease, and result or error |
+| `varig_workflow_runs` | One row per run: its workflow and [version](determinism.md#keep-the-old-path-with-a-workflow-version), input, status, wake time, lease, and result or error |
 | `varig_journal_entries` | The journal: one row per durable operation of a run |
 | `varig_event_waits` | The events that each parked run waits for |
 | `varig_events` | The published events |

@@ -62,4 +62,27 @@ internal static partial class Log
         Level = LogLevel.Warning,
         Message = "The due-run signal failed. The worker looks for due workflow runs again in {PollingInterval}.")]
     public static partial void DueRunSignalFailed(ILogger logger, Exception exception, TimeSpan pollingInterval);
+
+    [LoggerMessage(
+        EventId = 10,
+        Level = LogLevel.Warning,
+        Message = "Workflow run '{WorkflowId}' started on version {RunVersion} of '{WorkflowName}', which is newer than version {Version} on this instance. The run waits for an instance that knows its version.")]
+    public static partial void WorkflowVersionUnknown(
+        ILogger logger,
+        string workflowId,
+        int runVersion,
+        string workflowName,
+        int version);
+
+    [LoggerMessage(
+        EventId = 11,
+        Level = LogLevel.Error,
+        Message = "Workflow run '{WorkflowId}' started on version {RunVersion} of '{WorkflowName}', but this instance supports only versions {MinimumVersion} to {Version}. The run waits until a deploy supports its version again.")]
+    public static partial void WorkflowVersionNoLongerSupported(
+        ILogger logger,
+        string workflowId,
+        int runVersion,
+        string workflowName,
+        int minimumVersion,
+        int version);
 }

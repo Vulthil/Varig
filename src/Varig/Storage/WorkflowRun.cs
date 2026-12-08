@@ -11,6 +11,12 @@ public sealed record WorkflowRun
     /// <value>The name the workflow was registered under.</value>
     public required string WorkflowName { get; init; }
 
+    /// <summary>Gets the version of the workflow that the run started on. It never changes.</summary>
+    /// <value>
+    /// The workflow's <see cref="WorkflowVersionAttribute.Version"/> when the run was created; 1 by default.
+    /// </value>
+    public int WorkflowVersion { get; init; } = 1;
+
     /// <summary>Gets the run's serialized input.</summary>
     /// <value>JSON.</value>
     public required string Input { get; init; }

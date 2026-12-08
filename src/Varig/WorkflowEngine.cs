@@ -27,9 +27,10 @@ namespace Varig;
 /// </remarks>
 public sealed class WorkflowEngine
 {
-    // Another instance of a rolling deploy may know the workflow, so the run waits instead of failing. Parking it for a
-    // while keeps this instance from leasing it again in a tight loop.
-    private static readonly TimeSpan UnregisteredWorkflowDelay = TimeSpan.FromMinutes(1);
+    // Another instance of a rolling deploy may know the workflow or the run's version, and a later deploy can support an
+    // old version again, so the run waits instead of failing. Parking it for a while keeps this instance from leasing
+    // it again in a tight loop.
+    private static readonly TimeSpan UnsupportedRunDelay = TimeSpan.FromMinutes(1);
 
     private readonly IWorkflowStore _store;
     private readonly IServiceScopeFactory _scopeFactory;
@@ -111,11 +112,10 @@ public sealed class WorkflowEngine
     {
         try
         {
-            if (!_options.TryGetWorkflow(run.WorkflowName, out var registration))
+            if (FindSupportedWorkflow(run) is not { } registration)
             {
-                Log.WorkflowNotRegistered(_logger, run.Id, run.WorkflowName);
                 await _store
-                    .ParkRunAsync(lease, _timeProvider.GetUtcNowInMicroseconds() + UnregisteredWorkflowDelay, [], cancellationToken)
+                    .ParkRunAsync(lease, _timeProvider.GetUtcNowInMicroseconds() + UnsupportedRunDelay, [], cancellationToken)
                     .ConfigureAwait(false);
                 return;
             }
@@ -131,6 +131,35 @@ public sealed class WorkflowEngine
         {
             await HandleInterruptionAsync(run.Id, lease, exception, cancellationToken).ConfigureAwait(false);
         }
+    }
+
+    private WorkflowRegistration? FindSupportedWorkflow(WorkflowRun run)
+    {
+        if (!_options.TryGetWorkflow(run.WorkflowName, out var registration))
+        {
+            Log.WorkflowNotRegistered(_logger, run.Id, run.WorkflowName);
+            return null;
+        }
+
+        if (run.WorkflowVersion > registration.Version)
+        {
+            Log.WorkflowVersionUnknown(_logger, run.Id, run.WorkflowVersion, run.WorkflowName, registration.Version);
+            return null;
+        }
+
+        if (run.WorkflowVersion < registration.MinimumVersion)
+        {
+            Log.WorkflowVersionNoLongerSupported(
+                _logger,
+                run.Id,
+                run.WorkflowVersion,
+                run.WorkflowName,
+                registration.MinimumVersion,
+                registration.Version);
+            return null;
+        }
+
+        return registration;
     }
 
     private async Task ExecuteWorkflowAsync(

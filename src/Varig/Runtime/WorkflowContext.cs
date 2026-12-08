@@ -44,6 +44,8 @@ internal sealed class WorkflowContext : IWorkflowContext
 
     public string WorkflowId => _run.Id;
 
+    public int WorkflowVersion => _run.WorkflowVersion;
+
     public DateTimeOffset Now { get; private set; }
 
     public Task Halted => _halted.Task;

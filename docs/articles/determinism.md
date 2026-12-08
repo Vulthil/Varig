@@ -108,7 +108,69 @@ These changes need care:
 - **Change a step's result type or the input type.** A parked run reads the stored JSON as the new type. Add properties, but do not rename or remove them. Store an enum by its name, with `JsonStringEnumConverter`, so that a new member in any position keeps stored values readable.
 - **Change a decision.** A parked run replays with the new condition, and can take another path than before. The operations of the old path stay in the journal, unread.
 
-When a change is not safe for parked runs, keep the old workflow and add the new one as another class. The old class finishes the parked runs, and new runs start on the new class:
+When a change is not safe for parked runs, give the workflow a new version.
+
+### Keep the old path with a workflow version
+
+Each run keeps the version of its workflow that it started on, for its whole life. `context.WorkflowVersion` returns it, so the code can keep the old path for old runs and take the new path for new runs:
+
+```csharp
+[WorkflowVersion(2)]
+public sealed class SubscriptionOnboarding(IFraudCheck fraudCheck, IPayments payments)
+    : Workflow<OnboardingInput, OnboardingResult>
+{
+    public override async Task<OnboardingResult> RunAsync(OnboardingInput input, IWorkflowContext context)
+    {
+        if (context.WorkflowVersion >= 2)
+        {
+            await context.StepAsync(
+                "fraud-check",
+                step => fraudCheck.CheckAsync(input.CustomerId, step.IdempotencyKey, step.CancellationToken));
+        }
+
+        await context.StepAsync(
+            "charge",
+            step => payments.ChargeAsync(input.OrderId, step.IdempotencyKey, step.CancellationToken));
+
+        // ...
+    }
+}
+```
+
+- A workflow without `[WorkflowVersion]` is version 1. So is every run that was stored before the workflow got the attribute.
+- A new run starts on the version that the class has when the run is created. A run of version 1 never runs `fraud-check`, also after a deploy that adds it.
+- Raise the version for each change that parked runs must not see. Keep the branch of an old version while runs of that version are pending or parked.
+- The version is the same on every replay, so a branch on it is deterministic.
+
+To test the path of an old version, start a run on it with `WorkflowTestHost.StartOnVersionAsync`: see [Test an old version](testing.md#test-an-old-version).
+
+### Remove an old version
+
+When no run of an old version is pending or parked, remove the branch of that version and raise `MinimumVersion` to the oldest version that the code still has:
+
+```csharp
+[WorkflowVersion(3, MinimumVersion = 2)]
+```
+
+The store keeps each run's version in the `WorkflowVersion` column of `varig_workflow_runs`. This query finds the runs that still need version 1:
+
+```sql
+SELECT "Id" FROM varig_workflow_runs
+WHERE "WorkflowName" = 'SubscriptionOnboarding' AND "WorkflowVersion" < 2 AND "Status" IN ('Pending', 'Parked');
+```
+
+### A run that the instance cannot replay
+
+An instance executes only the runs with a version from `MinimumVersion` to the version of its workflow class. It never fails another run. It parks the run for one minute and logs why, so an instance that supports the version can take it over:
+
+| The run's version is | What happened | Log | What to do |
+| --- | --- | --- | --- |
+| Newer than the class's version | A rolling deploy: an instance with the old code leased a run that an instance with the new code started. | Warning, event ID 10 | Nothing. An instance with the new code takes the run within a minute. |
+| Lower than `MinimumVersion` | The code no longer has the path of the run's version. | Error, event ID 11 | Deploy code that has that path again, with a lower `MinimumVersion`. |
+
+### Or add another workflow class
+
+For a change so large that one class with both paths is hard to read, keep the old class and add the new code as another workflow. The old class finishes the parked runs, and new runs start on the new class:
 
 ```csharp
 services.AddVarig(varig => varig
@@ -117,7 +179,7 @@ services.AddVarig(varig => varig
     .UseNpgsql<AppDbContext>());
 ```
 
-Remove the old class when it has no parked runs. Built-in workflow versioning comes in a later version.
+Remove the old class when it has no pending or parked runs.
 
 ## Test the replay
 

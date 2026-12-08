@@ -256,3 +256,11 @@ Varig.WorkflowError.Message.init -> void
 Varig.WorkflowError.Type.get -> string!
 Varig.WorkflowError.Type.init -> void
 Varig.WorkflowError.WorkflowError(string! Type, string! Message) -> void
+Varig.IWorkflowContext.WorkflowVersion.get -> int
+Varig.Storage.WorkflowRun.WorkflowVersion.get -> int
+Varig.Storage.WorkflowRun.WorkflowVersion.init -> void
+Varig.WorkflowVersionAttribute
+Varig.WorkflowVersionAttribute.MinimumVersion.get -> int
+Varig.WorkflowVersionAttribute.MinimumVersion.set -> void
+Varig.WorkflowVersionAttribute.Version.get -> int
+Varig.WorkflowVersionAttribute.WorkflowVersionAttribute(int version) -> void

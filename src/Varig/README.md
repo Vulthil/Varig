@@ -47,6 +47,7 @@ public sealed class SubscriptionOnboarding(IProvisioning provisioning, IPayments
 - A step can run more than once, so give `step.IdempotencyKey` to the services it calls.
 - `SleepAsync` and `WaitForEventAsync` park the run in the database, so a wait of days is safe.
 - Code outside a step must make the same decisions on every run: read the time from `context.Now`, and do I/O only inside a step.
+- To change a workflow while runs of it are parked, give it a new version with `[WorkflowVersion(2)]` and branch on `context.WorkflowVersion`. Each run keeps the version that it started on.
 
 ## Register and start
 

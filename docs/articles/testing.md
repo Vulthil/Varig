@@ -89,6 +89,18 @@ await host.StartAsync<SubscriptionOnboarding>("onboarding-42", input);
 
 Use `CrashPoint.BeforeSave` to prove that a step is safe to run twice.
 
+## Test an old version
+
+After you give a workflow a new [version](determinism.md#keep-the-old-path-with-a-workflow-version), parked runs of the old version still take the old path. `StartOnVersionAsync` starts a run on the old version, so a test can check that path:
+
+```csharp
+await host.StartOnVersionAsync<SubscriptionOnboarding>("onboarding-42", input, workflowVersion: 1);
+
+Assert.Empty(fraudCheck.Checks);
+```
+
+A version that the class does not support, such as one below its `MinimumVersion`, parks the run as it does in production.
+
 ## Look inside
 
 `host.Store` is the `InMemoryWorkflowStore`. `GetJournalAsync` gives the journal of a run, one entry per operation name, with its status, attempt number and result.
@@ -99,3 +111,4 @@ Use `CrashPoint.BeforeSave` to prove that a step is safe to run twice.
 - A `CrashPoint.BeforeSave` crash for every step that changes something outside the workflow, to prove that the step is safe to run twice.
 - A `CrashPoint.AfterSave` crash on the operation before each decision. The replay must reach the same outcome. The [determinism rules](determinism.md#test-the-replay) explain what such a test can find.
 - Every retry policy that retries only some exceptions.
+- The path of each old version that parked runs still have.

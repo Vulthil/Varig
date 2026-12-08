@@ -29,6 +29,7 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         // Arrange
         var run = NewRun("run-1") with
         {
+            WorkflowVersion = 3,
             Status = WorkflowStatus.Failed,
             WakeAt = null,
             FinishedAt = Start.AddMinutes(3),
@@ -95,6 +96,19 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         lease.Owner.ShouldBe("instance-1");
         lease.ExpiresAt.ShouldBe(Start + LeaseDuration);
         (await Store.GetRunAsync("run-1", CancellationToken)).ShouldNotBeNull().Lease.ShouldBe(lease);
+    }
+
+    [Fact]
+    public async Task ALeasedRunKeepsItsWorkflowVersion()
+    {
+        // Arrange
+        await Store.CreateRunAsync(NewRun("run-1") with { WorkflowVersion = 2 }, CancellationToken);
+
+        // Act
+        var leased = await AcquireAsync("instance-1", Start);
+
+        // Assert
+        leased.ShouldHaveSingleItem().WorkflowVersion.ShouldBe(2);
     }
 
     [Fact]
