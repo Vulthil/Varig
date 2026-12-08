@@ -4,6 +4,8 @@
   href: getting-started.md
 - name: Concepts
   href: concepts.md
+- name: Compensation
+  href: compensation.md
 - name: Determinism rules
   href: determinism.md
 - name: PostgreSQL

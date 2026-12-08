@@ -4,12 +4,20 @@ internal sealed class OnboardingWorkflow(StepLog log) : Workflow<OnboardingInput
 {
     public override async Task<OnboardingOutcome> RunAsync(OnboardingInput input, IWorkflowContext context)
     {
+        var compensation = new Compensation(context);
         var serviceId = await context.StepAsync(
             "provision",
             step =>
             {
                 log.Record(step);
                 return Task.FromResult($"service-{input.CustomerId}");
+            });
+        compensation.Add(
+            "deprovision",
+            step =>
+            {
+                log.Record(step);
+                return Task.CompletedTask;
             });
 
         try
@@ -27,13 +35,7 @@ internal sealed class OnboardingWorkflow(StepLog log) : Workflow<OnboardingInput
         }
         catch (StepFailedException) when (input.Compensate)
         {
-            await context.StepAsync(
-                "deprovision",
-                step =>
-                {
-                    log.Record(step);
-                    return Task.CompletedTask;
-                });
+            await compensation.CompensateAsync();
             return new OnboardingOutcome("cancelled", serviceId);
         }
 

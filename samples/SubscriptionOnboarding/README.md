@@ -6,9 +6,9 @@ An ASP.NET Core application that onboards a new subscriber with a Varig workflow
 
 [`SubscriptionOnboarding`](SubscriptionOnboarding.cs) runs these operations:
 
-1. `provision` creates the customer's service. It retries a failure up to 5 times.
-2. `charge` charges the order. It retries an outage, but not a declined card. When the charge fails, the workflow deprovisions the service and ends with `PaymentFailed`.
-3. `provision-confirmed` waits up to 2 hours for the provisioning system to confirm the service. When no confirmation comes, the workflow refunds the order, deprovisions the service, and ends with `ProvisioningTimedOut`.
+1. `provision` creates the customer's service. It retries a failure up to 5 times. The workflow then adds the undo action `deprovision` to its [compensation](../../docs/articles/compensation.md).
+2. `charge` charges the order. It retries an outage, but not a declined card. When the charge fails, the workflow runs its undo actions: it deprovisions the service and ends with `PaymentFailed`. When the charge succeeds, the workflow adds the undo action `refund`.
+3. `provision-confirmed` waits up to 2 hours for the provisioning system to confirm the service. When no confirmation comes, the workflow runs its undo actions, newest first: it refunds the order, deprovisions the service, and ends with `ProvisioningTimedOut`. When the confirmation comes, the service is live, so the workflow clears its undo actions: a later failure does not undo the onboarding.
 4. `trial-period` sleeps until the trial ends: 14 days, or 1 minute in Development.
 5. `trial-ending-email` emails the customer, and the workflow ends with `Completed`.
 

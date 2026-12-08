@@ -149,7 +149,7 @@ public static class WorkflowContextExtensions
         return CreateDeterministicGuid(context.WorkflowId, GetName(name));
     }
 
-    private static string GetName(Enum name)
+    internal static string GetName(Enum name)
     {
         ArgumentNullException.ThrowIfNull(name);
         return Enum.GetName(name.GetType(), name)

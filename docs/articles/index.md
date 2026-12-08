@@ -5,6 +5,7 @@ Varig runs workflows: C# methods whose steps are journaled to your database. Aft
 Varig is in early development. Start with [Getting started](getting-started.md), which builds a small application step by step.
 
 - [Concepts](concepts.md) shows the workflow API.
+- [Compensation](compensation.md) shows how to undo completed steps when a later step fails.
 - [Determinism rules](determinism.md) shows what workflow code may do outside a step, and how to change a workflow while runs are parked.
 - [PostgreSQL](postgresql.md) shows how to keep runs in your database.
 - [Testing](testing.md) shows how to test a workflow.

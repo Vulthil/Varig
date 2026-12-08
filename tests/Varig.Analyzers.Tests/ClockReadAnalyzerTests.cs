@@ -105,6 +105,59 @@ public sealed class ClockReadAnalyzerTests
     }
 
     [Fact]
+    public async Task AClockReadInsideAnUndoActionIsNotReported()
+    {
+        // Arrange
+        const string Markup = """
+            enum TripStep { CancelHotel }
+
+            sealed class Trip : Workflow<string, string>
+            {
+                public override async Task<string> RunAsync(string input, IWorkflowContext context)
+                {
+                    var compensation = new Compensation(context);
+                    compensation.Add("cancel-flight", _ =>
+                    {
+                        Console.WriteLine(DateTime.UtcNow);
+                        return Task.CompletedTask;
+                    });
+                    compensation.Add(TripStep.CancelHotel, _ => Task.FromResult(DateTime.Now), RetryPolicy.None);
+                    compensation.Add("cancel-car", CancelCarAsync);
+                    compensation.Add("cancel-train", _ => CancelTrainAsync());
+                    await compensation.CompensateAsync();
+                    return input;
+                }
+
+                private static Task CancelCarAsync(StepContext step) => Task.FromResult(DateTimeOffset.UtcNow);
+
+                private static Task CancelTrainAsync() => Task.FromResult(DateTime.Today);
+            }
+            """;
+
+        // Act & Assert
+        await AnalyzerVerifier.VerifyAsync<ClockReadAnalyzer>(Markup);
+    }
+
+    [Fact]
+    public async Task AClockReadThatNamesAnUndoActionIsReported()
+    {
+        // Arrange
+        const string Markup = """
+            sealed class Trip : Workflow<string, string>
+            {
+                public override Task<string> RunAsync(string input, IWorkflowContext context)
+                {
+                    new Compensation(context).Add($"cancel-{[|DateTime.UtcNow|]:yyyy}", _ => Task.CompletedTask);
+                    return Task.FromResult(input);
+                }
+            }
+            """;
+
+        // Act & Assert
+        await AnalyzerVerifier.VerifyAsync<ClockReadAnalyzer>(Markup);
+    }
+
+    [Fact]
     public async Task ALambdaThatRunsOutsideAStepIsReported()
     {
         // Arrange

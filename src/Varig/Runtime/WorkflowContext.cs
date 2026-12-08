@@ -12,6 +12,7 @@ internal sealed class WorkflowContext : IWorkflowContext
     private readonly WorkflowLease _lease;
     private readonly Dictionary<string, JournalEntry> _journal;
     private readonly HashSet<string> _usedNames = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _reservedNames = new(StringComparer.Ordinal);
     private readonly IWorkflowStore _store;
     private readonly TimeProvider _timeProvider;
     private readonly VarigOptions _options;
@@ -40,6 +41,7 @@ internal sealed class WorkflowContext : IWorkflowContext
         _logger = logger;
         _cancellationToken = cancellationToken;
         Now = run.CreatedAt;
+        UndoActions = new UndoActionList(this);
     }
 
     public string WorkflowId => _run.Id;
@@ -54,6 +56,8 @@ internal sealed class WorkflowContext : IWorkflowContext
 
     public Exception? Interruption { get; private set; }
 
+    public UndoActionList UndoActions { get; }
+
     public Task<TResult> StepAsync<TResult>(string name, Func<StepContext, Task<TResult>> action, RetryPolicy? retryPolicy)
     {
         ArgumentNullException.ThrowIfNull(action);
@@ -66,20 +70,13 @@ internal sealed class WorkflowContext : IWorkflowContext
     public Task StepAsync(string name, Func<StepContext, Task> action, RetryPolicy? retryPolicy)
     {
         ArgumentNullException.ThrowIfNull(action);
-        return RunOperationAsync(
-            name,
-            JournalEntryKind.Step,
-            entry => ExecuteStepAsync<object?>(
-                name,
-                entry,
-                async step =>
-                {
-                    await action(step).ConfigureAwait(false);
-                    return null;
-                },
-                retryPolicy ?? _options.DefaultRetryPolicy,
-                hasResult: false));
+        return RunStepAsync(name, action, retryPolicy, nameReserved: false);
     }
+
+    public bool TryReserveName(string name) => _usedNames.Add(name) && _reservedNames.Add(name);
+
+    public Task RunUndoActionAsync(UndoAction action) =>
+        RunStepAsync(action.Name, action.Action, action.RetryPolicy, nameReserved: true);
 
     public Task SleepAsync(string name, TimeSpan duration)
     {
@@ -96,7 +93,7 @@ internal sealed class WorkflowContext : IWorkflowContext
         return RunOperationAsync(name, JournalEntryKind.EventWait, entry => ExecuteWaitAsync<TEvent>(wait, entry, timeout));
     }
 
-    private static void ValidateName(string name)
+    public static void ValidateName(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         if (name.Contains(':', StringComparison.Ordinal))
@@ -107,13 +104,41 @@ internal sealed class WorkflowContext : IWorkflowContext
         }
     }
 
+    public static InvalidOperationException NameInUse(string name) =>
+        new($"Another durable operation of this run already has the name '{name}'. A name is unique within a run.");
+
     private static Task<T> Never<T>() =>
         // A halted run's workflow code waits on this task forever instead of seeing an exception, so a catch-all in
         // workflow code can never swallow a park or an interruption. The engine drops the run, and the garbage
         // collector frees the suspended code.
         new TaskCompletionSource<T>().Task;
 
-    private async Task<T> RunOperationAsync<T>(string name, JournalEntryKind kind, Func<JournalEntry?, Task<T>> operation)
+    private Task<object?> RunStepAsync(string name, Func<StepContext, Task> action, RetryPolicy? retryPolicy, bool nameReserved) =>
+        RunOperationAsync(
+            name,
+            JournalEntryKind.Step,
+            nameReserved,
+            entry => ExecuteStepAsync<object?>(
+                name,
+                entry,
+                async step =>
+                {
+                    await action(step).ConfigureAwait(false);
+                    return null;
+                },
+                retryPolicy ?? _options.DefaultRetryPolicy,
+                hasResult: false));
+
+    private Task<T> RunOperationAsync<T>(string name, JournalEntryKind kind, Func<JournalEntry?, Task<T>> operation) =>
+        RunOperationAsync(name, kind, nameReserved: false, operation);
+
+    // An undo action's name was reserved when the workflow added it, so running the undo action takes the reservation
+    // instead of the name, and a second run of the same undo action fails like any other second use of a name.
+    private async Task<T> RunOperationAsync<T>(
+        string name,
+        JournalEntryKind kind,
+        bool nameReserved,
+        Func<JournalEntry?, Task<T>> operation)
     {
         ValidateName(name);
         if (_halted.Task.IsCompleted)
@@ -129,10 +154,9 @@ internal sealed class WorkflowContext : IWorkflowContext
 
         try
         {
-            if (!_usedNames.Add(name))
+            if (nameReserved ? !_reservedNames.Remove(name) : !_usedNames.Add(name))
             {
-                throw new InvalidOperationException(
-                    $"Another durable operation of this run already has the name '{name}'. A name is unique within a run.");
+                throw NameInUse(name);
             }
 
             var entry = _journal.GetValueOrDefault(name);

@@ -85,4 +85,10 @@ internal static partial class Log
         string workflowName,
         int minimumVersion,
         int version);
+
+    [LoggerMessage(
+        EventId = 12,
+        Level = LogLevel.Warning,
+        Message = "Workflow run '{WorkflowId}' failed, so it runs its undo actions before it stores the failure.")]
+    public static partial void CompensatingFailedRun(ILogger logger, string workflowId);
 }

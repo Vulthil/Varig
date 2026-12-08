@@ -158,7 +158,7 @@ internal sealed class WorkflowCodeScan
             parent = parent.Parent;
         }
 
-        return parent is IArgumentOperation { Parent: IInvocationOperation invocation } && _symbols.IsStep(invocation.TargetMethod);
+        return parent is IArgumentOperation { Parent: IInvocationOperation invocation } && _symbols.RunsArgumentAsStep(invocation.TargetMethod);
     }
 
     private bool IsOwnMember(ISymbol member) =>

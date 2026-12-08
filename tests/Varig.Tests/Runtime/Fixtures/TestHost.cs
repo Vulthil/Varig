@@ -15,7 +15,10 @@ internal static class TestHost
             .AddWorkflow<ParallelWorkflow>()
             .AddWorkflow<DuplicateNameWorkflow>()
             .AddWorkflow<ColonNameWorkflow>()
-            .AddWorkflow<CatchAllWorkflow>(),
+            .AddWorkflow<CatchAllWorkflow>()
+            .AddWorkflow<TripWorkflow>()
+            .AddWorkflow<SeveralCompensationsWorkflow>()
+            .AddWorkflow<UndoNameWorkflow>(),
         services => services.AddSingleton<SideEffects>());
 
     public static SideEffects SideEffects(this WorkflowTestHost host) =>

@@ -4,8 +4,15 @@ namespace Varig;
 /// Thrown into workflow code when a step fails for good: it threw, and its retry policy allows no more attempts.
 /// </summary>
 /// <remarks>
-/// The failure is journaled, so every replay throws this exception again at the same step. Catch it in the workflow to
-/// compensate or to complete the run with a failure result; an uncaught one fails the run.
+/// <para>
+/// The failure is journaled, so every replay throws this exception again at the same step.
+/// </para>
+/// <para>
+/// Catch it in the workflow to complete the run with a failure result, after
+/// <see cref="Compensation.CompensateAsync"/> when the workflow undoes its completed steps. An uncaught one fails the
+/// run, and before that Varig runs the undo actions of the run's <see cref="Compensation"/> that have not run yet,
+/// newest first.
+/// </para>
 /// </remarks>
 public sealed class StepFailedException : Exception
 {

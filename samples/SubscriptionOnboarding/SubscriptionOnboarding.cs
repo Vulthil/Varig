@@ -21,9 +21,15 @@ public sealed class SubscriptionOnboarding(IProvisioning provisioning, IPayments
 
     public override async Task<OnboardingResult> RunAsync(OnboardingInput input, IWorkflowContext context)
     {
+        var compensation = new Compensation(context);
+
         var serviceId = await context.StepAsync(
             "provision",
             step => provisioning.ProvisionAsync(input.CustomerId, input.Plan, step.IdempotencyKey, step.CancellationToken),
+            Retry);
+        compensation.Add(
+            "deprovision",
+            step => provisioning.DeprovisionAsync(serviceId, step.IdempotencyKey, step.CancellationToken),
             Retry);
 
         try
@@ -35,9 +41,14 @@ public sealed class SubscriptionOnboarding(IProvisioning provisioning, IPayments
         }
         catch (StepFailedException)
         {
-            await DeprovisionAsync(context, serviceId);
+            await compensation.CompensateAsync();
             return OnboardingResult.PaymentFailed;
         }
+
+        compensation.Add(
+            "refund",
+            step => payments.RefundAsync(input.OrderId, step.IdempotencyKey, step.CancellationToken),
+            Retry);
 
         var confirmation = await context.WaitForEventAsync<ProvisionConfirmed>(
             "provision-confirmed",
@@ -45,13 +56,13 @@ public sealed class SubscriptionOnboarding(IProvisioning provisioning, IPayments
             timeout: ConfirmationTimeout);
         if (confirmation is null)
         {
-            await context.StepAsync(
-                "refund",
-                step => payments.RefundAsync(input.OrderId, step.IdempotencyKey, step.CancellationToken),
-                Retry);
-            await DeprovisionAsync(context, serviceId);
+            await compensation.CompensateAsync();
             return OnboardingResult.ProvisioningTimedOut;
         }
+
+        // The service is live from here on: a trial email that fails for good must not refund the order or remove the
+        // service, which the run would otherwise do when the failure leaves RunAsync.
+        compensation.Clear();
 
         await context.SleepAsync("trial-period", input.TrialPeriod);
 
@@ -62,10 +73,4 @@ public sealed class SubscriptionOnboarding(IProvisioning provisioning, IPayments
 
         return OnboardingResult.Completed;
     }
-
-    private Task DeprovisionAsync(IWorkflowContext context, string serviceId) =>
-        context.StepAsync(
-            "deprovision",
-            step => provisioning.DeprovisionAsync(serviceId, step.IdempotencyKey, step.CancellationToken),
-            Retry);
 }

@@ -78,6 +78,27 @@ public sealed class SubscriptionOnboardingTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ATrialEndingEmailThatFailsForGoodNeitherRefundsTheOrderNorDeprovisionsTheService()
+    {
+        // Arrange
+        _emailSender.Unavailable = true;
+        await _host.StartAsync<SubscriptionOnboarding>(WorkflowId, Input, CancellationToken);
+        await _host.PublishEventAsync(ServiceId, new ProvisionConfirmed(ServiceId), CancellationToken);
+        await _host.AdvanceTimeAsync(Input.TrialPeriod, CancellationToken);
+
+        // Act
+        for (var retry = 1; retry < 5; retry++)
+        {
+            await _host.AdvanceTimeAsync(TimeSpan.FromMinutes(1), CancellationToken);
+        }
+
+        // Assert
+        (await _host.GetRunAsync(WorkflowId, CancellationToken)).Status.ShouldBe(WorkflowStatus.Failed);
+        _payments.Refunded.ShouldBeEmpty();
+        _provisioning.Deprovisioned.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task ADeclinedChargeIsNotRetriedAndTheServiceIsDeprovisioned()
     {
         // Arrange
