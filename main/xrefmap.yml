@@ -489,6 +489,19 @@ references:
   isSpec: "True"
   fullName: Varig.IWorkflowContext.WorkflowId
   nameWithType: IWorkflowContext.WorkflowId
+- uid: Varig.IWorkflowContext.WorkflowVersion
+  name: WorkflowVersion
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_WorkflowVersion
+  commentId: P:Varig.IWorkflowContext.WorkflowVersion
+  fullName: Varig.IWorkflowContext.WorkflowVersion
+  nameWithType: IWorkflowContext.WorkflowVersion
+- uid: Varig.IWorkflowContext.WorkflowVersion*
+  name: WorkflowVersion
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_WorkflowVersion_
+  commentId: Overload:Varig.IWorkflowContext.WorkflowVersion
+  isSpec: "True"
+  fullName: Varig.IWorkflowContext.WorkflowVersion
+  nameWithType: IWorkflowContext.WorkflowVersion
 - uid: Varig.Npgsql
   name: Varig.Npgsql
   href: api/Varig.Npgsql.html
@@ -1673,6 +1686,19 @@ references:
   isSpec: "True"
   fullName: Varig.Storage.WorkflowRun.WorkflowName
   nameWithType: WorkflowRun.WorkflowName
+- uid: Varig.Storage.WorkflowRun.WorkflowVersion
+  name: WorkflowVersion
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_WorkflowVersion
+  commentId: P:Varig.Storage.WorkflowRun.WorkflowVersion
+  fullName: Varig.Storage.WorkflowRun.WorkflowVersion
+  nameWithType: WorkflowRun.WorkflowVersion
+- uid: Varig.Storage.WorkflowRun.WorkflowVersion*
+  name: WorkflowVersion
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_WorkflowVersion_
+  commentId: Overload:Varig.Storage.WorkflowRun.WorkflowVersion
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowRun.WorkflowVersion
+  nameWithType: WorkflowRun.WorkflowVersion
 - uid: Varig.Storage.WorkflowStatus
   name: WorkflowStatus
   href: api/Varig.Storage.WorkflowStatus.html
@@ -2142,6 +2168,22 @@ references:
   fullName.vb: Varig.Testing.WorkflowTestHost.StartAsync(Of TWorkflow)(String, Object, System.Threading.CancellationToken)
   nameWithType: WorkflowTestHost.StartAsync<TWorkflow>(string, object, CancellationToken)
   nameWithType.vb: WorkflowTestHost.StartAsync(Of TWorkflow)(String, Object, CancellationToken)
+- uid: Varig.Testing.WorkflowTestHost.StartOnVersionAsync*
+  name: StartOnVersionAsync
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_StartOnVersionAsync_
+  commentId: Overload:Varig.Testing.WorkflowTestHost.StartOnVersionAsync
+  isSpec: "True"
+  fullName: Varig.Testing.WorkflowTestHost.StartOnVersionAsync
+  nameWithType: WorkflowTestHost.StartOnVersionAsync
+- uid: Varig.Testing.WorkflowTestHost.StartOnVersionAsync``1(System.String,System.Object,System.Int32,System.Threading.CancellationToken)
+  name: StartOnVersionAsync<TWorkflow>(string, object, int, CancellationToken)
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_StartOnVersionAsync__1_System_String_System_Object_System_Int32_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.WorkflowTestHost.StartOnVersionAsync``1(System.String,System.Object,System.Int32,System.Threading.CancellationToken)
+  name.vb: StartOnVersionAsync(Of TWorkflow)(String, Object, Integer, CancellationToken)
+  fullName: Varig.Testing.WorkflowTestHost.StartOnVersionAsync<TWorkflow>(string, object, int, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.WorkflowTestHost.StartOnVersionAsync(Of TWorkflow)(String, Object, Integer, System.Threading.CancellationToken)
+  nameWithType: WorkflowTestHost.StartOnVersionAsync<TWorkflow>(string, object, int, CancellationToken)
+  nameWithType.vb: WorkflowTestHost.StartOnVersionAsync(Of TWorkflow)(String, Object, Integer, CancellationToken)
 - uid: Varig.Testing.WorkflowTestHost.Store
   name: Store
   href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_Store
@@ -2514,6 +2556,57 @@ references:
   isSpec: "True"
   fullName: Varig.WorkflowError.Type
   nameWithType: WorkflowError.Type
+- uid: Varig.WorkflowVersionAttribute
+  name: WorkflowVersionAttribute
+  href: api/Varig.WorkflowVersionAttribute.html
+  commentId: T:Varig.WorkflowVersionAttribute
+  fullName: Varig.WorkflowVersionAttribute
+  nameWithType: WorkflowVersionAttribute
+- uid: Varig.WorkflowVersionAttribute.#ctor(System.Int32)
+  name: WorkflowVersionAttribute(int)
+  href: api/Varig.WorkflowVersionAttribute.html#Varig_WorkflowVersionAttribute__ctor_System_Int32_
+  commentId: M:Varig.WorkflowVersionAttribute.#ctor(System.Int32)
+  name.vb: New(Integer)
+  fullName: Varig.WorkflowVersionAttribute.WorkflowVersionAttribute(int)
+  fullName.vb: Varig.WorkflowVersionAttribute.New(Integer)
+  nameWithType: WorkflowVersionAttribute.WorkflowVersionAttribute(int)
+  nameWithType.vb: WorkflowVersionAttribute.New(Integer)
+- uid: Varig.WorkflowVersionAttribute.#ctor*
+  name: WorkflowVersionAttribute
+  href: api/Varig.WorkflowVersionAttribute.html#Varig_WorkflowVersionAttribute__ctor_
+  commentId: Overload:Varig.WorkflowVersionAttribute.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Varig.WorkflowVersionAttribute.WorkflowVersionAttribute
+  fullName.vb: Varig.WorkflowVersionAttribute.New
+  nameWithType: WorkflowVersionAttribute.WorkflowVersionAttribute
+  nameWithType.vb: WorkflowVersionAttribute.New
+- uid: Varig.WorkflowVersionAttribute.MinimumVersion
+  name: MinimumVersion
+  href: api/Varig.WorkflowVersionAttribute.html#Varig_WorkflowVersionAttribute_MinimumVersion
+  commentId: P:Varig.WorkflowVersionAttribute.MinimumVersion
+  fullName: Varig.WorkflowVersionAttribute.MinimumVersion
+  nameWithType: WorkflowVersionAttribute.MinimumVersion
+- uid: Varig.WorkflowVersionAttribute.MinimumVersion*
+  name: MinimumVersion
+  href: api/Varig.WorkflowVersionAttribute.html#Varig_WorkflowVersionAttribute_MinimumVersion_
+  commentId: Overload:Varig.WorkflowVersionAttribute.MinimumVersion
+  isSpec: "True"
+  fullName: Varig.WorkflowVersionAttribute.MinimumVersion
+  nameWithType: WorkflowVersionAttribute.MinimumVersion
+- uid: Varig.WorkflowVersionAttribute.Version
+  name: Version
+  href: api/Varig.WorkflowVersionAttribute.html#Varig_WorkflowVersionAttribute_Version
+  commentId: P:Varig.WorkflowVersionAttribute.Version
+  fullName: Varig.WorkflowVersionAttribute.Version
+  nameWithType: WorkflowVersionAttribute.Version
+- uid: Varig.WorkflowVersionAttribute.Version*
+  name: Version
+  href: api/Varig.WorkflowVersionAttribute.html#Varig_WorkflowVersionAttribute_Version_
+  commentId: Overload:Varig.WorkflowVersionAttribute.Version
+  isSpec: "True"
+  fullName: Varig.WorkflowVersionAttribute.Version
+  nameWithType: WorkflowVersionAttribute.Version
 - uid: Varig.Workflow`2
   name: Workflow<TInput, TResult>
   href: api/Varig.Workflow-2.html

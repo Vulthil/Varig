@@ -159,6 +159,13 @@ await host.StartAsync&lt;SubscriptionOnboarding&gt;(&quot;onboarding-42&quot;, i
 // The fake payment service got two charges with the same idempotency key.
 </code></pre>
 <p>Use <code>CrashPoint.BeforeSave</code> to prove that a step is safe to run twice.</p>
+<h2 id="test-an-old-version">Test an old version</h2>
+<p>After you give a workflow a new <a href="determinism.html#keep-the-old-path-with-a-workflow-version">version</a>, parked runs of the old version still take the old path. <code>StartOnVersionAsync</code> starts a run on the old version, so a test can check that path:</p>
+<pre><code class="lang-csharp">await host.StartOnVersionAsync&lt;SubscriptionOnboarding&gt;(&quot;onboarding-42&quot;, input, workflowVersion: 1);
+
+Assert.Empty(fraudCheck.Checks);
+</code></pre>
+<p>A version that the class does not support, such as one below its <code>MinimumVersion</code>, parks the run as it does in production.</p>
 <h2 id="look-inside">Look inside</h2>
 <p><code>host.Store</code> is the <code>InMemoryWorkflowStore</code>. <code>GetJournalAsync</code> gives the journal of a run, one entry per operation name, with its status, attempt number and result.</p>
 <h2 id="what-to-test">What to test</h2>
@@ -167,6 +174,7 @@ await host.StartAsync&lt;SubscriptionOnboarding&gt;(&quot;onboarding-42&quot;, i
 <li>A <code>CrashPoint.BeforeSave</code> crash for every step that changes something outside the workflow, to prove that the step is safe to run twice.</li>
 <li>A <code>CrashPoint.AfterSave</code> crash on the operation before each decision. The replay must reach the same outcome. The <a href="determinism.html#test-the-replay">determinism rules</a> explain what such a test can find.</li>
 <li>Every retry policy that retries only some exceptions.</li>
+<li>The path of each old version that parked runs still have.</li>
 </ul>
 
 </article>

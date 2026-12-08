@@ -239,13 +239,79 @@ return InvoiceOutcome.Unpaid;
 <li><strong>Change a step's result type or the input type.</strong> A parked run reads the stored JSON as the new type. Add properties, but do not rename or remove them. Store an enum by its name, with <code>JsonStringEnumConverter</code>, so that a new member in any position keeps stored values readable.</li>
 <li><strong>Change a decision.</strong> A parked run replays with the new condition, and can take another path than before. The operations of the old path stay in the journal, unread.</li>
 </ul>
-<p>When a change is not safe for parked runs, keep the old workflow and add the new one as another class. The old class finishes the parked runs, and new runs start on the new class:</p>
+<p>When a change is not safe for parked runs, give the workflow a new version.</p>
+<h3 id="keep-the-old-path-with-a-workflow-version">Keep the old path with a workflow version</h3>
+<p>Each run keeps the version of its workflow that it started on, for its whole life. <code>context.WorkflowVersion</code> returns it, so the code can keep the old path for old runs and take the new path for new runs:</p>
+<pre><code class="lang-csharp">[WorkflowVersion(2)]
+public sealed class SubscriptionOnboarding(IFraudCheck fraudCheck, IPayments payments)
+    : Workflow&lt;OnboardingInput, OnboardingResult&gt;
+{
+    public override async Task&lt;OnboardingResult&gt; RunAsync(OnboardingInput input, IWorkflowContext context)
+    {
+        if (context.WorkflowVersion &gt;= 2)
+        {
+            await context.StepAsync(
+                &quot;fraud-check&quot;,
+                step =&gt; fraudCheck.CheckAsync(input.CustomerId, step.IdempotencyKey, step.CancellationToken));
+        }
+
+        await context.StepAsync(
+            &quot;charge&quot;,
+            step =&gt; payments.ChargeAsync(input.OrderId, step.IdempotencyKey, step.CancellationToken));
+
+        // ...
+    }
+}
+</code></pre>
+<ul>
+<li>A workflow without <code>[WorkflowVersion]</code> is version 1. So is every run that was stored before the workflow got the attribute.</li>
+<li>A new run starts on the version that the class has when the run is created. A run of version 1 never runs <code>fraud-check</code>, also after a deploy that adds it.</li>
+<li>Raise the version for each change that parked runs must not see. Keep the branch of an old version while runs of that version are pending or parked.</li>
+<li>The version is the same on every replay, so a branch on it is deterministic.</li>
+</ul>
+<p>To test the path of an old version, start a run on it with <code>WorkflowTestHost.StartOnVersionAsync</code>: see <a href="testing.html#test-an-old-version">Test an old version</a>.</p>
+<h3 id="remove-an-old-version">Remove an old version</h3>
+<p>When no run of an old version is pending or parked, remove the branch of that version and raise <code>MinimumVersion</code> to the oldest version that the code still has:</p>
+<pre><code class="lang-csharp">[WorkflowVersion(3, MinimumVersion = 2)]
+</code></pre>
+<p>The store keeps each run's version in the <code>WorkflowVersion</code> column of <code>varig_workflow_runs</code>. This query finds the runs that still need version 1:</p>
+<pre><code class="lang-sql">SELECT &quot;Id&quot; FROM varig_workflow_runs
+WHERE &quot;WorkflowName&quot; = 'SubscriptionOnboarding' AND &quot;WorkflowVersion&quot; &lt; 2 AND &quot;Status&quot; IN ('Pending', 'Parked');
+</code></pre>
+<h3 id="a-run-that-the-instance-cannot-replay">A run that the instance cannot replay</h3>
+<p>An instance executes only the runs with a version from <code>MinimumVersion</code> to the version of its workflow class. It never fails another run. It parks the run for one minute and logs why, so an instance that supports the version can take it over:</p>
+<table>
+<thead>
+<tr>
+<th>The run's version is</th>
+<th>What happened</th>
+<th>Log</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Newer than the class's version</td>
+<td>A rolling deploy: an instance with the old code leased a run that an instance with the new code started.</td>
+<td>Warning, event ID 10</td>
+<td>Nothing. An instance with the new code takes the run within a minute.</td>
+</tr>
+<tr>
+<td>Lower than <code>MinimumVersion</code></td>
+<td>The code no longer has the path of the run's version.</td>
+<td>Error, event ID 11</td>
+<td>Deploy code that has that path again, with a lower <code>MinimumVersion</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="or-add-another-workflow-class">Or add another workflow class</h3>
+<p>For a change so large that one class with both paths is hard to read, keep the old class and add the new code as another workflow. The old class finishes the parked runs, and new runs start on the new class:</p>
 <pre><code class="lang-csharp">services.AddVarig(varig =&gt; varig
     .AddWorkflow&lt;SubscriptionOnboarding&gt;()
     .AddWorkflow&lt;SubscriptionOnboardingVersion2&gt;()
     .UseNpgsql&lt;AppDbContext&gt;());
 </code></pre>
-<p>Remove the old class when it has no parked runs. Built-in workflow versioning comes in a later version.</p>
+<p>Remove the old class when it has no pending or parked runs.</p>
 <h2 id="test-the-replay">Test the replay</h2>
 <p><code>Varig.Testing</code> can crash a run after a step saved its result (<code>CrashPoint.AfterSave</code>). The run then replays from its journal at once. A test that checks the outcome and the calls to the fakes after the crash can find code that gives another value on each call, such as a random number or <code>Guid.NewGuid()</code>. See <a href="testing.html#simulate-a-crash">Simulate a crash</a>.</p>
 <p>Such a test cannot find code that gives another value only later, such as a clock read or a setting that a deploy changes, because the replay runs at once and in the same process. Follow the rules on this page for those.</p>
