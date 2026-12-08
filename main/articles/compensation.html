@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Compensation | Varig </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Compensation | Varig ">
+      
+      
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Vulthil/Varig/blob/main/docs/articles/compensation.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/logo.png" alt="Varig">
+            Varig
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="compensation">Compensation</h1>
+
+<p>A business process often changes other systems step by step: it reserves a flight, books a hotel, and then charges a card. When the charge fails for good, the process must undo the steps that already ran. This is <em>compensation</em>. A <code>Compensation</code> keeps an <em>undo action</em> for each completed step and runs them, newest first, when a later step fails.</p>
+<h2 id="add-an-undo-action-after-each-step">Add an undo action after each step</h2>
+<p>Create one <code>Compensation</code> for the run. After a step completes, add the undo action for it. The undo action can use the step's result.</p>
+<pre><code class="lang-csharp">public sealed class TripBooking(IFlights flights, IHotels hotels, IPayments payments)
+    : Workflow&lt;TripInput, TripResult&gt;
+{
+    public override async Task&lt;TripResult&gt; RunAsync(TripInput input, IWorkflowContext context)
+    {
+        var compensation = new Compensation(context);
+
+        var flightId = await context.StepAsync(
+            &quot;book-flight&quot;,
+            step =&gt; flights.BookAsync(input.Flight, step.IdempotencyKey, step.CancellationToken));
+        compensation.Add(
+            &quot;cancel-flight&quot;,
+            step =&gt; flights.CancelAsync(flightId, step.IdempotencyKey, step.CancellationToken));
+
+        var hotelId = await context.StepAsync(
+            &quot;book-hotel&quot;,
+            step =&gt; hotels.BookAsync(input.Hotel, step.IdempotencyKey, step.CancellationToken));
+        compensation.Add(
+            &quot;cancel-hotel&quot;,
+            step =&gt; hotels.CancelAsync(hotelId, step.IdempotencyKey, step.CancellationToken),
+            RetryPolicy.Exponential(maxAttempts: 5));
+
+        try
+        {
+            await context.StepAsync(
+                &quot;charge&quot;,
+                step =&gt; payments.ChargeAsync(input.OrderId, step.IdempotencyKey, step.CancellationToken));
+        }
+        catch (StepFailedException)
+        {
+            await compensation.CompensateAsync();
+            return TripResult.PaymentFailed;
+        }
+
+        return TripResult.Booked;
+    }
+}
+</code></pre>
+<p>When the charge fails for good, <code>CompensateAsync</code> runs <code>cancel-hotel</code> and then <code>cancel-flight</code>.</p>
+<h2 id="an-undo-action-is-a-step">An undo action is a step</h2>
+<p>Each undo action runs as a step under its own name:</p>
+<ul>
+<li>It runs at least once. Give <code>step.IdempotencyKey</code> to the service, so that the service can ignore a second call. The key is <code>{WorkflowId}:{UndoName}</code>, such as <code>trip-42:cancel-hotel</code>.</li>
+<li>It retries by its own retry policy. Without one, it uses <code>VarigBuilder.DefaultRetryPolicy</code>.</li>
+<li>The journal saves its result. A crash during compensation replays the run, and an undo action that completed does not run again.</li>
+</ul>
+<p>You write the name of each undo action. Like every other durable operation, the name is unique within the run and contains no <code>:</code>. <code>Add</code> reserves the name at once, so a clash fails the run when the workflow adds the undo action, not later when it compensates. An enum member can name an undo action, as in <code>compensation.Add(TripStep.CancelHotel, ...)</code>.</p>
+<h2 id="a-failing-run-compensates-by-itself">A failing run compensates by itself</h2>
+<p>When an exception leaves <code>RunAsync</code>, Varig runs the undo actions that have not run yet, newest first, and then fails the run. So you need no <code>try</code> and <code>catch</code> to undo the steps of a run that fails:</p>
+<table>
+<thead>
+<tr>
+<th>The workflow</th>
+<th>Undo actions that run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Catches the failure and calls <code>CompensateAsync</code></td>
+<td>All of them, once. <code>CompensateAsync</code> removes them, so a rethrow does not run them again.</td>
+</tr>
+<tr>
+<td>Catches the failure and completes the run</td>
+<td>None. The workflow handled the failure.</td>
+</tr>
+<tr>
+<td>Does not catch the failure, or rethrows it</td>
+<td>All of them, before Varig fails the run.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="clear-the-undo-actions-where-the-process-is-final">Clear the undo actions where the process is final</h2>
+<p>After some point, the steps that ran must stay. For example, a subscription is live after the provisioning system confirms it, and a later email that fails must not refund the customer. Call <code>Clear</code> at that point. It removes the undo actions added so far, so neither <code>CompensateAsync</code> nor a failing run runs them.</p>
+<pre><code class="lang-csharp">var confirmation = await context.WaitForEventAsync&lt;ProvisionConfirmed&gt;(
+    &quot;provision-confirmed&quot;, correlationKey: serviceId, timeout: TimeSpan.FromHours(2));
+if (confirmation is null)
+{
+    await compensation.CompensateAsync();
+    return OnboardingResult.ProvisioningTimedOut;
+}
+
+compensation.Clear();
+await context.StepAsync(&quot;welcome-email&quot;, step =&gt; email.SendWelcomeAsync(input.CustomerId, step.IdempotencyKey, step.CancellationToken));
+</code></pre>
+<h2 id="when-an-undo-action-fails">When an undo action fails</h2>
+<p>When an undo action fails for good, the other undo actions still run. Then compensation throws <code>CompensationFailedException</code>. Its <code>Failures</code> gives the <code>StepFailedException</code> of each failed undo action. When Varig compensates a failing run by itself, the exception that left <code>RunAsync</code> is the <code>InnerException</code>, and the run fails with a message that names both.</p>
+<p>A failed undo action leaves a system that compensation did not undo. Give undo actions a retry policy that outlasts a short outage, and watch for runs that fail with <code>CompensationFailedException</code>.</p>
+<h2 id="rules-for-undo-actions">Rules for undo actions</h2>
+<ul>
+<li>Add an undo action in workflow code, never inside a step. A completed step does not run again on a replay, so it would not add its undo action again.</li>
+<li>To undo a step that can fail after it has changed something, add the undo action before the step. The undo action must then handle the case where there is nothing to undo.</li>
+<li>A run can have more than one <code>Compensation</code>. <code>CompensateAsync</code> and <code>Clear</code> act only on the undo actions of their own <code>Compensation</code>. A failing run runs the undo actions of every <code>Compensation</code>, newest first.</li>
+<li>An undo action is step code, so the <a href="analyzers.html">analyzers</a> do not report the clock, new ids, random numbers or I/O inside it.</li>
+</ul>
+<p>The <a href="https://github.com/Vulthil/Varig/tree/main/samples/SubscriptionOnboarding">SubscriptionOnboarding sample</a> refunds and deprovisions with a <code>Compensation</code>, and clears it when the service is live.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/Vulthil/Varig/blob/main/docs/articles/compensation.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

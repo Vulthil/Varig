@@ -83,6 +83,34 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Compensation.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Compensation.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Compensation",
+      "Summary": "<p sourcefile=\"api/Varig.Compensation.yml\" sourcestartlinenumber=\"1\">The undo actions of a run's completed steps, which undo those steps when a later step fails for good.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.CompensationFailedException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.CompensationFailedException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.CompensationFailedException",
+      "Summary": "<p sourcefile=\"api/Varig.CompensationFailedException.yml\" sourcestartlinenumber=\"1\">Thrown when one or more undo actions of a <xref href=\"Varig.Compensation\" data-throw-if-not-resolved=\"false\"></xref> fail for good: they threw, and their retry\npolicies allow no more attempts.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.yml",
       "output": {
         ".html": {
@@ -655,11 +683,11 @@
       "type": "Toc",
       "source_relative_path": "api/toc.yml",
       "output": {
-        ".json": {
-          "relative_path": "api/toc.json"
-        },
         ".html": {
           "relative_path": "api/toc.html"
+        },
+        ".json": {
+          "relative_path": "api/toc.json"
         }
       },
       "version": ""
@@ -670,6 +698,16 @@
       "output": {
         ".html": {
           "relative_path": "articles/analyzers.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/compensation.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/compensation.html"
         }
       },
       "version": ""
@@ -738,11 +776,11 @@
       "type": "Toc",
       "source_relative_path": "articles/toc.yml",
       "output": {
-        ".json": {
-          "relative_path": "articles/toc.json"
-        },
         ".html": {
           "relative_path": "articles/toc.html"
+        },
+        ".json": {
+          "relative_path": "articles/toc.json"
         }
       },
       "version": ""
@@ -781,11 +819,11 @@
       "type": "Toc",
       "source_relative_path": "toc.yml",
       "output": {
-        ".json": {
-          "relative_path": "toc.json"
-        },
         ".html": {
           "relative_path": "toc.html"
+        },
+        ".json": {
+          "relative_path": "toc.json"
         }
       },
       "version": ""

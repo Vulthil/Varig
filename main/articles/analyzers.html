@@ -251,6 +251,7 @@ var quote = await context.StepAsync(&quot;get-quote&quot;, step =&gt;
 <li>A helper that code outside a step calls is checked like <code>RunAsync</code>.</li>
 <li>A helper that only steps call is step code, so the rules do not check it.</li>
 <li>A method passed as a step, such as <code>context.StepAsync(&quot;stamp&quot;, StampAsync)</code>, is step code too.</li>
+<li>An undo action of a <code>Compensation</code>, such as <code>compensation.Add(&quot;refund&quot;, step =&gt; ...)</code>, runs as a step, so it is step code.</li>
 </ul>
 <p>The rules do not follow calls into other classes. If code outside a step calls another class that reads the clock or does I/O, move that call into a step.</p>
 <h2 id="change-the-severity">Change the severity</h2>

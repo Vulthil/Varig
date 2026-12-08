@@ -141,6 +141,165 @@ references:
   isSpec: "True"
   fullName: Varig.Analyzers.RandomnessAnalyzer.SupportedDiagnostics
   nameWithType: RandomnessAnalyzer.SupportedDiagnostics
+- uid: Varig.Compensation
+  name: Compensation
+  href: api/Varig.Compensation.html
+  commentId: T:Varig.Compensation
+  fullName: Varig.Compensation
+  nameWithType: Compensation
+- uid: Varig.Compensation.#ctor(Varig.IWorkflowContext)
+  name: Compensation(IWorkflowContext)
+  href: api/Varig.Compensation.html#Varig_Compensation__ctor_Varig_IWorkflowContext_
+  commentId: M:Varig.Compensation.#ctor(Varig.IWorkflowContext)
+  name.vb: New(IWorkflowContext)
+  fullName: Varig.Compensation.Compensation(Varig.IWorkflowContext)
+  fullName.vb: Varig.Compensation.New(Varig.IWorkflowContext)
+  nameWithType: Compensation.Compensation(IWorkflowContext)
+  nameWithType.vb: Compensation.New(IWorkflowContext)
+- uid: Varig.Compensation.#ctor*
+  name: Compensation
+  href: api/Varig.Compensation.html#Varig_Compensation__ctor_
+  commentId: Overload:Varig.Compensation.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Varig.Compensation.Compensation
+  fullName.vb: Varig.Compensation.New
+  nameWithType: Compensation.Compensation
+  nameWithType.vb: Compensation.New
+- uid: Varig.Compensation.Add(System.Enum,System.Func{Varig.StepContext,System.Threading.Tasks.Task})
+  name: Add(Enum, Func<StepContext, Task>)
+  href: api/Varig.Compensation.html#Varig_Compensation_Add_System_Enum_System_Func_Varig_StepContext_System_Threading_Tasks_Task__
+  commentId: M:Varig.Compensation.Add(System.Enum,System.Func{Varig.StepContext,System.Threading.Tasks.Task})
+  name.vb: Add(Enum, Func(Of StepContext, Task))
+  fullName: Varig.Compensation.Add(System.Enum, System.Func<Varig.StepContext, System.Threading.Tasks.Task>)
+  fullName.vb: Varig.Compensation.Add(System.Enum, System.Func(Of Varig.StepContext, System.Threading.Tasks.Task))
+  nameWithType: Compensation.Add(Enum, Func<StepContext, Task>)
+  nameWithType.vb: Compensation.Add(Enum, Func(Of StepContext, Task))
+- uid: Varig.Compensation.Add(System.Enum,System.Func{Varig.StepContext,System.Threading.Tasks.Task},Varig.RetryPolicy)
+  name: Add(Enum, Func<StepContext, Task>, RetryPolicy?)
+  href: api/Varig.Compensation.html#Varig_Compensation_Add_System_Enum_System_Func_Varig_StepContext_System_Threading_Tasks_Task__Varig_RetryPolicy_
+  commentId: M:Varig.Compensation.Add(System.Enum,System.Func{Varig.StepContext,System.Threading.Tasks.Task},Varig.RetryPolicy)
+  name.vb: Add(Enum, Func(Of StepContext, Task), RetryPolicy)
+  fullName: Varig.Compensation.Add(System.Enum, System.Func<Varig.StepContext, System.Threading.Tasks.Task>, Varig.RetryPolicy?)
+  fullName.vb: Varig.Compensation.Add(System.Enum, System.Func(Of Varig.StepContext, System.Threading.Tasks.Task), Varig.RetryPolicy)
+  nameWithType: Compensation.Add(Enum, Func<StepContext, Task>, RetryPolicy?)
+  nameWithType.vb: Compensation.Add(Enum, Func(Of StepContext, Task), RetryPolicy)
+- uid: Varig.Compensation.Add(System.String,System.Func{Varig.StepContext,System.Threading.Tasks.Task})
+  name: Add(string, Func<StepContext, Task>)
+  href: api/Varig.Compensation.html#Varig_Compensation_Add_System_String_System_Func_Varig_StepContext_System_Threading_Tasks_Task__
+  commentId: M:Varig.Compensation.Add(System.String,System.Func{Varig.StepContext,System.Threading.Tasks.Task})
+  name.vb: Add(String, Func(Of StepContext, Task))
+  fullName: Varig.Compensation.Add(string, System.Func<Varig.StepContext, System.Threading.Tasks.Task>)
+  fullName.vb: Varig.Compensation.Add(String, System.Func(Of Varig.StepContext, System.Threading.Tasks.Task))
+  nameWithType: Compensation.Add(string, Func<StepContext, Task>)
+  nameWithType.vb: Compensation.Add(String, Func(Of StepContext, Task))
+- uid: Varig.Compensation.Add(System.String,System.Func{Varig.StepContext,System.Threading.Tasks.Task},Varig.RetryPolicy)
+  name: Add(string, Func<StepContext, Task>, RetryPolicy?)
+  href: api/Varig.Compensation.html#Varig_Compensation_Add_System_String_System_Func_Varig_StepContext_System_Threading_Tasks_Task__Varig_RetryPolicy_
+  commentId: M:Varig.Compensation.Add(System.String,System.Func{Varig.StepContext,System.Threading.Tasks.Task},Varig.RetryPolicy)
+  name.vb: Add(String, Func(Of StepContext, Task), RetryPolicy)
+  fullName: Varig.Compensation.Add(string, System.Func<Varig.StepContext, System.Threading.Tasks.Task>, Varig.RetryPolicy?)
+  fullName.vb: Varig.Compensation.Add(String, System.Func(Of Varig.StepContext, System.Threading.Tasks.Task), Varig.RetryPolicy)
+  nameWithType: Compensation.Add(string, Func<StepContext, Task>, RetryPolicy?)
+  nameWithType.vb: Compensation.Add(String, Func(Of StepContext, Task), RetryPolicy)
+- uid: Varig.Compensation.Add*
+  name: Add
+  href: api/Varig.Compensation.html#Varig_Compensation_Add_
+  commentId: Overload:Varig.Compensation.Add
+  isSpec: "True"
+  fullName: Varig.Compensation.Add
+  nameWithType: Compensation.Add
+- uid: Varig.Compensation.Clear
+  name: Clear()
+  href: api/Varig.Compensation.html#Varig_Compensation_Clear
+  commentId: M:Varig.Compensation.Clear
+  fullName: Varig.Compensation.Clear()
+  nameWithType: Compensation.Clear()
+- uid: Varig.Compensation.Clear*
+  name: Clear
+  href: api/Varig.Compensation.html#Varig_Compensation_Clear_
+  commentId: Overload:Varig.Compensation.Clear
+  isSpec: "True"
+  fullName: Varig.Compensation.Clear
+  nameWithType: Compensation.Clear
+- uid: Varig.Compensation.CompensateAsync
+  name: CompensateAsync()
+  href: api/Varig.Compensation.html#Varig_Compensation_CompensateAsync
+  commentId: M:Varig.Compensation.CompensateAsync
+  fullName: Varig.Compensation.CompensateAsync()
+  nameWithType: Compensation.CompensateAsync()
+- uid: Varig.Compensation.CompensateAsync*
+  name: CompensateAsync
+  href: api/Varig.Compensation.html#Varig_Compensation_CompensateAsync_
+  commentId: Overload:Varig.Compensation.CompensateAsync
+  isSpec: "True"
+  fullName: Varig.Compensation.CompensateAsync
+  nameWithType: Compensation.CompensateAsync
+- uid: Varig.CompensationFailedException
+  name: CompensationFailedException
+  href: api/Varig.CompensationFailedException.html
+  commentId: T:Varig.CompensationFailedException
+  fullName: Varig.CompensationFailedException
+  nameWithType: CompensationFailedException
+- uid: Varig.CompensationFailedException.#ctor
+  name: CompensationFailedException()
+  href: api/Varig.CompensationFailedException.html#Varig_CompensationFailedException__ctor
+  commentId: M:Varig.CompensationFailedException.#ctor
+  name.vb: New()
+  fullName: Varig.CompensationFailedException.CompensationFailedException()
+  fullName.vb: Varig.CompensationFailedException.New()
+  nameWithType: CompensationFailedException.CompensationFailedException()
+  nameWithType.vb: CompensationFailedException.New()
+- uid: Varig.CompensationFailedException.#ctor(System.Collections.Generic.IReadOnlyList{Varig.StepFailedException},System.Exception)
+  name: CompensationFailedException(IReadOnlyList<StepFailedException>, Exception?)
+  href: api/Varig.CompensationFailedException.html#Varig_CompensationFailedException__ctor_System_Collections_Generic_IReadOnlyList_Varig_StepFailedException__System_Exception_
+  commentId: M:Varig.CompensationFailedException.#ctor(System.Collections.Generic.IReadOnlyList{Varig.StepFailedException},System.Exception)
+  name.vb: New(IReadOnlyList(Of StepFailedException), Exception)
+  fullName: Varig.CompensationFailedException.CompensationFailedException(System.Collections.Generic.IReadOnlyList<Varig.StepFailedException>, System.Exception?)
+  fullName.vb: Varig.CompensationFailedException.New(System.Collections.Generic.IReadOnlyList(Of Varig.StepFailedException), System.Exception)
+  nameWithType: CompensationFailedException.CompensationFailedException(IReadOnlyList<StepFailedException>, Exception?)
+  nameWithType.vb: CompensationFailedException.New(IReadOnlyList(Of StepFailedException), Exception)
+- uid: Varig.CompensationFailedException.#ctor(System.String)
+  name: CompensationFailedException(string)
+  href: api/Varig.CompensationFailedException.html#Varig_CompensationFailedException__ctor_System_String_
+  commentId: M:Varig.CompensationFailedException.#ctor(System.String)
+  name.vb: New(String)
+  fullName: Varig.CompensationFailedException.CompensationFailedException(string)
+  fullName.vb: Varig.CompensationFailedException.New(String)
+  nameWithType: CompensationFailedException.CompensationFailedException(string)
+  nameWithType.vb: CompensationFailedException.New(String)
+- uid: Varig.CompensationFailedException.#ctor(System.String,System.Exception)
+  name: CompensationFailedException(string, Exception)
+  href: api/Varig.CompensationFailedException.html#Varig_CompensationFailedException__ctor_System_String_System_Exception_
+  commentId: M:Varig.CompensationFailedException.#ctor(System.String,System.Exception)
+  name.vb: New(String, Exception)
+  fullName: Varig.CompensationFailedException.CompensationFailedException(string, System.Exception)
+  fullName.vb: Varig.CompensationFailedException.New(String, System.Exception)
+  nameWithType: CompensationFailedException.CompensationFailedException(string, Exception)
+  nameWithType.vb: CompensationFailedException.New(String, Exception)
+- uid: Varig.CompensationFailedException.#ctor*
+  name: CompensationFailedException
+  href: api/Varig.CompensationFailedException.html#Varig_CompensationFailedException__ctor_
+  commentId: Overload:Varig.CompensationFailedException.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Varig.CompensationFailedException.CompensationFailedException
+  fullName.vb: Varig.CompensationFailedException.New
+  nameWithType: CompensationFailedException.CompensationFailedException
+  nameWithType.vb: CompensationFailedException.New
+- uid: Varig.CompensationFailedException.Failures
+  name: Failures
+  href: api/Varig.CompensationFailedException.html#Varig_CompensationFailedException_Failures
+  commentId: P:Varig.CompensationFailedException.Failures
+  fullName: Varig.CompensationFailedException.Failures
+  nameWithType: CompensationFailedException.Failures
+- uid: Varig.CompensationFailedException.Failures*
+  name: Failures
+  href: api/Varig.CompensationFailedException.html#Varig_CompensationFailedException_Failures_
+  commentId: Overload:Varig.CompensationFailedException.Failures
+  isSpec: "True"
+  fullName: Varig.CompensationFailedException.Failures
+  nameWithType: CompensationFailedException.Failures
 - uid: Varig.EntityFrameworkCore
   name: Varig.EntityFrameworkCore
   href: api/Varig.EntityFrameworkCore.html

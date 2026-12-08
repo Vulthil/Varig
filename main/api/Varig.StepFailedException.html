@@ -96,7 +96,7 @@
 
   <h1 id="Varig_StepFailedException" data-uid="Varig.StepFailedException" class="text-break">
     <span dir="auto">Class StepFailedException</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepFailedException.cs/#L10"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepFailedException.cs/#L17"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -186,8 +186,15 @@
 
 
   <h2 id="Varig_StepFailedException_remarks">Remarks</h2>
-  <div class="markdown level0 remarks"><p>The failure is journaled, so every replay throws this exception again at the same step. Catch it in the workflow to
-compensate or to complete the run with a failure result; an uncaught one fails the run.</p>
+  <div class="markdown level0 remarks"><p>
+The failure is journaled, so every replay throws this exception again at the same step.
+</p>
+<p>
+Catch it in the workflow to complete the run with a failure result, after
+<a class="xref" href="Varig.Compensation.html#Varig_Compensation_CompensateAsync">CompensateAsync()</a> when the workflow undoes its completed steps. An uncaught one fails the
+run, and before that Varig runs the undo actions of the run's <a class="xref" href="Varig.Compensation.html">Compensation</a> that have not run yet,
+newest first.
+</p>
 </div>
 
 
@@ -199,7 +206,7 @@ compensate or to complete the run with a failure result; an uncaught one fails t
 
   <h3 id="Varig_StepFailedException__ctor" data-uid="Varig.StepFailedException.#ctor">
     <span dir="auto">StepFailedException()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepFailedException.cs/#L13"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepFailedException.cs/#L20"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Varig.StepFailedException.html">StepFailedException</a> class.</p>
@@ -226,7 +233,7 @@ compensate or to complete the run with a failure result; an uncaught one fails t
 
   <h3 id="Varig_StepFailedException__ctor_System_String_" data-uid="Varig.StepFailedException.#ctor(System.String)">
     <span dir="auto">StepFailedException(string)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepFailedException.cs/#L19"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepFailedException.cs/#L26"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Varig.StepFailedException.html">StepFailedException</a> class with a message.</p>
@@ -259,7 +266,7 @@ compensate or to complete the run with a failure result; an uncaught one fails t
 
   <h3 id="Varig_StepFailedException__ctor_System_String_System_Exception_" data-uid="Varig.StepFailedException.#ctor(System.String,System.Exception)">
     <span dir="auto">StepFailedException(string, Exception)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepFailedException.cs/#L27"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepFailedException.cs/#L34"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Varig.StepFailedException.html">StepFailedException</a> class with a message and a cause.</p>
@@ -295,7 +302,7 @@ compensate or to complete the run with a failure result; an uncaught one fails t
 
   <h3 id="Varig_StepFailedException__ctor_System_String_System_Int32_Varig_WorkflowError_" data-uid="Varig.StepFailedException.#ctor(System.String,System.Int32,Varig.WorkflowError)">
     <span dir="auto">StepFailedException(string, int, WorkflowError)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepFailedException.cs/#L37"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepFailedException.cs/#L44"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Varig.StepFailedException.html">StepFailedException</a> class for a failed step.</p>
@@ -344,7 +351,7 @@ compensate or to complete the run with a failure result; an uncaught one fails t
 
   <h3 id="Varig_StepFailedException_Attempts" data-uid="Varig.StepFailedException.Attempts">
     <span dir="auto">Attempts</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepFailedException.cs/#L51"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepFailedException.cs/#L58"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets how many attempts the step got.</p>
@@ -377,7 +384,7 @@ compensate or to complete the run with a failure result; an uncaught one fails t
 
   <h3 id="Varig_StepFailedException_Error" data-uid="Varig.StepFailedException.Error">
     <span dir="auto">Error</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepFailedException.cs/#L55"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepFailedException.cs/#L62"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the error of the step's last attempt.</p>
@@ -410,7 +417,7 @@ compensate or to complete the run with a failure result; an uncaught one fails t
 
   <h3 id="Varig_StepFailedException_StepName" data-uid="Varig.StepFailedException.StepName">
     <span dir="auto">StepName</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepFailedException.cs/#L47"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepFailedException.cs/#L54"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the name of the step that failed.</p>
@@ -443,7 +450,7 @@ compensate or to complete the run with a failure result; an uncaught one fails t
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepFailedException.cs/#L10" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepFailedException.cs/#L17" class="edit-link">Edit this page</a>
         </div>
 
 

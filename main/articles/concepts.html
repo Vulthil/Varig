@@ -195,7 +195,15 @@ await engine.ExecuteDueRunsAsync(maxCount: 10, cancellationToken);
     ShouldRetry = exception =&gt; exception is HttpRequestException or TimeoutException,
 };
 </code></pre>
-<p>A failed attempt with a retry left parks the run until the delay has passed, so a long delay holds no instance. When the last attempt fails, the step throws <code>StepFailedException</code>. The exception gives the step name, the number of attempts and the stored <code>WorkflowError</code>.</p>
+<p>A failed attempt with a retry left parks the run until the delay has passed, so a long delay holds no instance. When the last attempt fails, the step throws <code>StepFailedException</code>. The exception gives the step name, the number of attempts and the stored <code>WorkflowError</code>. Catch it to complete the run with a failure result. An uncaught one fails the run.</p>
+<h2 id="undo-completed-steps">Undo completed steps</h2>
+<p>When a step fails for good, the steps that already ran may need to be undone. After each step, add an <em>undo action</em> to a <code>Compensation</code>:</p>
+<pre><code class="lang-csharp">var compensation = new Compensation(context);
+
+var chargeId = await context.StepAsync(&quot;charge&quot;, step =&gt; payments.ChargeAsync(input.OrderId, step.IdempotencyKey, step.CancellationToken));
+compensation.Add(&quot;refund&quot;, step =&gt; payments.RefundAsync(chargeId, step.IdempotencyKey, step.CancellationToken));
+</code></pre>
+<p><code>CompensateAsync</code> runs the undo actions newest first, each as a step under its own name. When an exception leaves <code>RunAsync</code>, Varig runs them by itself before it fails the run. See <a href="compensation.html">Compensation</a>.</p>
 <h2 id="timers-and-events-park-the-run">Timers and events park the run</h2>
 <p><code>SleepAsync</code> parks the run in the database until the duration has passed. Nothing stays in memory, so a wait of days is safe.</p>
 <p><code>WaitForEventAsync&lt;TEvent&gt;</code> parks the run until an event of that type with the same <em>correlation key</em> arrives. A correlation key is a string that both sides know, such as an order id. It returns <code>null</code> when the timeout passes first. An event that arrives after the run starts, but before the run waits, is kept, so the wait still finds it.</p>
