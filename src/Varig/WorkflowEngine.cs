@@ -182,7 +182,7 @@ public sealed class WorkflowEngine
                 _options,
                 _logger,
                 renewal.ExecutionToken);
-            var execution = StartWorkflow(scope.ServiceProvider, registration, run.Input, context);
+            var execution = StartWorkflow(scope.ServiceProvider, registration, run.Input, context, renewal.ExecutionToken);
             await Task.WhenAny(execution, context.Halted).ConfigureAwait(false);
 
             // The final write clears the lease, so a renewal that ran during it would find the lease gone and cancel
@@ -204,16 +204,37 @@ public sealed class WorkflowEngine
         IServiceProvider services,
         WorkflowRegistration registration,
         string input,
-        WorkflowContext context)
+        WorkflowContext context,
+        CancellationToken executionToken)
     {
         try
         {
             var workflow = (IWorkflowRunner)services.GetRequiredService(registration.WorkflowType);
-            return workflow.RunAsync(input, context, _options.JsonSerializerOptions);
+            return RunWorkflowAsync(workflow, input, context, executionToken);
         }
         catch (Exception exception)
         {
             return Task.FromException<string>(exception);
+        }
+    }
+
+    // An exception that leaves RunAsync fails the run for good, so the undo actions that have not run yet run first.
+    // An exception thrown while the execution is canceled is an interruption: the run replays later, so nothing is undone.
+    private async Task<string> RunWorkflowAsync(
+        IWorkflowRunner workflow,
+        string input,
+        WorkflowContext context,
+        CancellationToken executionToken)
+    {
+        try
+        {
+            return await workflow.RunAsync(input, context, _options.JsonSerializerOptions).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (context.UndoActions.HasPending && !executionToken.IsCancellationRequested)
+        {
+            Log.CompensatingFailedRun(_logger, context.WorkflowId);
+            await context.UndoActions.RunAsync(owner: null, cause: exception).ConfigureAwait(false);
+            throw;
         }
     }
 

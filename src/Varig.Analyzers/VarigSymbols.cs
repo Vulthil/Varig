@@ -7,15 +7,18 @@ internal sealed class VarigSymbols
     private readonly INamedTypeSymbol _workflow;
     private readonly INamedTypeSymbol _workflowContext;
     private readonly INamedTypeSymbol? _workflowContextExtensions;
+    private readonly INamedTypeSymbol? _compensation;
 
     private VarigSymbols(
         INamedTypeSymbol workflow,
         INamedTypeSymbol workflowContext,
-        INamedTypeSymbol? workflowContextExtensions)
+        INamedTypeSymbol? workflowContextExtensions,
+        INamedTypeSymbol? compensation)
     {
         _workflow = workflow;
         _workflowContext = workflowContext;
         _workflowContextExtensions = workflowContextExtensions;
+        _compensation = compensation;
     }
 
     public static VarigSymbols? Find(Compilation compilation)
@@ -30,7 +33,8 @@ internal sealed class VarigSymbols
         return new VarigSymbols(
             workflow,
             workflowContext,
-            compilation.GetTypeByMetadataName("Varig.WorkflowContextExtensions"));
+            compilation.GetTypeByMetadataName("Varig.WorkflowContextExtensions"),
+            compilation.GetTypeByMetadataName("Varig.Compensation"));
     }
 
     public bool IsWorkflow(INamedTypeSymbol type)
@@ -46,15 +50,16 @@ internal sealed class VarigSymbols
         return false;
     }
 
-    public bool IsStep(IMethodSymbol method)
+    // A step's work and an undo action's work both run as a step, so code that only they reach is step code.
+    public bool RunsArgumentAsStep(IMethodSymbol method)
     {
-        if (method.Name != "StepAsync")
-        {
-            return false;
-        }
-
         var type = method.ContainingType.OriginalDefinition;
-        return SymbolEqualityComparer.Default.Equals(type, _workflowContext)
-            || SymbolEqualityComparer.Default.Equals(type, _workflowContextExtensions);
+        return method.Name switch
+        {
+            "StepAsync" => SymbolEqualityComparer.Default.Equals(type, _workflowContext)
+                || SymbolEqualityComparer.Default.Equals(type, _workflowContextExtensions),
+            "Add" => SymbolEqualityComparer.Default.Equals(type, _compensation),
+            _ => false,
+        };
     }
 }

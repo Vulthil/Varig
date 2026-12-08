@@ -53,6 +53,20 @@ static Varig.WorkflowContextExtensions.WaitForEventAsync<TEvent>(this Varig.IWor
 static Varig.WorkflowError.FromException(System.Exception! exception) -> Varig.WorkflowError!
 static Varig.WorkflowError.operator !=(Varig.WorkflowError? left, Varig.WorkflowError? right) -> bool
 static Varig.WorkflowError.operator ==(Varig.WorkflowError? left, Varig.WorkflowError? right) -> bool
+Varig.Compensation
+Varig.Compensation.Add(string! name, System.Func<Varig.StepContext!, System.Threading.Tasks.Task!>! undo) -> void
+Varig.Compensation.Add(string! name, System.Func<Varig.StepContext!, System.Threading.Tasks.Task!>! undo, Varig.RetryPolicy? retryPolicy) -> void
+Varig.Compensation.Add(System.Enum! name, System.Func<Varig.StepContext!, System.Threading.Tasks.Task!>! undo) -> void
+Varig.Compensation.Add(System.Enum! name, System.Func<Varig.StepContext!, System.Threading.Tasks.Task!>! undo, Varig.RetryPolicy? retryPolicy) -> void
+Varig.Compensation.Compensation(Varig.IWorkflowContext! context) -> void
+Varig.Compensation.Clear() -> void
+Varig.Compensation.CompensateAsync() -> System.Threading.Tasks.Task!
+Varig.CompensationFailedException
+Varig.CompensationFailedException.CompensationFailedException() -> void
+Varig.CompensationFailedException.CompensationFailedException(string! message) -> void
+Varig.CompensationFailedException.CompensationFailedException(string! message, System.Exception! innerException) -> void
+Varig.CompensationFailedException.CompensationFailedException(System.Collections.Generic.IReadOnlyList<Varig.StepFailedException!>! failures, System.Exception? cause) -> void
+Varig.CompensationFailedException.Failures.get -> System.Collections.Generic.IReadOnlyList<Varig.StepFailedException!>!
 Varig.IWorkflowClient
 Varig.IWorkflowClient.GetRunAsync(string! workflowId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowRun?>!
 Varig.IWorkflowClient.PublishEventAsync<TEvent>(string! correlationKey, TEvent! workflowEvent, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!

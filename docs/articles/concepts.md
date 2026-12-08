@@ -119,7 +119,20 @@ var policy = RetryPolicy.Exponential(maxAttempts: 5) with
 };
 ```
 
-A failed attempt with a retry left parks the run until the delay has passed, so a long delay holds no instance. When the last attempt fails, the step throws `StepFailedException`. The exception gives the step name, the number of attempts and the stored `WorkflowError`.
+A failed attempt with a retry left parks the run until the delay has passed, so a long delay holds no instance. When the last attempt fails, the step throws `StepFailedException`. The exception gives the step name, the number of attempts and the stored `WorkflowError`. Catch it to complete the run with a failure result. An uncaught one fails the run.
+
+## Undo completed steps
+
+When a step fails for good, the steps that already ran may need to be undone. After each step, add an *undo action* to a `Compensation`:
+
+```csharp
+var compensation = new Compensation(context);
+
+var chargeId = await context.StepAsync("charge", step => payments.ChargeAsync(input.OrderId, step.IdempotencyKey, step.CancellationToken));
+compensation.Add("refund", step => payments.RefundAsync(chargeId, step.IdempotencyKey, step.CancellationToken));
+```
+
+`CompensateAsync` runs the undo actions newest first, each as a step under its own name. When an exception leaves `RunAsync`, Varig runs them by itself before it fails the run. See [Compensation](compensation.md).
 
 ## Timers and events park the run
 

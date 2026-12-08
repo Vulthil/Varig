@@ -155,6 +155,7 @@ The rules check every class that derives from `Workflow<TInput, TResult>`: its `
 - A helper that code outside a step calls is checked like `RunAsync`.
 - A helper that only steps call is step code, so the rules do not check it.
 - A method passed as a step, such as `context.StepAsync("stamp", StampAsync)`, is step code too.
+- An undo action of a `Compensation`, such as `compensation.Add("refund", step => ...)`, runs as a step, so it is step code.
 
 The rules do not follow calls into other classes. If code outside a step calls another class that reads the clock or does I/O, move that call into a step.
 
