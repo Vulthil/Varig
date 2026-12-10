@@ -40,7 +40,7 @@ After a crash, another instance runs `RunAsync` again from the top. This is a *r
 
 ## Register and start workflows
 
-Register each workflow in `AddVarig`. A storage provider adds its store in the same call. [PostgreSQL](postgresql.md) shows how to keep runs in your own database.
+Register each workflow in `AddVarig`. A storage provider adds its store in the same call. [PostgreSQL](postgresql.md) and [SQL Server](sqlserver.md) show how to keep runs in your own database.
 
 ```csharp
 services.AddVarig(varig => varig

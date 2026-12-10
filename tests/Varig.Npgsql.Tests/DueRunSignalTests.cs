@@ -77,7 +77,7 @@ public sealed class DueRunSignalTests(PostgresServer server)
     {
         // Arrange
         var connectionString = await server.CreateDatabaseAsync();
-        await using var services = StoreServices.Create(connectionString, StorePickup.SkipLocked);
+        await using var services = StoreServices.Create(connectionString, StorePickup.RowLocking);
         var store = services.GetRequiredService<IWorkflowStore>();
         await store.CreateRunAsync(NewRun("run-1"), _cancellationToken);
         var lease = await LeaseAsync(store, Start);
@@ -125,7 +125,7 @@ public sealed class DueRunSignalTests(PostgresServer server)
         await using var workerInstance = new ServiceCollection()
             .AddSingleton<TimeProvider>(timeProvider)
             .AddSingleton(startedRuns)
-            .AddPostgresStore(connectionString, StorePickup.SkipLocked, varig =>
+            .AddPostgresStore(connectionString, StorePickup.RowLocking, varig =>
             {
                 varig.AddWorkflow<ReportingWorkflow>();
                 varig.PollingInterval = PollingInterval;
@@ -133,7 +133,7 @@ public sealed class DueRunSignalTests(PostgresServer server)
             .BuildServiceProvider();
         await using var clientInstance = new ServiceCollection()
             .AddSingleton<TimeProvider>(timeProvider)
-            .AddPostgresStore(connectionString, StorePickup.SkipLocked, varig =>
+            .AddPostgresStore(connectionString, StorePickup.RowLocking, varig =>
             {
                 varig.AddWorkflow<ReportingWorkflow>();
                 varig.WorkerEnabled = false;

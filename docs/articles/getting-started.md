@@ -306,4 +306,5 @@ public sealed class AccountSignupTests
 - [Determinism rules](determinism.md) shows what code outside a step may do, and how to change a workflow while runs are parked.
 - [Testing](testing.md) shows how to simulate a crash and check that a step is safe to run twice.
 - [PostgreSQL](postgresql.md) explains the tables and how many instances share one database.
+- [SQL Server](sqlserver.md) shows how to keep the runs in SQL Server or Azure SQL instead.
 - The [SubscriptionOnboarding sample](https://github.com/Vulthil/Varig/tree/main/samples/SubscriptionOnboarding) is a larger application, with compensation and tests.

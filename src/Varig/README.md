@@ -2,7 +2,7 @@
 
 Durable execution for .NET. Write a multi-step business process as one plain C# method. If the process crashes, restarts or is redeployed mid-way, it resumes where it stopped. Varig keeps its state in your own EF Core database: no extra cluster, sidecar or cloud service.
 
-This is the core package: workflows, the engine, the client, and the background worker. Add a store too. For PostgreSQL, install `Varig.Npgsql`, which brings this package with it.
+This is the core package: workflows, the engine, the client, and the background worker. Add a store too: `Varig.Npgsql` for PostgreSQL, or `Varig.SqlServer` for SQL Server and Azure SQL. Each brings this package with it.
 
 ```shell
 dotnet add package Varig.Npgsql --prerelease

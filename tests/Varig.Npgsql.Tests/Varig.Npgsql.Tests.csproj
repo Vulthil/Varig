@@ -4,6 +4,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="Testcontainers.PostgreSql" />
+		<PackageReference Include="Testcontainers.XunitV3" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -12,8 +13,18 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Compile Include="..\Shared\ClockWorkflow.cs" Link="Shared\ClockWorkflow.cs" />
+		<Compile Include="..\Shared\CountingWorkflow.cs" Link="Shared\CountingWorkflow.cs" />
 		<Compile Include="..\Shared\HangGuard.cs" Link="Shared\HangGuard.cs" />
+		<Compile Include="..\Shared\NowLog.cs" Link="Shared\NowLog.cs" />
 		<Compile Include="..\Shared\ObservableTimeProvider.cs" Link="Shared\ObservableTimeProvider.cs" />
+		<Compile Include="..\Shared\Order.cs" Link="Shared\Order.cs" />
+		<Compile Include="..\Shared\PlainDbContext.cs" Link="Shared\PlainDbContext.cs" />
+		<Compile Include="..\Shared\RelationalEngineTests.cs" Link="Shared\RelationalEngineTests.cs" />
+		<Compile Include="..\Shared\RelationalStoreConcurrencyTests.cs" Link="Shared\RelationalStoreConcurrencyTests.cs" />
+		<Compile Include="..\Shared\StepCounter.cs" Link="Shared\StepCounter.cs" />
+		<Compile Include="..\Shared\StorePickup.cs" Link="Shared\StorePickup.cs" />
+		<Compile Include="..\Shared\TestDbContext.cs" Link="Shared\TestDbContext.cs" />
 		<Compile Include="..\Shared\WorkflowStoreContractTests.cs" Link="Shared\WorkflowStoreContractTests.cs" />
 	</ItemGroup>
 

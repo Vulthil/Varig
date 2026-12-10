@@ -19,6 +19,7 @@ body:
         - Varig
         - Varig.EntityFrameworkCore
         - Varig.Npgsql
+        - Varig.SqlServer
         - Varig.Testing
         - Varig.Analyzers
         - Not sure / multiple

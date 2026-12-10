@@ -1,0 +1,3 @@
+#nullable enable
+static Varig.SqlServer.SqlServerVarigBuilderExtensions.UseSqlServer<TDbContext>(this Varig.VarigBuilder! varig) -> Varig.VarigBuilder!
+Varig.SqlServer.SqlServerVarigBuilderExtensions

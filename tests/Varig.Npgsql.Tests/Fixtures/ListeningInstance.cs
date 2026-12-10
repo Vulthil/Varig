@@ -28,7 +28,7 @@ internal sealed class ListeningInstance : IAsyncDisposable
         }
 
         var instance = new ListeningInstance(
-            services.AddPostgresStore(connectionString, StorePickup.SkipLocked).BuildServiceProvider());
+            services.AddPostgresStore(connectionString, StorePickup.RowLocking).BuildServiceProvider());
         await instance.WaitUntilListeningAsync();
         return instance;
     }
