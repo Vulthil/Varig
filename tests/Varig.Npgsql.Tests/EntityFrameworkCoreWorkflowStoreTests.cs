@@ -1,4 +1,5 @@
 using Varig.Npgsql.Tests.Fixtures;
+using Varig.Shared;
 
 namespace Varig.Npgsql.Tests;
 

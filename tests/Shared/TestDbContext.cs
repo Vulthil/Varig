@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Varig.EntityFrameworkCore;
 
-namespace Varig.Npgsql.Tests.Fixtures;
+namespace Varig.Shared;
 
 internal sealed class TestDbContext(DbContextOptions<TestDbContext> options) : DbContext(options)
 {

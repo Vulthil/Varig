@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Varig.EntityFrameworkCore;
+using Varig.Shared;
 
 namespace Varig.Npgsql.Tests.Fixtures;
 
@@ -23,7 +24,7 @@ internal static class StoreServices
 
     public static void UseStore(VarigBuilder varig, StorePickup pickup)
     {
-        if (pickup == StorePickup.SkipLocked)
+        if (pickup == StorePickup.RowLocking)
         {
             varig.UseNpgsql<TestDbContext>();
         }

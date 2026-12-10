@@ -97,6 +97,8 @@ builder.Services.AddVarig(varig => varig
     .UseNpgsql<AppDbContext>());
 ```
 
+On SQL Server or Azure SQL, install `Varig.SqlServer` instead of `Varig.Npgsql`, and call `UseSqlServer`: see [SQL Server](docs/articles/sqlserver.md).
+
 Start runs and publish events with `IWorkflowClient`:
 
 ```csharp
@@ -106,7 +108,7 @@ await client.PublishEventAsync(serviceId, new ProvisionConfirmed(serviceId));
 
 You choose the workflow id. Starting the same id again returns the existing run, so a retry never starts a second run. To start a run in the same `SaveChanges` as your own data, add it to your `DbContext` with `IDbContextWorkflowStarter`: see [Start a run with your own data](docs/articles/postgresql.md#start-a-run-with-your-own-data).
 
-The [SubscriptionOnboarding sample](samples/SubscriptionOnboarding) is the complete application, with tests. [Getting started](docs/articles/getting-started.md) builds a smaller application step by step. The [docs](docs/articles/index.md) also explain the [concepts](docs/articles/concepts.md), the [determinism rules](docs/articles/determinism.md), [PostgreSQL](docs/articles/postgresql.md), [testing](docs/articles/testing.md), and the [analyzers](docs/articles/analyzers.md).
+The [SubscriptionOnboarding sample](samples/SubscriptionOnboarding) is the complete application, with tests. [Getting started](docs/articles/getting-started.md) builds a smaller application step by step. The [docs](docs/articles/index.md) also explain the [concepts](docs/articles/concepts.md), the [determinism rules](docs/articles/determinism.md), [PostgreSQL](docs/articles/postgresql.md), [SQL Server](docs/articles/sqlserver.md), [testing](docs/articles/testing.md), and the [analyzers](docs/articles/analyzers.md).
 
 ## Packages
 
@@ -115,6 +117,7 @@ The [SubscriptionOnboarding sample](samples/SubscriptionOnboarding) is the compl
 | `Varig` | Runtime, step journal, replay, durable timers, wait for event, retries |
 | `Varig.EntityFrameworkCore` | Runs, journals and events in your own `DbContext`, in tables that your migrations create; runs that start in the same `SaveChanges` as your data |
 | `Varig.Npgsql` | PostgreSQL work pickup (`FOR UPDATE SKIP LOCKED`) and `LISTEN/NOTIFY` wake-ups |
+| `Varig.SqlServer` | SQL Server and Azure SQL work pickup (`UPDLOCK, READPAST`) and deadlock retries |
 | `Varig.Testing` | In-memory runtime, controllable clock, crash simulation between steps |
 | `Varig.Analyzers` | Compile-time warnings for code that breaks workflow determinism |
 

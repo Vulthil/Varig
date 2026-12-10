@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Varig.Npgsql.Tests.Fixtures;
+using Varig.Shared;
 using Varig.Storage;
 
 namespace Varig.Npgsql.Tests;

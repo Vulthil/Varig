@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace Varig.Npgsql.Tests.Fixtures;
+namespace Varig.Shared;
 
 internal sealed class StepCounter
 {

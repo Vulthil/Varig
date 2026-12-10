@@ -1,4 +1,4 @@
-namespace Varig.Npgsql.Tests.Fixtures;
+namespace Varig.Shared;
 
 internal sealed class ClockWorkflow(NowLog log) : Workflow<string, string>
 {

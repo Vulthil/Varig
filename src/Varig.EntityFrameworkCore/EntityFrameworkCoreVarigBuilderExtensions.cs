@@ -29,8 +29,8 @@ public static class EntityFrameworkCoreVarigBuilderExtensions
     /// <typeparamref name="TDbContext"/>, so such a save wakes the workers when a provider package sends notifications.
     /// </para>
     /// <para>
-    /// The store works with any relational EF Core provider. A provider package, such as Varig.Npgsql, adds row locking
-    /// so instances that share the database pick up different runs.
+    /// The store works with any relational EF Core provider. A provider package, such as Varig.Npgsql or
+    /// Varig.SqlServer, adds row locking so instances that share the database pick up different runs.
     /// </para>
     /// </remarks>
     public static VarigBuilder UseEntityFrameworkCore<TDbContext>(this VarigBuilder varig)
@@ -41,7 +41,8 @@ public static class EntityFrameworkCoreVarigBuilderExtensions
             new EntityFrameworkWorkflowStore<TDbContext>(
                 provider.GetRequiredService<IServiceScopeFactory>(),
                 provider.GetService<IRunPickupQuery>(),
-                provider.GetService<IDueRunNotification>())));
+                provider.GetService<IDueRunNotification>(),
+                provider.GetService<ITransactionRollbackDetector>())));
         varig.Services.TryAddSingleton(provider => new DueRunSaveChangesInterceptor(
             provider.GetService<IDueRunNotification>(),
             (provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance).CreateLogger<DueRunSaveChangesInterceptor>()));

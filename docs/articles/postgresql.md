@@ -91,4 +91,4 @@ Instances of your application can share the database and execute runs at the sam
 
 ## Other databases
 
-`UseEntityFrameworkCore<AppDbContext>()` keeps runs through any relational EF Core provider. It leases each run to one instance at a time too, but without row locking: instances that look for work at the same time try the same runs, and all but one of them find nothing. It has no wake-ups either: the worker finds due runs by polling, also the runs that you [start with your own data](#start-a-run-with-your-own-data). Varig tests it on PostgreSQL only.
+`UseEntityFrameworkCore<AppDbContext>()` keeps runs through any relational EF Core provider. It leases each run to one instance at a time too, but without row locking: instances that look for work at the same time try the same runs, and all but one of them find nothing. It has no wake-ups either: the worker finds due runs by polling, also the runs that you [start with your own data](#start-a-run-with-your-own-data). Varig tests it on PostgreSQL and SQL Server. For SQL Server, use [`UseSqlServer`](sqlserver.md) instead.

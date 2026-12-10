@@ -15,7 +15,8 @@ namespace Varig.EntityFrameworkCore;
 internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
     IServiceScopeFactory scopeFactory,
     IRunPickupQuery? pickupQuery,
-    IDueRunNotification? dueRunNotification)
+    IDueRunNotification? dueRunNotification,
+    ITransactionRollbackDetector? transactionRollbackDetector)
     : IWorkflowStore
     where TDbContext : DbContext
 {
@@ -442,13 +443,17 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
         return woken;
     }
 
-    private static bool IsTransactionRollback(Exception exception)
+    // SQLSTATE class 40 is "transaction rollback": a serialization failure or a deadlock. The database rolled the
+    // transaction back, so running it again is safe.
+    private static bool HasRollbackSqlState(DbException exception) =>
+        exception.SqlState is { } sqlState && sqlState.StartsWith("40", StringComparison.Ordinal);
+
+    private bool IsTransactionRollback(Exception exception)
     {
-        // SQLSTATE class 40 is "transaction rollback": a serialization failure or a deadlock. The database rolled the
-        // transaction back, so running it again is safe.
         for (var current = exception; current is not null; current = current.InnerException)
         {
-            if (current is DbException { SqlState: { } sqlState } && sqlState.StartsWith("40", StringComparison.Ordinal))
+            if (current is DbException databaseException
+                && (HasRollbackSqlState(databaseException) || transactionRollbackDetector?.IsRolledBack(databaseException) == true))
             {
                 return true;
             }
@@ -457,7 +462,7 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
         return false;
     }
 
-    private static async Task<T> RunTransactionAsync<T>(
+    private async Task<T> RunTransactionAsync<T>(
         TDbContext context,
         IsolationLevel isolationLevel,
         Func<TDbContext, Task<T>> operation,

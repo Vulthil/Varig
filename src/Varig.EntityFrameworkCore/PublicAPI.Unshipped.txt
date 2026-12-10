@@ -13,6 +13,8 @@ Varig.EntityFrameworkCore.IDueRunNotification
 Varig.EntityFrameworkCore.IDueRunNotification.CreateCommand() -> System.FormattableString!
 Varig.EntityFrameworkCore.IRunPickupQuery
 Varig.EntityFrameworkCore.IRunPickupQuery.CreateQuery(Varig.EntityFrameworkCore.RunTableIdentifiers! table, System.DateTimeOffset now, int maxCount) -> System.FormattableString!
+Varig.EntityFrameworkCore.ITransactionRollbackDetector
+Varig.EntityFrameworkCore.ITransactionRollbackDetector.IsRolledBack(System.Data.Common.DbException! exception) -> bool
 Varig.EntityFrameworkCore.RunTableIdentifiers
 Varig.EntityFrameworkCore.RunTableIdentifiers.<Clone>$() -> Varig.EntityFrameworkCore.RunTableIdentifiers!
 Varig.EntityFrameworkCore.RunTableIdentifiers.CreatedAt.get -> string!

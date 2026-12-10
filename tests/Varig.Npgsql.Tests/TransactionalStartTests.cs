@@ -149,7 +149,7 @@ public sealed class TransactionalStartTests(PostgresServer server)
         await using var workerInstance = new ServiceCollection()
             .AddSingleton<TimeProvider>(timeProvider)
             .AddSingleton(startedRuns)
-            .AddPostgresStore(connectionString, StorePickup.SkipLocked, varig =>
+            .AddPostgresStore(connectionString, StorePickup.RowLocking, varig =>
             {
                 varig.AddWorkflow<ReportingWorkflow>();
                 varig.PollingInterval = PollingInterval;
@@ -219,7 +219,7 @@ public sealed class TransactionalStartTests(PostgresServer server)
     private static ServiceProvider CreateServices(string connectionString, TimeProvider? timeProvider = null) =>
         new ServiceCollection()
             .AddSingleton(timeProvider ?? new FakeTimeProvider(Start))
-            .AddPostgresStore(connectionString, StorePickup.SkipLocked, varig =>
+            .AddPostgresStore(connectionString, StorePickup.RowLocking, varig =>
             {
                 varig.AddWorkflow<ReportingWorkflow>();
                 varig.WorkerEnabled = false;
