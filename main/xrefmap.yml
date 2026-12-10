@@ -391,6 +391,25 @@ references:
   isSpec: "True"
   fullName: Varig.EntityFrameworkCore.IRunPickupQuery.CreateQuery
   nameWithType: IRunPickupQuery.CreateQuery
+- uid: Varig.EntityFrameworkCore.ITransactionRollbackDetector
+  name: ITransactionRollbackDetector
+  href: api/Varig.EntityFrameworkCore.ITransactionRollbackDetector.html
+  commentId: T:Varig.EntityFrameworkCore.ITransactionRollbackDetector
+  fullName: Varig.EntityFrameworkCore.ITransactionRollbackDetector
+  nameWithType: ITransactionRollbackDetector
+- uid: Varig.EntityFrameworkCore.ITransactionRollbackDetector.IsRolledBack(System.Data.Common.DbException)
+  name: IsRolledBack(DbException)
+  href: api/Varig.EntityFrameworkCore.ITransactionRollbackDetector.html#Varig_EntityFrameworkCore_ITransactionRollbackDetector_IsRolledBack_System_Data_Common_DbException_
+  commentId: M:Varig.EntityFrameworkCore.ITransactionRollbackDetector.IsRolledBack(System.Data.Common.DbException)
+  fullName: Varig.EntityFrameworkCore.ITransactionRollbackDetector.IsRolledBack(System.Data.Common.DbException)
+  nameWithType: ITransactionRollbackDetector.IsRolledBack(DbException)
+- uid: Varig.EntityFrameworkCore.ITransactionRollbackDetector.IsRolledBack*
+  name: IsRolledBack
+  href: api/Varig.EntityFrameworkCore.ITransactionRollbackDetector.html#Varig_EntityFrameworkCore_ITransactionRollbackDetector_IsRolledBack_
+  commentId: Overload:Varig.EntityFrameworkCore.ITransactionRollbackDetector.IsRolledBack
+  isSpec: "True"
+  fullName: Varig.EntityFrameworkCore.ITransactionRollbackDetector.IsRolledBack
+  nameWithType: ITransactionRollbackDetector.IsRolledBack
 - uid: Varig.EntityFrameworkCore.RunTableIdentifiers
   name: RunTableIdentifiers
   href: api/Varig.EntityFrameworkCore.RunTableIdentifiers.html
@@ -821,6 +840,34 @@ references:
   isSpec: "True"
   fullName: Varig.RetryPolicy.ShouldRetry
   nameWithType: RetryPolicy.ShouldRetry
+- uid: Varig.SqlServer
+  name: Varig.SqlServer
+  href: api/Varig.SqlServer.html
+  commentId: N:Varig.SqlServer
+  fullName: Varig.SqlServer
+  nameWithType: Varig.SqlServer
+- uid: Varig.SqlServer.SqlServerVarigBuilderExtensions
+  name: SqlServerVarigBuilderExtensions
+  href: api/Varig.SqlServer.SqlServerVarigBuilderExtensions.html
+  commentId: T:Varig.SqlServer.SqlServerVarigBuilderExtensions
+  fullName: Varig.SqlServer.SqlServerVarigBuilderExtensions
+  nameWithType: SqlServerVarigBuilderExtensions
+- uid: Varig.SqlServer.SqlServerVarigBuilderExtensions.UseSqlServer*
+  name: UseSqlServer
+  href: api/Varig.SqlServer.SqlServerVarigBuilderExtensions.html#Varig_SqlServer_SqlServerVarigBuilderExtensions_UseSqlServer_
+  commentId: Overload:Varig.SqlServer.SqlServerVarigBuilderExtensions.UseSqlServer
+  isSpec: "True"
+  fullName: Varig.SqlServer.SqlServerVarigBuilderExtensions.UseSqlServer
+  nameWithType: SqlServerVarigBuilderExtensions.UseSqlServer
+- uid: Varig.SqlServer.SqlServerVarigBuilderExtensions.UseSqlServer``1(Varig.VarigBuilder)
+  name: UseSqlServer<TDbContext>(VarigBuilder)
+  href: api/Varig.SqlServer.SqlServerVarigBuilderExtensions.html#Varig_SqlServer_SqlServerVarigBuilderExtensions_UseSqlServer__1_Varig_VarigBuilder_
+  commentId: M:Varig.SqlServer.SqlServerVarigBuilderExtensions.UseSqlServer``1(Varig.VarigBuilder)
+  name.vb: UseSqlServer(Of TDbContext)(VarigBuilder)
+  fullName: Varig.SqlServer.SqlServerVarigBuilderExtensions.UseSqlServer<TDbContext>(Varig.VarigBuilder)
+  fullName.vb: Varig.SqlServer.SqlServerVarigBuilderExtensions.UseSqlServer(Of TDbContext)(Varig.VarigBuilder)
+  nameWithType: SqlServerVarigBuilderExtensions.UseSqlServer<TDbContext>(VarigBuilder)
+  nameWithType.vb: SqlServerVarigBuilderExtensions.UseSqlServer(Of TDbContext)(VarigBuilder)
 - uid: Varig.StepContext
   name: StepContext
   href: api/Varig.StepContext.html

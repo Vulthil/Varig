@@ -167,6 +167,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Varig.EntityFrameworkCore.ITransactionRollbackDetector.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.EntityFrameworkCore.ITransactionRollbackDetector.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.EntityFrameworkCore.ITransactionRollbackDetector",
+      "Summary": "<p sourcefile=\"api/Varig.EntityFrameworkCore.ITransactionRollbackDetector.yml\" sourcestartlinenumber=\"1\">Recognizes the errors with which one database reports that it rolled a transaction back because the transaction\nconflicted with another one, such as a deadlock, so the store runs the transaction again. A provider package, such as\nVarig.SqlServer, registers it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Varig.EntityFrameworkCore.RunTableIdentifiers.yml",
       "output": {
         ".html": {
@@ -276,6 +290,34 @@
       "IsMRef": true,
       "Title": "Varig.RetryPolicy",
       "Summary": "<p sourcefile=\"api/Varig.RetryPolicy.yml\" sourcestartlinenumber=\"1\">How the engine retries a step that throws.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.SqlServer.SqlServerVarigBuilderExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.SqlServer.SqlServerVarigBuilderExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.SqlServer.SqlServerVarigBuilderExtensions",
+      "Summary": "<p sourcefile=\"api/Varig.SqlServer.SqlServerVarigBuilderExtensions.yml\" sourcestartlinenumber=\"1\">Keeps Varig's runs in an application's SQL Server or Azure SQL database.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.SqlServer.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.SqlServer.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.SqlServer",
+      "Summary": null
     },
     {
       "type": "ManagedReference",
@@ -758,6 +800,16 @@
       "output": {
         ".html": {
           "relative_path": "articles/postgresql.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/sqlserver.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/sqlserver.html"
         }
       },
       "version": ""

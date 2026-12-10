@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>SQL Server | Varig </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="SQL Server | Varig ">
+      
+      
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Vulthil/Varig/blob/main/docs/articles/sqlserver.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/logo.png" alt="Varig">
+            Varig
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="sql-server">SQL Server</h1>
+
+<p>Varig keeps its runs in your own SQL Server or Azure SQL database, next to your own tables. Your <code>DbContext</code> maps Varig's tables, and your migrations create them.</p>
+<h2 id="map-the-tables">Map the tables</h2>
+<p>Call <code>ApplyVarig</code> in <code>OnModelCreating</code>:</p>
+<pre><code class="lang-csharp">public sealed class AppDbContext(DbContextOptions&lt;AppDbContext&gt; options) : DbContext(options)
+{
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyVarig();
+    }
+}
+</code></pre>
+<p>Then add a migration as usual, for example <code>dotnet ef migrations add AddVarig</code>. It creates the same four tables as on <a href="postgresql.html#map-the-tables">PostgreSQL</a>.</p>
+<h2 id="register-the-store">Register the store</h2>
+<p>Install <code>Varig.SqlServer</code>, register your <code>DbContext</code> with the SQL Server provider, then tell Varig to use it:</p>
+<pre><code class="lang-csharp">using Varig;
+using Varig.SqlServer;
+
+builder.Services.AddDbContext&lt;AppDbContext&gt;(options =&gt; options.UseSqlServer(connectionString));
+builder.Services.AddVarig(varig =&gt; varig
+    .AddWorkflow&lt;SubscriptionOnboarding&gt;()
+    .UseSqlServer&lt;AppDbContext&gt;());
+</code></pre>
+<p>Every store call resolves its own <code>AppDbContext</code> in a new service scope. Varig's writes therefore never save changes that your code has pending in its own instance. The one exception is your choice: a run that you <a href="postgresql.html#start-a-run-with-your-own-data">start with your own data</a> through <code>IDbContextWorkflowStarter</code>. It works on SQL Server as it does on PostgreSQL, but the run starts when the worker next polls (see <a href="#wake-ups">Wake-ups</a>).</p>
+<p>Azure SQL Database closes connections from time to time. To retry after such an error, turn on EF Core's retries: <code>options.UseSqlServer(connectionString, sql =&gt; sql.EnableRetryOnFailure())</code>. Varig runs its transactions through your <code>DbContext</code>'s execution strategy, so the retries cover them too.</p>
+<h2 id="ef-core-versions">EF Core versions</h2>
+<p>Varig uses the EF Core version of your target framework:</p>
+<table>
+<thead>
+<tr>
+<th>Target framework</th>
+<th>EF Core</th>
+<th><code>Microsoft.EntityFrameworkCore.SqlServer</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>net10.0</code></td>
+<td>10</td>
+<td>10</td>
+</tr>
+<tr>
+<td><code>net11.0</code></td>
+<td>11</td>
+<td>11</td>
+</tr>
+</tbody>
+</table>
+<p>Every EF Core package that your application references itself, such as <code>Microsoft.EntityFrameworkCore.Design</code>, must have the same major version.</p>
+<h2 id="many-instances-one-database">Many instances, one database</h2>
+<p>Instances of your application can share the database and execute runs at the same time:</p>
+<ul>
+<li>A run is leased to one instance at a time, as on <a href="postgresql.html#many-instances-one-database">PostgreSQL</a>.</li>
+<li><code>UseSqlServer</code> picks up due runs with <code>SELECT TOP (n) ... WITH (UPDLOCK, READPAST, ROWLOCK)</code>. Instances that look for work at the same time do not wait for each other: each one skips the runs that another one is leasing. The pickup also works when <code>READ_COMMITTED_SNAPSHOT</code> is on, which is the default in Azure SQL Database.</li>
+<li>A park and a publish run as serializable transactions. When two transactions wait for each other, SQL Server ends one of them as the deadlock victim, with error 1205. <code>UseSqlServer</code> makes Varig run that transaction again, so a run never misses an event, and a publish does not fail because of a deadlock.</li>
+</ul>
+<h2 id="wake-ups">Wake-ups</h2>
+<p>SQL Server has no notifications that the worker can listen for. The worker therefore finds due runs by polling, every <code>PollingInterval</code>: one second by default. A new run, or a run that an event wakes, starts at the latest one interval later. A shorter interval starts runs sooner, but each instance then queries the database more often.</p>
+<h2 id="limits">Limits</h2>
+<p>SQL Server limits the size of an index key: 900 bytes for a primary key, and 1,700 bytes for another index. Varig keeps its ids and names as <code>nvarchar</code>, two bytes for each character. So the values that share a key must be short:</p>
+<ul>
+<li>A workflow id and the name of a durable operation: at most 450 characters together.</li>
+<li>An event type and a correlation key: at most 845 characters together.</li>
+</ul>
+<p>A longer value fails its write. When your migration creates the tables, SQL Server shows a warning about these keys. The warning is expected.</p>
+<h2 id="other-databases">Other databases</h2>
+<p><code>UseEntityFrameworkCore&lt;AppDbContext&gt;()</code> keeps runs through any relational EF Core provider, as described for <a href="postgresql.html#other-databases">PostgreSQL</a>. On SQL Server, prefer <code>UseSqlServer</code>: without it, instances that look for work at the same time try the same runs, and a deadlock fails the call instead of running it again.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/Vulthil/Varig/blob/main/docs/articles/sqlserver.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

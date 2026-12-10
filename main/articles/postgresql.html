@@ -198,7 +198,7 @@ builder.Services.AddVarig(varig =&gt; varig
 </ul>
 <p><code>LISTEN</code> needs a session of its own. Through a connection pooler in transaction mode, such as PgBouncer with <code>pool_mode = transaction</code>, the notifications do not reach the listener reliably. Runs then start at the end of the polling interval.</p>
 <h2 id="other-databases">Other databases</h2>
-<p><code>UseEntityFrameworkCore&lt;AppDbContext&gt;()</code> keeps runs through any relational EF Core provider. It leases each run to one instance at a time too, but without row locking: instances that look for work at the same time try the same runs, and all but one of them find nothing. It has no wake-ups either: the worker finds due runs by polling, also the runs that you <a href="#start-a-run-with-your-own-data">start with your own data</a>. Varig tests it on PostgreSQL only.</p>
+<p><code>UseEntityFrameworkCore&lt;AppDbContext&gt;()</code> keeps runs through any relational EF Core provider. It leases each run to one instance at a time too, but without row locking: instances that look for work at the same time try the same runs, and all but one of them find nothing. It has no wake-ups either: the worker finds due runs by polling, also the runs that you <a href="#start-a-run-with-your-own-data">start with your own data</a>. Varig tests it on PostgreSQL and SQL Server. For SQL Server, use <a href="sqlserver.html"><code>UseSqlServer</code></a> instead.</p>
 
 </article>
 

@@ -140,6 +140,13 @@ lease different runs at the same time instead of trying the same ones. A provide
 registers it.</p>
 </dd>
     </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.EntityFrameworkCore.ITransactionRollbackDetector.html">ITransactionRollbackDetector</a></dt>
+      <dd><p>Recognizes the errors with which one database reports that it rolled a transaction back because the transaction
+conflicted with another one, such as a deadlock, so the store runs the transaction again. A provider package, such as
+Varig.SqlServer, registers it.</p>
+</dd>
+    </dl>
 
 
 </article>
