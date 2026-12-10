@@ -1,17 +1,19 @@
+using System.Data.Common;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.MsSql;
+using Testcontainers.Xunit;
 using Varig.Shared;
+using Xunit.Sdk;
 
 namespace Varig.SqlServer.Tests.Fixtures;
 
-public sealed class SqlServerContainer : IAsyncLifetime
+public sealed class SqlServerContainer(IMessageSink messageSink)
+    : DbContainerFixture<MsSqlBuilder, MsSqlContainer>(messageSink)
 {
-    private readonly MsSqlContainer _container = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2025-CU11-ubuntu-24.04").Build();
-
     private int _databaseCount;
 
-    public ValueTask InitializeAsync() => new(_container.StartAsync());
+    public override DbProviderFactory DbProviderFactory => SqlClientFactory.Instance;
 
     public async Task<string> CreateDatabaseAsync(bool readCommittedSnapshot = false)
     {
@@ -25,23 +27,18 @@ public sealed class SqlServerContainer : IAsyncLifetime
             await ExecuteAsync($"ALTER DATABASE [{name}] SET READ_COMMITTED_SNAPSHOT ON");
         }
 
-        var connectionString = new SqlConnectionStringBuilder(_container.GetConnectionString()) { InitialCatalog = name }
-            .ConnectionString;
+        var connectionString = new SqlConnectionStringBuilder(ConnectionString) { InitialCatalog = name }.ConnectionString;
         var options = new DbContextOptionsBuilder<TestDbContext>().UseSqlServer(connectionString).Options;
         await using var context = new TestDbContext(options);
         await context.Database.EnsureCreatedAsync();
         return connectionString;
     }
 
-    public ValueTask DisposeAsync() => _container.DisposeAsync();
+    protected override MsSqlBuilder Configure() => new("mcr.microsoft.com/mssql/server:2025-CU11-ubuntu-24.04");
 
     private async Task ExecuteAsync(string sql)
     {
-        await using var connection = new SqlConnection(_container.GetConnectionString());
-        await connection.OpenAsync();
-#pragma warning disable CA2100 // The statements create databases whose names the fixture makes; no input reaches them.
-        await using var command = new SqlCommand(sql, connection);
-#pragma warning restore CA2100
+        await using var command = CreateCommand(sql);
         await command.ExecuteNonQueryAsync();
     }
 }

@@ -4,6 +4,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="Testcontainers.MsSql" />
+		<PackageReference Include="Testcontainers.XunitV3" />
 	</ItemGroup>
 
 	<ItemGroup>
