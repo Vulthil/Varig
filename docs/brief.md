@@ -120,11 +120,11 @@ v1 ships a single-database, Postgres-first engine that is correct under crashes 
 - [x] SQL Server provider (`Varig.SqlServer`): `UPDLOCK`/`READPAST` pickup and deadlock retries; the worker polls, because SQL Server has no notifications
 - [x] Workflow versioning: `[WorkflowVersion]` on the class, a version per run, and `context.WorkflowVersion` to keep the path of parked runs
 - [x] Compensation: a `Compensation` keeps an undo action per completed step and runs them newest first, when the workflow asks or when a run fails (`docs/articles/compensation.md`)
+- [x] Child workflows: `RunChildAsync`, and `StartChildAsync` to run children at the same time; a child is a run of its own (`docs/articles/child-workflows.md`)
 
 **Deferred**
 
 - RabbitMQ / Azure Service Bus transports and the MassTransit bridge
-- Child workflows
 - Dashboard
 
 ## Draft API sketch

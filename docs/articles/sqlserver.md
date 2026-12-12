@@ -63,7 +63,7 @@ SQL Server has no notifications that the worker can listen for. The worker there
 
 SQL Server limits the size of an index key: 900 bytes for a primary key, and 1,700 bytes for another index. Varig keeps its ids and names as `nvarchar`, two bytes for each character. So the values that share a key must be short:
 
-- A workflow id and the name of a durable operation: at most 450 characters together.
+- A workflow id and the name of a durable operation: at most 450 characters together. The id of a [child workflow](child-workflows.md) holds the id of its parent and the child name, so each level of children uses more of this limit.
 - An event type and a correlation key: at most 845 characters together.
 
 A longer value fails its write. When your migration creates the tables, SQL Server shows a warning about these keys. The warning is expected.

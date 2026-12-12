@@ -6,6 +6,8 @@
   href: concepts.md
 - name: Compensation
   href: compensation.md
+- name: Child workflows
+  href: child-workflows.md
 - name: Determinism rules
   href: determinism.md
 - name: PostgreSQL

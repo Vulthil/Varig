@@ -48,6 +48,27 @@ public sealed class WorkflowContextExtensionsTests
     }
 
     [Fact]
+    public async Task AChildStartedByAnEnumMemberIsJournaledUnderTheMemberName()
+    {
+        // Act
+        var child = await _context.StartChildAsync<object, string>(OnboardingStep.Provision, new object());
+
+        // Assert
+        _context.Operations.ShouldBe([new RecordedOperation("ChildWorkflow", "Provision")]);
+        child.WorkflowId.ShouldBe("onboarding-42:Provision");
+    }
+
+    [Fact]
+    public async Task AChildRunByAnEnumMemberIsJournaledUnderTheMemberName()
+    {
+        // Act
+        await _context.RunChildAsync<object, string>(OnboardingStep.Provision, new object());
+
+        // Assert
+        _context.Operations.ShouldBe([new RecordedOperation("ChildWorkflow", "Provision")]);
+    }
+
+    [Fact]
     public async Task AnUndefinedEnumValueCannotNameAnOperation()
     {
         // Act

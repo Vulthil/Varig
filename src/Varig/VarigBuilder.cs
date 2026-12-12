@@ -136,7 +136,9 @@ public sealed class VarigBuilder
     /// <typeparam name="TEvent">The event type. An event type that is not registered uses its class name.</typeparam>
     /// <param name="name">The name the store saves with each event of the type and each wait for it.</param>
     /// <returns>This builder, to chain registrations.</returns>
-    /// <exception cref="ArgumentException"><paramref name="name"/> is empty.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="name"/> is empty, or starts with <c>Varig.</c>, which Varig reserves for its own events.
+    /// </exception>
     /// <exception cref="InvalidOperationException">Another event type is registered under the same name.</exception>
     public VarigBuilder AddEvent<TEvent>(string name)
         where TEvent : class

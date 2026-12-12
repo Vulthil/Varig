@@ -106,4 +106,62 @@ public interface IWorkflowContext
     /// <returns>The event, or <see langword="null"/> when the timeout passed first.</returns>
     Task<TEvent?> WaitForEventAsync<TEvent>(string name, string correlationKey, TimeSpan timeout)
         where TEvent : class;
+
+    /// <summary>
+    /// Starts a child workflow run without waiting for its result, or returns the started child on replay.
+    /// </summary>
+    /// <typeparam name="TWorkflow">The child's workflow class, registered with <see cref="VarigBuilder.AddWorkflow{TWorkflow}()"/>.</typeparam>
+    /// <typeparam name="TResult">The child workflow's result type.</typeparam>
+    /// <param name="name">The child's name in the journal. The start and the later wait for the result share it.</param>
+    /// <param name="input">The child's input. It is serialized and stored with the child run.</param>
+    /// <returns>The child run. Await <see cref="ChildWorkflow{TResult}.GetResultAsync"/> where the result is needed.</returns>
+    /// <remarks>
+    /// <para>
+    /// The child run's id is this run's id, <c>':'</c>, and <paramref name="name"/>, so a replay finds the same child
+    /// and never starts a second one. The child executes on its own, like a run that a caller started, on the version
+    /// its workflow class has when the child starts.
+    /// </para>
+    /// <para>
+    /// Start several children before the first wait, and they run at the same time. To run one child and wait for it,
+    /// call <see cref="RunChildAsync{TWorkflow, TResult}(string, object)"/>.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="input"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="input"/> is not the input type of <typeparamref name="TWorkflow"/>.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// <typeparamref name="TWorkflow"/> is not registered, its result type is not <typeparamref name="TResult"/>, or
+    /// the store holds a run with the child's id that is not a child of this run.
+    /// </exception>
+    Task<ChildWorkflow<TResult>> StartChildAsync<TWorkflow, TResult>(string name, object input)
+        where TWorkflow : class;
+
+    /// <summary>
+    /// Starts a child workflow run and parks until it finishes, or returns the child's journaled result on replay.
+    /// </summary>
+    /// <typeparam name="TWorkflow">The child's workflow class, registered with <see cref="VarigBuilder.AddWorkflow{TWorkflow}()"/>.</typeparam>
+    /// <typeparam name="TResult">The child workflow's result type.</typeparam>
+    /// <param name="name">The child's name in the journal.</param>
+    /// <param name="input">The child's input. It is serialized and stored with the child run.</param>
+    /// <returns>The child's result.</returns>
+    /// <remarks>
+    /// It is <see cref="StartChildAsync{TWorkflow, TResult}(string, object)"/> followed by
+    /// <see cref="ChildWorkflow{TResult}.GetResultAsync"/>.
+    /// </remarks>
+    /// <exception cref="ChildWorkflowFailedException">The child run failed.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="input"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="input"/> is not the input type of <typeparamref name="TWorkflow"/>.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// <typeparamref name="TWorkflow"/> is not registered, its result type is not <typeparamref name="TResult"/>, or
+    /// the store holds a run with the child's id that is not a child of this run.
+    /// </exception>
+    async Task<TResult> RunChildAsync<TWorkflow, TResult>(string name, object input)
+        where TWorkflow : class
+    {
+        var child = await StartChildAsync<TWorkflow, TResult>(name, input).ConfigureAwait(false);
+        return await child.GetResultAsync().ConfigureAwait(false);
+    }
 }

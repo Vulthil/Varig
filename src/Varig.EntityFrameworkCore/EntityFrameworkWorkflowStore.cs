@@ -210,6 +210,7 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
         var finished = finishedAt.ToUniversalTime();
         return FinishAsync(
             lease,
+            finished,
             set => set
                 .SetProperty(run => run.Status, WorkflowStatus.Completed)
                 .SetProperty(run => run.Result, result)
@@ -224,6 +225,7 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
         var finished = finishedAt.ToUniversalTime();
         return FinishAsync(
             lease,
+            finished,
             set => set
                 .SetProperty(run => run.Status, WorkflowStatus.Failed)
                 .SetProperty(run => run.ErrorType, error.Type)
@@ -548,36 +550,67 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
             .Select(run => run.Id);
     }
 
-    private Task<int> FinishAsync(
+    private async Task<int> FinishAsync(
+        WorkflowLease lease,
+        DateTimeOffset finishedAt,
+        Action<UpdateSettersBuilder<WorkflowRunRow>> finish,
+        CancellationToken cancellationToken)
+    {
+        // A run's parent never changes, so it can be read before the transaction, whose isolation level depends on it.
+        var workflowId = lease.WorkflowId;
+        var parentWorkflowId = await ExecuteAsync(context => context.Set<WorkflowRunRow>()
+                .Where(run => run.Id == workflowId)
+                .Select(run => run.ParentWorkflowId)
+                .FirstOrDefaultAsync(cancellationToken))
+            .ConfigureAwait(false);
+
+        // A child's finish publishes the event that its parent's park reads, so the finish runs serializable like any
+        // other publish.
+        var isolationLevel = parentWorkflowId is null ? IsolationLevel.ReadCommitted : IsolationLevel.Serializable;
+        return await InTransactionAsync(
+                isolationLevel,
+                async context =>
+                {
+                    var deleted = await FinishInTransactionAsync(context, lease, finish, cancellationToken).ConfigureAwait(false);
+                    if (parentWorkflowId is not null)
+                    {
+                        await StoreAndWakeAsync(context, WorkflowEvent.ForFinishedChild(workflowId, finishedAt), cancellationToken)
+                            .ConfigureAwait(false);
+                    }
+
+                    return deleted;
+                },
+                cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private static async Task<int> FinishInTransactionAsync(
+        TDbContext context,
         WorkflowLease lease,
         Action<UpdateSettersBuilder<WorkflowRunRow>> finish,
-        CancellationToken cancellationToken) =>
-        InTransactionAsync(
-            IsolationLevel.ReadCommitted,
-            async context =>
-            {
-                var updated = await CurrentRun(context, lease)
-                    .ExecuteUpdateAsync(
-                        set =>
-                        {
-                            finish(set);
-                            set.SetProperty(run => run.WakeAt, (DateTimeOffset?)null);
-                            ClearLease(set);
-                        },
-                        cancellationToken)
-                    .ConfigureAwait(false);
-                if (updated == 0)
+        CancellationToken cancellationToken)
+    {
+        var updated = await CurrentRun(context, lease)
+            .ExecuteUpdateAsync(
+                set =>
                 {
-                    throw new LeaseLostException(lease);
-                }
+                    finish(set);
+                    set.SetProperty(run => run.WakeAt, (DateTimeOffset?)null);
+                    ClearLease(set);
+                },
+                cancellationToken)
+            .ConfigureAwait(false);
+        if (updated == 0)
+        {
+            throw new LeaseLostException(lease);
+        }
 
-                var workflowId = lease.WorkflowId;
-                return await context.Set<EventWaitRow>()
-                    .Where(wait => wait.WorkflowId == workflowId)
-                    .ExecuteDeleteAsync(cancellationToken)
-                    .ConfigureAwait(false);
-            },
-            cancellationToken);
+        var workflowId = lease.WorkflowId;
+        return await context.Set<EventWaitRow>()
+            .Where(wait => wait.WorkflowId == workflowId)
+            .ExecuteDeleteAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
 
     private Task<T> InTransactionAsync<T>(
         IsolationLevel isolationLevel,
