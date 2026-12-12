@@ -26,12 +26,16 @@ outputs:
 runs:
   using: composite
   steps:
-    # global.json pins the .NET 11 SDK, which carries only the .NET 11 runtime; the net10.0 test legs need the
-    # .NET 10 runtime, which the newest .NET 10 SDK brings.
+    # setup-dotnet installs the SDK of global.json only when its rollForward stays within one major.minor
+    # (latestFeature installs the newest 11.0 SDK); with latestMajor it installs none and the build gets whatever
+    # SDK the runner image has. That SDK carries only the .NET 11 runtimes, and the net10.0 test legs need the
+    # .NET 10 runtimes. setup-dotnet v6 has no input for a runtime alone, so the newest .NET 10 SDK brings them,
+    # and the LTS pre-pass would only download the .NET 10 runtime a second time.
     - uses: actions/setup-dotnet@v6
       with:
         global-json-file: global.json
         dotnet-version: 10.0.x
+        skip-lts-prepass: true
 
     # Restore only: a cache saved from a pull request is scoped to that pull request's ref and evicts the
     # repository-wide caches every run restores from, so only ci.yml's main-branch runs save it, after the build.
