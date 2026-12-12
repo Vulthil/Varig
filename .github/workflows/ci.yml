@@ -194,7 +194,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-dotnet@v6
+      - uses: ./.github/actions/install-dotnet
 
       - uses: actions/download-artifact@v8
         with:
