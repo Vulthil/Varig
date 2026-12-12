@@ -80,7 +80,7 @@ Varig keeps every time to the microsecond, which is the precision PostgreSQL and
 
 ## Every durable operation has a name
 
-Steps, timers and event waits each take a name. The journal saves each result under the workflow id and that name. Because the name identifies the operation, and its position does not, you can add or move an operation while runs are parked.
+Steps, timers, event waits and child workflows each take a name. The journal saves each result under the workflow id and that name. Because the name identifies the operation, and its position does not, you can add or move an operation while runs are parked.
 
 - A name is unique within a run.
 - A name never changes after runs use it.
@@ -133,6 +133,18 @@ compensation.Add("refund", step => payments.RefundAsync(chargeId, step.Idempoten
 ```
 
 `CompensateAsync` runs the undo actions newest first, each as a step under its own name. When an exception leaves `RunAsync`, Varig runs them by itself before it fails the run. See [Compensation](compensation.md).
+
+## Child workflows
+
+A workflow can start another workflow as its *child*. `RunChildAsync` starts the child and waits for its result. `StartChildAsync` starts the child and returns at once, so children can run at the same time:
+
+```csharp
+var shipping = await context.StartChildAsync<Shipping, string>("shipping", new ShippingInput(input.OrderId));
+var invoiceId = await context.RunChildAsync<Invoicing, string>("invoicing", new InvoiceInput(input.OrderId));
+var shipmentId = await shipping.GetResultAsync();
+```
+
+A child is a run of its own, with the id `{ParentId}:{ChildName}`. A failed child throws `ChildWorkflowFailedException` in the parent. See [Child workflows](child-workflows.md).
 
 ## Timers and events park the run
 

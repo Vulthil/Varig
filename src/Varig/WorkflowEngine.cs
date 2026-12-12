@@ -33,6 +33,7 @@ public sealed class WorkflowEngine
     private static readonly TimeSpan UnsupportedRunDelay = TimeSpan.FromMinutes(1);
 
     private readonly IWorkflowStore _store;
+    private readonly IWorkflowRunFactory _runFactory;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly TimeProvider _timeProvider;
     private readonly VarigOptions _options;
@@ -40,12 +41,14 @@ public sealed class WorkflowEngine
 
     internal WorkflowEngine(
         IWorkflowStore store,
+        IWorkflowRunFactory runFactory,
         IServiceScopeFactory scopeFactory,
         TimeProvider timeProvider,
         VarigOptions options,
         ILoggerFactory loggerFactory)
     {
         _store = store;
+        _runFactory = runFactory;
         _scopeFactory = scopeFactory;
         _timeProvider = timeProvider;
         _options = options;
@@ -178,6 +181,7 @@ public sealed class WorkflowEngine
                 lease,
                 journal,
                 _store,
+                _runFactory,
                 _timeProvider,
                 _options,
                 _logger,

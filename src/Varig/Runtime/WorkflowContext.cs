@@ -14,6 +14,7 @@ internal sealed class WorkflowContext : IWorkflowContext
     private readonly HashSet<string> _usedNames = new(StringComparer.Ordinal);
     private readonly HashSet<string> _reservedNames = new(StringComparer.Ordinal);
     private readonly IWorkflowStore _store;
+    private readonly IWorkflowRunFactory _runFactory;
     private readonly TimeProvider _timeProvider;
     private readonly VarigOptions _options;
     private readonly ILogger _logger;
@@ -27,6 +28,7 @@ internal sealed class WorkflowContext : IWorkflowContext
         WorkflowLease lease,
         IReadOnlyList<JournalEntry> journal,
         IWorkflowStore store,
+        IWorkflowRunFactory runFactory,
         TimeProvider timeProvider,
         VarigOptions options,
         ILogger logger,
@@ -36,6 +38,7 @@ internal sealed class WorkflowContext : IWorkflowContext
         _lease = lease;
         _journal = journal.ToDictionary(entry => entry.Name, StringComparer.Ordinal);
         _store = store;
+        _runFactory = runFactory;
         _timeProvider = timeProvider;
         _options = options;
         _logger = logger;
@@ -92,6 +95,19 @@ internal sealed class WorkflowContext : IWorkflowContext
         var wait = new EventWait(name, _options.GetEventName(typeof(TEvent)), correlationKey);
         return RunOperationAsync(name, JournalEntryKind.EventWait, entry => ExecuteWaitAsync<TEvent>(wait, entry, timeout));
     }
+
+    public Task<ChildWorkflow<TResult>> StartChildAsync<TWorkflow, TResult>(string name, object input)
+        where TWorkflow : class
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        return RunOperationAsync(
+            name,
+            JournalEntryKind.ChildWorkflow,
+            entry => ExecuteStartChildAsync<TWorkflow, TResult>(name, entry, input));
+    }
+
+    // Parked runs find their children again by this id, so it never changes between versions of Varig.
+    public static string GetChildWorkflowId(string parentWorkflowId, string name) => $"{parentWorkflowId}:{name}";
 
     public static void ValidateName(string name)
     {
@@ -362,6 +378,103 @@ internal sealed class WorkflowContext : IWorkflowContext
         return Deserialize<TEvent?>(workflowEvent?.Payload);
     }
 
+    // The child is created before its journal entry, so a crash between the two leaves a child that the replay finds by
+    // its id, never a journal entry without a child.
+    private async Task<ChildWorkflow<TResult>> ExecuteStartChildAsync<TWorkflow, TResult>(
+        string name,
+        JournalEntry? entry,
+        object input)
+        where TWorkflow : class
+    {
+        var registration = _options.GetWorkflow(typeof(TWorkflow));
+        if (registration.ResultType != typeof(TResult))
+        {
+            throw new InvalidOperationException(
+                $"The result of '{registration.Name}' is '{registration.ResultType}', not '{typeof(TResult)}'.");
+        }
+
+        var childWorkflowId = GetChildWorkflowId(WorkflowId, name);
+        if (entry is null)
+        {
+            var child = _runFactory.CreateRun<TWorkflow>(childWorkflowId, input) with { ParentWorkflowId = WorkflowId };
+            var stored = await CreateRunAsync(child).ConfigureAwait(false);
+            if (stored.ParentWorkflowId != WorkflowId || stored.WorkflowName != child.WorkflowName)
+            {
+                throw new InvalidOperationException(
+                    $"The store holds a run with the id '{childWorkflowId}' that is not the child '{name}' of this run.");
+            }
+
+            entry = new JournalEntry
+            {
+                Name = name,
+                Kind = JournalEntryKind.ChildWorkflow,
+                Status = JournalEntryStatus.Started,
+                StartedAt = GetUtcNow(),
+            };
+            await SaveAsync(entry).ConfigureAwait(false);
+        }
+
+        Now = entry.StartedAt;
+        _reservedNames.Add(name);
+        return new ChildWorkflow<TResult>(name, childWorkflowId, () => WaitForChildAsync<TResult>(name, childWorkflowId));
+    }
+
+    // The wait shares the name of the start, which reserved the name for it.
+    private Task<TResult> WaitForChildAsync<TResult>(string name, string childWorkflowId) =>
+        RunOperationAsync(
+            name,
+            JournalEntryKind.ChildWorkflow,
+            nameReserved: true,
+            entry => ExecuteChildWaitAsync<TResult>(name, childWorkflowId, entry));
+
+    private async Task<TResult> ExecuteChildWaitAsync<TResult>(string name, string childWorkflowId, JournalEntry? entry)
+    {
+        if (entry is { Status: JournalEntryStatus.Completed })
+        {
+            Now = entry.FinishedAt ?? Now;
+            return Deserialize<TResult>(entry.Result);
+        }
+
+        if (entry is { Status: JournalEntryStatus.Failed })
+        {
+            Now = entry.FinishedAt ?? Now;
+            throw new ChildWorkflowFailedException(name, childWorkflowId, entry.Error ?? MissingError);
+        }
+
+        var wait = new EventWait(name, WorkflowEvent.ChildFinishedEventType, childWorkflowId);
+        var finished = await FindEventAsync(wait).ConfigureAwait(false);
+        if (finished is null)
+        {
+            return await ParkAsync<TResult>(wakeAt: null, wait).ConfigureAwait(false);
+        }
+
+        var child = await GetRunAsync(childWorkflowId).ConfigureAwait(false);
+        var now = GetUtcNow();
+        var finishedEntry = new JournalEntry
+        {
+            Name = name,
+            Kind = JournalEntryKind.ChildWorkflow,
+            StartedAt = entry?.StartedAt ?? now,
+            FinishedAt = now,
+            EventId = finished.Id,
+        };
+        switch (child?.Status)
+        {
+            case WorkflowStatus.Completed:
+                await SaveAsync(finishedEntry with { Status = JournalEntryStatus.Completed, Result = child.Result }).ConfigureAwait(false);
+                Now = now;
+                return Deserialize<TResult>(child.Result);
+            case WorkflowStatus.Failed:
+                var error = child.Error ?? MissingError;
+                await SaveAsync(finishedEntry with { Status = JournalEntryStatus.Failed, Error = error }).ConfigureAwait(false);
+                Now = now;
+                throw new ChildWorkflowFailedException(name, childWorkflowId, error);
+            default:
+                throw new InvalidOperationException(
+                    $"The child run '{childWorkflowId}' published that it finished, but the store holds it as {child?.Status.ToString() ?? "missing"}.");
+        }
+    }
+
     private async Task SaveAsync(JournalEntry entry)
     {
         try
@@ -386,6 +499,30 @@ internal sealed class WorkflowContext : IWorkflowContext
         catch (Exception exception)
         {
             return await InterruptAsync<WorkflowEvent?>(exception).ConfigureAwait(false);
+        }
+    }
+
+    private async Task<WorkflowRun> CreateRunAsync(WorkflowRun run)
+    {
+        try
+        {
+            return await _store.CreateRunAsync(run, _cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            return await InterruptAsync<WorkflowRun>(exception).ConfigureAwait(false);
+        }
+    }
+
+    private async Task<WorkflowRun?> GetRunAsync(string workflowId)
+    {
+        try
+        {
+            return await _store.GetRunAsync(workflowId, _cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            return await InterruptAsync<WorkflowRun?>(exception).ConfigureAwait(false);
         }
     }
 

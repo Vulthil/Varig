@@ -6,6 +6,8 @@ namespace Varig.Runtime;
 
 internal sealed class VarigOptions
 {
+    private const string ReservedEventNamePrefix = "Varig.";
+
     private readonly Dictionary<string, WorkflowRegistration> _workflowsByName = new(StringComparer.Ordinal);
     private readonly Dictionary<Type, WorkflowRegistration> _workflowsByType = [];
     private readonly Dictionary<Type, string> _eventNames = [];
@@ -27,7 +29,7 @@ internal sealed class VarigOptions
     public void AddWorkflow(string name, Type workflowType)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        var inputType = FindInputType(workflowType) ?? throw new ArgumentException(
+        var typeArguments = FindWorkflowTypeArguments(workflowType) ?? throw new ArgumentException(
             $"'{workflowType}' does not derive from Workflow<TInput, TResult>.",
             nameof(workflowType));
 
@@ -60,7 +62,13 @@ internal sealed class VarigOptions
                 nameof(workflowType));
         }
 
-        var registration = new WorkflowRegistration(name, workflowType, inputType, version, minimumVersion);
+        var registration = new WorkflowRegistration(
+            name,
+            workflowType,
+            typeArguments[0],
+            typeArguments[1],
+            version,
+            minimumVersion);
         _workflowsByName[name] = registration;
         _workflowsByType[workflowType] = registration;
     }
@@ -77,6 +85,16 @@ internal sealed class VarigOptions
     public void AddEventName(Type eventType, string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
+
+        // A finished child run wakes its parent with an event of Varig's own, which an application event must never
+        // look like.
+        if (name.StartsWith(ReservedEventNamePrefix, StringComparison.Ordinal))
+        {
+            throw new ArgumentException(
+                $"The event name '{name}' starts with '{ReservedEventNamePrefix}', which Varig reserves for its own events.",
+                nameof(name));
+        }
+
         var holder = _eventNames.FirstOrDefault(pair => pair.Value == name && pair.Key != eventType).Key;
         if (holder is not null)
         {
@@ -89,13 +107,13 @@ internal sealed class VarigOptions
     public string GetEventName(Type eventType) =>
         _eventNames.TryGetValue(eventType, out var name) ? name : eventType.Name;
 
-    private static Type? FindInputType(Type workflowType)
+    private static Type[]? FindWorkflowTypeArguments(Type workflowType)
     {
         for (var type = workflowType; type is not null; type = type.BaseType)
         {
             if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Workflow<,>))
             {
-                return type.GetGenericArguments()[0];
+                return type.GetGenericArguments();
             }
         }
 

@@ -118,6 +118,43 @@ public static class WorkflowContextExtensions
         return context.WaitForEventAsync<TEvent>(GetName(name), correlationKey, timeout);
     }
 
+    /// <summary>Starts a child workflow run named by an enum member, without waiting for its result.</summary>
+    /// <typeparam name="TWorkflow">The child's workflow class.</typeparam>
+    /// <typeparam name="TResult">The child workflow's result type.</typeparam>
+    /// <param name="context">The run's context.</param>
+    /// <param name="name">The enum member that names the child.</param>
+    /// <param name="input">The child's input.</param>
+    /// <returns>The child run.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="name"/> is not a defined member of its enum.</exception>
+    /// <seealso cref="IWorkflowContext.StartChildAsync{TWorkflow, TResult}(string, object)"/>
+    public static Task<ChildWorkflow<TResult>> StartChildAsync<TWorkflow, TResult>(
+        this IWorkflowContext context,
+        Enum name,
+        object input)
+        where TWorkflow : class
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return context.StartChildAsync<TWorkflow, TResult>(GetName(name), input);
+    }
+
+    /// <summary>Starts a child workflow run named by an enum member and parks until it finishes.</summary>
+    /// <typeparam name="TWorkflow">The child's workflow class.</typeparam>
+    /// <typeparam name="TResult">The child workflow's result type.</typeparam>
+    /// <param name="context">The run's context.</param>
+    /// <param name="name">The enum member that names the child.</param>
+    /// <param name="input">The child's input.</param>
+    /// <returns>The child's result.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="name"/> is not a defined member of its enum.</exception>
+    /// <seealso cref="IWorkflowContext.RunChildAsync{TWorkflow, TResult}(string, object)"/>
+    public static Task<TResult> RunChildAsync<TWorkflow, TResult>(this IWorkflowContext context, Enum name, object input)
+        where TWorkflow : class
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return context.RunChildAsync<TWorkflow, TResult>(GetName(name), input);
+    }
+
     /// <summary>Creates a GUID that is the same on every replay of the run.</summary>
     /// <param name="context">The run's context.</param>
     /// <param name="name">

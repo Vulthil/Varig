@@ -17,6 +17,13 @@ public sealed record WorkflowRun
     /// </value>
     public int WorkflowVersion { get; init; } = 1;
 
+    /// <summary>Gets the id of the run that started this run as a child workflow.</summary>
+    /// <value>
+    /// The parent's workflow id; <see langword="null"/> for a run that a caller started. When a child run finishes, the
+    /// store publishes <see cref="WorkflowEvent.ForFinishedChild"/> for it, which wakes the parent.
+    /// </value>
+    public string? ParentWorkflowId { get; init; }
+
     /// <summary>Gets the run's serialized input.</summary>
     /// <value>JSON.</value>
     public required string Input { get; init; }

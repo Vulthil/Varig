@@ -6,6 +6,7 @@ Varig is in early development. Start with [Getting started](getting-started.md),
 
 - [Concepts](concepts.md) shows the workflow API.
 - [Compensation](compensation.md) shows how to undo completed steps when a later step fails.
+- [Child workflows](child-workflows.md) shows how a workflow starts other workflows and uses their results.
 - [Determinism rules](determinism.md) shows what workflow code may do outside a step, and how to change a workflow while runs are parked.
 - [PostgreSQL](postgresql.md) shows how to keep runs in your database.
 - [SQL Server](sqlserver.md) shows the same for SQL Server and Azure SQL.

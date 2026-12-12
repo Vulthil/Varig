@@ -133,4 +133,17 @@ public sealed class RegistrationTests
         // Assert
         act.ShouldThrow<InvalidOperationException>();
     }
+
+    [Fact]
+    public void AnEventNameThatStartsWithVarigIsRejected()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        var act = () => services.AddVarig(varig => varig.AddEvent<ProvisionConfirmed>("Varig.ChildFinished"));
+
+        // Assert
+        act.ShouldThrow<ArgumentException>().ParamName.ShouldBe("name");
+    }
 }

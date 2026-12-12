@@ -31,6 +31,7 @@ public interface IWorkflowStore
     /// <param name="run">The new run, with status <see cref="WorkflowStatus.Pending"/>.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <returns>The stored run: the new one, or the existing one with the same id, unchanged.</returns>
+    /// <remarks>The store keeps <see cref="WorkflowRun.ParentWorkflowId"/>, which marks a child run.</remarks>
     Task<WorkflowRun> CreateRunAsync(WorkflowRun run, CancellationToken cancellationToken);
 
     /// <summary>Gets a run by its id.</summary>
@@ -105,6 +106,10 @@ public interface IWorkflowStore
     /// <param name="finishedAt">When the run completed.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <returns>A task that completes when the result is durable.</returns>
+    /// <remarks>
+    /// For a child run, the same transaction publishes <see cref="WorkflowEvent.ForFinishedChild"/> as
+    /// <see cref="PublishEventAsync"/> does, so the parent never misses its child's result.
+    /// </remarks>
     /// <exception cref="LeaseLostException"><paramref name="lease"/> is no longer the run's current lease.</exception>
     Task CompleteRunAsync(WorkflowLease lease, string result, DateTimeOffset finishedAt, CancellationToken cancellationToken);
 
@@ -114,6 +119,10 @@ public interface IWorkflowStore
     /// <param name="finishedAt">When the run failed.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <returns>A task that completes when the failure is durable.</returns>
+    /// <remarks>
+    /// For a child run, the same transaction publishes <see cref="WorkflowEvent.ForFinishedChild"/> as
+    /// <see cref="PublishEventAsync"/> does, so the parent never misses its child's failure.
+    /// </remarks>
     /// <exception cref="LeaseLostException"><paramref name="lease"/> is no longer the run's current lease.</exception>
     Task FailRunAsync(WorkflowLease lease, WorkflowError error, DateTimeOffset finishedAt, CancellationToken cancellationToken);
 
