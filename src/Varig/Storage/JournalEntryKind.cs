@@ -11,4 +11,7 @@ public enum JournalEntryKind
 
     /// <summary>A wait for an event.</summary>
     EventWait = 2,
+
+    /// <summary>A child workflow run: its start, and then the wait for its result.</summary>
+    ChildWorkflow = 3,
 }

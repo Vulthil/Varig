@@ -18,7 +18,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     /// Makes the next save of an operation's journal entry throw a <see cref="SimulatedCrashException"/>, as if the
     /// instance that executes the run crashed.
     /// </summary>
-    /// <param name="operationName">The name of the step, timer, or event wait whose next save crashes.</param>
+    /// <param name="operationName">The name of the step, timer, event wait, or child workflow whose next save crashes.</param>
     /// <param name="point">Whether the crash happens before or after the entry is saved.</param>
     /// <exception cref="ArgumentException"><paramref name="operationName"/> is empty.</exception>
     public void SimulateCrash(string operationName, CrashPoint point)
@@ -210,20 +210,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
         cancellationToken.ThrowIfCancellationRequested();
         lock (_gate)
         {
-            if (_events.Exists(stored => stored.Id == workflowEvent.Id))
-            {
-                return Task.FromResult(0);
-            }
-
-            _events.Add(workflowEvent);
-            var woken = 0;
-            foreach (var stored in _runs.Values.Where(stored => IsWaitingFor(stored, workflowEvent)))
-            {
-                stored.Run = stored.Run with { WakeAt = Earliest(stored.Run.WakeAt, workflowEvent.PublishedAt) };
-                woken++;
-            }
-
-            return Task.FromResult(woken);
+            return Task.FromResult(StoreAndWake(workflowEvent));
         }
     }
 
@@ -259,10 +246,32 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     private static DateTimeOffset Earliest(DateTimeOffset? first, DateTimeOffset second) =>
         first is { } value && value < second ? value : second;
 
-    private static void Finish(StoredRun stored, Func<WorkflowRun, WorkflowRun> finish)
+    private void Finish(StoredRun stored, Func<WorkflowRun, WorkflowRun> finish)
     {
         stored.Run = finish(stored.Run with { WakeAt = null, Lease = null });
         stored.Waits = [];
+        if (stored.Run is { ParentWorkflowId: not null, FinishedAt: { } finishedAt })
+        {
+            StoreAndWake(WorkflowEvent.ForFinishedChild(stored.Run.Id, finishedAt));
+        }
+    }
+
+    private int StoreAndWake(WorkflowEvent workflowEvent)
+    {
+        if (_events.Exists(stored => stored.Id == workflowEvent.Id))
+        {
+            return 0;
+        }
+
+        _events.Add(workflowEvent);
+        var woken = 0;
+        foreach (var stored in _runs.Values.Where(stored => IsWaitingFor(stored, workflowEvent)))
+        {
+            stored.Run = stored.Run with { WakeAt = Earliest(stored.Run.WakeAt, workflowEvent.PublishedAt) };
+            woken++;
+        }
+
+        return woken;
     }
 
     private WorkflowEvent? FindMatch(StoredRun stored, string eventType, string correlationKey)

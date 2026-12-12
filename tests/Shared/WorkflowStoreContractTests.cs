@@ -30,6 +30,7 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         var run = NewRun("run-1") with
         {
             WorkflowVersion = 3,
+            ParentWorkflowId = "parent-1",
             Status = WorkflowStatus.Failed,
             WakeAt = null,
             FinishedAt = Start.AddMinutes(3),
@@ -447,6 +448,67 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         woken.ShouldBe(0);
     }
 
+    [Fact]
+    public async Task CompletingAChildRunWakesItsParentThatWaitsForIt()
+    {
+        // Arrange
+        var parentLease = await CreateLeasedRunAsync("parent-1");
+        await Store.ParkRunAsync(parentLease, wakeAt: null, [ChildWait("parent-1:child")], CancellationToken);
+        var childLease = await CreateLeasedChildRunAsync("parent-1:child", "parent-1");
+
+        // Act
+        await Store.CompleteRunAsync(childLease, "1", Start.AddMinutes(1), CancellationToken);
+
+        // Assert
+        (await Store.GetRunAsync("parent-1", CancellationToken)).ShouldNotBeNull().WakeAt.ShouldBe(Start.AddMinutes(1));
+        var finished = await Store.FindEventAsync("parent-1", WorkflowEvent.ChildFinishedEventType, "parent-1:child", CancellationToken);
+        finished.ShouldNotBeNull().PublishedAt.ShouldBe(Start.AddMinutes(1));
+    }
+
+    [Fact]
+    public async Task FailingAChildRunWakesItsParentThatWaitsForIt()
+    {
+        // Arrange
+        var parentLease = await CreateLeasedRunAsync("parent-1");
+        await Store.ParkRunAsync(parentLease, wakeAt: null, [ChildWait("parent-1:child")], CancellationToken);
+        var childLease = await CreateLeasedChildRunAsync("parent-1:child", "parent-1");
+
+        // Act
+        await Store.FailRunAsync(childLease, new WorkflowError("System.InvalidOperationException", "Declined."), Start.AddMinutes(1), CancellationToken);
+
+        // Assert
+        (await Store.GetRunAsync("parent-1", CancellationToken)).ShouldNotBeNull().WakeAt.ShouldBe(Start.AddMinutes(1));
+    }
+
+    [Fact]
+    public async Task ParkingFindsAChildThatFinishedWhileItsParentExecuted()
+    {
+        // Arrange
+        var parentLease = await CreateLeasedRunAsync("parent-1");
+        var childLease = await CreateLeasedChildRunAsync("parent-1:child", "parent-1");
+        await Store.CompleteRunAsync(childLease, "1", Start.AddMinutes(1), CancellationToken);
+
+        // Act
+        await Store.ParkRunAsync(parentLease, wakeAt: null, [ChildWait("parent-1:child")], CancellationToken);
+
+        // Assert
+        (await Store.GetRunAsync("parent-1", CancellationToken)).ShouldNotBeNull().WakeAt.ShouldBe(Start.AddMinutes(1));
+    }
+
+    [Fact]
+    public async Task FinishingARunWithoutAParentPublishesNoEvent()
+    {
+        // Arrange
+        await Store.CreateRunAsync(NewRun("observer-1") with { WakeAt = Start.AddDays(1) }, CancellationToken);
+        var lease = await CreateLeasedRunAsync("run-1");
+
+        // Act
+        await Store.CompleteRunAsync(lease, "1", Start.AddMinutes(1), CancellationToken);
+
+        // Assert
+        (await Store.FindEventAsync("observer-1", WorkflowEvent.ChildFinishedEventType, "run-1", CancellationToken)).ShouldBeNull();
+    }
+
     protected static WorkflowRun NewRun(string id) => new()
     {
         Id = id,
@@ -469,6 +531,9 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
 
     protected static EventWait Wait(string correlationKey) => new("wait-1", "Confirmed", correlationKey);
 
+    protected static EventWait ChildWait(string childWorkflowId) =>
+        new("child", WorkflowEvent.ChildFinishedEventType, childWorkflowId);
+
     protected static WorkflowEvent NewEvent(string correlationKey, DateTimeOffset publishedAt) =>
         new(Guid.NewGuid(), "Confirmed", correlationKey, "{}", publishedAt);
 
@@ -483,5 +548,11 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
     {
         await Store.CreateRunAsync(NewRun(id), CancellationToken);
         return (await AcquireAsync("instance-1", Start)).Single().Lease!;
+    }
+
+    protected async Task<WorkflowLease> CreateLeasedChildRunAsync(string id, string parentWorkflowId)
+    {
+        await Store.CreateRunAsync(NewRun(id) with { ParentWorkflowId = parentWorkflowId }, CancellationToken);
+        return (await AcquireAsync("instance-1", Start)).Single(run => run.Id == id).Lease!;
     }
 }

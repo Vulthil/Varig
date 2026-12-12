@@ -18,7 +18,12 @@ internal static class TestHost
             .AddWorkflow<CatchAllWorkflow>()
             .AddWorkflow<TripWorkflow>()
             .AddWorkflow<SeveralCompensationsWorkflow>()
-            .AddWorkflow<UndoNameWorkflow>(),
+            .AddWorkflow<UndoNameWorkflow>()
+            .AddWorkflow<ProvisionChildWorkflow>()
+            .AddWorkflow<SingleChildWorkflow>()
+            .AddWorkflow<TwoChildrenWorkflow>()
+            .AddWorkflow<WrongChildResultWorkflow>()
+            .AddWorkflow<ChildNameClashWorkflow>(),
         services => services.AddSingleton<SideEffects>());
 
     public static SideEffects SideEffects(this WorkflowTestHost host) =>
