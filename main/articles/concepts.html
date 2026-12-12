@@ -152,7 +152,7 @@ await engine.ExecuteDueRunsAsync(maxCount: 10, cancellationToken);
 </code></pre>
 <p>Varig keeps every time to the microsecond, which is the precision PostgreSQL and most other databases store. A replay therefore reads the same <code>context.Now</code> from the store as the first execution saw.</p>
 <h2 id="every-durable-operation-has-a-name">Every durable operation has a name</h2>
-<p>Steps, timers and event waits each take a name. The journal saves each result under the workflow id and that name. Because the name identifies the operation, and its position does not, you can add or move an operation while runs are parked.</p>
+<p>Steps, timers, event waits and child workflows each take a name. The journal saves each result under the workflow id and that name. Because the name identifies the operation, and its position does not, you can add or move an operation while runs are parked.</p>
 <ul>
 <li>A name is unique within a run.</li>
 <li>A name never changes after runs use it.</li>
@@ -204,6 +204,13 @@ var chargeId = await context.StepAsync(&quot;charge&quot;, step =&gt; payments.C
 compensation.Add(&quot;refund&quot;, step =&gt; payments.RefundAsync(chargeId, step.IdempotencyKey, step.CancellationToken));
 </code></pre>
 <p><code>CompensateAsync</code> runs the undo actions newest first, each as a step under its own name. When an exception leaves <code>RunAsync</code>, Varig runs them by itself before it fails the run. See <a href="compensation.html">Compensation</a>.</p>
+<h2 id="child-workflows">Child workflows</h2>
+<p>A workflow can start another workflow as its <em>child</em>. <code>RunChildAsync</code> starts the child and waits for its result. <code>StartChildAsync</code> starts the child and returns at once, so children can run at the same time:</p>
+<pre><code class="lang-csharp">var shipping = await context.StartChildAsync&lt;Shipping, string&gt;(&quot;shipping&quot;, new ShippingInput(input.OrderId));
+var invoiceId = await context.RunChildAsync&lt;Invoicing, string&gt;(&quot;invoicing&quot;, new InvoiceInput(input.OrderId));
+var shipmentId = await shipping.GetResultAsync();
+</code></pre>
+<p>A child is a run of its own, with the id <code>{ParentId}:{ChildName}</code>. A failed child throws <code>ChildWorkflowFailedException</code> in the parent. See <a href="child-workflows.html">Child workflows</a>.</p>
 <h2 id="timers-and-events-park-the-run">Timers and events park the run</h2>
 <p><code>SleepAsync</code> parks the run in the database until the duration has passed. Nothing stays in memory, so a wait of days is safe.</p>
 <p><code>WaitForEventAsync&lt;TEvent&gt;</code> parks the run until an event of that type with the same <em>correlation key</em> arrives. A correlation key is a string that both sides know, such as an order id. It returns <code>null</code> when the timeout passes first. An event that arrives after the run starts, but before the run waits, is kept, so the wait still finds it.</p>

@@ -208,6 +208,44 @@
 
 
 
+  <h2 class="section" id="fields">Fields
+</h2>
+
+
+
+  <h3 id="Varig_Storage_WorkflowEvent_ChildFinishedEventType" data-uid="Varig.Storage.WorkflowEvent.ChildFinishedEventType">
+    <span dir="auto">ChildFinishedEventType</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L15"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The event type of the event that a finished child run publishes for its parent.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const string ChildFinishedEventType = &quot;Varig.ChildFinished&quot;</code></pre>
+  </div>
+
+
+
+
+  <h4 class="section">Field Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+  <h4 class="section" id="Varig_Storage_WorkflowEvent_ChildFinishedEventType_remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Varig reserves event types that start with <code>Varig.</code>, so no application event can have this type.</p>
+</div>
+
+
+
+
   <h2 class="section" id="properties">Properties
 </h2>
 
@@ -369,6 +407,63 @@
 
 
 
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Varig_Storage_WorkflowEvent_ForFinishedChild_" data-uid="Varig.Storage.WorkflowEvent.ForFinishedChild*" data-overload></a>
+
+  <h3 id="Varig_Storage_WorkflowEvent_ForFinishedChild_System_String_System_DateTimeOffset_" data-uid="Varig.Storage.WorkflowEvent.ForFinishedChild(System.String,System.DateTimeOffset)">
+    <span dir="auto">ForFinishedChild(string, DateTimeOffset)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L27"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Creates the event that a child run publishes when it completes or fails.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static WorkflowEvent ForFinishedChild(string childWorkflowId, DateTimeOffset finishedAt)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>childWorkflowId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The child run's id, which is the event's correlation key.</p>
+</dd>
+    <dt><code>finishedAt</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.datetimeoffset">DateTimeOffset</a></dt>
+    <dd><p>When the child run finished, which is when the event is published.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Varig.Storage.WorkflowEvent.html">WorkflowEvent</a></dt>
+    <dd><p>An event of type <a class="xref" href="Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_ChildFinishedEventType">ChildFinishedEventType</a>.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Varig_Storage_WorkflowEvent_ForFinishedChild_System_String_System_DateTimeOffset__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>A store publishes it in the transaction that completes or fails a run with a
+<a class="xref" href="Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_ParentWorkflowId">ParentWorkflowId</a>. The parent waits for it, then reads the child run's result or error,
+so the event carries no payload.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">childWorkflowId</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+  </dl>
 
 
 

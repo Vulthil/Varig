@@ -129,7 +129,13 @@
       <a class="xref" href="Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_NewGuid_Varig_IWorkflowContext_System_String_">WorkflowContextExtensions.NewGuid(IWorkflowContext, string)</a>
   </div>
   <div>
+      <a class="xref" href="Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_RunChildAsync__2_Varig_IWorkflowContext_System_Enum_System_Object_">WorkflowContextExtensions.RunChildAsync&lt;TWorkflow, TResult&gt;(IWorkflowContext, Enum, object)</a>
+  </div>
+  <div>
       <a class="xref" href="Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_SleepAsync_Varig_IWorkflowContext_System_Enum_System_TimeSpan_">WorkflowContextExtensions.SleepAsync(IWorkflowContext, Enum, TimeSpan)</a>
+  </div>
+  <div>
+      <a class="xref" href="Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_StartChildAsync__2_Varig_IWorkflowContext_System_Enum_System_Object_">WorkflowContextExtensions.StartChildAsync&lt;TWorkflow, TResult&gt;(IWorkflowContext, Enum, object)</a>
   </div>
   <div>
       <a class="xref" href="Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_StepAsync_Varig_IWorkflowContext_System_Enum_System_Func_Varig_StepContext_System_Threading_Tasks_Task__">WorkflowContextExtensions.StepAsync(IWorkflowContext, Enum, Func&lt;StepContext, Task&gt;)</a>
@@ -272,6 +278,77 @@ without the attribute. Branch on it to keep the path of older runs when you chan
 </h2>
 
 
+  <a id="Varig_IWorkflowContext_RunChildAsync_" data-uid="Varig.IWorkflowContext.RunChildAsync*" data-overload></a>
+
+  <h3 id="Varig_IWorkflowContext_RunChildAsync__2_System_String_System_Object_" data-uid="Varig.IWorkflowContext.RunChildAsync``2(System.String,System.Object)">
+    <span dir="auto">RunChildAsync&lt;TWorkflow, TResult&gt;(string, object)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L161"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Starts a child workflow run and parks until it finishes, or returns the child's journaled result on replay.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">Task&lt;TResult&gt; RunChildAsync&lt;TWorkflow, TResult&gt;(string name, object input) where TWorkflow : class</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>name</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The child's name in the journal.</p>
+</dd>
+    <dt><code>input</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></dt>
+    <dd><p>The child's input. It is serialized and stored with the child run.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;TResult&gt;</dt>
+    <dd><p>The child's result.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TWorkflow</code></dt>
+    <dd><p>The child's workflow class, registered with <a class="xref" href="Varig.VarigBuilder.html#Varig_VarigBuilder_AddWorkflow__1">AddWorkflow&lt;TWorkflow&gt;()</a>.</p>
+</dd>
+    <dt><code>TResult</code></dt>
+    <dd><p>The child workflow's result type.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+  <h4 class="section" id="Varig_IWorkflowContext_RunChildAsync__2_System_String_System_Object__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>It is <a class="xref" href="Varig.IWorkflowContext.html#Varig_IWorkflowContext_StartChildAsync__2_System_String_System_Object_">StartChildAsync&lt;TWorkflow, TResult&gt;(string, object)</a> followed by
+<a class="xref" href="Varig.ChildWorkflow-1.html#Varig_ChildWorkflow_1_GetResultAsync">GetResultAsync()</a>.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Varig.ChildWorkflowFailedException.html">ChildWorkflowFailedException</a></dt>
+    <dd><p>The child run failed.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">input</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">input</code> is not the input type of <code class="typeparamref">TWorkflow</code>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p><code class="typeparamref">TWorkflow</code> is not registered, its result type is not <code class="typeparamref">TResult</code>, or
+the store holds a run with the child's id that is not a child of this run.</p>
+</dd>
+  </dl>
+
+
+
   <a id="Varig_IWorkflowContext_SleepAsync_" data-uid="Varig.IWorkflowContext.SleepAsync*" data-overload></a>
 
   <h3 id="Varig_IWorkflowContext_SleepAsync_System_String_System_TimeSpan_" data-uid="Varig.IWorkflowContext.SleepAsync(System.String,System.TimeSpan)">
@@ -311,6 +388,81 @@ without the attribute. Branch on it to keep the path of older runs when you chan
 
 
 
+
+
+
+  <a id="Varig_IWorkflowContext_StartChildAsync_" data-uid="Varig.IWorkflowContext.StartChildAsync*" data-overload></a>
+
+  <h3 id="Varig_IWorkflowContext_StartChildAsync__2_System_String_System_Object_" data-uid="Varig.IWorkflowContext.StartChildAsync``2(System.String,System.Object)">
+    <span dir="auto">StartChildAsync&lt;TWorkflow, TResult&gt;(string, object)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L137"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Starts a child workflow run without waiting for its result, or returns the started child on replay.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">Task&lt;ChildWorkflow&lt;TResult&gt;&gt; StartChildAsync&lt;TWorkflow, TResult&gt;(string name, object input) where TWorkflow : class</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>name</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The child's name in the journal. The start and the later wait for the result share it.</p>
+</dd>
+    <dt><code>input</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></dt>
+    <dd><p>The child's input. It is serialized and stored with the child run.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Varig.ChildWorkflow-1.html">ChildWorkflow</a>&lt;TResult&gt;&gt;</dt>
+    <dd><p>The child run. Await <a class="xref" href="Varig.ChildWorkflow-1.html#Varig_ChildWorkflow_1_GetResultAsync">GetResultAsync()</a> where the result is needed.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TWorkflow</code></dt>
+    <dd><p>The child's workflow class, registered with <a class="xref" href="Varig.VarigBuilder.html#Varig_VarigBuilder_AddWorkflow__1">AddWorkflow&lt;TWorkflow&gt;()</a>.</p>
+</dd>
+    <dt><code>TResult</code></dt>
+    <dd><p>The child workflow's result type.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+  <h4 class="section" id="Varig_IWorkflowContext_StartChildAsync__2_System_String_System_Object__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>
+The child run's id is this run's id, <code>':'</code>, and <code class="paramref">name</code>, so a replay finds the same child
+and never starts a second one. The child executes on its own, like a run that a caller started, on the version
+its workflow class has when the child starts.
+</p>
+<p>
+Start several children before the first wait, and they run at the same time. To run one child and wait for it,
+call <a class="xref" href="Varig.IWorkflowContext.html#Varig_IWorkflowContext_RunChildAsync__2_System_String_System_Object_">RunChildAsync&lt;TWorkflow, TResult&gt;(string, object)</a>.
+</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">input</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">input</code> is not the input type of <code class="typeparamref">TWorkflow</code>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p><code class="typeparamref">TWorkflow</code> is not registered, its result type is not <code class="typeparamref">TResult</code>, or
+the store holds a run with the child's id that is not a child of this run.</p>
+</dd>
+  </dl>
 
 
 

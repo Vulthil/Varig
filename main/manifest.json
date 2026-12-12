@@ -83,6 +83,34 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Varig.ChildWorkflow-1.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.ChildWorkflow-1.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.ChildWorkflow<TResult>",
+      "Summary": "<p sourcefile=\"api/Varig.ChildWorkflow-1.yml\" sourcestartlinenumber=\"1\">A child workflow run that a workflow started with <xref href=\"Varig.IWorkflowContext.StartChildAsync%60%602(System.String%2cSystem.Object)\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.ChildWorkflowFailedException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.ChildWorkflowFailedException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.ChildWorkflowFailedException",
+      "Summary": "<p sourcefile=\"api/Varig.ChildWorkflowFailedException.yml\" sourcestartlinenumber=\"1\">Thrown into workflow code when a child workflow run that the workflow waits for has failed.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Varig.Compensation.yml",
       "output": {
         ".html": {
@@ -740,6 +768,16 @@
       "output": {
         ".html": {
           "relative_path": "articles/analyzers.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/child-workflows.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/child-workflows.html"
         }
       },
       "version": ""

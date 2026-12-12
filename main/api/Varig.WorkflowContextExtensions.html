@@ -169,7 +169,7 @@ member of the same name give the same operation name.</p>
 
   <h3 id="Varig_WorkflowContextExtensions_NewGuid_Varig_IWorkflowContext_System_Enum_" data-uid="Varig.WorkflowContextExtensions.NewGuid(Varig.IWorkflowContext,System.Enum)">
     <span dir="auto">NewGuid(IWorkflowContext, Enum)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowContextExtensions.cs/#L146"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowContextExtensions.cs/#L183"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Creates a GUID named by an enum member that is the same on every replay of the run.</p>
@@ -220,7 +220,7 @@ member of the same name give the same operation name.</p>
 
   <h3 id="Varig_WorkflowContextExtensions_NewGuid_Varig_IWorkflowContext_System_String_" data-uid="Varig.WorkflowContextExtensions.NewGuid(Varig.IWorkflowContext,System.String)">
     <span dir="auto">NewGuid(IWorkflowContext, string)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowContextExtensions.cs/#L133"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowContextExtensions.cs/#L170"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Creates a GUID that is the same on every replay of the run.</p>
@@ -267,6 +267,75 @@ the call leaves the GUIDs of parked runs unchanged.</p>
 </dd>
   </dl>
 
+
+
+  <a id="Varig_WorkflowContextExtensions_RunChildAsync_" data-uid="Varig.WorkflowContextExtensions.RunChildAsync*" data-overload></a>
+
+  <h3 id="Varig_WorkflowContextExtensions_RunChildAsync__2_Varig_IWorkflowContext_System_Enum_System_Object_" data-uid="Varig.WorkflowContextExtensions.RunChildAsync``2(Varig.IWorkflowContext,System.Enum,System.Object)">
+    <span dir="auto">RunChildAsync&lt;TWorkflow, TResult&gt;(IWorkflowContext, Enum, object)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowContextExtensions.cs/#L151"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Starts a child workflow run named by an enum member and parks until it finishes.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static Task&lt;TResult&gt; RunChildAsync&lt;TWorkflow, TResult&gt;(this IWorkflowContext context, Enum name, object input) where TWorkflow : class</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>context</code> <a class="xref" href="Varig.IWorkflowContext.html">IWorkflowContext</a></dt>
+    <dd><p>The run's context.</p>
+</dd>
+    <dt><code>name</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.enum">Enum</a></dt>
+    <dd><p>The enum member that names the child.</p>
+</dd>
+    <dt><code>input</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></dt>
+    <dd><p>The child's input.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;TResult&gt;</dt>
+    <dd><p>The child's result.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TWorkflow</code></dt>
+    <dd><p>The child's workflow class.</p>
+</dd>
+    <dt><code>TResult</code></dt>
+    <dd><p>The child workflow's result type.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">context</code> or <code class="paramref">name</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">name</code> is not a defined member of its enum.</p>
+</dd>
+  </dl>
+
+  <dl class="typelist seealso">
+    <dt>See Also</dt>
+    <dd>
+    <div><a class="xref" href="Varig.IWorkflowContext.html#Varig_IWorkflowContext_RunChildAsync__2_System_String_System_Object_">RunChildAsync</a>&lt;TWorkflow, TResult&gt;(<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>)</div>
+    </dd>
+  </dl>
 
 
   <a id="Varig_WorkflowContextExtensions_SleepAsync_" data-uid="Varig.WorkflowContextExtensions.SleepAsync*" data-overload></a>
@@ -325,6 +394,75 @@ the call leaves the GUIDs of parked runs unchanged.</p>
     <dt>See Also</dt>
     <dd>
     <div><a class="xref" href="Varig.IWorkflowContext.html#Varig_IWorkflowContext_SleepAsync_System_String_System_TimeSpan_">SleepAsync</a>(<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.timespan">TimeSpan</a>)</div>
+    </dd>
+  </dl>
+
+
+  <a id="Varig_WorkflowContextExtensions_StartChildAsync_" data-uid="Varig.WorkflowContextExtensions.StartChildAsync*" data-overload></a>
+
+  <h3 id="Varig_WorkflowContextExtensions_StartChildAsync__2_Varig_IWorkflowContext_System_Enum_System_Object_" data-uid="Varig.WorkflowContextExtensions.StartChildAsync``2(Varig.IWorkflowContext,System.Enum,System.Object)">
+    <span dir="auto">StartChildAsync&lt;TWorkflow, TResult&gt;(IWorkflowContext, Enum, object)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowContextExtensions.cs/#L131"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Starts a child workflow run named by an enum member, without waiting for its result.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static Task&lt;ChildWorkflow&lt;TResult&gt;&gt; StartChildAsync&lt;TWorkflow, TResult&gt;(this IWorkflowContext context, Enum name, object input) where TWorkflow : class</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>context</code> <a class="xref" href="Varig.IWorkflowContext.html">IWorkflowContext</a></dt>
+    <dd><p>The run's context.</p>
+</dd>
+    <dt><code>name</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.enum">Enum</a></dt>
+    <dd><p>The enum member that names the child.</p>
+</dd>
+    <dt><code>input</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></dt>
+    <dd><p>The child's input.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Varig.ChildWorkflow-1.html">ChildWorkflow</a>&lt;TResult&gt;&gt;</dt>
+    <dd><p>The child run.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TWorkflow</code></dt>
+    <dd><p>The child's workflow class.</p>
+</dd>
+    <dt><code>TResult</code></dt>
+    <dd><p>The child workflow's result type.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">context</code> or <code class="paramref">name</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">name</code> is not a defined member of its enum.</p>
+</dd>
+  </dl>
+
+  <dl class="typelist seealso">
+    <dt>See Also</dt>
+    <dd>
+    <div><a class="xref" href="Varig.IWorkflowContext.html#Varig_IWorkflowContext_StartChildAsync__2_System_String_System_Object_">StartChildAsync</a>&lt;TWorkflow, TResult&gt;(<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>)</div>
     </dd>
   </dl>
 

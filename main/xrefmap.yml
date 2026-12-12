@@ -141,6 +141,176 @@ references:
   isSpec: "True"
   fullName: Varig.Analyzers.RandomnessAnalyzer.SupportedDiagnostics
   nameWithType: RandomnessAnalyzer.SupportedDiagnostics
+- uid: Varig.ChildWorkflowFailedException
+  name: ChildWorkflowFailedException
+  href: api/Varig.ChildWorkflowFailedException.html
+  commentId: T:Varig.ChildWorkflowFailedException
+  fullName: Varig.ChildWorkflowFailedException
+  nameWithType: ChildWorkflowFailedException
+- uid: Varig.ChildWorkflowFailedException.#ctor
+  name: ChildWorkflowFailedException()
+  href: api/Varig.ChildWorkflowFailedException.html#Varig_ChildWorkflowFailedException__ctor
+  commentId: M:Varig.ChildWorkflowFailedException.#ctor
+  name.vb: New()
+  fullName: Varig.ChildWorkflowFailedException.ChildWorkflowFailedException()
+  fullName.vb: Varig.ChildWorkflowFailedException.New()
+  nameWithType: ChildWorkflowFailedException.ChildWorkflowFailedException()
+  nameWithType.vb: ChildWorkflowFailedException.New()
+- uid: Varig.ChildWorkflowFailedException.#ctor(System.String)
+  name: ChildWorkflowFailedException(string)
+  href: api/Varig.ChildWorkflowFailedException.html#Varig_ChildWorkflowFailedException__ctor_System_String_
+  commentId: M:Varig.ChildWorkflowFailedException.#ctor(System.String)
+  name.vb: New(String)
+  fullName: Varig.ChildWorkflowFailedException.ChildWorkflowFailedException(string)
+  fullName.vb: Varig.ChildWorkflowFailedException.New(String)
+  nameWithType: ChildWorkflowFailedException.ChildWorkflowFailedException(string)
+  nameWithType.vb: ChildWorkflowFailedException.New(String)
+- uid: Varig.ChildWorkflowFailedException.#ctor(System.String,System.Exception)
+  name: ChildWorkflowFailedException(string, Exception)
+  href: api/Varig.ChildWorkflowFailedException.html#Varig_ChildWorkflowFailedException__ctor_System_String_System_Exception_
+  commentId: M:Varig.ChildWorkflowFailedException.#ctor(System.String,System.Exception)
+  name.vb: New(String, Exception)
+  fullName: Varig.ChildWorkflowFailedException.ChildWorkflowFailedException(string, System.Exception)
+  fullName.vb: Varig.ChildWorkflowFailedException.New(String, System.Exception)
+  nameWithType: ChildWorkflowFailedException.ChildWorkflowFailedException(string, Exception)
+  nameWithType.vb: ChildWorkflowFailedException.New(String, Exception)
+- uid: Varig.ChildWorkflowFailedException.#ctor(System.String,System.String,Varig.WorkflowError)
+  name: ChildWorkflowFailedException(string, string, WorkflowError)
+  href: api/Varig.ChildWorkflowFailedException.html#Varig_ChildWorkflowFailedException__ctor_System_String_System_String_Varig_WorkflowError_
+  commentId: M:Varig.ChildWorkflowFailedException.#ctor(System.String,System.String,Varig.WorkflowError)
+  name.vb: New(String, String, WorkflowError)
+  fullName: Varig.ChildWorkflowFailedException.ChildWorkflowFailedException(string, string, Varig.WorkflowError)
+  fullName.vb: Varig.ChildWorkflowFailedException.New(String, String, Varig.WorkflowError)
+  nameWithType: ChildWorkflowFailedException.ChildWorkflowFailedException(string, string, WorkflowError)
+  nameWithType.vb: ChildWorkflowFailedException.New(String, String, WorkflowError)
+- uid: Varig.ChildWorkflowFailedException.#ctor*
+  name: ChildWorkflowFailedException
+  href: api/Varig.ChildWorkflowFailedException.html#Varig_ChildWorkflowFailedException__ctor_
+  commentId: Overload:Varig.ChildWorkflowFailedException.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Varig.ChildWorkflowFailedException.ChildWorkflowFailedException
+  fullName.vb: Varig.ChildWorkflowFailedException.New
+  nameWithType: ChildWorkflowFailedException.ChildWorkflowFailedException
+  nameWithType.vb: ChildWorkflowFailedException.New
+- uid: Varig.ChildWorkflowFailedException.ChildName
+  name: ChildName
+  href: api/Varig.ChildWorkflowFailedException.html#Varig_ChildWorkflowFailedException_ChildName
+  commentId: P:Varig.ChildWorkflowFailedException.ChildName
+  fullName: Varig.ChildWorkflowFailedException.ChildName
+  nameWithType: ChildWorkflowFailedException.ChildName
+- uid: Varig.ChildWorkflowFailedException.ChildName*
+  name: ChildName
+  href: api/Varig.ChildWorkflowFailedException.html#Varig_ChildWorkflowFailedException_ChildName_
+  commentId: Overload:Varig.ChildWorkflowFailedException.ChildName
+  isSpec: "True"
+  fullName: Varig.ChildWorkflowFailedException.ChildName
+  nameWithType: ChildWorkflowFailedException.ChildName
+- uid: Varig.ChildWorkflowFailedException.ChildWorkflowId
+  name: ChildWorkflowId
+  href: api/Varig.ChildWorkflowFailedException.html#Varig_ChildWorkflowFailedException_ChildWorkflowId
+  commentId: P:Varig.ChildWorkflowFailedException.ChildWorkflowId
+  fullName: Varig.ChildWorkflowFailedException.ChildWorkflowId
+  nameWithType: ChildWorkflowFailedException.ChildWorkflowId
+- uid: Varig.ChildWorkflowFailedException.ChildWorkflowId*
+  name: ChildWorkflowId
+  href: api/Varig.ChildWorkflowFailedException.html#Varig_ChildWorkflowFailedException_ChildWorkflowId_
+  commentId: Overload:Varig.ChildWorkflowFailedException.ChildWorkflowId
+  isSpec: "True"
+  fullName: Varig.ChildWorkflowFailedException.ChildWorkflowId
+  nameWithType: ChildWorkflowFailedException.ChildWorkflowId
+- uid: Varig.ChildWorkflowFailedException.Error
+  name: Error
+  href: api/Varig.ChildWorkflowFailedException.html#Varig_ChildWorkflowFailedException_Error
+  commentId: P:Varig.ChildWorkflowFailedException.Error
+  fullName: Varig.ChildWorkflowFailedException.Error
+  nameWithType: ChildWorkflowFailedException.Error
+- uid: Varig.ChildWorkflowFailedException.Error*
+  name: Error
+  href: api/Varig.ChildWorkflowFailedException.html#Varig_ChildWorkflowFailedException_Error_
+  commentId: Overload:Varig.ChildWorkflowFailedException.Error
+  isSpec: "True"
+  fullName: Varig.ChildWorkflowFailedException.Error
+  nameWithType: ChildWorkflowFailedException.Error
+- uid: Varig.ChildWorkflow`1
+  name: ChildWorkflow<TResult>
+  href: api/Varig.ChildWorkflow-1.html
+  commentId: T:Varig.ChildWorkflow`1
+  name.vb: ChildWorkflow(Of TResult)
+  fullName: Varig.ChildWorkflow<TResult>
+  fullName.vb: Varig.ChildWorkflow(Of TResult)
+  nameWithType: ChildWorkflow<TResult>
+  nameWithType.vb: ChildWorkflow(Of TResult)
+- uid: Varig.ChildWorkflow`1.#ctor(System.String,System.String,System.Func{System.Threading.Tasks.Task{`0}})
+  name: ChildWorkflow(string, string, Func<Task<TResult>>)
+  href: api/Varig.ChildWorkflow-1.html#Varig_ChildWorkflow_1__ctor_System_String_System_String_System_Func_System_Threading_Tasks_Task__0___
+  commentId: M:Varig.ChildWorkflow`1.#ctor(System.String,System.String,System.Func{System.Threading.Tasks.Task{`0}})
+  name.vb: New(String, String, Func(Of Task(Of TResult)))
+  fullName: Varig.ChildWorkflow<TResult>.ChildWorkflow(string, string, System.Func<System.Threading.Tasks.Task<TResult>>)
+  fullName.vb: Varig.ChildWorkflow(Of TResult).New(String, String, System.Func(Of System.Threading.Tasks.Task(Of TResult)))
+  nameWithType: ChildWorkflow<TResult>.ChildWorkflow(string, string, Func<Task<TResult>>)
+  nameWithType.vb: ChildWorkflow(Of TResult).New(String, String, Func(Of Task(Of TResult)))
+- uid: Varig.ChildWorkflow`1.#ctor*
+  name: ChildWorkflow
+  href: api/Varig.ChildWorkflow-1.html#Varig_ChildWorkflow_1__ctor_
+  commentId: Overload:Varig.ChildWorkflow`1.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Varig.ChildWorkflow<TResult>.ChildWorkflow
+  fullName.vb: Varig.ChildWorkflow(Of TResult).New
+  nameWithType: ChildWorkflow<TResult>.ChildWorkflow
+  nameWithType.vb: ChildWorkflow(Of TResult).New
+- uid: Varig.ChildWorkflow`1.GetResultAsync
+  name: GetResultAsync()
+  href: api/Varig.ChildWorkflow-1.html#Varig_ChildWorkflow_1_GetResultAsync
+  commentId: M:Varig.ChildWorkflow`1.GetResultAsync
+  fullName: Varig.ChildWorkflow<TResult>.GetResultAsync()
+  fullName.vb: Varig.ChildWorkflow(Of TResult).GetResultAsync()
+  nameWithType: ChildWorkflow<TResult>.GetResultAsync()
+  nameWithType.vb: ChildWorkflow(Of TResult).GetResultAsync()
+- uid: Varig.ChildWorkflow`1.GetResultAsync*
+  name: GetResultAsync
+  href: api/Varig.ChildWorkflow-1.html#Varig_ChildWorkflow_1_GetResultAsync_
+  commentId: Overload:Varig.ChildWorkflow`1.GetResultAsync
+  isSpec: "True"
+  fullName: Varig.ChildWorkflow<TResult>.GetResultAsync
+  fullName.vb: Varig.ChildWorkflow(Of TResult).GetResultAsync
+  nameWithType: ChildWorkflow<TResult>.GetResultAsync
+  nameWithType.vb: ChildWorkflow(Of TResult).GetResultAsync
+- uid: Varig.ChildWorkflow`1.Name
+  name: Name
+  href: api/Varig.ChildWorkflow-1.html#Varig_ChildWorkflow_1_Name
+  commentId: P:Varig.ChildWorkflow`1.Name
+  fullName: Varig.ChildWorkflow<TResult>.Name
+  fullName.vb: Varig.ChildWorkflow(Of TResult).Name
+  nameWithType: ChildWorkflow<TResult>.Name
+  nameWithType.vb: ChildWorkflow(Of TResult).Name
+- uid: Varig.ChildWorkflow`1.Name*
+  name: Name
+  href: api/Varig.ChildWorkflow-1.html#Varig_ChildWorkflow_1_Name_
+  commentId: Overload:Varig.ChildWorkflow`1.Name
+  isSpec: "True"
+  fullName: Varig.ChildWorkflow<TResult>.Name
+  fullName.vb: Varig.ChildWorkflow(Of TResult).Name
+  nameWithType: ChildWorkflow<TResult>.Name
+  nameWithType.vb: ChildWorkflow(Of TResult).Name
+- uid: Varig.ChildWorkflow`1.WorkflowId
+  name: WorkflowId
+  href: api/Varig.ChildWorkflow-1.html#Varig_ChildWorkflow_1_WorkflowId
+  commentId: P:Varig.ChildWorkflow`1.WorkflowId
+  fullName: Varig.ChildWorkflow<TResult>.WorkflowId
+  fullName.vb: Varig.ChildWorkflow(Of TResult).WorkflowId
+  nameWithType: ChildWorkflow<TResult>.WorkflowId
+  nameWithType.vb: ChildWorkflow(Of TResult).WorkflowId
+- uid: Varig.ChildWorkflow`1.WorkflowId*
+  name: WorkflowId
+  href: api/Varig.ChildWorkflow-1.html#Varig_ChildWorkflow_1_WorkflowId_
+  commentId: Overload:Varig.ChildWorkflow`1.WorkflowId
+  isSpec: "True"
+  fullName: Varig.ChildWorkflow<TResult>.WorkflowId
+  fullName.vb: Varig.ChildWorkflow(Of TResult).WorkflowId
+  nameWithType: ChildWorkflow<TResult>.WorkflowId
+  nameWithType.vb: ChildWorkflow(Of TResult).WorkflowId
 - uid: Varig.Compensation
   name: Compensation
   href: api/Varig.Compensation.html
@@ -579,6 +749,22 @@ references:
   isSpec: "True"
   fullName: Varig.IWorkflowContext.Now
   nameWithType: IWorkflowContext.Now
+- uid: Varig.IWorkflowContext.RunChildAsync*
+  name: RunChildAsync
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_RunChildAsync_
+  commentId: Overload:Varig.IWorkflowContext.RunChildAsync
+  isSpec: "True"
+  fullName: Varig.IWorkflowContext.RunChildAsync
+  nameWithType: IWorkflowContext.RunChildAsync
+- uid: Varig.IWorkflowContext.RunChildAsync``2(System.String,System.Object)
+  name: RunChildAsync<TWorkflow, TResult>(string, object)
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_RunChildAsync__2_System_String_System_Object_
+  commentId: M:Varig.IWorkflowContext.RunChildAsync``2(System.String,System.Object)
+  name.vb: RunChildAsync(Of TWorkflow, TResult)(String, Object)
+  fullName: Varig.IWorkflowContext.RunChildAsync<TWorkflow, TResult>(string, object)
+  fullName.vb: Varig.IWorkflowContext.RunChildAsync(Of TWorkflow, TResult)(String, Object)
+  nameWithType: IWorkflowContext.RunChildAsync<TWorkflow, TResult>(string, object)
+  nameWithType.vb: IWorkflowContext.RunChildAsync(Of TWorkflow, TResult)(String, Object)
 - uid: Varig.IWorkflowContext.SleepAsync(System.String,System.TimeSpan)
   name: SleepAsync(string, TimeSpan)
   href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_SleepAsync_System_String_System_TimeSpan_
@@ -595,6 +781,22 @@ references:
   isSpec: "True"
   fullName: Varig.IWorkflowContext.SleepAsync
   nameWithType: IWorkflowContext.SleepAsync
+- uid: Varig.IWorkflowContext.StartChildAsync*
+  name: StartChildAsync
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_StartChildAsync_
+  commentId: Overload:Varig.IWorkflowContext.StartChildAsync
+  isSpec: "True"
+  fullName: Varig.IWorkflowContext.StartChildAsync
+  nameWithType: IWorkflowContext.StartChildAsync
+- uid: Varig.IWorkflowContext.StartChildAsync``2(System.String,System.Object)
+  name: StartChildAsync<TWorkflow, TResult>(string, object)
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_StartChildAsync__2_System_String_System_Object_
+  commentId: M:Varig.IWorkflowContext.StartChildAsync``2(System.String,System.Object)
+  name.vb: StartChildAsync(Of TWorkflow, TResult)(String, Object)
+  fullName: Varig.IWorkflowContext.StartChildAsync<TWorkflow, TResult>(string, object)
+  fullName.vb: Varig.IWorkflowContext.StartChildAsync(Of TWorkflow, TResult)(String, Object)
+  nameWithType: IWorkflowContext.StartChildAsync<TWorkflow, TResult>(string, object)
+  nameWithType.vb: IWorkflowContext.StartChildAsync(Of TWorkflow, TResult)(String, Object)
 - uid: Varig.IWorkflowContext.StepAsync(System.String,System.Func{Varig.StepContext,System.Threading.Tasks.Task})
   name: StepAsync(string, Func<StepContext, Task>)
   href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_StepAsync_System_String_System_Func_Varig_StepContext_System_Threading_Tasks_Task__
@@ -1482,6 +1684,12 @@ references:
   commentId: T:Varig.Storage.JournalEntryKind
   fullName: Varig.Storage.JournalEntryKind
   nameWithType: JournalEntryKind
+- uid: Varig.Storage.JournalEntryKind.ChildWorkflow
+  name: ChildWorkflow
+  href: api/Varig.Storage.JournalEntryKind.html#Varig_Storage_JournalEntryKind_ChildWorkflow
+  commentId: F:Varig.Storage.JournalEntryKind.ChildWorkflow
+  fullName: Varig.Storage.JournalEntryKind.ChildWorkflow
+  nameWithType: JournalEntryKind.ChildWorkflow
 - uid: Varig.Storage.JournalEntryKind.EventWait
   name: EventWait
   href: api/Varig.Storage.JournalEntryKind.html#Varig_Storage_JournalEntryKind_EventWait
@@ -1614,6 +1822,12 @@ references:
   fullName.vb: Varig.Storage.WorkflowEvent.New
   nameWithType: WorkflowEvent.WorkflowEvent
   nameWithType.vb: WorkflowEvent.New
+- uid: Varig.Storage.WorkflowEvent.ChildFinishedEventType
+  name: ChildFinishedEventType
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_ChildFinishedEventType
+  commentId: F:Varig.Storage.WorkflowEvent.ChildFinishedEventType
+  fullName: Varig.Storage.WorkflowEvent.ChildFinishedEventType
+  nameWithType: WorkflowEvent.ChildFinishedEventType
 - uid: Varig.Storage.WorkflowEvent.CorrelationKey
   name: CorrelationKey
   href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_CorrelationKey
@@ -1640,6 +1854,22 @@ references:
   isSpec: "True"
   fullName: Varig.Storage.WorkflowEvent.EventType
   nameWithType: WorkflowEvent.EventType
+- uid: Varig.Storage.WorkflowEvent.ForFinishedChild(System.String,System.DateTimeOffset)
+  name: ForFinishedChild(string, DateTimeOffset)
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_ForFinishedChild_System_String_System_DateTimeOffset_
+  commentId: M:Varig.Storage.WorkflowEvent.ForFinishedChild(System.String,System.DateTimeOffset)
+  name.vb: ForFinishedChild(String, DateTimeOffset)
+  fullName: Varig.Storage.WorkflowEvent.ForFinishedChild(string, System.DateTimeOffset)
+  fullName.vb: Varig.Storage.WorkflowEvent.ForFinishedChild(String, System.DateTimeOffset)
+  nameWithType: WorkflowEvent.ForFinishedChild(string, DateTimeOffset)
+  nameWithType.vb: WorkflowEvent.ForFinishedChild(String, DateTimeOffset)
+- uid: Varig.Storage.WorkflowEvent.ForFinishedChild*
+  name: ForFinishedChild
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_ForFinishedChild_
+  commentId: Overload:Varig.Storage.WorkflowEvent.ForFinishedChild
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowEvent.ForFinishedChild
+  nameWithType: WorkflowEvent.ForFinishedChild
 - uid: Varig.Storage.WorkflowEvent.Id
   name: Id
   href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_Id
@@ -1840,6 +2070,19 @@ references:
   isSpec: "True"
   fullName: Varig.Storage.WorkflowRun.Lease
   nameWithType: WorkflowRun.Lease
+- uid: Varig.Storage.WorkflowRun.ParentWorkflowId
+  name: ParentWorkflowId
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_ParentWorkflowId
+  commentId: P:Varig.Storage.WorkflowRun.ParentWorkflowId
+  fullName: Varig.Storage.WorkflowRun.ParentWorkflowId
+  nameWithType: WorkflowRun.ParentWorkflowId
+- uid: Varig.Storage.WorkflowRun.ParentWorkflowId*
+  name: ParentWorkflowId
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_ParentWorkflowId_
+  commentId: Overload:Varig.Storage.WorkflowRun.ParentWorkflowId
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowRun.ParentWorkflowId
+  nameWithType: WorkflowRun.ParentWorkflowId
 - uid: Varig.Storage.WorkflowRun.Result
   name: Result
   href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_Result
@@ -2604,6 +2847,22 @@ references:
   isSpec: "True"
   fullName: Varig.WorkflowContextExtensions.NewGuid
   nameWithType: WorkflowContextExtensions.NewGuid
+- uid: Varig.WorkflowContextExtensions.RunChildAsync*
+  name: RunChildAsync
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_RunChildAsync_
+  commentId: Overload:Varig.WorkflowContextExtensions.RunChildAsync
+  isSpec: "True"
+  fullName: Varig.WorkflowContextExtensions.RunChildAsync
+  nameWithType: WorkflowContextExtensions.RunChildAsync
+- uid: Varig.WorkflowContextExtensions.RunChildAsync``2(Varig.IWorkflowContext,System.Enum,System.Object)
+  name: RunChildAsync<TWorkflow, TResult>(IWorkflowContext, Enum, object)
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_RunChildAsync__2_Varig_IWorkflowContext_System_Enum_System_Object_
+  commentId: M:Varig.WorkflowContextExtensions.RunChildAsync``2(Varig.IWorkflowContext,System.Enum,System.Object)
+  name.vb: RunChildAsync(Of TWorkflow, TResult)(IWorkflowContext, Enum, Object)
+  fullName: Varig.WorkflowContextExtensions.RunChildAsync<TWorkflow, TResult>(Varig.IWorkflowContext, System.Enum, object)
+  fullName.vb: Varig.WorkflowContextExtensions.RunChildAsync(Of TWorkflow, TResult)(Varig.IWorkflowContext, System.Enum, Object)
+  nameWithType: WorkflowContextExtensions.RunChildAsync<TWorkflow, TResult>(IWorkflowContext, Enum, object)
+  nameWithType.vb: WorkflowContextExtensions.RunChildAsync(Of TWorkflow, TResult)(IWorkflowContext, Enum, Object)
 - uid: Varig.WorkflowContextExtensions.SleepAsync(Varig.IWorkflowContext,System.Enum,System.TimeSpan)
   name: SleepAsync(IWorkflowContext, Enum, TimeSpan)
   href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_SleepAsync_Varig_IWorkflowContext_System_Enum_System_TimeSpan_
@@ -2617,6 +2876,22 @@ references:
   isSpec: "True"
   fullName: Varig.WorkflowContextExtensions.SleepAsync
   nameWithType: WorkflowContextExtensions.SleepAsync
+- uid: Varig.WorkflowContextExtensions.StartChildAsync*
+  name: StartChildAsync
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_StartChildAsync_
+  commentId: Overload:Varig.WorkflowContextExtensions.StartChildAsync
+  isSpec: "True"
+  fullName: Varig.WorkflowContextExtensions.StartChildAsync
+  nameWithType: WorkflowContextExtensions.StartChildAsync
+- uid: Varig.WorkflowContextExtensions.StartChildAsync``2(Varig.IWorkflowContext,System.Enum,System.Object)
+  name: StartChildAsync<TWorkflow, TResult>(IWorkflowContext, Enum, object)
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_StartChildAsync__2_Varig_IWorkflowContext_System_Enum_System_Object_
+  commentId: M:Varig.WorkflowContextExtensions.StartChildAsync``2(Varig.IWorkflowContext,System.Enum,System.Object)
+  name.vb: StartChildAsync(Of TWorkflow, TResult)(IWorkflowContext, Enum, Object)
+  fullName: Varig.WorkflowContextExtensions.StartChildAsync<TWorkflow, TResult>(Varig.IWorkflowContext, System.Enum, object)
+  fullName.vb: Varig.WorkflowContextExtensions.StartChildAsync(Of TWorkflow, TResult)(Varig.IWorkflowContext, System.Enum, Object)
+  nameWithType: WorkflowContextExtensions.StartChildAsync<TWorkflow, TResult>(IWorkflowContext, Enum, object)
+  nameWithType.vb: WorkflowContextExtensions.StartChildAsync(Of TWorkflow, TResult)(IWorkflowContext, Enum, Object)
 - uid: Varig.WorkflowContextExtensions.StepAsync(Varig.IWorkflowContext,System.Enum,System.Func{Varig.StepContext,System.Threading.Tasks.Task})
   name: StepAsync(IWorkflowContext, Enum, Func<StepContext, Task>)
   href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_StepAsync_Varig_IWorkflowContext_System_Enum_System_Func_Varig_StepContext_System_Threading_Tasks_Task__
