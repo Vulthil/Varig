@@ -23,6 +23,7 @@ public static class VarigModelBuilderExtensions
             .ApplyConfiguration(new WorkflowRunRowConfiguration())
             .ApplyConfiguration(new JournalEntryRowConfiguration())
             .ApplyConfiguration(new EventWaitRowConfiguration())
-            .ApplyConfiguration(new WorkflowEventRowConfiguration());
+            .ApplyConfiguration(new WorkflowEventRowConfiguration())
+            .ApplyConfiguration(new OutboxMessageRowConfiguration());
     }
 }

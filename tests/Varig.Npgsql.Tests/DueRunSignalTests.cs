@@ -139,7 +139,7 @@ public sealed class DueRunSignalTests(PostgresServer server)
                 varig.WorkerEnabled = false;
             })
             .BuildServiceProvider();
-        var worker = workerInstance.GetServices<IHostedService>().Single();
+        var worker = workerInstance.GetServices<IHostedService>().Single(service => service.GetType().Name == "WorkflowWorker");
         await worker.StartAsync(_cancellationToken);
         await WaitUntilTheWorkerListensAsync(timeProvider);
 

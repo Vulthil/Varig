@@ -27,6 +27,27 @@ namespace Onboarding.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "varig_outbox",
+                columns: table => new
+                {
+                    Id = table.Column<string>(type: "text", nullable: false),
+                    WorkflowId = table.Column<string>(type: "text", nullable: false),
+                    MessageName = table.Column<string>(type: "text", nullable: false),
+                    Payload = table.Column<string>(type: "text", nullable: false),
+                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    DueAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    Attempts = table.Column<int>(type: "integer", nullable: false),
+                    LastError = table.Column<string>(type: "text", nullable: true),
+                    LeaseId = table.Column<Guid>(type: "uuid", nullable: true),
+                    LeaseOwner = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    LeaseExpiresAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_varig_outbox", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "varig_workflow_runs",
                 columns: table => new
                 {
@@ -110,6 +131,11 @@ namespace Onboarding.Migrations
                 columns: new[] { "EventType", "CorrelationKey", "PublishedAt" });
 
             migrationBuilder.CreateIndex(
+                name: "IX_varig_outbox_DueAt",
+                table: "varig_outbox",
+                column: "DueAt");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_varig_workflow_runs_WakeAt",
                 table: "varig_workflow_runs",
                 column: "WakeAt");
@@ -126,6 +152,9 @@ namespace Onboarding.Migrations
 
             migrationBuilder.DropTable(
                 name: "varig_journal_entries");
+
+            migrationBuilder.DropTable(
+                name: "varig_outbox");
 
             migrationBuilder.DropTable(
                 name: "varig_workflow_runs");

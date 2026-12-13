@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
+using Varig.Messaging;
 using Varig.Storage;
 
 namespace Varig.Testing;
@@ -10,8 +12,8 @@ namespace Varig.Testing;
 /// moves only when the test moves it, and an engine that executes runs only when the test asks.
 /// </summary>
 /// <remarks>
-/// Each method that changes something, such as <see cref="StartAsync{TWorkflow}"/>, then executes due runs until no run
-/// is due. A test can therefore assert at once, and nothing runs in the background.
+/// Each method that changes something, such as <see cref="StartAsync{TWorkflow}"/>, then executes due runs and sends due
+/// messages until nothing is due. A test can therefore assert at once, and nothing runs in the background.
 /// </remarks>
 public sealed class WorkflowTestHost : IAsyncDisposable
 {
@@ -49,6 +51,14 @@ public sealed class WorkflowTestHost : IAsyncDisposable
     /// <value>The workflow client.</value>
     public IWorkflowClient Client { get; }
 
+    /// <summary>Gets the messages that runs sent with <see cref="IWorkflowContext.SendAsync{TMessage}"/>, oldest first.</summary>
+    /// <value>The messages the outbox handed to the host's transport.</value>
+    /// <exception cref="InvalidOperationException">The test registered its own <see cref="IMessageTransport"/>.</exception>
+    public IReadOnlyList<OutgoingMessage> SentMessages =>
+        (_services.GetRequiredService<IMessageTransport>() as RecordingMessageTransport)?.GetSentMessages()
+        ?? throw new InvalidOperationException(
+            "The test registered its own IMessageTransport, so the host does not record the sent messages.");
+
     /// <summary>Gets the services, to resolve the fakes the workflows use.</summary>
     /// <value>The host's service provider.</value>
     public IServiceProvider Services => _services;
@@ -61,7 +71,10 @@ public sealed class WorkflowTestHost : IAsyncDisposable
 
     /// <summary>Creates a host with the workflows that <paramref name="configureVarig"/> registers and the services they use.</summary>
     /// <param name="configureVarig">Registers workflows and events, as in <see cref="VarigServiceCollectionExtensions.AddVarig"/>.</param>
-    /// <param name="configureServices">Registers the services the workflows take, typically fakes.</param>
+    /// <param name="configureServices">
+    /// Registers the services the workflows take, typically fakes. An <see cref="IMessageTransport"/> registered here
+    /// replaces the one that records <see cref="SentMessages"/>.
+    /// </param>
     /// <returns>The host. Dispose it at the end of the test.</returns>
     public static WorkflowTestHost Create(Action<VarigBuilder> configureVarig, Action<IServiceCollection> configureServices)
     {
@@ -73,6 +86,7 @@ public sealed class WorkflowTestHost : IAsyncDisposable
         services.AddSingleton<TimeProvider>(timeProvider);
         services.AddSingleton<IWorkflowStore>(store);
         configureServices(services);
+        services.TryAddSingleton<IMessageTransport, RecordingMessageTransport>();
 
         JsonSerializerOptions? serializerOptions = null;
         services.AddVarig(varig =>
@@ -148,6 +162,29 @@ public sealed class WorkflowTestHost : IAsyncDisposable
         return woken;
     }
 
+    /// <summary>
+    /// Receives an event from a message broker, as a transport's consumer does, then executes due runs until no run is due.
+    /// </summary>
+    /// <typeparam name="TEvent">The event's type. Its correlation key comes from its registration in <c>AddVarig</c>.</typeparam>
+    /// <param name="workflowEvent">The event.</param>
+    /// <param name="messageId">
+    /// The broker's id of the message, so a second delivery of it stores no second event; <see langword="null"/> when the
+    /// message has no id.
+    /// </param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>The number of parked runs the event woke.</returns>
+    /// <exception cref="InvalidOperationException">No correlation key is registered for <typeparamref name="TEvent"/>.</exception>
+    public async Task<int> ReceiveEventAsync<TEvent>(
+        TEvent workflowEvent,
+        string? messageId,
+        CancellationToken cancellationToken = default)
+        where TEvent : class
+    {
+        var woken = await Client.ReceiveEventAsync(workflowEvent, messageId, cancellationToken).ConfigureAwait(false);
+        await RunUntilIdleAsync(cancellationToken).ConfigureAwait(false);
+        return woken;
+    }
+
     /// <summary>Moves the clock forward, then executes due runs until no run is due.</summary>
     /// <param name="duration">How far to move the clock.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
@@ -158,15 +195,17 @@ public sealed class WorkflowTestHost : IAsyncDisposable
         return RunUntilIdleAsync(cancellationToken);
     }
 
-    /// <summary>Executes due runs, one at a time, until no run is due.</summary>
+    /// <summary>Executes due runs, one at a time, and sends due messages, until nothing is due.</summary>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
-    /// <returns>A task that completes when no run is due.</returns>
+    /// <returns>A task that completes when no run and no message is due.</returns>
     /// <exception cref="InvalidOperationException">The runs did not become idle after 1000 executions.</exception>
     public async Task RunUntilIdleAsync(CancellationToken cancellationToken = default)
     {
         for (var execution = 0; execution < MaxExecutions; execution++)
         {
-            if (await _engine.ExecuteDueRunsAsync(1, cancellationToken).ConfigureAwait(false) == 0)
+            var executed = await _engine.ExecuteDueRunsAsync(1, cancellationToken).ConfigureAwait(false);
+            var sent = await _engine.SendDueMessagesAsync(MaxExecutions, cancellationToken).ConfigureAwait(false);
+            if (executed == 0 && sent == 0)
             {
                 return;
             }

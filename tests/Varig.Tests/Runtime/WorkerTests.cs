@@ -206,7 +206,7 @@ public sealed class WorkerTests
     }
 
     [Fact]
-    public async Task AddVarigRegistersOneWorkerWhenItIsCalledTwice()
+    public async Task AddVarigRegistersOneWorkerAndOneRelayWhenItIsCalledTwice()
     {
         // Arrange
         var services = new ServiceCollection()
@@ -221,6 +221,6 @@ public sealed class WorkerTests
 
         // Assert
         await using var provider = services.BuildServiceProvider();
-        provider.GetServices<IHostedService>().ShouldHaveSingleItem().ShouldBeOfType<WorkflowWorker>();
+        provider.GetServices<IHostedService>().Select(service => service.GetType()).ShouldBe([typeof(WorkflowWorker), typeof(MessageRelay)]);
     }
 }

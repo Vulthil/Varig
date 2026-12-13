@@ -1,0 +1,115 @@
+# Messaging
+
+A workflow sends commands to other services through a message broker, and those services reply with events that wake the workflow. Varig does both through your own database:
+
+- `SendAsync` saves a message in the *outbox*: a table in your database that holds the messages to send. The message and the journal entry save in one transaction, so a crash never loses a message and a replay never sends it again.
+- The *relay*, a part of the background worker, sends the messages in the outbox to the broker through an `IMessageTransport`.
+- `IWorkflowClient.ReceiveEventAsync` stores an event from the broker and wakes the runs that wait for it.
+
+A transport package connects Varig to a broker. Until one ships for your broker, [write a transport](#write-a-transport) of a few lines.
+
+## Send a message
+
+```csharp
+public sealed class SubscriptionOnboarding : Workflow<OnboardingInput, OnboardingResult>
+{
+    public override async Task<OnboardingResult> RunAsync(OnboardingInput input, IWorkflowContext context)
+    {
+        await context.SendAsync("welcome-email", new SendWelcomeEmail(input.CustomerId, input.Email));
+
+        var delivered = await context.WaitForEventAsync<EmailDelivered>(
+            "email-delivered", correlationKey: input.CustomerId, timeout: TimeSpan.FromHours(1));
+
+        return delivered is null ? OnboardingResult.EmailNotDelivered : OnboardingResult.Completed;
+    }
+}
+```
+
+The send is a durable operation, so its name follows the [naming rules](concepts.md#every-durable-operation-has-a-name): unique within the run, no `:`, and never changed after runs use it. An enum member can name it.
+
+Register each message type in `AddVarig`. The outbox saves the message with this name, and a relay on any instance finds the type by it:
+
+```csharp
+services.AddVarig(varig => varig
+    .AddWorkflow<SubscriptionOnboarding>()
+    .AddMessage<SendWelcomeEmail>()
+    .UseNpgsql<AppDbContext>());
+```
+
+`AddMessage<T>()` uses the class name. `AddMessage<T>("Email.SendWelcome")` uses a name of your choice, so the name can stay after a class rename. A send of a type that is not registered fails the run.
+
+## Delivery
+
+- **At least once.** The relay removes a message from the outbox after the transport took it. A crash between the two sends the message again. Each message has a stable id, `{WorkflowId}:{Name}`, such as `onboarding-42:welcome-email`. Give it to the broker as the message id, so a consumer can drop a second delivery.
+- **No order.** Messages can arrive in another order than the run sent them. When the order matters, wait for a reply before you send the next message.
+- **Retries.** When the transport throws, the message stays in the outbox. The relay tries again after one second, and doubles the delay after each failure, up to five minutes. The outbox keeps the number of attempts and the last error.
+- **Rolling deploys.** A message whose name an instance does not know waits a minute, because another instance may know it.
+
+## The relay
+
+`AddVarig` registers the relay with the worker. A run that sends a message wakes the relay on its own instance at once. The relays of other instances find the message every `PollingInterval`.
+
+The relay needs an `IMessageTransport`. Without one, the messages stay in the outbox, where an instance that has a transport sends them. `WorkerEnabled = false` turns the relay off too. Then call `WorkflowEngine.SendDueMessagesAsync` yourself, for example from a scheduled function.
+
+The EF Core store keeps the outbox in the `varig_outbox` table. `modelBuilder.ApplyVarig()` maps it, so add a migration after you update Varig.
+
+## Write a transport
+
+A transport hands one message to the broker. Throw when the broker did not take it, and the relay tries again later:
+
+```csharp
+public sealed class ServiceBusTransport(ServiceBusClient client) : IMessageTransport
+{
+    public async Task SendAsync(OutgoingMessage message, CancellationToken cancellationToken)
+    {
+        await using var sender = client.CreateSender(message.MessageName);
+        await sender.SendMessageAsync(
+            new ServiceBusMessage(message.Payload) { MessageId = message.MessageId, Subject = message.MessageName },
+            cancellationToken);
+    }
+}
+```
+
+```csharp
+services.AddSingleton<IMessageTransport, ServiceBusTransport>();
+```
+
+`OutgoingMessage` gives the message in two forms:
+
+| Property | What it is |
+| --- | --- |
+| `MessageId` | `{WorkflowId}:{Name}`. The same on each attempt, so a consumer can drop a second delivery. |
+| `WorkflowId` | The run that sent the message. |
+| `MessageName` | The name the message type has in `AddMessage`. |
+| `MessageType`, `Message` | The message as an object, for a client that serializes it itself. |
+| `Payload` | The message as JSON, serialized with `VarigBuilder.JsonSerializerOptions`. |
+| `CreatedAt` | When the run sent the message. |
+
+## Wake runs with events from the broker
+
+Tell Varig how to read the correlation key from an event:
+
+```csharp
+services.AddVarig(varig => varig
+    .AddWorkflow<SubscriptionOnboarding>()
+    .AddEvent<EmailDelivered>(delivered => delivered.CustomerId)
+    .UseNpgsql<AppDbContext>());
+```
+
+In the consumer of your broker, give each event to `ReceiveEventAsync`, with the broker's id of the message:
+
+```csharp
+public sealed class EmailDeliveredConsumer(IWorkflowClient client)
+{
+    public Task HandleAsync(EmailDelivered delivered, string messageId, CancellationToken cancellationToken) =>
+        client.ReceiveEventAsync(delivered, messageId, cancellationToken);
+}
+```
+
+The store keeps one event for each message id, so a second delivery of the same message wakes nothing and stores nothing. Pass `null` when the message has no id: then each call stores a new event. An event type without a correlation key in `AddVarig` throws `InvalidOperationException`.
+
+`PublishEventAsync` still takes the key as an argument, for events from your own code.
+
+## Test messages
+
+`WorkflowTestHost` records the messages that runs send in `SentMessages`, and its `ReceiveEventAsync` receives an event as a consumer does. See [Testing](testing.md#test-messages).

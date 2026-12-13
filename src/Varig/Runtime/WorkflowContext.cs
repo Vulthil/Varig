@@ -15,6 +15,7 @@ internal sealed class WorkflowContext : IWorkflowContext
     private readonly HashSet<string> _reservedNames = new(StringComparer.Ordinal);
     private readonly IWorkflowStore _store;
     private readonly IWorkflowRunFactory _runFactory;
+    private readonly MessageSignal _messageSignal;
     private readonly TimeProvider _timeProvider;
     private readonly VarigOptions _options;
     private readonly ILogger _logger;
@@ -29,6 +30,7 @@ internal sealed class WorkflowContext : IWorkflowContext
         IReadOnlyList<JournalEntry> journal,
         IWorkflowStore store,
         IWorkflowRunFactory runFactory,
+        MessageSignal messageSignal,
         TimeProvider timeProvider,
         VarigOptions options,
         ILogger logger,
@@ -39,6 +41,7 @@ internal sealed class WorkflowContext : IWorkflowContext
         _journal = journal.ToDictionary(entry => entry.Name, StringComparer.Ordinal);
         _store = store;
         _runFactory = runFactory;
+        _messageSignal = messageSignal;
         _timeProvider = timeProvider;
         _options = options;
         _logger = logger;
@@ -108,6 +111,17 @@ internal sealed class WorkflowContext : IWorkflowContext
 
     // Parked runs find their children again by this id, so it never changes between versions of Varig.
     public static string GetChildWorkflowId(string parentWorkflowId, string name) => $"{parentWorkflowId}:{name}";
+
+    public Task SendAsync<TMessage>(string name, TMessage message)
+        where TMessage : class
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        return RunOperationAsync(name, JournalEntryKind.Message, entry => ExecuteSendAsync(name, entry, message));
+    }
+
+    // Consumers drop a second delivery by this id, perhaps one that an older Varig sent, so it never changes between
+    // versions of Varig.
+    public static string GetMessageId(string workflowId, string name) => $"{workflowId}:{name}";
 
     public static void ValidateName(string name)
     {
@@ -473,6 +487,48 @@ internal sealed class WorkflowContext : IWorkflowContext
                 throw new InvalidOperationException(
                     $"The child run '{childWorkflowId}' published that it finished, but the store holds it as {child?.Status.ToString() ?? "missing"}.");
         }
+    }
+
+    private async Task<object?> ExecuteSendAsync<TMessage>(string name, JournalEntry? entry, TMessage message)
+    {
+        if (entry is { Status: JournalEntryStatus.Completed })
+        {
+            Now = entry.FinishedAt ?? Now;
+            return null;
+        }
+
+        var messageName = _options.GetMessageName(typeof(TMessage));
+        var now = GetUtcNow();
+        var sent = new JournalEntry
+        {
+            Name = name,
+            Kind = JournalEntryKind.Message,
+            Status = JournalEntryStatus.Completed,
+            StartedAt = now,
+            FinishedAt = now,
+        };
+        var outboxMessage = new OutboxMessage
+        {
+            Id = GetMessageId(WorkflowId, name),
+            WorkflowId = WorkflowId,
+            MessageName = messageName,
+            Payload = JsonSerializer.Serialize(message, _options.JsonSerializerOptions),
+            CreatedAt = now,
+            DueAt = now,
+        };
+        try
+        {
+            await _store.SaveMessageAsync(_lease, sent, outboxMessage, _cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            await InterruptAsync<object?>(exception).ConfigureAwait(false);
+        }
+
+        _journal[name] = sent;
+        _messageSignal.Notify();
+        Now = now;
+        return null;
     }
 
     private async Task SaveAsync(JournalEntry entry)

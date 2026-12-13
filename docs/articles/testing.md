@@ -72,6 +72,25 @@ The error's message names the step, the number of attempts and the last exceptio
 await host.PublishEventAsync("service-7", new ProvisionConfirmed());
 ```
 
+## Test messages
+
+The host sends the messages that runs [send](messaging.md) at once, and records them in `SentMessages`, oldest first:
+
+```csharp
+await host.StartAsync<SubscriptionOnboarding>("onboarding-42", input);
+
+var sent = Assert.Single(host.SentMessages);
+Assert.Equal(new SendWelcomeEmail("42", "ada@example.com"), sent.Message);
+```
+
+`ReceiveEventAsync` receives an event as the consumer of a broker does. It reads the correlation key from the event's registration in `AddVarig`, and executes the runs the event woke:
+
+```csharp
+await host.ReceiveEventAsync(new EmailDelivered("42"), messageId: "delivery-1");
+```
+
+To test a transport that fails, register your own `IMessageTransport` in the services. The host then uses it, and `SentMessages` throws. After a failed send, `AdvanceTimeAsync` moves the clock to the next attempt.
+
 ## Simulate a crash
 
 `SimulateCrash` makes the next save of an operation's journal entry crash, as if the instance died. The run then resumes from its journal, like after a real crash.

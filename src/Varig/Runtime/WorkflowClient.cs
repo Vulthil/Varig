@@ -35,6 +35,28 @@ internal sealed class WorkflowClient(
         return store.PublishEventAsync(storedEvent, cancellationToken);
     }
 
+    public Task<int> ReceiveEventAsync<TEvent>(
+        TEvent workflowEvent,
+        string? messageId,
+        CancellationToken cancellationToken = default)
+        where TEvent : class
+    {
+        ArgumentNullException.ThrowIfNull(workflowEvent);
+        var correlationKey = options.GetCorrelationKey(typeof(TEvent), workflowEvent);
+        var eventName = options.GetEventName(typeof(TEvent));
+        var now = timeProvider.GetUtcNowInMicroseconds();
+        var eventId = messageId is null
+            ? Guid.CreateVersion7(now)
+            : WorkflowContextExtensions.CreateReceivedEventId(eventName, messageId);
+        var storedEvent = new WorkflowEvent(
+            eventId,
+            eventName,
+            correlationKey,
+            JsonSerializer.Serialize(workflowEvent, options.JsonSerializerOptions),
+            now);
+        return store.PublishEventAsync(storedEvent, cancellationToken);
+    }
+
     public Task<WorkflowRun?> GetRunAsync(string workflowId, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(workflowId);

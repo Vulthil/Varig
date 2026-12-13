@@ -35,6 +35,13 @@ internal sealed class RecordingWorkflowContext(string workflowId) : IWorkflowCon
         return Task.FromResult<TEvent?>(null);
     }
 
+    public Task SendAsync<TMessage>(string name, TMessage message)
+        where TMessage : class
+    {
+        Operations.Add(new RecordedOperation("Message", name));
+        return Task.CompletedTask;
+    }
+
     public Task<ChildWorkflow<TResult>> StartChildAsync<TWorkflow, TResult>(string name, object input)
         where TWorkflow : class
     {

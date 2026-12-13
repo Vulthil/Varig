@@ -20,7 +20,7 @@ internal static class ScenarioRunner
     {
         var store = new CrashingStore(new InMemoryWorkflowStore(), crashAtWrite, crashPoint);
         await using var host = WorkflowTestHost.Create(
-            varig => varig.AddWorkflow<OnboardingWorkflow>(),
+            varig => varig.AddWorkflow<OnboardingWorkflow>().AddMessage<WelcomeMessage>(),
             services => services
                 .AddSingleton<StepLog>()
                 .AddSingleton<IWorkflowStore>(store));
@@ -38,6 +38,7 @@ internal static class ScenarioRunner
             await host.GetRunAsync(WorkflowId, cancellationToken),
             [.. journal.Select(WithoutRandomEventId)],
             new Dictionary<string, int>(host.Services.GetRequiredService<StepLog>().Runs, StringComparer.Ordinal),
+            [.. host.SentMessages.Select(message => message.MessageId)],
             store.WriteCount,
             store.CrashedWrite);
     }

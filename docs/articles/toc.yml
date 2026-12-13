@@ -8,6 +8,8 @@
   href: compensation.md
 - name: Child workflows
   href: child-workflows.md
+- name: Messaging
+  href: messaging.md
 - name: Determinism rules
   href: determinism.md
 - name: PostgreSQL

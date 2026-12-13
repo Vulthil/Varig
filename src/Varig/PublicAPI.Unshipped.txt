@@ -300,3 +300,87 @@ Varig.WorkflowVersionAttribute.MinimumVersion.get -> int
 Varig.WorkflowVersionAttribute.MinimumVersion.set -> void
 Varig.WorkflowVersionAttribute.Version.get -> int
 Varig.WorkflowVersionAttribute.WorkflowVersionAttribute(int version) -> void
+Varig.IWorkflowClient.ReceiveEventAsync<TEvent>(TEvent! workflowEvent, string? messageId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+Varig.IWorkflowContext.SendAsync<TMessage>(string! name, TMessage! message) -> System.Threading.Tasks.Task!
+Varig.Messaging.IMessageTransport
+Varig.Messaging.IMessageTransport.SendAsync(Varig.Messaging.OutgoingMessage! message, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Varig.Messaging.OutgoingMessage
+Varig.Messaging.OutgoingMessage.<Clone>$() -> Varig.Messaging.OutgoingMessage!
+Varig.Messaging.OutgoingMessage.CreatedAt.get -> System.DateTimeOffset
+Varig.Messaging.OutgoingMessage.CreatedAt.init -> void
+Varig.Messaging.OutgoingMessage.Deconstruct(out string! MessageId, out string! WorkflowId, out string! MessageName, out System.Type! MessageType, out object! Message, out string! Payload, out System.DateTimeOffset CreatedAt) -> void
+Varig.Messaging.OutgoingMessage.Equals(Varig.Messaging.OutgoingMessage? other) -> bool
+Varig.Messaging.OutgoingMessage.Message.get -> object!
+Varig.Messaging.OutgoingMessage.Message.init -> void
+Varig.Messaging.OutgoingMessage.MessageId.get -> string!
+Varig.Messaging.OutgoingMessage.MessageId.init -> void
+Varig.Messaging.OutgoingMessage.MessageName.get -> string!
+Varig.Messaging.OutgoingMessage.MessageName.init -> void
+Varig.Messaging.OutgoingMessage.MessageType.get -> System.Type!
+Varig.Messaging.OutgoingMessage.MessageType.init -> void
+Varig.Messaging.OutgoingMessage.OutgoingMessage(string! MessageId, string! WorkflowId, string! MessageName, System.Type! MessageType, object! Message, string! Payload, System.DateTimeOffset CreatedAt) -> void
+Varig.Messaging.OutgoingMessage.Payload.get -> string!
+Varig.Messaging.OutgoingMessage.Payload.init -> void
+Varig.Messaging.OutgoingMessage.WorkflowId.get -> string!
+Varig.Messaging.OutgoingMessage.WorkflowId.init -> void
+Varig.Storage.IWorkflowStore.AcquireDueMessagesAsync(string! owner, System.DateTimeOffset now, System.TimeSpan leaseDuration, int maxCount, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Varig.Storage.OutboxMessage!>!>!
+Varig.Storage.IWorkflowStore.CompleteMessageAsync(Varig.Storage.MessageLease! lease, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Varig.Storage.IWorkflowStore.RetryMessageAsync(Varig.Storage.MessageLease! lease, System.DateTimeOffset dueAt, string! error, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Varig.Storage.IWorkflowStore.SaveMessageAsync(Varig.Storage.WorkflowLease! lease, Varig.Storage.JournalEntry! entry, Varig.Storage.OutboxMessage! message, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Varig.Storage.JournalEntryKind.Message = 4 -> Varig.Storage.JournalEntryKind
+Varig.Storage.MessageLease
+Varig.Storage.MessageLease.<Clone>$() -> Varig.Storage.MessageLease!
+Varig.Storage.MessageLease.Deconstruct(out string! MessageId, out System.Guid Id, out string! Owner, out System.DateTimeOffset ExpiresAt) -> void
+Varig.Storage.MessageLease.Equals(Varig.Storage.MessageLease? other) -> bool
+Varig.Storage.MessageLease.ExpiresAt.get -> System.DateTimeOffset
+Varig.Storage.MessageLease.ExpiresAt.init -> void
+Varig.Storage.MessageLease.Id.get -> System.Guid
+Varig.Storage.MessageLease.Id.init -> void
+Varig.Storage.MessageLease.MessageId.get -> string!
+Varig.Storage.MessageLease.MessageId.init -> void
+Varig.Storage.MessageLease.MessageLease(string! MessageId, System.Guid Id, string! Owner, System.DateTimeOffset ExpiresAt) -> void
+Varig.Storage.MessageLease.Owner.get -> string!
+Varig.Storage.MessageLease.Owner.init -> void
+Varig.Storage.OutboxMessage
+Varig.Storage.OutboxMessage.<Clone>$() -> Varig.Storage.OutboxMessage!
+Varig.Storage.OutboxMessage.Attempts.get -> int
+Varig.Storage.OutboxMessage.Attempts.init -> void
+Varig.Storage.OutboxMessage.CreatedAt.get -> System.DateTimeOffset
+Varig.Storage.OutboxMessage.CreatedAt.init -> void
+Varig.Storage.OutboxMessage.DueAt.get -> System.DateTimeOffset
+Varig.Storage.OutboxMessage.DueAt.init -> void
+Varig.Storage.OutboxMessage.Equals(Varig.Storage.OutboxMessage? other) -> bool
+Varig.Storage.OutboxMessage.Id.get -> string!
+Varig.Storage.OutboxMessage.Id.init -> void
+Varig.Storage.OutboxMessage.LastError.get -> string?
+Varig.Storage.OutboxMessage.LastError.init -> void
+Varig.Storage.OutboxMessage.Lease.get -> Varig.Storage.MessageLease?
+Varig.Storage.OutboxMessage.Lease.init -> void
+Varig.Storage.OutboxMessage.MessageName.get -> string!
+Varig.Storage.OutboxMessage.MessageName.init -> void
+Varig.Storage.OutboxMessage.OutboxMessage() -> void
+Varig.Storage.OutboxMessage.Payload.get -> string!
+Varig.Storage.OutboxMessage.Payload.init -> void
+Varig.Storage.OutboxMessage.WorkflowId.get -> string!
+Varig.Storage.OutboxMessage.WorkflowId.init -> void
+Varig.VarigBuilder.AddEvent<TEvent>(System.Func<TEvent!, string!>! correlationKey) -> Varig.VarigBuilder!
+Varig.VarigBuilder.AddEvent<TEvent>(string! name, System.Func<TEvent!, string!>! correlationKey) -> Varig.VarigBuilder!
+Varig.VarigBuilder.AddMessage<TMessage>() -> Varig.VarigBuilder!
+Varig.VarigBuilder.AddMessage<TMessage>(string! name) -> Varig.VarigBuilder!
+Varig.WorkflowEngine.SendDueMessagesAsync(int maxCount, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+override Varig.Messaging.OutgoingMessage.Equals(object? obj) -> bool
+override Varig.Messaging.OutgoingMessage.GetHashCode() -> int
+override Varig.Messaging.OutgoingMessage.ToString() -> string!
+override Varig.Storage.MessageLease.Equals(object? obj) -> bool
+override Varig.Storage.MessageLease.GetHashCode() -> int
+override Varig.Storage.MessageLease.ToString() -> string!
+override Varig.Storage.OutboxMessage.Equals(object? obj) -> bool
+override Varig.Storage.OutboxMessage.GetHashCode() -> int
+override Varig.Storage.OutboxMessage.ToString() -> string!
+static Varig.Messaging.OutgoingMessage.operator !=(Varig.Messaging.OutgoingMessage? left, Varig.Messaging.OutgoingMessage? right) -> bool
+static Varig.Messaging.OutgoingMessage.operator ==(Varig.Messaging.OutgoingMessage? left, Varig.Messaging.OutgoingMessage? right) -> bool
+static Varig.Storage.MessageLease.operator !=(Varig.Storage.MessageLease? left, Varig.Storage.MessageLease? right) -> bool
+static Varig.Storage.MessageLease.operator ==(Varig.Storage.MessageLease? left, Varig.Storage.MessageLease? right) -> bool
+static Varig.Storage.OutboxMessage.operator !=(Varig.Storage.OutboxMessage? left, Varig.Storage.OutboxMessage? right) -> bool
+static Varig.Storage.OutboxMessage.operator ==(Varig.Storage.OutboxMessage? left, Varig.Storage.OutboxMessage? right) -> bool
+static Varig.WorkflowContextExtensions.SendAsync<TMessage>(this Varig.IWorkflowContext! context, System.Enum! name, TMessage! message) -> System.Threading.Tasks.Task!

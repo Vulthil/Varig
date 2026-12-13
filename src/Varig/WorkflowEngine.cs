@@ -1,5 +1,7 @@
+using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Varig.Messaging;
 using Varig.Runtime;
 using Varig.Storage;
 
@@ -24,6 +26,10 @@ namespace Varig;
 /// A store failure never fails a run. The engine stops the execution, gives up the lease, and the run resumes from its
 /// journal the next time an instance leases it.
 /// </para>
+/// <para>
+/// The engine also relays the messages that runs send: <see cref="SendDueMessagesAsync"/> hands the due messages in the
+/// outbox to the registered <see cref="IMessageTransport"/>. The background worker calls it too.
+/// </para>
 /// </remarks>
 public sealed class WorkflowEngine
 {
@@ -32,9 +38,14 @@ public sealed class WorkflowEngine
     // it again in a tight loop.
     private static readonly TimeSpan UnsupportedRunDelay = TimeSpan.FromMinutes(1);
 
+    // A broker that is down for long gets a try every few minutes, not a flood of retries when it comes back.
+    private static readonly TimeSpan MaxSendRetryDelay = TimeSpan.FromMinutes(5);
+
     private readonly IWorkflowStore _store;
     private readonly IWorkflowRunFactory _runFactory;
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly IMessageTransport? _transport;
+    private readonly MessageSignal _messageSignal;
     private readonly TimeProvider _timeProvider;
     private readonly VarigOptions _options;
     private readonly ILogger _logger;
@@ -43,6 +54,8 @@ public sealed class WorkflowEngine
         IWorkflowStore store,
         IWorkflowRunFactory runFactory,
         IServiceScopeFactory scopeFactory,
+        IMessageTransport? transport,
+        MessageSignal messageSignal,
         TimeProvider timeProvider,
         VarigOptions options,
         ILoggerFactory loggerFactory)
@@ -50,6 +63,8 @@ public sealed class WorkflowEngine
         _store = store;
         _runFactory = runFactory;
         _scopeFactory = scopeFactory;
+        _transport = transport;
+        _messageSignal = messageSignal;
         _timeProvider = timeProvider;
         _options = options;
         _logger = loggerFactory.CreateLogger<WorkflowEngine>();
@@ -80,6 +95,43 @@ public sealed class WorkflowEngine
         return runs.Count;
     }
 
+    /// <summary>
+    /// Leases up to <paramref name="maxCount"/> due messages in the outbox and hands them to the registered
+    /// <see cref="IMessageTransport"/>, one after another.
+    /// </summary>
+    /// <param name="maxCount">The most messages to send.</param>
+    /// <param name="cancellationToken">A token that stops the relay. A message whose send it stops goes out again later.</param>
+    /// <returns>The number of messages the engine leased; 0 when no message was due.</returns>
+    /// <remarks>
+    /// The engine removes each message that the transport took. A failed send stays in the outbox, and is due again
+    /// after a delay that starts at one second and doubles up to five minutes. A message whose name this instance does
+    /// not know waits a minute, because another instance may know it.
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxCount"/> is less than 1.</exception>
+    /// <exception cref="InvalidOperationException">No <see cref="IMessageTransport"/> is registered.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    public async Task<int> SendDueMessagesAsync(int maxCount, CancellationToken cancellationToken)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxCount, 1);
+        var transport = _transport ?? throw new InvalidOperationException(
+            "No IMessageTransport is registered, so the outbox has nowhere to send its messages. Register a message transport in AddVarig.");
+        var messages = await _store
+            .AcquireDueMessagesAsync(
+                _options.Owner,
+                _timeProvider.GetUtcNowInMicroseconds(),
+                _options.LeaseDuration,
+                maxCount,
+                cancellationToken)
+            .ConfigureAwait(false);
+        foreach (var message in messages)
+        {
+            await SendAsync(transport, message, cancellationToken).ConfigureAwait(false);
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        return messages.Count;
+    }
+
     internal Task<IReadOnlyList<WorkflowRun>> AcquireDueRunsAsync(int maxCount, CancellationToken cancellationToken) =>
         _store.AcquireDueRunsAsync(
             _options.Owner,
@@ -99,6 +151,56 @@ public sealed class WorkflowEngine
         }
 
         await ExecuteAsync(run, lease, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static TimeSpan GetSendRetryDelay(int attempt) =>
+        TimeSpan.FromSeconds(Math.Min(Math.Pow(2, attempt - 1), MaxSendRetryDelay.TotalSeconds));
+
+    private async Task SendAsync(IMessageTransport transport, OutboxMessage message, CancellationToken cancellationToken)
+    {
+        var lease = message.Lease ?? throw new InvalidOperationException(
+            $"The store returned outbox message '{message.Id}' without a lease.");
+        if (!_options.TryGetMessageType(message.MessageName, out var messageType))
+        {
+            Log.MessageNameUnknown(_logger, message.Id, message.MessageName);
+            await _store
+                .RetryMessageAsync(
+                    lease,
+                    _timeProvider.GetUtcNowInMicroseconds() + UnsupportedRunDelay,
+                    $"The message name '{message.MessageName}' is not registered on this instance.",
+                    cancellationToken)
+                .ConfigureAwait(false);
+            return;
+        }
+
+        try
+        {
+            var outgoing = new OutgoingMessage(
+                message.Id,
+                message.WorkflowId,
+                message.MessageName,
+                messageType,
+                JsonSerializer.Deserialize(message.Payload, messageType, _options.JsonSerializerOptions)!,
+                message.Payload,
+                message.CreatedAt);
+            await transport.SendAsync(outgoing, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            var attempt = message.Attempts + 1;
+            var delay = GetSendRetryDelay(attempt);
+            Log.MessageSendFailed(_logger, exception, message.Id, attempt, delay);
+            await _store
+                .RetryMessageAsync(
+                    lease,
+                    _timeProvider.GetUtcNowInMicroseconds() + delay,
+                    $"{exception.GetType().FullName}: {exception.Message}",
+                    cancellationToken)
+                .ConfigureAwait(false);
+            return;
+        }
+
+        await _store.CompleteMessageAsync(lease, cancellationToken).ConfigureAwait(false);
     }
 
     private static Exception ToInterruption(LeaseRenewal renewal, Exception exception) =>
@@ -182,6 +284,7 @@ public sealed class WorkflowEngine
                 journal,
                 _store,
                 _runFactory,
+                _messageSignal,
                 _timeProvider,
                 _options,
                 _logger,

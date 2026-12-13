@@ -156,7 +156,7 @@ public sealed class TransactionalStartTests(PostgresServer server)
             })
             .BuildServiceProvider();
         await using var applicationInstance = CreateServices(connectionString, timeProvider);
-        var worker = workerInstance.GetServices<IHostedService>().Single();
+        var worker = workerInstance.GetServices<IHostedService>().Single(service => service.GetType().Name == "WorkflowWorker");
         await worker.StartAsync(_cancellationToken);
         await WaitUntilTheWorkerListensAsync(timeProvider);
         await using var scope = applicationInstance.CreateAsyncScope();

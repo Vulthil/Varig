@@ -107,6 +107,28 @@ public interface IWorkflowContext
     Task<TEvent?> WaitForEventAsync<TEvent>(string name, string correlationKey, TimeSpan timeout)
         where TEvent : class;
 
+    /// <summary>Sends a message through the outbox, or does nothing on replay because the message was sent.</summary>
+    /// <typeparam name="TMessage">
+    /// The message type, registered with <see cref="VarigBuilder.AddMessage{TMessage}()"/>. The outbox stores the type's
+    /// registered name, so a relay on any instance knows the type.
+    /// </typeparam>
+    /// <param name="name">The send's name in the journal.</param>
+    /// <param name="message">The message. It is serialized and stored in the outbox.</param>
+    /// <returns>A task that completes when the message is in the outbox, not when the transport has it.</returns>
+    /// <remarks>
+    /// <para>
+    /// The store saves the message in the same transaction as the send's journal entry. A relay then hands it to the
+    /// registered <see cref="Messaging.IMessageTransport"/>, and tries again after a failure, so the message is never
+    /// lost. A message can reach the transport more than once; its id, <c>{WorkflowId}:{name}</c>, lets the consumer
+    /// drop a second delivery.
+    /// </para>
+    /// <para>The relay sends each message on its own, so two messages of a run can arrive in another order.</para>
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException"><typeparamref name="TMessage"/> is not registered.</exception>
+    Task SendAsync<TMessage>(string name, TMessage message)
+        where TMessage : class;
+
     /// <summary>
     /// Starts a child workflow run without waiting for its result, or returns the started child on replay.
     /// </summary>

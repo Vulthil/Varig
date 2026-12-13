@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Varig.Messaging;
 using Varig.Runtime;
 using Varig.Storage;
 
@@ -55,10 +56,13 @@ public static class VarigServiceCollectionExtensions
             provider.GetRequiredService<IWorkflowRunFactory>(),
             provider.GetRequiredService<TimeProvider>(),
             options));
+        services.TryAddSingleton<MessageSignal>();
         services.TryAddSingleton(provider => new WorkflowEngine(
             provider.GetRequiredService<IWorkflowStore>(),
             provider.GetRequiredService<IWorkflowRunFactory>(),
             provider.GetRequiredService<IServiceScopeFactory>(),
+            provider.GetService<IMessageTransport>(),
+            provider.GetRequiredService<MessageSignal>(),
             provider.GetRequiredService<TimeProvider>(),
             options,
             provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance));
@@ -67,6 +71,13 @@ public static class VarigServiceCollectionExtensions
             options,
             provider.GetRequiredService<TimeProvider>(),
             provider.GetService<IDueRunSignal>(),
+            provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance));
+        services.AddHostedService(provider => new MessageRelay(
+            provider.GetRequiredService<WorkflowEngine>(),
+            options,
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetService<IMessageTransport>(),
+            provider.GetRequiredService<MessageSignal>(),
             provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance));
         return options;
     }

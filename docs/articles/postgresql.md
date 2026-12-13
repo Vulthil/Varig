@@ -16,7 +16,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 }
 ```
 
-Then add a migration as usual, for example `dotnet ef migrations add AddVarig`. It creates four tables:
+Then add a migration as usual, for example `dotnet ef migrations add AddVarig`. It creates five tables:
 
 | Table | What it keeps |
 | --- | --- |
@@ -24,6 +24,7 @@ Then add a migration as usual, for example `dotnet ef migrations add AddVarig`. 
 | `varig_journal_entries` | The journal: one row per durable operation of a run |
 | `varig_event_waits` | The events that each parked run waits for |
 | `varig_events` | The published events |
+| `varig_outbox` | The [messages](messaging.md) that runs sent and the relay did not send yet |
 
 ## Register the store
 
