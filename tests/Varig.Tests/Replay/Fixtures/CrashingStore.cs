@@ -39,6 +39,25 @@ internal sealed class CrashingStore(IWorkflowStore inner, int? crashAtWrite, Cra
             new StoreWrite($"save {entry.Kind} '{entry.Name}' as {entry.Status}", entry),
             () => inner.SaveJournalEntryAsync(lease, entry, cancellationToken));
 
+    public Task SaveMessageAsync(WorkflowLease lease, JournalEntry entry, OutboxMessage message, CancellationToken cancellationToken) =>
+        WriteAsync(
+            new StoreWrite($"save {entry.Kind} '{entry.Name}' with its outbox message", entry),
+            () => inner.SaveMessageAsync(lease, entry, message, cancellationToken));
+
+    public Task<IReadOnlyList<OutboxMessage>> AcquireDueMessagesAsync(
+        string owner,
+        DateTimeOffset now,
+        TimeSpan leaseDuration,
+        int maxCount,
+        CancellationToken cancellationToken) =>
+        inner.AcquireDueMessagesAsync(owner, now, leaseDuration, maxCount, cancellationToken);
+
+    public Task CompleteMessageAsync(MessageLease lease, CancellationToken cancellationToken) =>
+        inner.CompleteMessageAsync(lease, cancellationToken);
+
+    public Task RetryMessageAsync(MessageLease lease, DateTimeOffset dueAt, string error, CancellationToken cancellationToken) =>
+        inner.RetryMessageAsync(lease, dueAt, error, cancellationToken);
+
     public Task ParkRunAsync(
         WorkflowLease lease,
         DateTimeOffset? wakeAt,

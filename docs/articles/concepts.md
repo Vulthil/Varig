@@ -152,6 +152,16 @@ A child is a run of its own, with the id `{ParentId}:{ChildName}`. A failed chil
 
 `WaitForEventAsync<TEvent>` parks the run until an event of that type with the same *correlation key* arrives. A correlation key is a string that both sides know, such as an order id. It returns `null` when the timeout passes first. An event that arrives after the run starts, but before the run waits, is kept, so the wait still finds it.
 
+## Send messages
+
+`SendAsync` sends a message to another service. The store saves it in an outbox, in the same transaction as the journal entry, and the relay of the worker sends it to the broker. A replay never sends it again:
+
+```csharp
+await context.SendAsync("welcome-email", new SendWelcomeEmail(input.CustomerId, input.Email));
+```
+
+Register each message type with `AddMessage<T>()` in `AddVarig`. To wake runs with events from a broker, register the correlation key of the event with `AddEvent<T>(e => e.Key)`, and give each event to `IWorkflowClient.ReceiveEventAsync`. See [Messaging](messaging.md).
+
 ## Code outside a step is deterministic
 
 A replay must make the same decisions as the first run. So code outside a step reads time and ids from the context, and does I/O only inside a step:

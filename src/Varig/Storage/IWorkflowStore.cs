@@ -143,4 +143,50 @@ public interface IWorkflowStore
         string eventType,
         string correlationKey,
         CancellationToken cancellationToken);
+
+    /// <summary>Saves the journal entry of a send and its message in the outbox, in one transaction.</summary>
+    /// <param name="lease">The run's current lease.</param>
+    /// <param name="entry">The send's journal entry. It replaces any entry with the same name, as in <see cref="SaveJournalEntryAsync"/>.</param>
+    /// <param name="message">The message, due at once and without a lease. A message whose id is already stored is kept as it is.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>A task that completes when the entry and the message are durable.</returns>
+    /// <exception cref="LeaseLostException"><paramref name="lease"/> is no longer the run's current lease. Nothing is saved.</exception>
+    Task SaveMessageAsync(WorkflowLease lease, JournalEntry entry, OutboxMessage message, CancellationToken cancellationToken);
+
+    /// <summary>Leases outbox messages that are due, for one relay to hand to the transport.</summary>
+    /// <param name="owner">The engine instance that takes the leases.</param>
+    /// <param name="now">The current time, which decides which messages are due.</param>
+    /// <param name="leaseDuration">How long each lease lasts.</param>
+    /// <param name="maxCount">The most messages to lease.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>
+    /// The leased messages, earliest due first, each with a new <see cref="OutboxMessage.Lease"/>. A message is due when
+    /// its <see cref="OutboxMessage.DueAt"/> has passed and it has no lease or its lease has expired. A message is
+    /// leased to one relay at a time.
+    /// </returns>
+    Task<IReadOnlyList<OutboxMessage>> AcquireDueMessagesAsync(
+        string owner,
+        DateTimeOffset now,
+        TimeSpan leaseDuration,
+        int maxCount,
+        CancellationToken cancellationToken);
+
+    /// <summary>Removes a message that the transport has, so no relay sends it again.</summary>
+    /// <param name="lease">The lease the relay sent the message under.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>A task that completes when the message is removed.</returns>
+    /// <remarks>The message is removed even when the lease is no longer current, because the transport has it.</remarks>
+    Task CompleteMessageAsync(MessageLease lease, CancellationToken cancellationToken);
+
+    /// <summary>Records a failed send, releases the lease, and makes the message due again later.</summary>
+    /// <param name="lease">The lease the relay tried to send the message under.</param>
+    /// <param name="dueAt">When the relay may try again.</param>
+    /// <param name="error">Why the send failed.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>A task that completes when the failure is durable.</returns>
+    /// <remarks>
+    /// The store adds one to <see cref="OutboxMessage.Attempts"/>. When <paramref name="lease"/> is no longer the
+    /// message's current lease, another relay holds the message, and nothing changes.
+    /// </remarks>
+    Task RetryMessageAsync(MessageLease lease, DateTimeOffset dueAt, string error, CancellationToken cancellationToken);
 }

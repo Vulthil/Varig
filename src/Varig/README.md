@@ -50,6 +50,7 @@ public sealed class SubscriptionOnboarding(IProvisioning provisioning, IPayments
 - To change a workflow while runs of it are parked, give it a new version with `[WorkflowVersion(2)]` and branch on `context.WorkflowVersion`. Each run keeps the version that it started on.
 - To undo completed steps when a later step fails, add an undo action to a `Compensation` after each step. Varig runs them newest first, each as a step.
 - To start another workflow as a child, call `RunChildAsync`. To run children at the same time, start each one with `StartChildAsync` and await their results later.
+- To send a message to another service, call `SendAsync`. The message saves in an outbox in your database, and the worker sends it through your `IMessageTransport`. `IWorkflowClient.ReceiveEventAsync` wakes runs with events from a broker.
 
 ## Register and start
 

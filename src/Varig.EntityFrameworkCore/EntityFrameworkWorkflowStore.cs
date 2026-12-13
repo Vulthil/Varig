@@ -142,23 +142,74 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
             async context =>
             {
                 await FenceAsync(context, lease, cancellationToken).ConfigureAwait(false);
-                var workflowId = lease.WorkflowId;
-                var row = await context.Set<JournalEntryRow>()
-                    .AsTracking()
-                    .FirstOrDefaultAsync(saved => saved.WorkflowId == workflowId && saved.Name == entry.Name, cancellationToken)
-                    .ConfigureAwait(false);
-                if (row is null)
+                await TrackJournalEntryAsync(context, lease.WorkflowId, entry, cancellationToken).ConfigureAwait(false);
+                return await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            },
+            cancellationToken);
+    }
+
+    public Task SaveMessageAsync(WorkflowLease lease, JournalEntry entry, OutboxMessage message, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(message);
+        return InTransactionAsync(
+            IsolationLevel.ReadCommitted,
+            async context =>
+            {
+                await FenceAsync(context, lease, cancellationToken).ConfigureAwait(false);
+                await TrackJournalEntryAsync(context, lease.WorkflowId, entry, cancellationToken).ConfigureAwait(false);
+                var messageId = message.Id;
+                if (!await context.Set<OutboxMessageRow>().AnyAsync(saved => saved.Id == messageId, cancellationToken).ConfigureAwait(false))
                 {
-                    context.Add(JournalEntryRow.From(workflowId, entry));
-                }
-                else
-                {
-                    row.CopyFrom(entry);
+                    context.Add(OutboxMessageRow.From(message));
                 }
 
                 return await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             },
             cancellationToken);
+    }
+
+    public Task<IReadOnlyList<OutboxMessage>> AcquireDueMessagesAsync(
+        string owner,
+        DateTimeOffset now,
+        TimeSpan leaseDuration,
+        int maxCount,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        var at = now.ToUniversalTime();
+        var expiresAt = at + leaseDuration;
+        return ExecuteAsync(context => LeaseMessagesAsync(context, owner, at, expiresAt, maxCount, cancellationToken));
+    }
+
+    public Task CompleteMessageAsync(MessageLease lease, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        var messageId = lease.MessageId;
+        return ExecuteAsync(context => context.Set<OutboxMessageRow>()
+            .Where(message => message.Id == messageId)
+            .ExecuteDeleteAsync(cancellationToken));
+    }
+
+    public Task RetryMessageAsync(MessageLease lease, DateTimeOffset dueAt, string error, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        ArgumentNullException.ThrowIfNull(error);
+        var messageId = lease.MessageId;
+        var leaseId = lease.Id;
+        var nextDueAt = dueAt.ToUniversalTime();
+        return ExecuteAsync(context => context.Set<OutboxMessageRow>()
+            .Where(message => message.Id == messageId && message.LeaseId == leaseId)
+            .ExecuteUpdateAsync(
+                set => set
+                    .SetProperty(message => message.DueAt, nextDueAt)
+                    .SetProperty(message => message.Attempts, message => message.Attempts + 1)
+                    .SetProperty(message => message.LastError, error)
+                    .SetProperty(message => message.LeaseId, (Guid?)null)
+                    .SetProperty(message => message.LeaseOwner, (string?)null)
+                    .SetProperty(message => message.LeaseExpiresAt, (DateTimeOffset?)null),
+                cancellationToken));
     }
 
     public Task ParkRunAsync(
@@ -334,6 +385,83 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
         return [.. rows.Select(row => row.ToRun())];
+    }
+
+    private static Expression<Func<OutboxMessageRow, bool>> IsMessageDue(DateTimeOffset now) =>
+        message => message.DueAt <= now && (message.LeaseExpiresAt == null || message.LeaseExpiresAt <= now);
+
+    private static async Task<IReadOnlyList<OutboxMessage>> LeaseMessagesAsync(
+        TDbContext context,
+        string owner,
+        DateTimeOffset now,
+        DateTimeOffset expiresAt,
+        int maxCount,
+        CancellationToken cancellationToken)
+    {
+        var candidateIds = await context.Set<OutboxMessageRow>()
+            .Where(IsMessageDue(now))
+            .OrderBy(message => message.DueAt)
+            .ThenBy(message => message.CreatedAt)
+            .Take(maxCount)
+            .Select(message => message.Id)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        var leasedIds = new List<string>(candidateIds.Count);
+        foreach (var messageId in candidateIds)
+        {
+            var leaseId = Guid.NewGuid();
+
+            // Another relay may have leased the message since the candidates were selected. The update checks again
+            // that the message is due, so only one relay's update changes the row.
+            var updated = await context.Set<OutboxMessageRow>()
+                .Where(message => message.Id == messageId)
+                .Where(IsMessageDue(now))
+                .ExecuteUpdateAsync(
+                    set => set
+                        .SetProperty(message => message.LeaseId, leaseId)
+                        .SetProperty(message => message.LeaseOwner, owner)
+                        .SetProperty(message => message.LeaseExpiresAt, expiresAt),
+                    cancellationToken)
+                .ConfigureAwait(false);
+            if (updated == 1)
+            {
+                leasedIds.Add(messageId);
+            }
+        }
+
+        if (leasedIds.Count == 0)
+        {
+            return [];
+        }
+
+        var rows = await context.Set<OutboxMessageRow>()
+            .AsNoTracking()
+            .Where(message => leasedIds.Contains(message.Id))
+            .OrderBy(message => message.DueAt)
+            .ThenBy(message => message.CreatedAt)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        return [.. rows.Select(row => row.ToMessage())];
+    }
+
+    private static async Task TrackJournalEntryAsync(
+        TDbContext context,
+        string workflowId,
+        JournalEntry entry,
+        CancellationToken cancellationToken)
+    {
+        var row = await context.Set<JournalEntryRow>()
+            .AsTracking()
+            .FirstOrDefaultAsync(saved => saved.WorkflowId == workflowId && saved.Name == entry.Name, cancellationToken)
+            .ConfigureAwait(false);
+        if (row is null)
+        {
+            context.Add(JournalEntryRow.From(workflowId, entry));
+        }
+        else
+        {
+            row.CopyFrom(entry);
+        }
     }
 
     private static IQueryable<WorkflowRunRow> CurrentRun(TDbContext context, WorkflowLease lease)

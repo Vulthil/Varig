@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Varig.Messaging;
+using Varig.Runtime;
 using Varig.Shared;
 using Varig.Storage;
 
@@ -11,7 +13,10 @@ internal sealed class ExecutionHarness : IAsyncDisposable
 
     private readonly ServiceProvider _services;
 
-    public ExecutionHarness(Action<VarigBuilder>? configure = null, IDueRunSignal? dueRunSignal = null)
+    public ExecutionHarness(
+        Action<VarigBuilder>? configure = null,
+        IDueRunSignal? dueRunSignal = null,
+        IMessageTransport? transport = null)
     {
         var services = new ServiceCollection()
             .AddSingleton<TimeProvider>(TimeProvider)
@@ -20,6 +25,11 @@ internal sealed class ExecutionHarness : IAsyncDisposable
         if (dueRunSignal is not null)
         {
             services.AddSingleton(dueRunSignal);
+        }
+
+        if (transport is not null)
+        {
+            services.AddSingleton(transport);
         }
 
         _services = services
@@ -32,7 +42,8 @@ internal sealed class ExecutionHarness : IAsyncDisposable
         Gate = _services.GetRequiredService<StepGate>();
         Client = _services.GetRequiredService<IWorkflowClient>();
         Engine = _services.GetRequiredService<WorkflowEngine>();
-        Worker = (BackgroundService)_services.GetServices<IHostedService>().Single();
+        Worker = _services.GetServices<IHostedService>().OfType<WorkflowWorker>().Single();
+        Relay = _services.GetServices<IHostedService>().OfType<MessageRelay>().Single();
     }
 
     public ObservableTimeProvider TimeProvider { get; } = new(Start);
@@ -46,6 +57,8 @@ internal sealed class ExecutionHarness : IAsyncDisposable
     public WorkflowEngine Engine { get; }
 
     public BackgroundService Worker { get; }
+
+    public BackgroundService Relay { get; }
 
     public Task StartRunsAsync(params string[] workflowIds) =>
         Task.WhenAll(workflowIds.Select(workflowId =>

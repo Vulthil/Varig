@@ -155,6 +155,22 @@ public static class WorkflowContextExtensions
         return context.RunChildAsync<TWorkflow, TResult>(GetName(name), input);
     }
 
+    /// <summary>Sends a message named by an enum member through the outbox.</summary>
+    /// <typeparam name="TMessage">The message type, registered with <see cref="VarigBuilder.AddMessage{TMessage}()"/>.</typeparam>
+    /// <param name="context">The run's context.</param>
+    /// <param name="name">The enum member that names the send.</param>
+    /// <param name="message">The message.</param>
+    /// <returns>A task that completes when the message is in the outbox.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="name"/> is not a defined member of its enum.</exception>
+    /// <seealso cref="IWorkflowContext.SendAsync{TMessage}(string, TMessage)"/>
+    public static Task SendAsync<TMessage>(this IWorkflowContext context, Enum name, TMessage message)
+        where TMessage : class
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return context.SendAsync(GetName(name), message);
+    }
+
     /// <summary>Creates a GUID that is the same on every replay of the run.</summary>
     /// <param name="context">The run's context.</param>
     /// <param name="name">
@@ -171,7 +187,7 @@ public static class WorkflowContextExtensions
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(name);
-        return CreateDeterministicGuid(context.WorkflowId, name);
+        return CreateDeterministicGuid("varig.guid.v1", context.WorkflowId, name);
     }
 
     /// <summary>Creates a GUID named by an enum member that is the same on every replay of the run.</summary>
@@ -183,8 +199,13 @@ public static class WorkflowContextExtensions
     public static Guid NewGuid(this IWorkflowContext context, Enum name)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return CreateDeterministicGuid(context.WorkflowId, GetName(name));
+        return CreateDeterministicGuid("varig.guid.v1", context.WorkflowId, GetName(name));
     }
+
+    // A store compares the id of a second delivery with the id it stored for the first, perhaps from an older Varig, so
+    // the derivation never changes between versions of Varig.
+    internal static Guid CreateReceivedEventId(string eventName, string messageId) =>
+        CreateDeterministicGuid("varig.event.v1", eventName, messageId);
 
     internal static string GetName(Enum name)
     {
@@ -195,12 +216,12 @@ public static class WorkflowContextExtensions
                 nameof(name));
     }
 
-    private static Guid CreateDeterministicGuid(string workflowId, string name)
+    private static Guid CreateDeterministicGuid(string purpose, string first, string second)
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        AppendLengthPrefixed(hash, "varig.guid.v1");
-        AppendLengthPrefixed(hash, workflowId);
-        AppendLengthPrefixed(hash, name);
+        AppendLengthPrefixed(hash, purpose);
+        AppendLengthPrefixed(hash, first);
+        AppendLengthPrefixed(hash, second);
 
         Span<byte> digest = stackalloc byte[32];
         hash.GetHashAndReset(digest);

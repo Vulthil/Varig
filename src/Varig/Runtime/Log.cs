@@ -91,4 +91,22 @@ internal static partial class Log
         Level = LogLevel.Warning,
         Message = "Workflow run '{WorkflowId}' failed, so it runs its undo actions before it stores the failure.")]
     public static partial void CompensatingFailedRun(ILogger logger, string workflowId);
+
+    [LoggerMessage(
+        EventId = 13,
+        Level = LogLevel.Warning,
+        Message = "Sending outbox message '{MessageId}' failed on attempt {Attempt}. The relay tries again in {Delay}.")]
+    public static partial void MessageSendFailed(ILogger logger, Exception exception, string messageId, int attempt, TimeSpan delay);
+
+    [LoggerMessage(
+        EventId = 14,
+        Level = LogLevel.Warning,
+        Message = "Outbox message '{MessageId}' has the message name '{MessageName}', which this instance does not know. The relay tries again in a minute, because another instance may know it.")]
+    public static partial void MessageNameUnknown(ILogger logger, string messageId, string messageName);
+
+    [LoggerMessage(
+        EventId = 15,
+        Level = LogLevel.Error,
+        Message = "The outbox relay could not send the due messages. It tries again in {PollingInterval}.")]
+    public static partial void RelayFailed(ILogger logger, Exception exception, TimeSpan pollingInterval);
 }

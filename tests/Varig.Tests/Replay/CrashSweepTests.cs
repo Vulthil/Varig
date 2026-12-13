@@ -8,9 +8,9 @@ public sealed class CrashSweepTests
 {
     private static readonly (OnboardingScenario Scenario, int Writes, WorkflowStatus Status)[] UncrashedRuns =
     [
-        (OnboardingScenario.Confirmed, 12, WorkflowStatus.Completed),
-        (OnboardingScenario.Compensated, 6, WorkflowStatus.Completed),
-        (OnboardingScenario.Failed, 6, WorkflowStatus.Failed),
+        (OnboardingScenario.Confirmed, 13, WorkflowStatus.Completed),
+        (OnboardingScenario.Compensated, 7, WorkflowStatus.Completed),
+        (OnboardingScenario.Failed, 7, WorkflowStatus.Failed),
     ];
 
     private readonly CancellationToken _cancellationToken = TestContext.Current.CancellationToken;
@@ -36,6 +36,7 @@ public sealed class CrashSweepTests
         // Assert
         uncrashed.Run.Status.ShouldBe(status);
         uncrashed.WriteCount.ShouldBe(writes);
+        uncrashed.SentMessageIds.ShouldBe(["onboarding-42:welcome"]);
     }
 
     [Theory]
@@ -73,6 +74,23 @@ public sealed class CrashSweepTests
             WithRerunOfUnsavedStep(uncrashed.StepRuns, crashedWrite, point),
             ignoreOrder: true,
             $"The steps ran another number of times after a crash {point} '{crashedWrite.Description}'.");
+    }
+
+    [Theory]
+    [MemberData(nameof(Crashes))]
+    public async Task AMessageIsSentOnceAfterACrashAtAnyWrite(OnboardingScenario scenario, int write, CrashPoint point)
+    {
+        // Arrange
+        var uncrashed = await ScenarioRunner.RunAsync(scenario, _cancellationToken);
+
+        // Act
+        var crashed = await ScenarioRunner.RunAsync(scenario, write, point, _cancellationToken);
+
+        // Assert
+        var crashedWrite = crashed.CrashedWrite.ShouldNotBeNull();
+        crashed.SentMessageIds.ShouldBe(
+            uncrashed.SentMessageIds,
+            $"The run sent other messages after a crash {point} '{crashedWrite.Description}'.");
     }
 
     private static Dictionary<string, int> WithRerunOfUnsavedStep(

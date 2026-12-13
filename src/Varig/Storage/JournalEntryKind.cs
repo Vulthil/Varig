@@ -14,4 +14,7 @@ public enum JournalEntryKind
 
     /// <summary>A child workflow run: its start, and then the wait for its result.</summary>
     ChildWorkflow = 3,
+
+    /// <summary>A message the run sent through the outbox.</summary>
+    Message = 4,
 }

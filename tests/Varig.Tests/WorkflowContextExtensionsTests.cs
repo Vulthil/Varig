@@ -1,3 +1,5 @@
+using Varig.Tests.Runtime.Fixtures;
+
 namespace Varig.Tests;
 
 public sealed class WorkflowContextExtensionsTests
@@ -25,6 +27,16 @@ public sealed class WorkflowContextExtensionsTests
 
         // Assert
         _context.Operations.ShouldBe([new RecordedOperation("Step", "Charge", retryPolicy)]);
+    }
+
+    [Fact]
+    public async Task AMessageNamedByAnEnumMemberIsJournaledUnderTheMemberName()
+    {
+        // Act
+        await _context.SendAsync(OnboardingStep.Provision, new ProvisionConfirmed("active"));
+
+        // Assert
+        _context.Operations.ShouldBe([new RecordedOperation("Message", "Provision")]);
     }
 
     [Fact]

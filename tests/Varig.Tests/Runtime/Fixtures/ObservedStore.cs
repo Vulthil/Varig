@@ -13,6 +13,8 @@ internal sealed class ObservedStore : IWorkflowStore
     private readonly Lock _gate = new();
     private int _acquisitions;
     private int _failingAcquisitions;
+    private int _messageAcquisitions;
+    private int _failingMessageAcquisitions;
     private int _failingRenewals;
 
     public int Acquisitions
@@ -23,6 +25,25 @@ internal sealed class ObservedStore : IWorkflowStore
             {
                 return _acquisitions;
             }
+        }
+    }
+
+    public int MessageAcquisitions
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _messageAcquisitions;
+            }
+        }
+    }
+
+    public void FailMessageAcquisitions(int count)
+    {
+        lock (_gate)
+        {
+            _failingMessageAcquisitions = count;
         }
     }
 
@@ -103,6 +124,34 @@ internal sealed class ObservedStore : IWorkflowStore
 
     public Task SaveJournalEntryAsync(WorkflowLease lease, JournalEntry entry, CancellationToken cancellationToken) =>
         _inner.SaveJournalEntryAsync(lease, entry, cancellationToken);
+
+    public Task SaveMessageAsync(WorkflowLease lease, JournalEntry entry, OutboxMessage message, CancellationToken cancellationToken) =>
+        _inner.SaveMessageAsync(lease, entry, message, cancellationToken);
+
+    public Task<IReadOnlyList<OutboxMessage>> AcquireDueMessagesAsync(
+        string owner,
+        DateTimeOffset now,
+        TimeSpan leaseDuration,
+        int maxCount,
+        CancellationToken cancellationToken)
+    {
+        lock (_gate)
+        {
+            _messageAcquisitions++;
+            if (TakeFailure(ref _failingMessageAcquisitions))
+            {
+                throw new InvalidOperationException("The store is down.");
+            }
+        }
+
+        return _inner.AcquireDueMessagesAsync(owner, now, leaseDuration, maxCount, cancellationToken);
+    }
+
+    public Task CompleteMessageAsync(MessageLease lease, CancellationToken cancellationToken) =>
+        _inner.CompleteMessageAsync(lease, cancellationToken);
+
+    public Task RetryMessageAsync(MessageLease lease, DateTimeOffset dueAt, string error, CancellationToken cancellationToken) =>
+        _inner.RetryMessageAsync(lease, dueAt, error, cancellationToken);
 
     public Task ParkRunAsync(
         WorkflowLease lease,

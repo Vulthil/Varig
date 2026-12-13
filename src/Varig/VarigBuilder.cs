@@ -5,10 +5,10 @@ using Varig.Runtime;
 
 namespace Varig;
 
-/// <summary>Registers workflows and events, and configures the engine, inside <see cref="VarigServiceCollectionExtensions.AddVarig"/>.</summary>
+/// <summary>Registers workflows, events and messages, and configures the engine, inside <see cref="VarigServiceCollectionExtensions.AddVarig"/>.</summary>
 /// <remarks>
-/// The store saves the name of each run's workflow and of each event type, and a parked run finds both by that name.
-/// The name is the class name by default. Renaming a class while runs are parked breaks those runs, so keep the old
+/// The store saves the name of each run's workflow, of each event type and of each message type, and a parked run or an
+/// outbox message finds its type by that name. The name is the class name by default. Renaming a class while runs are parked breaks those runs, so keep the old
 /// name with the overloads that take a name.
 /// </remarks>
 public sealed class VarigBuilder
@@ -144,6 +144,67 @@ public sealed class VarigBuilder
         where TEvent : class
     {
         _options.AddEventName(typeof(TEvent), name);
+        return this;
+    }
+
+    /// <summary>
+    /// Registers how to read the correlation key from an event, so <see cref="IWorkflowClient.ReceiveEventAsync"/> can
+    /// wake the runs that wait for it.
+    /// </summary>
+    /// <typeparam name="TEvent">The event type. It keeps the name it has: its class name, unless another registration gave it one.</typeparam>
+    /// <param name="correlationKey">Reads the key from an event, such as <c>confirmed =&gt; confirmed.ServiceId</c>.</param>
+    /// <returns>This builder, to chain registrations.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="correlationKey"/> is <see langword="null"/>.</exception>
+    public VarigBuilder AddEvent<TEvent>(Func<TEvent, string> correlationKey)
+        where TEvent : class
+    {
+        _options.AddCorrelationKey(correlationKey);
+        return this;
+    }
+
+    /// <summary>Registers an event type under a name of your choice, with how to read the correlation key from an event.</summary>
+    /// <typeparam name="TEvent">The event type.</typeparam>
+    /// <param name="name">The name the store saves with each event of the type and each wait for it.</param>
+    /// <param name="correlationKey">Reads the key from an event, such as <c>confirmed =&gt; confirmed.ServiceId</c>.</param>
+    /// <returns>This builder, to chain registrations.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="correlationKey"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="name"/> is empty, or starts with <c>Varig.</c>, which Varig reserves for its own events.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">Another event type is registered under the same name.</exception>
+    public VarigBuilder AddEvent<TEvent>(string name, Func<TEvent, string> correlationKey)
+        where TEvent : class
+    {
+        ArgumentNullException.ThrowIfNull(correlationKey);
+        _options.AddEventName(typeof(TEvent), name);
+        _options.AddCorrelationKey(correlationKey);
+        return this;
+    }
+
+    /// <summary>Registers a message type that workflows send, under its class name.</summary>
+    /// <typeparam name="TMessage">The message type.</typeparam>
+    /// <returns>This builder, to chain registrations.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// Another message type is registered under the same name, or this type under another name.
+    /// </exception>
+    public VarigBuilder AddMessage<TMessage>()
+        where TMessage : class => AddMessage<TMessage>(typeof(TMessage).Name);
+
+    /// <summary>Registers a message type that workflows send, under a name of your choice.</summary>
+    /// <typeparam name="TMessage">The message type.</typeparam>
+    /// <param name="name">
+    /// The name the outbox saves with each message of the type. A relay on any instance finds the type by this name, so
+    /// keep it after a class rename.
+    /// </param>
+    /// <returns>This builder, to chain registrations.</returns>
+    /// <exception cref="ArgumentException"><paramref name="name"/> is empty.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// Another message type is registered under the same name, or this type under another name.
+    /// </exception>
+    public VarigBuilder AddMessage<TMessage>(string name)
+        where TMessage : class
+    {
+        _options.AddMessage(name, typeof(TMessage));
         return this;
     }
 }

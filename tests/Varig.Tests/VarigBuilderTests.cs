@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Varig.Tests.Runtime.Fixtures;
 
 namespace Varig.Tests;
 
@@ -22,6 +23,74 @@ public sealed class VarigBuilderTests
 
         // Assert
         act.ShouldThrow<ArgumentOutOfRangeException>();
+    }
+
+    [Fact]
+    public void AMessageNameThatAnotherTypeHasIsRejected()
+    {
+        // Act
+        Action act = () => new ServiceCollection().AddVarig(varig => varig
+            .AddMessage<WelcomeEmail>("Mail")
+            .AddMessage<UnregisteredMessage>("Mail"));
+
+        // Assert
+        act.ShouldThrow<InvalidOperationException>();
+    }
+
+    [Fact]
+    public void AMessageTypeThatHasAnotherNameIsRejected()
+    {
+        // Act
+        Action act = () => new ServiceCollection().AddVarig(varig => varig
+            .AddMessage<WelcomeEmail>("Mail")
+            .AddMessage<WelcomeEmail>("Post"));
+
+        // Assert
+        act.ShouldThrow<InvalidOperationException>();
+    }
+
+    [Fact]
+    public void AMessageTypeCanBeRegisteredAgainUnderTheSameName()
+    {
+        // Act
+        Action act = () => new ServiceCollection().AddVarig(varig => varig
+            .AddMessage<WelcomeEmail>()
+            .AddMessage<WelcomeEmail>());
+
+        // Assert
+        act.ShouldNotThrow();
+    }
+
+    [Fact]
+    public void AnEventNameRegisteredWithACorrelationKeyIsTaken()
+    {
+        // Act
+        Action act = () => new ServiceCollection().AddVarig(varig => varig
+            .AddEvent<EmailDelivered>("Mail.Delivered", delivered => delivered.AccountId)
+            .AddEvent<ProvisionConfirmed>("Mail.Delivered"));
+
+        // Assert
+        act.ShouldThrow<InvalidOperationException>();
+    }
+
+    [Fact]
+    public void AMissingCorrelationKeyIsRejected()
+    {
+        // Act
+        Action act = () => new ServiceCollection().AddVarig(varig => varig.AddEvent<EmailDelivered>(correlationKey: null!));
+
+        // Assert
+        act.ShouldThrow<ArgumentNullException>();
+    }
+
+    [Fact]
+    public void AMissingCorrelationKeyWithANameIsRejected()
+    {
+        // Act
+        Action act = () => new ServiceCollection().AddVarig(varig => varig.AddEvent<EmailDelivered>("Mail.Delivered", null!));
+
+        // Assert
+        act.ShouldThrow<ArgumentNullException>();
     }
 
     [Fact]

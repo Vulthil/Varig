@@ -12,6 +12,7 @@ internal sealed class OnboardingWorkflow(StepLog log) : Workflow<OnboardingInput
                 log.Record(step);
                 return Task.FromResult($"service-{input.CustomerId}");
             });
+        await context.SendAsync("welcome", new WelcomeMessage(input.CustomerId));
         compensation.Add(
             "deprovision",
             step =>

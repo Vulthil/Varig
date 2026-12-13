@@ -12,13 +12,14 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     private readonly Lock _gate = new();
     private readonly Dictionary<string, StoredRun> _runs = new(StringComparer.Ordinal);
     private readonly List<WorkflowEvent> _events = [];
+    private readonly Dictionary<string, OutboxMessage> _messages = new(StringComparer.Ordinal);
     private readonly List<CrashTrigger> _crashTriggers = [];
 
     /// <summary>
     /// Makes the next save of an operation's journal entry throw a <see cref="SimulatedCrashException"/>, as if the
     /// instance that executes the run crashed.
     /// </summary>
-    /// <param name="operationName">The name of the step, timer, event wait, or child workflow whose next save crashes.</param>
+    /// <param name="operationName">The name of the step, timer, event wait, child workflow, or send whose next save crashes.</param>
     /// <param name="point">Whether the crash happens before or after the entry is saved.</param>
     /// <exception cref="ArgumentException"><paramref name="operationName"/> is empty.</exception>
     public void SimulateCrash(string operationName, CrashPoint point)
@@ -146,6 +147,88 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
             ThrowIfCrash(entry.Name, CrashPoint.BeforeSave);
             GetCurrent(lease).Journal[entry.Name] = entry;
             ThrowIfCrash(entry.Name, CrashPoint.AfterSave);
+            return Task.CompletedTask;
+        }
+    }
+
+    /// <inheritdoc />
+    public Task SaveMessageAsync(WorkflowLease lease, JournalEntry entry, OutboxMessage message, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(message);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            ThrowIfCrash(entry.Name, CrashPoint.BeforeSave);
+            GetCurrent(lease).Journal[entry.Name] = entry;
+            _messages.TryAdd(message.Id, message);
+            ThrowIfCrash(entry.Name, CrashPoint.AfterSave);
+            return Task.CompletedTask;
+        }
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<OutboxMessage>> AcquireDueMessagesAsync(
+        string owner,
+        DateTimeOffset now,
+        TimeSpan leaseDuration,
+        int maxCount,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            var due = _messages.Values
+                .Where(message => message.DueAt <= now && (message.Lease is null || message.Lease.ExpiresAt <= now))
+                .OrderBy(message => message.DueAt)
+                .ThenBy(message => message.CreatedAt)
+                .Take(maxCount)
+                .ToList();
+            var leased = new List<OutboxMessage>(due.Count);
+            foreach (var message in due)
+            {
+                var withLease = message with { Lease = new MessageLease(message.Id, Guid.NewGuid(), owner, now + leaseDuration) };
+                _messages[message.Id] = withLease;
+                leased.Add(withLease);
+            }
+
+            return Task.FromResult<IReadOnlyList<OutboxMessage>>(leased);
+        }
+    }
+
+    /// <inheritdoc />
+    public Task CompleteMessageAsync(MessageLease lease, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            _messages.Remove(lease.MessageId);
+            return Task.CompletedTask;
+        }
+    }
+
+    /// <inheritdoc />
+    public Task RetryMessageAsync(MessageLease lease, DateTimeOffset dueAt, string error, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        ArgumentNullException.ThrowIfNull(error);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            if (_messages.TryGetValue(lease.MessageId, out var message) && message.Lease?.Id == lease.Id)
+            {
+                _messages[lease.MessageId] = message with
+                {
+                    DueAt = dueAt,
+                    Attempts = message.Attempts + 1,
+                    LastError = error,
+                    Lease = null,
+                };
+            }
+
             return Task.CompletedTask;
         }
     }

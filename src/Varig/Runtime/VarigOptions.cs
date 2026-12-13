@@ -11,6 +11,9 @@ internal sealed class VarigOptions
     private readonly Dictionary<string, WorkflowRegistration> _workflowsByName = new(StringComparer.Ordinal);
     private readonly Dictionary<Type, WorkflowRegistration> _workflowsByType = [];
     private readonly Dictionary<Type, string> _eventNames = [];
+    private readonly Dictionary<Type, Func<object, string>> _correlationKeys = [];
+    private readonly Dictionary<string, Type> _messageTypesByName = new(StringComparer.Ordinal);
+    private readonly Dictionary<Type, string> _messageNamesByType = [];
 
     public JsonSerializerOptions JsonSerializerOptions { get; } = new(JsonSerializerDefaults.Web);
 
@@ -106,6 +109,51 @@ internal sealed class VarigOptions
 
     public string GetEventName(Type eventType) =>
         _eventNames.TryGetValue(eventType, out var name) ? name : eventType.Name;
+
+    public void AddCorrelationKey<TEvent>(Func<TEvent, string> correlationKey)
+        where TEvent : class
+    {
+        ArgumentNullException.ThrowIfNull(correlationKey);
+        _correlationKeys[typeof(TEvent)] = workflowEvent => correlationKey((TEvent)workflowEvent);
+    }
+
+    public string GetCorrelationKey(Type eventType, object workflowEvent)
+    {
+        if (!_correlationKeys.TryGetValue(eventType, out var correlationKey))
+        {
+            throw new InvalidOperationException(
+                $"'{eventType}' has no correlation key. Register one with AddEvent<{eventType.Name}>(workflowEvent => ...) in AddVarig.");
+        }
+
+        return correlationKey(workflowEvent)
+            ?? throw new InvalidOperationException($"The correlation key of the '{eventType}' event is null.");
+    }
+
+    public void AddMessage(string name, Type messageType)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        if (_messageTypesByName.TryGetValue(name, out var holder) && holder != messageType)
+        {
+            throw new InvalidOperationException($"The message name '{name}' is already registered for '{holder}'.");
+        }
+
+        if (_messageNamesByType.TryGetValue(messageType, out var existing) && existing != name)
+        {
+            throw new InvalidOperationException($"'{messageType}' is already registered under the message name '{existing}'.");
+        }
+
+        _messageTypesByName[name] = messageType;
+        _messageNamesByType[messageType] = name;
+    }
+
+    public string GetMessageName(Type messageType) =>
+        _messageNamesByType.TryGetValue(messageType, out var name)
+            ? name
+            : throw new InvalidOperationException(
+                $"'{messageType}' is not registered. Register it with AddMessage in AddVarig.");
+
+    public bool TryGetMessageType(string name, [NotNullWhen(true)] out Type? messageType) =>
+        _messageTypesByName.TryGetValue(name, out messageType);
 
     private static Type[]? FindWorkflowTypeArguments(Type workflowType)
     {

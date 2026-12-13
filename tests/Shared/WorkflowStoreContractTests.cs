@@ -509,6 +509,196 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         (await Store.FindEventAsync("observer-1", WorkflowEvent.ChildFinishedEventType, "run-1", CancellationToken)).ShouldBeNull();
     }
 
+    [Fact]
+    public async Task AnOutboxMessageReadsBackWithEveryValue()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        var message = NewMessage("run-1:welcome", Start) with
+        {
+            Payload = """{"email":"ada@example.com"}""",
+            CreatedAt = Start.AddSeconds(-1),
+        };
+        await SaveMessageAsync(lease, message);
+
+        // Act
+        var acquired = (await AcquireMessagesAsync("instance-1", Start)).ShouldHaveSingleItem();
+
+        // Assert
+        acquired.ShouldBe(message with
+        {
+            Lease = new MessageLease("run-1:welcome", acquired.Lease.ShouldNotBeNull().Id, "instance-1", Start + LeaseDuration),
+        });
+    }
+
+    [Fact]
+    public async Task SavingAMessageSavesItsJournalEntry()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        var entry = NewEntry("welcome") with { Kind = JournalEntryKind.Message, Attempt = 0 };
+
+        // Act
+        await Store.SaveMessageAsync(lease, entry, NewMessage("run-1:welcome", Start), CancellationToken);
+
+        // Assert
+        (await Store.GetJournalAsync("run-1", CancellationToken)).ShouldHaveSingleItem().ShouldBe(entry);
+    }
+
+    [Fact]
+    public async Task SavingAMessageWithAnOldLeaseThrowsLeaseLostExceptionAndSavesNothing()
+    {
+        // Arrange
+        var oldLease = await CreateLeasedRunAsync("run-1");
+        await AcquireAsync("instance-2", Start + LeaseDuration);
+
+        // Act
+        var act = () => SaveMessageAsync(oldLease, NewMessage("run-1:welcome", Start));
+
+        // Assert
+        await act.ShouldThrowAsync<LeaseLostException>();
+        (await Store.GetJournalAsync("run-1", CancellationToken)).ShouldBeEmpty();
+        (await AcquireMessagesAsync("instance-1", Start + LeaseDuration)).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task ADueMessageIsLeasedToOneRelayAtATime()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        await SaveMessageAsync(lease, NewMessage("run-1:welcome", Start));
+        await AcquireMessagesAsync("instance-1", Start);
+
+        // Act
+        var acquired = await AcquireMessagesAsync("instance-2", Start.AddSeconds(30));
+
+        // Assert
+        acquired.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task AMessageThatIsNotDueYetIsNotLeased()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        await SaveMessageAsync(lease, NewMessage("run-1:welcome", Start.AddMinutes(1)));
+
+        // Act
+        var acquired = await AcquireMessagesAsync("instance-1", Start.AddSeconds(59));
+
+        // Assert
+        acquired.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task AnExpiredMessageLeaseLetsAnotherRelayTakeTheMessage()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        await SaveMessageAsync(lease, NewMessage("run-1:welcome", Start));
+        await AcquireMessagesAsync("instance-1", Start);
+
+        // Act
+        var acquired = await AcquireMessagesAsync("instance-2", Start + LeaseDuration);
+
+        // Assert
+        acquired.ShouldHaveSingleItem().Lease.ShouldNotBeNull().Owner.ShouldBe("instance-2");
+    }
+
+    [Fact]
+    public async Task ACompletedMessageIsNotLeasedAgain()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        await SaveMessageAsync(lease, NewMessage("run-1:welcome", Start));
+        var acquired = (await AcquireMessagesAsync("instance-1", Start)).Single();
+
+        // Act
+        await Store.CompleteMessageAsync(acquired.Lease!, CancellationToken);
+
+        // Assert
+        (await AcquireMessagesAsync("instance-2", Start + LeaseDuration)).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task RetryingAMessageCountsTheAttemptAndKeepsTheError()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        await SaveMessageAsync(lease, NewMessage("run-1:welcome", Start));
+        var acquired = (await AcquireMessagesAsync("instance-1", Start)).Single();
+
+        // Act
+        await Store.RetryMessageAsync(acquired.Lease!, Start.AddSeconds(2), "System.TimeoutException: The broker is down.", CancellationToken);
+
+        // Assert
+        var retried = (await AcquireMessagesAsync("instance-1", Start.AddSeconds(2))).ShouldHaveSingleItem();
+        retried.Attempts.ShouldBe(1);
+        retried.LastError.ShouldBe("System.TimeoutException: The broker is down.");
+        retried.DueAt.ShouldBe(Start.AddSeconds(2));
+    }
+
+    [Fact]
+    public async Task ARetriedMessageIsNotDueBeforeItsNewDueTime()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        await SaveMessageAsync(lease, NewMessage("run-1:welcome", Start));
+        var acquired = (await AcquireMessagesAsync("instance-1", Start)).Single();
+
+        // Act
+        await Store.RetryMessageAsync(acquired.Lease!, Start.AddSeconds(2), "error", CancellationToken);
+
+        // Assert
+        (await AcquireMessagesAsync("instance-1", Start.AddSeconds(1))).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task RetryingAMessageWithAnOldLeaseChangesNothing()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        await SaveMessageAsync(lease, NewMessage("run-1:welcome", Start));
+        var oldLease = (await AcquireMessagesAsync("instance-1", Start)).Single().Lease!;
+        await AcquireMessagesAsync("instance-2", Start + LeaseDuration);
+
+        // Act
+        await Store.RetryMessageAsync(oldLease, Start, "error", CancellationToken);
+
+        // Assert
+        (await AcquireMessagesAsync("instance-3", Start + LeaseDuration + TimeSpan.FromSeconds(1))).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task LeasingTakesTheEarliestDueMessagesUpToTheMaxCount()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        await SaveMessageAsync(lease, NewMessage("run-1:third", Start.AddSeconds(2)));
+        await SaveMessageAsync(lease, NewMessage("run-1:first", Start));
+        await SaveMessageAsync(lease, NewMessage("run-1:second", Start.AddSeconds(1)));
+
+        // Act
+        var acquired = await AcquireMessagesAsync("instance-1", Start.AddSeconds(2), maxCount: 2);
+
+        // Assert
+        acquired.Select(message => message.Id).ShouldBe(["run-1:first", "run-1:second"]);
+    }
+
+    [Fact]
+    public async Task SavingAMessageWithAnExistingIdKeepsTheFirstMessage()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        await SaveMessageAsync(lease, NewMessage("run-1:welcome", Start) with { Payload = """{"attempt":1}""" });
+
+        // Act
+        await SaveMessageAsync(lease, NewMessage("run-1:welcome", Start) with { Payload = """{"attempt":2}""" });
+
+        // Assert
+        (await AcquireMessagesAsync("instance-1", Start)).ShouldHaveSingleItem().Payload.ShouldBe("""{"attempt":1}""");
+    }
+
     protected static WorkflowRun NewRun(string id) => new()
     {
         Id = id,
@@ -537,12 +727,32 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
     protected static WorkflowEvent NewEvent(string correlationKey, DateTimeOffset publishedAt) =>
         new(Guid.NewGuid(), "Confirmed", correlationKey, "{}", publishedAt);
 
+    protected static OutboxMessage NewMessage(string id, DateTimeOffset dueAt) => new()
+    {
+        Id = id,
+        WorkflowId = "run-1",
+        MessageName = "Welcome",
+        Payload = "{}",
+        CreatedAt = Start,
+        DueAt = dueAt,
+    };
+
     protected abstract ValueTask<IWorkflowStore> CreateStoreAsync();
 
     protected virtual ValueTask DisposeStoreAsync() => ValueTask.CompletedTask;
 
     protected Task<IReadOnlyList<WorkflowRun>> AcquireAsync(string owner, DateTimeOffset now) =>
         Store.AcquireDueRunsAsync(owner, now, LeaseDuration, maxCount: 10, CancellationToken);
+
+    protected Task<IReadOnlyList<OutboxMessage>> AcquireMessagesAsync(string owner, DateTimeOffset now, int maxCount = 10) =>
+        Store.AcquireDueMessagesAsync(owner, now, LeaseDuration, maxCount, CancellationToken);
+
+    protected Task SaveMessageAsync(WorkflowLease lease, OutboxMessage message) =>
+        Store.SaveMessageAsync(
+            lease,
+            NewEntry(message.Id[(message.Id.IndexOf(':', StringComparison.Ordinal) + 1)..]) with { Kind = JournalEntryKind.Message },
+            message,
+            CancellationToken);
 
     protected async Task<WorkflowLease> CreateLeasedRunAsync(string id)
     {

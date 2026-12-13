@@ -40,6 +40,26 @@ public interface IWorkflowClient
     Task<int> PublishEventAsync<TEvent>(string correlationKey, TEvent workflowEvent, CancellationToken cancellationToken = default)
         where TEvent : class;
 
+    /// <summary>
+    /// Publishes an event that arrived from outside, such as a broker message, to the runs that wait for it. The
+    /// correlation key comes from the event.
+    /// </summary>
+    /// <typeparam name="TEvent">
+    /// The event's type. Its correlation key must be registered with
+    /// <see cref="VarigBuilder.AddEvent{TEvent}(Func{TEvent, string})"/>.
+    /// </typeparam>
+    /// <param name="workflowEvent">The event. It is serialized and stored.</param>
+    /// <param name="messageId">
+    /// The id of the message that carried the event, or <see langword="null"/> when it has none. The same id for the
+    /// same event type stores one event, so a broker that delivers a message twice wakes no run twice.
+    /// </param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>The number of parked runs the event woke. 0 also when the message id was received before.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="workflowEvent"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">No correlation key is registered for <typeparamref name="TEvent"/>.</exception>
+    Task<int> ReceiveEventAsync<TEvent>(TEvent workflowEvent, string? messageId, CancellationToken cancellationToken = default)
+        where TEvent : class;
+
     /// <summary>Gets a run's current state.</summary>
     /// <param name="workflowId">The run's id.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
