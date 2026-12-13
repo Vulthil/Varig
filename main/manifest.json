@@ -279,6 +279,48 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Messaging.IMessageTransport.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Messaging.IMessageTransport.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Messaging.IMessageTransport",
+      "Summary": "<p sourcefile=\"api/Varig.Messaging.IMessageTransport.yml\" sourcestartlinenumber=\"1\">Hands the messages that runs send to a message broker or another system. A transport package, such as\nVarig.RabbitMq, implements it; workflow code never uses it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Messaging.OutgoingMessage.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Messaging.OutgoingMessage.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Messaging.OutgoingMessage",
+      "Summary": "<p sourcefile=\"api/Varig.Messaging.OutgoingMessage.yml\" sourcestartlinenumber=\"1\">A message from the outbox, ready for a transport to send.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Messaging.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Messaging.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Messaging",
+      "Summary": null
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Varig.Npgsql.NpgsqlVarigBuilderExtensions.yml",
       "output": {
         ".html": {
@@ -489,6 +531,34 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.MessageLease.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.MessageLease.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.MessageLease",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.MessageLease.yml\" sourcestartlinenumber=\"1\">A relay's claim on an outbox message while it hands the message to the transport.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.OutboxMessage.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.OutboxMessage.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.OutboxMessage",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.OutboxMessage.yml\" sourcestartlinenumber=\"1\">A message that a run sent with <xref href=\"Varig.IWorkflowContext.SendAsync%60%601(System.String%2c%60%600)\" data-throw-if-not-resolved=\"false\"></xref>, kept in the outbox until a relay\nhas handed it to the message transport.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Varig.Storage.WorkflowEvent.yml",
       "output": {
         ".html": {
@@ -639,7 +709,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Varig.VarigBuilder",
-      "Summary": "<p sourcefile=\"api/Varig.VarigBuilder.yml\" sourcestartlinenumber=\"1\">Registers workflows and events, and configures the engine, inside <xref href=\"Varig.VarigServiceCollectionExtensions.AddVarig(Microsoft.Extensions.DependencyInjection.IServiceCollection%2cSystem.Action%7bVarig.VarigBuilder%7d)\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+      "Summary": "<p sourcefile=\"api/Varig.VarigBuilder.yml\" sourcestartlinenumber=\"1\">Registers workflows, events and messages, and configures the engine, inside <xref href=\"Varig.VarigServiceCollectionExtensions.AddVarig(Microsoft.Extensions.DependencyInjection.IServiceCollection%2cSystem.Action%7bVarig.VarigBuilder%7d)\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -828,6 +898,16 @@
       "output": {
         ".html": {
           "relative_path": "articles/index.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/messaging.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/messaging.html"
         }
       },
       "version": ""

@@ -714,6 +714,22 @@ references:
   fullName.vb: Varig.IWorkflowClient.PublishEventAsync(Of TEvent)(String, TEvent, System.Threading.CancellationToken)
   nameWithType: IWorkflowClient.PublishEventAsync<TEvent>(string, TEvent, CancellationToken)
   nameWithType.vb: IWorkflowClient.PublishEventAsync(Of TEvent)(String, TEvent, CancellationToken)
+- uid: Varig.IWorkflowClient.ReceiveEventAsync*
+  name: ReceiveEventAsync
+  href: api/Varig.IWorkflowClient.html#Varig_IWorkflowClient_ReceiveEventAsync_
+  commentId: Overload:Varig.IWorkflowClient.ReceiveEventAsync
+  isSpec: "True"
+  fullName: Varig.IWorkflowClient.ReceiveEventAsync
+  nameWithType: IWorkflowClient.ReceiveEventAsync
+- uid: Varig.IWorkflowClient.ReceiveEventAsync``1(``0,System.String,System.Threading.CancellationToken)
+  name: ReceiveEventAsync<TEvent>(TEvent, string?, CancellationToken)
+  href: api/Varig.IWorkflowClient.html#Varig_IWorkflowClient_ReceiveEventAsync__1___0_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.IWorkflowClient.ReceiveEventAsync``1(``0,System.String,System.Threading.CancellationToken)
+  name.vb: ReceiveEventAsync(Of TEvent)(TEvent, String, CancellationToken)
+  fullName: Varig.IWorkflowClient.ReceiveEventAsync<TEvent>(TEvent, string?, System.Threading.CancellationToken)
+  fullName.vb: Varig.IWorkflowClient.ReceiveEventAsync(Of TEvent)(TEvent, String, System.Threading.CancellationToken)
+  nameWithType: IWorkflowClient.ReceiveEventAsync<TEvent>(TEvent, string?, CancellationToken)
+  nameWithType.vb: IWorkflowClient.ReceiveEventAsync(Of TEvent)(TEvent, String, CancellationToken)
 - uid: Varig.IWorkflowClient.StartAsync*
   name: StartAsync
   href: api/Varig.IWorkflowClient.html#Varig_IWorkflowClient_StartAsync_
@@ -765,6 +781,22 @@ references:
   fullName.vb: Varig.IWorkflowContext.RunChildAsync(Of TWorkflow, TResult)(String, Object)
   nameWithType: IWorkflowContext.RunChildAsync<TWorkflow, TResult>(string, object)
   nameWithType.vb: IWorkflowContext.RunChildAsync(Of TWorkflow, TResult)(String, Object)
+- uid: Varig.IWorkflowContext.SendAsync*
+  name: SendAsync
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_SendAsync_
+  commentId: Overload:Varig.IWorkflowContext.SendAsync
+  isSpec: "True"
+  fullName: Varig.IWorkflowContext.SendAsync
+  nameWithType: IWorkflowContext.SendAsync
+- uid: Varig.IWorkflowContext.SendAsync``1(System.String,``0)
+  name: SendAsync<TMessage>(string, TMessage)
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_SendAsync__1_System_String___0_
+  commentId: M:Varig.IWorkflowContext.SendAsync``1(System.String,``0)
+  name.vb: SendAsync(Of TMessage)(String, TMessage)
+  fullName: Varig.IWorkflowContext.SendAsync<TMessage>(string, TMessage)
+  fullName.vb: Varig.IWorkflowContext.SendAsync(Of TMessage)(String, TMessage)
+  nameWithType: IWorkflowContext.SendAsync<TMessage>(string, TMessage)
+  nameWithType.vb: IWorkflowContext.SendAsync(Of TMessage)(String, TMessage)
 - uid: Varig.IWorkflowContext.SleepAsync(System.String,System.TimeSpan)
   name: SleepAsync(string, TimeSpan)
   href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_SleepAsync_System_String_System_TimeSpan_
@@ -882,6 +914,147 @@ references:
   isSpec: "True"
   fullName: Varig.IWorkflowContext.WorkflowVersion
   nameWithType: IWorkflowContext.WorkflowVersion
+- uid: Varig.Messaging
+  name: Varig.Messaging
+  href: api/Varig.Messaging.html
+  commentId: N:Varig.Messaging
+  fullName: Varig.Messaging
+  nameWithType: Varig.Messaging
+- uid: Varig.Messaging.IMessageTransport
+  name: IMessageTransport
+  href: api/Varig.Messaging.IMessageTransport.html
+  commentId: T:Varig.Messaging.IMessageTransport
+  fullName: Varig.Messaging.IMessageTransport
+  nameWithType: IMessageTransport
+- uid: Varig.Messaging.IMessageTransport.SendAsync(Varig.Messaging.OutgoingMessage,System.Threading.CancellationToken)
+  name: SendAsync(OutgoingMessage, CancellationToken)
+  href: api/Varig.Messaging.IMessageTransport.html#Varig_Messaging_IMessageTransport_SendAsync_Varig_Messaging_OutgoingMessage_System_Threading_CancellationToken_
+  commentId: M:Varig.Messaging.IMessageTransport.SendAsync(Varig.Messaging.OutgoingMessage,System.Threading.CancellationToken)
+  fullName: Varig.Messaging.IMessageTransport.SendAsync(Varig.Messaging.OutgoingMessage, System.Threading.CancellationToken)
+  nameWithType: IMessageTransport.SendAsync(OutgoingMessage, CancellationToken)
+- uid: Varig.Messaging.IMessageTransport.SendAsync*
+  name: SendAsync
+  href: api/Varig.Messaging.IMessageTransport.html#Varig_Messaging_IMessageTransport_SendAsync_
+  commentId: Overload:Varig.Messaging.IMessageTransport.SendAsync
+  isSpec: "True"
+  fullName: Varig.Messaging.IMessageTransport.SendAsync
+  nameWithType: IMessageTransport.SendAsync
+- uid: Varig.Messaging.OutgoingMessage
+  name: OutgoingMessage
+  href: api/Varig.Messaging.OutgoingMessage.html
+  commentId: T:Varig.Messaging.OutgoingMessage
+  fullName: Varig.Messaging.OutgoingMessage
+  nameWithType: OutgoingMessage
+- uid: Varig.Messaging.OutgoingMessage.#ctor(System.String,System.String,System.String,System.Type,System.Object,System.String,System.DateTimeOffset)
+  name: OutgoingMessage(string, string, string, Type, object, string, DateTimeOffset)
+  href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage__ctor_System_String_System_String_System_String_System_Type_System_Object_System_String_System_DateTimeOffset_
+  commentId: M:Varig.Messaging.OutgoingMessage.#ctor(System.String,System.String,System.String,System.Type,System.Object,System.String,System.DateTimeOffset)
+  name.vb: New(String, String, String, Type, Object, String, DateTimeOffset)
+  fullName: Varig.Messaging.OutgoingMessage.OutgoingMessage(string, string, string, System.Type, object, string, System.DateTimeOffset)
+  fullName.vb: Varig.Messaging.OutgoingMessage.New(String, String, String, System.Type, Object, String, System.DateTimeOffset)
+  nameWithType: OutgoingMessage.OutgoingMessage(string, string, string, Type, object, string, DateTimeOffset)
+  nameWithType.vb: OutgoingMessage.New(String, String, String, Type, Object, String, DateTimeOffset)
+- uid: Varig.Messaging.OutgoingMessage.#ctor*
+  name: OutgoingMessage
+  href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage__ctor_
+  commentId: Overload:Varig.Messaging.OutgoingMessage.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Varig.Messaging.OutgoingMessage.OutgoingMessage
+  fullName.vb: Varig.Messaging.OutgoingMessage.New
+  nameWithType: OutgoingMessage.OutgoingMessage
+  nameWithType.vb: OutgoingMessage.New
+- uid: Varig.Messaging.OutgoingMessage.CreatedAt
+  name: CreatedAt
+  href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage_CreatedAt
+  commentId: P:Varig.Messaging.OutgoingMessage.CreatedAt
+  fullName: Varig.Messaging.OutgoingMessage.CreatedAt
+  nameWithType: OutgoingMessage.CreatedAt
+- uid: Varig.Messaging.OutgoingMessage.CreatedAt*
+  name: CreatedAt
+  href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage_CreatedAt_
+  commentId: Overload:Varig.Messaging.OutgoingMessage.CreatedAt
+  isSpec: "True"
+  fullName: Varig.Messaging.OutgoingMessage.CreatedAt
+  nameWithType: OutgoingMessage.CreatedAt
+- uid: Varig.Messaging.OutgoingMessage.Message
+  name: Message
+  href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage_Message
+  commentId: P:Varig.Messaging.OutgoingMessage.Message
+  fullName: Varig.Messaging.OutgoingMessage.Message
+  nameWithType: OutgoingMessage.Message
+- uid: Varig.Messaging.OutgoingMessage.Message*
+  name: Message
+  href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage_Message_
+  commentId: Overload:Varig.Messaging.OutgoingMessage.Message
+  isSpec: "True"
+  fullName: Varig.Messaging.OutgoingMessage.Message
+  nameWithType: OutgoingMessage.Message
+- uid: Varig.Messaging.OutgoingMessage.MessageId
+  name: MessageId
+  href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage_MessageId
+  commentId: P:Varig.Messaging.OutgoingMessage.MessageId
+  fullName: Varig.Messaging.OutgoingMessage.MessageId
+  nameWithType: OutgoingMessage.MessageId
+- uid: Varig.Messaging.OutgoingMessage.MessageId*
+  name: MessageId
+  href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage_MessageId_
+  commentId: Overload:Varig.Messaging.OutgoingMessage.MessageId
+  isSpec: "True"
+  fullName: Varig.Messaging.OutgoingMessage.MessageId
+  nameWithType: OutgoingMessage.MessageId
+- uid: Varig.Messaging.OutgoingMessage.MessageName
+  name: MessageName
+  href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage_MessageName
+  commentId: P:Varig.Messaging.OutgoingMessage.MessageName
+  fullName: Varig.Messaging.OutgoingMessage.MessageName
+  nameWithType: OutgoingMessage.MessageName
+- uid: Varig.Messaging.OutgoingMessage.MessageName*
+  name: MessageName
+  href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage_MessageName_
+  commentId: Overload:Varig.Messaging.OutgoingMessage.MessageName
+  isSpec: "True"
+  fullName: Varig.Messaging.OutgoingMessage.MessageName
+  nameWithType: OutgoingMessage.MessageName
+- uid: Varig.Messaging.OutgoingMessage.MessageType
+  name: MessageType
+  href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage_MessageType
+  commentId: P:Varig.Messaging.OutgoingMessage.MessageType
+  fullName: Varig.Messaging.OutgoingMessage.MessageType
+  nameWithType: OutgoingMessage.MessageType
+- uid: Varig.Messaging.OutgoingMessage.MessageType*
+  name: MessageType
+  href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage_MessageType_
+  commentId: Overload:Varig.Messaging.OutgoingMessage.MessageType
+  isSpec: "True"
+  fullName: Varig.Messaging.OutgoingMessage.MessageType
+  nameWithType: OutgoingMessage.MessageType
+- uid: Varig.Messaging.OutgoingMessage.Payload
+  name: Payload
+  href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage_Payload
+  commentId: P:Varig.Messaging.OutgoingMessage.Payload
+  fullName: Varig.Messaging.OutgoingMessage.Payload
+  nameWithType: OutgoingMessage.Payload
+- uid: Varig.Messaging.OutgoingMessage.Payload*
+  name: Payload
+  href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage_Payload_
+  commentId: Overload:Varig.Messaging.OutgoingMessage.Payload
+  isSpec: "True"
+  fullName: Varig.Messaging.OutgoingMessage.Payload
+  nameWithType: OutgoingMessage.Payload
+- uid: Varig.Messaging.OutgoingMessage.WorkflowId
+  name: WorkflowId
+  href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage_WorkflowId
+  commentId: P:Varig.Messaging.OutgoingMessage.WorkflowId
+  fullName: Varig.Messaging.OutgoingMessage.WorkflowId
+  nameWithType: OutgoingMessage.WorkflowId
+- uid: Varig.Messaging.OutgoingMessage.WorkflowId*
+  name: WorkflowId
+  href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage_WorkflowId_
+  commentId: Overload:Varig.Messaging.OutgoingMessage.WorkflowId
+  isSpec: "True"
+  fullName: Varig.Messaging.OutgoingMessage.WorkflowId
+  nameWithType: OutgoingMessage.WorkflowId
 - uid: Varig.Npgsql
   name: Varig.Npgsql
   href: api/Varig.Npgsql.html
@@ -1368,6 +1541,22 @@ references:
   commentId: T:Varig.Storage.IWorkflowStore
   fullName: Varig.Storage.IWorkflowStore
   nameWithType: IWorkflowStore
+- uid: Varig.Storage.IWorkflowStore.AcquireDueMessagesAsync(System.String,System.DateTimeOffset,System.TimeSpan,System.Int32,System.Threading.CancellationToken)
+  name: AcquireDueMessagesAsync(string, DateTimeOffset, TimeSpan, int, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_AcquireDueMessagesAsync_System_String_System_DateTimeOffset_System_TimeSpan_System_Int32_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.AcquireDueMessagesAsync(System.String,System.DateTimeOffset,System.TimeSpan,System.Int32,System.Threading.CancellationToken)
+  name.vb: AcquireDueMessagesAsync(String, DateTimeOffset, TimeSpan, Integer, CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.AcquireDueMessagesAsync(string, System.DateTimeOffset, System.TimeSpan, int, System.Threading.CancellationToken)
+  fullName.vb: Varig.Storage.IWorkflowStore.AcquireDueMessagesAsync(String, System.DateTimeOffset, System.TimeSpan, Integer, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.AcquireDueMessagesAsync(string, DateTimeOffset, TimeSpan, int, CancellationToken)
+  nameWithType.vb: IWorkflowStore.AcquireDueMessagesAsync(String, DateTimeOffset, TimeSpan, Integer, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.AcquireDueMessagesAsync*
+  name: AcquireDueMessagesAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_AcquireDueMessagesAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.AcquireDueMessagesAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.AcquireDueMessagesAsync
+  nameWithType: IWorkflowStore.AcquireDueMessagesAsync
 - uid: Varig.Storage.IWorkflowStore.AcquireDueRunsAsync(System.String,System.DateTimeOffset,System.TimeSpan,System.Int32,System.Threading.CancellationToken)
   name: AcquireDueRunsAsync(string, DateTimeOffset, TimeSpan, int, CancellationToken)
   href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_AcquireDueRunsAsync_System_String_System_DateTimeOffset_System_TimeSpan_System_Int32_System_Threading_CancellationToken_
@@ -1384,6 +1573,19 @@ references:
   isSpec: "True"
   fullName: Varig.Storage.IWorkflowStore.AcquireDueRunsAsync
   nameWithType: IWorkflowStore.AcquireDueRunsAsync
+- uid: Varig.Storage.IWorkflowStore.CompleteMessageAsync(Varig.Storage.MessageLease,System.Threading.CancellationToken)
+  name: CompleteMessageAsync(MessageLease, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_CompleteMessageAsync_Varig_Storage_MessageLease_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.CompleteMessageAsync(Varig.Storage.MessageLease,System.Threading.CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.CompleteMessageAsync(Varig.Storage.MessageLease, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.CompleteMessageAsync(MessageLease, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.CompleteMessageAsync*
+  name: CompleteMessageAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_CompleteMessageAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.CompleteMessageAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.CompleteMessageAsync
+  nameWithType: IWorkflowStore.CompleteMessageAsync
 - uid: Varig.Storage.IWorkflowStore.CompleteRunAsync(Varig.Storage.WorkflowLease,System.String,System.DateTimeOffset,System.Threading.CancellationToken)
   name: CompleteRunAsync(WorkflowLease, string, DateTimeOffset, CancellationToken)
   href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_CompleteRunAsync_Varig_Storage_WorkflowLease_System_String_System_DateTimeOffset_System_Threading_CancellationToken_
@@ -1529,6 +1731,22 @@ references:
   isSpec: "True"
   fullName: Varig.Storage.IWorkflowStore.RenewLeaseAsync
   nameWithType: IWorkflowStore.RenewLeaseAsync
+- uid: Varig.Storage.IWorkflowStore.RetryMessageAsync(Varig.Storage.MessageLease,System.DateTimeOffset,System.String,System.Threading.CancellationToken)
+  name: RetryMessageAsync(MessageLease, DateTimeOffset, string, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_RetryMessageAsync_Varig_Storage_MessageLease_System_DateTimeOffset_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.RetryMessageAsync(Varig.Storage.MessageLease,System.DateTimeOffset,System.String,System.Threading.CancellationToken)
+  name.vb: RetryMessageAsync(MessageLease, DateTimeOffset, String, CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.RetryMessageAsync(Varig.Storage.MessageLease, System.DateTimeOffset, string, System.Threading.CancellationToken)
+  fullName.vb: Varig.Storage.IWorkflowStore.RetryMessageAsync(Varig.Storage.MessageLease, System.DateTimeOffset, String, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.RetryMessageAsync(MessageLease, DateTimeOffset, string, CancellationToken)
+  nameWithType.vb: IWorkflowStore.RetryMessageAsync(MessageLease, DateTimeOffset, String, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.RetryMessageAsync*
+  name: RetryMessageAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_RetryMessageAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.RetryMessageAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.RetryMessageAsync
+  nameWithType: IWorkflowStore.RetryMessageAsync
 - uid: Varig.Storage.IWorkflowStore.SaveJournalEntryAsync(Varig.Storage.WorkflowLease,Varig.Storage.JournalEntry,System.Threading.CancellationToken)
   name: SaveJournalEntryAsync(WorkflowLease, JournalEntry, CancellationToken)
   href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_SaveJournalEntryAsync_Varig_Storage_WorkflowLease_Varig_Storage_JournalEntry_System_Threading_CancellationToken_
@@ -1542,6 +1760,19 @@ references:
   isSpec: "True"
   fullName: Varig.Storage.IWorkflowStore.SaveJournalEntryAsync
   nameWithType: IWorkflowStore.SaveJournalEntryAsync
+- uid: Varig.Storage.IWorkflowStore.SaveMessageAsync(Varig.Storage.WorkflowLease,Varig.Storage.JournalEntry,Varig.Storage.OutboxMessage,System.Threading.CancellationToken)
+  name: SaveMessageAsync(WorkflowLease, JournalEntry, OutboxMessage, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_SaveMessageAsync_Varig_Storage_WorkflowLease_Varig_Storage_JournalEntry_Varig_Storage_OutboxMessage_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.SaveMessageAsync(Varig.Storage.WorkflowLease,Varig.Storage.JournalEntry,Varig.Storage.OutboxMessage,System.Threading.CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.SaveMessageAsync(Varig.Storage.WorkflowLease, Varig.Storage.JournalEntry, Varig.Storage.OutboxMessage, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.SaveMessageAsync(WorkflowLease, JournalEntry, OutboxMessage, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.SaveMessageAsync*
+  name: SaveMessageAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_SaveMessageAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.SaveMessageAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.SaveMessageAsync
+  nameWithType: IWorkflowStore.SaveMessageAsync
 - uid: Varig.Storage.JournalEntry
   name: JournalEntry
   href: api/Varig.Storage.JournalEntry.html
@@ -1696,6 +1927,12 @@ references:
   commentId: F:Varig.Storage.JournalEntryKind.EventWait
   fullName: Varig.Storage.JournalEntryKind.EventWait
   nameWithType: JournalEntryKind.EventWait
+- uid: Varig.Storage.JournalEntryKind.Message
+  name: Message
+  href: api/Varig.Storage.JournalEntryKind.html#Varig_Storage_JournalEntryKind_Message
+  commentId: F:Varig.Storage.JournalEntryKind.Message
+  fullName: Varig.Storage.JournalEntryKind.Message
+  nameWithType: JournalEntryKind.Message
 - uid: Varig.Storage.JournalEntryKind.Step
   name: Step
   href: api/Varig.Storage.JournalEntryKind.html#Varig_Storage_JournalEntryKind_Step
@@ -1797,6 +2034,206 @@ references:
   isSpec: "True"
   fullName: Varig.Storage.LeaseLostException.Lease
   nameWithType: LeaseLostException.Lease
+- uid: Varig.Storage.MessageLease
+  name: MessageLease
+  href: api/Varig.Storage.MessageLease.html
+  commentId: T:Varig.Storage.MessageLease
+  fullName: Varig.Storage.MessageLease
+  nameWithType: MessageLease
+- uid: Varig.Storage.MessageLease.#ctor(System.String,System.Guid,System.String,System.DateTimeOffset)
+  name: MessageLease(string, Guid, string, DateTimeOffset)
+  href: api/Varig.Storage.MessageLease.html#Varig_Storage_MessageLease__ctor_System_String_System_Guid_System_String_System_DateTimeOffset_
+  commentId: M:Varig.Storage.MessageLease.#ctor(System.String,System.Guid,System.String,System.DateTimeOffset)
+  name.vb: New(String, Guid, String, DateTimeOffset)
+  fullName: Varig.Storage.MessageLease.MessageLease(string, System.Guid, string, System.DateTimeOffset)
+  fullName.vb: Varig.Storage.MessageLease.New(String, System.Guid, String, System.DateTimeOffset)
+  nameWithType: MessageLease.MessageLease(string, Guid, string, DateTimeOffset)
+  nameWithType.vb: MessageLease.New(String, Guid, String, DateTimeOffset)
+- uid: Varig.Storage.MessageLease.#ctor*
+  name: MessageLease
+  href: api/Varig.Storage.MessageLease.html#Varig_Storage_MessageLease__ctor_
+  commentId: Overload:Varig.Storage.MessageLease.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Varig.Storage.MessageLease.MessageLease
+  fullName.vb: Varig.Storage.MessageLease.New
+  nameWithType: MessageLease.MessageLease
+  nameWithType.vb: MessageLease.New
+- uid: Varig.Storage.MessageLease.ExpiresAt
+  name: ExpiresAt
+  href: api/Varig.Storage.MessageLease.html#Varig_Storage_MessageLease_ExpiresAt
+  commentId: P:Varig.Storage.MessageLease.ExpiresAt
+  fullName: Varig.Storage.MessageLease.ExpiresAt
+  nameWithType: MessageLease.ExpiresAt
+- uid: Varig.Storage.MessageLease.ExpiresAt*
+  name: ExpiresAt
+  href: api/Varig.Storage.MessageLease.html#Varig_Storage_MessageLease_ExpiresAt_
+  commentId: Overload:Varig.Storage.MessageLease.ExpiresAt
+  isSpec: "True"
+  fullName: Varig.Storage.MessageLease.ExpiresAt
+  nameWithType: MessageLease.ExpiresAt
+- uid: Varig.Storage.MessageLease.Id
+  name: Id
+  href: api/Varig.Storage.MessageLease.html#Varig_Storage_MessageLease_Id
+  commentId: P:Varig.Storage.MessageLease.Id
+  fullName: Varig.Storage.MessageLease.Id
+  nameWithType: MessageLease.Id
+- uid: Varig.Storage.MessageLease.Id*
+  name: Id
+  href: api/Varig.Storage.MessageLease.html#Varig_Storage_MessageLease_Id_
+  commentId: Overload:Varig.Storage.MessageLease.Id
+  isSpec: "True"
+  fullName: Varig.Storage.MessageLease.Id
+  nameWithType: MessageLease.Id
+- uid: Varig.Storage.MessageLease.MessageId
+  name: MessageId
+  href: api/Varig.Storage.MessageLease.html#Varig_Storage_MessageLease_MessageId
+  commentId: P:Varig.Storage.MessageLease.MessageId
+  fullName: Varig.Storage.MessageLease.MessageId
+  nameWithType: MessageLease.MessageId
+- uid: Varig.Storage.MessageLease.MessageId*
+  name: MessageId
+  href: api/Varig.Storage.MessageLease.html#Varig_Storage_MessageLease_MessageId_
+  commentId: Overload:Varig.Storage.MessageLease.MessageId
+  isSpec: "True"
+  fullName: Varig.Storage.MessageLease.MessageId
+  nameWithType: MessageLease.MessageId
+- uid: Varig.Storage.MessageLease.Owner
+  name: Owner
+  href: api/Varig.Storage.MessageLease.html#Varig_Storage_MessageLease_Owner
+  commentId: P:Varig.Storage.MessageLease.Owner
+  fullName: Varig.Storage.MessageLease.Owner
+  nameWithType: MessageLease.Owner
+- uid: Varig.Storage.MessageLease.Owner*
+  name: Owner
+  href: api/Varig.Storage.MessageLease.html#Varig_Storage_MessageLease_Owner_
+  commentId: Overload:Varig.Storage.MessageLease.Owner
+  isSpec: "True"
+  fullName: Varig.Storage.MessageLease.Owner
+  nameWithType: MessageLease.Owner
+- uid: Varig.Storage.OutboxMessage
+  name: OutboxMessage
+  href: api/Varig.Storage.OutboxMessage.html
+  commentId: T:Varig.Storage.OutboxMessage
+  fullName: Varig.Storage.OutboxMessage
+  nameWithType: OutboxMessage
+- uid: Varig.Storage.OutboxMessage.Attempts
+  name: Attempts
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_Attempts
+  commentId: P:Varig.Storage.OutboxMessage.Attempts
+  fullName: Varig.Storage.OutboxMessage.Attempts
+  nameWithType: OutboxMessage.Attempts
+- uid: Varig.Storage.OutboxMessage.Attempts*
+  name: Attempts
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_Attempts_
+  commentId: Overload:Varig.Storage.OutboxMessage.Attempts
+  isSpec: "True"
+  fullName: Varig.Storage.OutboxMessage.Attempts
+  nameWithType: OutboxMessage.Attempts
+- uid: Varig.Storage.OutboxMessage.CreatedAt
+  name: CreatedAt
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_CreatedAt
+  commentId: P:Varig.Storage.OutboxMessage.CreatedAt
+  fullName: Varig.Storage.OutboxMessage.CreatedAt
+  nameWithType: OutboxMessage.CreatedAt
+- uid: Varig.Storage.OutboxMessage.CreatedAt*
+  name: CreatedAt
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_CreatedAt_
+  commentId: Overload:Varig.Storage.OutboxMessage.CreatedAt
+  isSpec: "True"
+  fullName: Varig.Storage.OutboxMessage.CreatedAt
+  nameWithType: OutboxMessage.CreatedAt
+- uid: Varig.Storage.OutboxMessage.DueAt
+  name: DueAt
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_DueAt
+  commentId: P:Varig.Storage.OutboxMessage.DueAt
+  fullName: Varig.Storage.OutboxMessage.DueAt
+  nameWithType: OutboxMessage.DueAt
+- uid: Varig.Storage.OutboxMessage.DueAt*
+  name: DueAt
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_DueAt_
+  commentId: Overload:Varig.Storage.OutboxMessage.DueAt
+  isSpec: "True"
+  fullName: Varig.Storage.OutboxMessage.DueAt
+  nameWithType: OutboxMessage.DueAt
+- uid: Varig.Storage.OutboxMessage.Id
+  name: Id
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_Id
+  commentId: P:Varig.Storage.OutboxMessage.Id
+  fullName: Varig.Storage.OutboxMessage.Id
+  nameWithType: OutboxMessage.Id
+- uid: Varig.Storage.OutboxMessage.Id*
+  name: Id
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_Id_
+  commentId: Overload:Varig.Storage.OutboxMessage.Id
+  isSpec: "True"
+  fullName: Varig.Storage.OutboxMessage.Id
+  nameWithType: OutboxMessage.Id
+- uid: Varig.Storage.OutboxMessage.LastError
+  name: LastError
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_LastError
+  commentId: P:Varig.Storage.OutboxMessage.LastError
+  fullName: Varig.Storage.OutboxMessage.LastError
+  nameWithType: OutboxMessage.LastError
+- uid: Varig.Storage.OutboxMessage.LastError*
+  name: LastError
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_LastError_
+  commentId: Overload:Varig.Storage.OutboxMessage.LastError
+  isSpec: "True"
+  fullName: Varig.Storage.OutboxMessage.LastError
+  nameWithType: OutboxMessage.LastError
+- uid: Varig.Storage.OutboxMessage.Lease
+  name: Lease
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_Lease
+  commentId: P:Varig.Storage.OutboxMessage.Lease
+  fullName: Varig.Storage.OutboxMessage.Lease
+  nameWithType: OutboxMessage.Lease
+- uid: Varig.Storage.OutboxMessage.Lease*
+  name: Lease
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_Lease_
+  commentId: Overload:Varig.Storage.OutboxMessage.Lease
+  isSpec: "True"
+  fullName: Varig.Storage.OutboxMessage.Lease
+  nameWithType: OutboxMessage.Lease
+- uid: Varig.Storage.OutboxMessage.MessageName
+  name: MessageName
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_MessageName
+  commentId: P:Varig.Storage.OutboxMessage.MessageName
+  fullName: Varig.Storage.OutboxMessage.MessageName
+  nameWithType: OutboxMessage.MessageName
+- uid: Varig.Storage.OutboxMessage.MessageName*
+  name: MessageName
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_MessageName_
+  commentId: Overload:Varig.Storage.OutboxMessage.MessageName
+  isSpec: "True"
+  fullName: Varig.Storage.OutboxMessage.MessageName
+  nameWithType: OutboxMessage.MessageName
+- uid: Varig.Storage.OutboxMessage.Payload
+  name: Payload
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_Payload
+  commentId: P:Varig.Storage.OutboxMessage.Payload
+  fullName: Varig.Storage.OutboxMessage.Payload
+  nameWithType: OutboxMessage.Payload
+- uid: Varig.Storage.OutboxMessage.Payload*
+  name: Payload
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_Payload_
+  commentId: Overload:Varig.Storage.OutboxMessage.Payload
+  isSpec: "True"
+  fullName: Varig.Storage.OutboxMessage.Payload
+  nameWithType: OutboxMessage.Payload
+- uid: Varig.Storage.OutboxMessage.WorkflowId
+  name: WorkflowId
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_WorkflowId
+  commentId: P:Varig.Storage.OutboxMessage.WorkflowId
+  fullName: Varig.Storage.OutboxMessage.WorkflowId
+  nameWithType: OutboxMessage.WorkflowId
+- uid: Varig.Storage.OutboxMessage.WorkflowId*
+  name: WorkflowId
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_WorkflowId_
+  commentId: Overload:Varig.Storage.OutboxMessage.WorkflowId
+  isSpec: "True"
+  fullName: Varig.Storage.OutboxMessage.WorkflowId
+  nameWithType: OutboxMessage.WorkflowId
 - uid: Varig.Storage.WorkflowEvent
   name: WorkflowEvent
   href: api/Varig.Storage.WorkflowEvent.html
@@ -2208,6 +2645,22 @@ references:
   commentId: T:Varig.Testing.InMemoryWorkflowStore
   fullName: Varig.Testing.InMemoryWorkflowStore
   nameWithType: InMemoryWorkflowStore
+- uid: Varig.Testing.InMemoryWorkflowStore.AcquireDueMessagesAsync(System.String,System.DateTimeOffset,System.TimeSpan,System.Int32,System.Threading.CancellationToken)
+  name: AcquireDueMessagesAsync(string, DateTimeOffset, TimeSpan, int, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_AcquireDueMessagesAsync_System_String_System_DateTimeOffset_System_TimeSpan_System_Int32_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.AcquireDueMessagesAsync(System.String,System.DateTimeOffset,System.TimeSpan,System.Int32,System.Threading.CancellationToken)
+  name.vb: AcquireDueMessagesAsync(String, DateTimeOffset, TimeSpan, Integer, CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.AcquireDueMessagesAsync(string, System.DateTimeOffset, System.TimeSpan, int, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.InMemoryWorkflowStore.AcquireDueMessagesAsync(String, System.DateTimeOffset, System.TimeSpan, Integer, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.AcquireDueMessagesAsync(string, DateTimeOffset, TimeSpan, int, CancellationToken)
+  nameWithType.vb: InMemoryWorkflowStore.AcquireDueMessagesAsync(String, DateTimeOffset, TimeSpan, Integer, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.AcquireDueMessagesAsync*
+  name: AcquireDueMessagesAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_AcquireDueMessagesAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.AcquireDueMessagesAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.AcquireDueMessagesAsync
+  nameWithType: InMemoryWorkflowStore.AcquireDueMessagesAsync
 - uid: Varig.Testing.InMemoryWorkflowStore.AcquireDueRunsAsync(System.String,System.DateTimeOffset,System.TimeSpan,System.Int32,System.Threading.CancellationToken)
   name: AcquireDueRunsAsync(string, DateTimeOffset, TimeSpan, int, CancellationToken)
   href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_AcquireDueRunsAsync_System_String_System_DateTimeOffset_System_TimeSpan_System_Int32_System_Threading_CancellationToken_
@@ -2224,6 +2677,19 @@ references:
   isSpec: "True"
   fullName: Varig.Testing.InMemoryWorkflowStore.AcquireDueRunsAsync
   nameWithType: InMemoryWorkflowStore.AcquireDueRunsAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.CompleteMessageAsync(Varig.Storage.MessageLease,System.Threading.CancellationToken)
+  name: CompleteMessageAsync(MessageLease, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_CompleteMessageAsync_Varig_Storage_MessageLease_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.CompleteMessageAsync(Varig.Storage.MessageLease,System.Threading.CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.CompleteMessageAsync(Varig.Storage.MessageLease, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.CompleteMessageAsync(MessageLease, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.CompleteMessageAsync*
+  name: CompleteMessageAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_CompleteMessageAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.CompleteMessageAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.CompleteMessageAsync
+  nameWithType: InMemoryWorkflowStore.CompleteMessageAsync
 - uid: Varig.Testing.InMemoryWorkflowStore.CompleteRunAsync(Varig.Storage.WorkflowLease,System.String,System.DateTimeOffset,System.Threading.CancellationToken)
   name: CompleteRunAsync(WorkflowLease, string, DateTimeOffset, CancellationToken)
   href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_CompleteRunAsync_Varig_Storage_WorkflowLease_System_String_System_DateTimeOffset_System_Threading_CancellationToken_
@@ -2369,6 +2835,22 @@ references:
   isSpec: "True"
   fullName: Varig.Testing.InMemoryWorkflowStore.RenewLeaseAsync
   nameWithType: InMemoryWorkflowStore.RenewLeaseAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.RetryMessageAsync(Varig.Storage.MessageLease,System.DateTimeOffset,System.String,System.Threading.CancellationToken)
+  name: RetryMessageAsync(MessageLease, DateTimeOffset, string, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_RetryMessageAsync_Varig_Storage_MessageLease_System_DateTimeOffset_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.RetryMessageAsync(Varig.Storage.MessageLease,System.DateTimeOffset,System.String,System.Threading.CancellationToken)
+  name.vb: RetryMessageAsync(MessageLease, DateTimeOffset, String, CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.RetryMessageAsync(Varig.Storage.MessageLease, System.DateTimeOffset, string, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.InMemoryWorkflowStore.RetryMessageAsync(Varig.Storage.MessageLease, System.DateTimeOffset, String, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.RetryMessageAsync(MessageLease, DateTimeOffset, string, CancellationToken)
+  nameWithType.vb: InMemoryWorkflowStore.RetryMessageAsync(MessageLease, DateTimeOffset, String, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.RetryMessageAsync*
+  name: RetryMessageAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_RetryMessageAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.RetryMessageAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.RetryMessageAsync
+  nameWithType: InMemoryWorkflowStore.RetryMessageAsync
 - uid: Varig.Testing.InMemoryWorkflowStore.SaveJournalEntryAsync(Varig.Storage.WorkflowLease,Varig.Storage.JournalEntry,System.Threading.CancellationToken)
   name: SaveJournalEntryAsync(WorkflowLease, JournalEntry, CancellationToken)
   href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_SaveJournalEntryAsync_Varig_Storage_WorkflowLease_Varig_Storage_JournalEntry_System_Threading_CancellationToken_
@@ -2382,6 +2864,19 @@ references:
   isSpec: "True"
   fullName: Varig.Testing.InMemoryWorkflowStore.SaveJournalEntryAsync
   nameWithType: InMemoryWorkflowStore.SaveJournalEntryAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.SaveMessageAsync(Varig.Storage.WorkflowLease,Varig.Storage.JournalEntry,Varig.Storage.OutboxMessage,System.Threading.CancellationToken)
+  name: SaveMessageAsync(WorkflowLease, JournalEntry, OutboxMessage, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_SaveMessageAsync_Varig_Storage_WorkflowLease_Varig_Storage_JournalEntry_Varig_Storage_OutboxMessage_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.SaveMessageAsync(Varig.Storage.WorkflowLease,Varig.Storage.JournalEntry,Varig.Storage.OutboxMessage,System.Threading.CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.SaveMessageAsync(Varig.Storage.WorkflowLease, Varig.Storage.JournalEntry, Varig.Storage.OutboxMessage, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.SaveMessageAsync(WorkflowLease, JournalEntry, OutboxMessage, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.SaveMessageAsync*
+  name: SaveMessageAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_SaveMessageAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.SaveMessageAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.SaveMessageAsync
+  nameWithType: InMemoryWorkflowStore.SaveMessageAsync
 - uid: Varig.Testing.InMemoryWorkflowStore.SimulateCrash(System.String,Varig.Testing.CrashPoint)
   name: SimulateCrash(string, CrashPoint)
   href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_SimulateCrash_System_String_Varig_Testing_CrashPoint_
@@ -2559,6 +3054,22 @@ references:
   fullName.vb: Varig.Testing.WorkflowTestHost.PublishEventAsync(Of TEvent)(String, TEvent, System.Threading.CancellationToken)
   nameWithType: WorkflowTestHost.PublishEventAsync<TEvent>(string, TEvent, CancellationToken)
   nameWithType.vb: WorkflowTestHost.PublishEventAsync(Of TEvent)(String, TEvent, CancellationToken)
+- uid: Varig.Testing.WorkflowTestHost.ReceiveEventAsync*
+  name: ReceiveEventAsync
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_ReceiveEventAsync_
+  commentId: Overload:Varig.Testing.WorkflowTestHost.ReceiveEventAsync
+  isSpec: "True"
+  fullName: Varig.Testing.WorkflowTestHost.ReceiveEventAsync
+  nameWithType: WorkflowTestHost.ReceiveEventAsync
+- uid: Varig.Testing.WorkflowTestHost.ReceiveEventAsync``1(``0,System.String,System.Threading.CancellationToken)
+  name: ReceiveEventAsync<TEvent>(TEvent, string?, CancellationToken)
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_ReceiveEventAsync__1___0_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.WorkflowTestHost.ReceiveEventAsync``1(``0,System.String,System.Threading.CancellationToken)
+  name.vb: ReceiveEventAsync(Of TEvent)(TEvent, String, CancellationToken)
+  fullName: Varig.Testing.WorkflowTestHost.ReceiveEventAsync<TEvent>(TEvent, string?, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.WorkflowTestHost.ReceiveEventAsync(Of TEvent)(TEvent, String, System.Threading.CancellationToken)
+  nameWithType: WorkflowTestHost.ReceiveEventAsync<TEvent>(TEvent, string?, CancellationToken)
+  nameWithType.vb: WorkflowTestHost.ReceiveEventAsync(Of TEvent)(TEvent, String, CancellationToken)
 - uid: Varig.Testing.WorkflowTestHost.RunUntilIdleAsync(System.Threading.CancellationToken)
   name: RunUntilIdleAsync(CancellationToken)
   href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_RunUntilIdleAsync_System_Threading_CancellationToken_
@@ -2572,6 +3083,19 @@ references:
   isSpec: "True"
   fullName: Varig.Testing.WorkflowTestHost.RunUntilIdleAsync
   nameWithType: WorkflowTestHost.RunUntilIdleAsync
+- uid: Varig.Testing.WorkflowTestHost.SentMessages
+  name: SentMessages
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_SentMessages
+  commentId: P:Varig.Testing.WorkflowTestHost.SentMessages
+  fullName: Varig.Testing.WorkflowTestHost.SentMessages
+  nameWithType: WorkflowTestHost.SentMessages
+- uid: Varig.Testing.WorkflowTestHost.SentMessages*
+  name: SentMessages
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_SentMessages_
+  commentId: Overload:Varig.Testing.WorkflowTestHost.SentMessages
+  isSpec: "True"
+  fullName: Varig.Testing.WorkflowTestHost.SentMessages
+  nameWithType: WorkflowTestHost.SentMessages
 - uid: Varig.Testing.WorkflowTestHost.Services
   name: Services
   href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_Services
@@ -2672,6 +3196,15 @@ references:
   isSpec: "True"
   fullName: Varig.VarigBuilder.AddEvent
   nameWithType: VarigBuilder.AddEvent
+- uid: Varig.VarigBuilder.AddEvent``1(System.Func{``0,System.String})
+  name: AddEvent<TEvent>(Func<TEvent, string>)
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_AddEvent__1_System_Func___0_System_String__
+  commentId: M:Varig.VarigBuilder.AddEvent``1(System.Func{``0,System.String})
+  name.vb: AddEvent(Of TEvent)(Func(Of TEvent, String))
+  fullName: Varig.VarigBuilder.AddEvent<TEvent>(System.Func<TEvent, string>)
+  fullName.vb: Varig.VarigBuilder.AddEvent(Of TEvent)(System.Func(Of TEvent, String))
+  nameWithType: VarigBuilder.AddEvent<TEvent>(Func<TEvent, string>)
+  nameWithType.vb: VarigBuilder.AddEvent(Of TEvent)(Func(Of TEvent, String))
 - uid: Varig.VarigBuilder.AddEvent``1(System.String)
   name: AddEvent<TEvent>(string)
   href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_AddEvent__1_System_String_
@@ -2681,6 +3214,40 @@ references:
   fullName.vb: Varig.VarigBuilder.AddEvent(Of TEvent)(String)
   nameWithType: VarigBuilder.AddEvent<TEvent>(string)
   nameWithType.vb: VarigBuilder.AddEvent(Of TEvent)(String)
+- uid: Varig.VarigBuilder.AddEvent``1(System.String,System.Func{``0,System.String})
+  name: AddEvent<TEvent>(string, Func<TEvent, string>)
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_AddEvent__1_System_String_System_Func___0_System_String__
+  commentId: M:Varig.VarigBuilder.AddEvent``1(System.String,System.Func{``0,System.String})
+  name.vb: AddEvent(Of TEvent)(String, Func(Of TEvent, String))
+  fullName: Varig.VarigBuilder.AddEvent<TEvent>(string, System.Func<TEvent, string>)
+  fullName.vb: Varig.VarigBuilder.AddEvent(Of TEvent)(String, System.Func(Of TEvent, String))
+  nameWithType: VarigBuilder.AddEvent<TEvent>(string, Func<TEvent, string>)
+  nameWithType.vb: VarigBuilder.AddEvent(Of TEvent)(String, Func(Of TEvent, String))
+- uid: Varig.VarigBuilder.AddMessage*
+  name: AddMessage
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_AddMessage_
+  commentId: Overload:Varig.VarigBuilder.AddMessage
+  isSpec: "True"
+  fullName: Varig.VarigBuilder.AddMessage
+  nameWithType: VarigBuilder.AddMessage
+- uid: Varig.VarigBuilder.AddMessage``1
+  name: AddMessage<TMessage>()
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_AddMessage__1
+  commentId: M:Varig.VarigBuilder.AddMessage``1
+  name.vb: AddMessage(Of TMessage)()
+  fullName: Varig.VarigBuilder.AddMessage<TMessage>()
+  fullName.vb: Varig.VarigBuilder.AddMessage(Of TMessage)()
+  nameWithType: VarigBuilder.AddMessage<TMessage>()
+  nameWithType.vb: VarigBuilder.AddMessage(Of TMessage)()
+- uid: Varig.VarigBuilder.AddMessage``1(System.String)
+  name: AddMessage<TMessage>(string)
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_AddMessage__1_System_String_
+  commentId: M:Varig.VarigBuilder.AddMessage``1(System.String)
+  name.vb: AddMessage(Of TMessage)(String)
+  fullName: Varig.VarigBuilder.AddMessage<TMessage>(string)
+  fullName.vb: Varig.VarigBuilder.AddMessage(Of TMessage)(String)
+  nameWithType: VarigBuilder.AddMessage<TMessage>(string)
+  nameWithType.vb: VarigBuilder.AddMessage(Of TMessage)(String)
 - uid: Varig.VarigBuilder.AddWorkflow*
   name: AddWorkflow
   href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_AddWorkflow_
@@ -2863,6 +3430,22 @@ references:
   fullName.vb: Varig.WorkflowContextExtensions.RunChildAsync(Of TWorkflow, TResult)(Varig.IWorkflowContext, System.Enum, Object)
   nameWithType: WorkflowContextExtensions.RunChildAsync<TWorkflow, TResult>(IWorkflowContext, Enum, object)
   nameWithType.vb: WorkflowContextExtensions.RunChildAsync(Of TWorkflow, TResult)(IWorkflowContext, Enum, Object)
+- uid: Varig.WorkflowContextExtensions.SendAsync*
+  name: SendAsync
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_SendAsync_
+  commentId: Overload:Varig.WorkflowContextExtensions.SendAsync
+  isSpec: "True"
+  fullName: Varig.WorkflowContextExtensions.SendAsync
+  nameWithType: WorkflowContextExtensions.SendAsync
+- uid: Varig.WorkflowContextExtensions.SendAsync``1(Varig.IWorkflowContext,System.Enum,``0)
+  name: SendAsync<TMessage>(IWorkflowContext, Enum, TMessage)
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_SendAsync__1_Varig_IWorkflowContext_System_Enum___0_
+  commentId: M:Varig.WorkflowContextExtensions.SendAsync``1(Varig.IWorkflowContext,System.Enum,``0)
+  name.vb: SendAsync(Of TMessage)(IWorkflowContext, Enum, TMessage)
+  fullName: Varig.WorkflowContextExtensions.SendAsync<TMessage>(Varig.IWorkflowContext, System.Enum, TMessage)
+  fullName.vb: Varig.WorkflowContextExtensions.SendAsync(Of TMessage)(Varig.IWorkflowContext, System.Enum, TMessage)
+  nameWithType: WorkflowContextExtensions.SendAsync<TMessage>(IWorkflowContext, Enum, TMessage)
+  nameWithType.vb: WorkflowContextExtensions.SendAsync(Of TMessage)(IWorkflowContext, Enum, TMessage)
 - uid: Varig.WorkflowContextExtensions.SleepAsync(Varig.IWorkflowContext,System.Enum,System.TimeSpan)
   name: SleepAsync(IWorkflowContext, Enum, TimeSpan)
   href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_SleepAsync_Varig_IWorkflowContext_System_Enum_System_TimeSpan_
@@ -2973,6 +3556,22 @@ references:
   isSpec: "True"
   fullName: Varig.WorkflowEngine.ExecuteDueRunsAsync
   nameWithType: WorkflowEngine.ExecuteDueRunsAsync
+- uid: Varig.WorkflowEngine.SendDueMessagesAsync(System.Int32,System.Threading.CancellationToken)
+  name: SendDueMessagesAsync(int, CancellationToken)
+  href: api/Varig.WorkflowEngine.html#Varig_WorkflowEngine_SendDueMessagesAsync_System_Int32_System_Threading_CancellationToken_
+  commentId: M:Varig.WorkflowEngine.SendDueMessagesAsync(System.Int32,System.Threading.CancellationToken)
+  name.vb: SendDueMessagesAsync(Integer, CancellationToken)
+  fullName: Varig.WorkflowEngine.SendDueMessagesAsync(int, System.Threading.CancellationToken)
+  fullName.vb: Varig.WorkflowEngine.SendDueMessagesAsync(Integer, System.Threading.CancellationToken)
+  nameWithType: WorkflowEngine.SendDueMessagesAsync(int, CancellationToken)
+  nameWithType.vb: WorkflowEngine.SendDueMessagesAsync(Integer, CancellationToken)
+- uid: Varig.WorkflowEngine.SendDueMessagesAsync*
+  name: SendDueMessagesAsync
+  href: api/Varig.WorkflowEngine.html#Varig_WorkflowEngine_SendDueMessagesAsync_
+  commentId: Overload:Varig.WorkflowEngine.SendDueMessagesAsync
+  isSpec: "True"
+  fullName: Varig.WorkflowEngine.SendDueMessagesAsync
+  nameWithType: WorkflowEngine.SendDueMessagesAsync
 - uid: Varig.WorkflowError
   name: WorkflowError
   href: api/Varig.WorkflowError.html

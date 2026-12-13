@@ -169,7 +169,7 @@ member of the same name give the same operation name.</p>
 
   <h3 id="Varig_WorkflowContextExtensions_NewGuid_Varig_IWorkflowContext_System_Enum_" data-uid="Varig.WorkflowContextExtensions.NewGuid(Varig.IWorkflowContext,System.Enum)">
     <span dir="auto">NewGuid(IWorkflowContext, Enum)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowContextExtensions.cs/#L183"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowContextExtensions.cs/#L199"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Creates a GUID named by an enum member that is the same on every replay of the run.</p>
@@ -220,7 +220,7 @@ member of the same name give the same operation name.</p>
 
   <h3 id="Varig_WorkflowContextExtensions_NewGuid_Varig_IWorkflowContext_System_String_" data-uid="Varig.WorkflowContextExtensions.NewGuid(Varig.IWorkflowContext,System.String)">
     <span dir="auto">NewGuid(IWorkflowContext, string)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowContextExtensions.cs/#L170"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowContextExtensions.cs/#L186"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Creates a GUID that is the same on every replay of the run.</p>
@@ -334,6 +334,72 @@ the call leaves the GUIDs of parked runs unchanged.</p>
     <dt>See Also</dt>
     <dd>
     <div><a class="xref" href="Varig.IWorkflowContext.html#Varig_IWorkflowContext_RunChildAsync__2_System_String_System_Object_">RunChildAsync</a>&lt;TWorkflow, TResult&gt;(<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>)</div>
+    </dd>
+  </dl>
+
+
+  <a id="Varig_WorkflowContextExtensions_SendAsync_" data-uid="Varig.WorkflowContextExtensions.SendAsync*" data-overload></a>
+
+  <h3 id="Varig_WorkflowContextExtensions_SendAsync__1_Varig_IWorkflowContext_System_Enum___0_" data-uid="Varig.WorkflowContextExtensions.SendAsync``1(Varig.IWorkflowContext,System.Enum,``0)">
+    <span dir="auto">SendAsync&lt;TMessage&gt;(IWorkflowContext, Enum, TMessage)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowContextExtensions.cs/#L167"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Sends a message named by an enum member through the outbox.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static Task SendAsync&lt;TMessage&gt;(this IWorkflowContext context, Enum name, TMessage message) where TMessage : class</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>context</code> <a class="xref" href="Varig.IWorkflowContext.html">IWorkflowContext</a></dt>
+    <dd><p>The run's context.</p>
+</dd>
+    <dt><code>name</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.enum">Enum</a></dt>
+    <dd><p>The enum member that names the send.</p>
+</dd>
+    <dt><code>message</code> <span class="xref">TMessage</span></dt>
+    <dd><p>The message.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a></dt>
+    <dd><p>A task that completes when the message is in the outbox.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TMessage</code></dt>
+    <dd><p>The message type, registered with <a class="xref" href="Varig.VarigBuilder.html#Varig_VarigBuilder_AddMessage__1">AddMessage&lt;TMessage&gt;()</a>.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">context</code> or <code class="paramref">name</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">name</code> is not a defined member of its enum.</p>
+</dd>
+  </dl>
+
+  <dl class="typelist seealso">
+    <dt>See Also</dt>
+    <dd>
+    <div><a class="xref" href="Varig.IWorkflowContext.html#Varig_IWorkflowContext_SendAsync__1_System_String___0_">SendAsync</a>&lt;TMessage&gt;(<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, TMessage)</div>
     </dd>
   </dl>
 

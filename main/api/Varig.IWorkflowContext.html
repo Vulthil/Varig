@@ -132,6 +132,9 @@
       <a class="xref" href="Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_RunChildAsync__2_Varig_IWorkflowContext_System_Enum_System_Object_">WorkflowContextExtensions.RunChildAsync&lt;TWorkflow, TResult&gt;(IWorkflowContext, Enum, object)</a>
   </div>
   <div>
+      <a class="xref" href="Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_SendAsync__1_Varig_IWorkflowContext_System_Enum___0_">WorkflowContextExtensions.SendAsync&lt;TMessage&gt;(IWorkflowContext, Enum, TMessage)</a>
+  </div>
+  <div>
       <a class="xref" href="Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_SleepAsync_Varig_IWorkflowContext_System_Enum_System_TimeSpan_">WorkflowContextExtensions.SleepAsync(IWorkflowContext, Enum, TimeSpan)</a>
   </div>
   <div>
@@ -282,7 +285,7 @@ without the attribute. Branch on it to keep the path of older runs when you chan
 
   <h3 id="Varig_IWorkflowContext_RunChildAsync__2_System_String_System_Object_" data-uid="Varig.IWorkflowContext.RunChildAsync``2(System.String,System.Object)">
     <span dir="auto">RunChildAsync&lt;TWorkflow, TResult&gt;(string, object)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L161"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L183"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Starts a child workflow run and parks until it finishes, or returns the child's journaled result on replay.</p>
@@ -349,6 +352,73 @@ the store holds a run with the child's id that is not a child of this run.</p>
 
 
 
+  <a id="Varig_IWorkflowContext_SendAsync_" data-uid="Varig.IWorkflowContext.SendAsync*" data-overload></a>
+
+  <h3 id="Varig_IWorkflowContext_SendAsync__1_System_String___0_" data-uid="Varig.IWorkflowContext.SendAsync``1(System.String,``0)">
+    <span dir="auto">SendAsync&lt;TMessage&gt;(string, TMessage)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L129"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Sends a message through the outbox, or does nothing on replay because the message was sent.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">Task SendAsync&lt;TMessage&gt;(string name, TMessage message) where TMessage : class</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>name</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The send's name in the journal.</p>
+</dd>
+    <dt><code>message</code> <span class="xref">TMessage</span></dt>
+    <dd><p>The message. It is serialized and stored in the outbox.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a></dt>
+    <dd><p>A task that completes when the message is in the outbox, not when the transport has it.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TMessage</code></dt>
+    <dd><p>The message type, registered with <a class="xref" href="Varig.VarigBuilder.html#Varig_VarigBuilder_AddMessage__1">AddMessage&lt;TMessage&gt;()</a>. The outbox stores the type's
+registered name, so a relay on any instance knows the type.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+  <h4 class="section" id="Varig_IWorkflowContext_SendAsync__1_System_String___0__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>
+The store saves the message in the same transaction as the send's journal entry. A relay then hands it to the
+registered <a class="xref" href="Varig.Messaging.IMessageTransport.html">IMessageTransport</a>, and tries again after a failure, so the message is never
+lost. A message can reach the transport more than once; its id, <code>{WorkflowId}:{name}</code>, lets the consumer
+drop a second delivery.
+</p>
+<p>The relay sends each message on its own, so two messages of a run can arrive in another order.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">message</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p><code class="typeparamref">TMessage</code> is not registered.</p>
+</dd>
+  </dl>
+
+
+
   <a id="Varig_IWorkflowContext_SleepAsync_" data-uid="Varig.IWorkflowContext.SleepAsync*" data-overload></a>
 
   <h3 id="Varig_IWorkflowContext_SleepAsync_System_String_System_TimeSpan_" data-uid="Varig.IWorkflowContext.SleepAsync(System.String,System.TimeSpan)">
@@ -395,7 +465,7 @@ the store holds a run with the child's id that is not a child of this run.</p>
 
   <h3 id="Varig_IWorkflowContext_StartChildAsync__2_System_String_System_Object_" data-uid="Varig.IWorkflowContext.StartChildAsync``2(System.String,System.Object)">
     <span dir="auto">StartChildAsync&lt;TWorkflow, TResult&gt;(string, object)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L137"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L159"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Starts a child workflow run without waiting for its result, or returns the started child on replay.</p>

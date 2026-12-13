@@ -117,6 +117,17 @@ the lease expired and another instance acquired the run. The execution that hold
 </dd>
     </dl>
     <dl class="jumplist">
+      <dt><a class="xref" href="Varig.Storage.MessageLease.html">MessageLease</a></dt>
+      <dd><p>A relay's claim on an outbox message while it hands the message to the transport.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.Storage.OutboxMessage.html">OutboxMessage</a></dt>
+      <dd><p>A message that a run sent with <a class="xref" href="Varig.IWorkflowContext.html#Varig_IWorkflowContext_SendAsync__1_System_String___0_">SendAsync&lt;TMessage&gt;(string, TMessage)</a>, kept in the outbox until a relay
+has handed it to the message transport.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
       <dt><a class="xref" href="Varig.Storage.WorkflowEvent.html">WorkflowEvent</a></dt>
       <dd><p>A published event as the store keeps it until the runs that wait for it have taken it.</p>
 </dd>

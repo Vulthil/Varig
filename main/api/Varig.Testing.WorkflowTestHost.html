@@ -96,7 +96,7 @@
 
   <h1 id="Varig_Testing_WorkflowTestHost" data-uid="Varig.Testing.WorkflowTestHost" class="text-break">
     <span dir="auto">Class WorkflowTestHost</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L16"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L18"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -159,8 +159,8 @@ moves only when the test moves it, and an engine that executes runs only when th
 
 
   <h2 id="Varig_Testing_WorkflowTestHost_remarks">Remarks</h2>
-  <div class="markdown level0 remarks"><p>Each method that changes something, such as <a class="xref" href="Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_StartAsync__1_System_String_System_Object_System_Threading_CancellationToken_">StartAsync&lt;TWorkflow&gt;(string, object, CancellationToken)</a>, then executes due runs until no run
-is due. A test can therefore assert at once, and nothing runs in the background.</p>
+  <div class="markdown level0 remarks"><p>Each method that changes something, such as <a class="xref" href="Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_StartAsync__1_System_String_System_Object_System_Threading_CancellationToken_">StartAsync&lt;TWorkflow&gt;(string, object, CancellationToken)</a>, then executes due runs and sends due
+messages until nothing is due. A test can therefore assert at once, and nothing runs in the background.</p>
 </div>
 
 
@@ -172,7 +172,7 @@ is due. A test can therefore assert at once, and nothing runs in the background.
 
   <h3 id="Varig_Testing_WorkflowTestHost_Client" data-uid="Varig.Testing.WorkflowTestHost.Client">
     <span dir="auto">Client</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L50"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L52"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the client, to start runs or publish events without executing them.</p>
@@ -201,11 +201,50 @@ is due. A test can therefore assert at once, and nothing runs in the background.
 
 
 
+  <a id="Varig_Testing_WorkflowTestHost_SentMessages_" data-uid="Varig.Testing.WorkflowTestHost.SentMessages*" data-overload></a>
+
+  <h3 id="Varig_Testing_WorkflowTestHost_SentMessages" data-uid="Varig.Testing.WorkflowTestHost.SentMessages">
+    <span dir="auto">SentMessages</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L57"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets the messages that runs sent with <a class="xref" href="Varig.IWorkflowContext.html#Varig_IWorkflowContext_SendAsync__1_System_String___0_">SendAsync&lt;TMessage&gt;(string, TMessage)</a>, oldest first.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;OutgoingMessage&gt; SentMessages { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Varig.Messaging.OutgoingMessage.html">OutgoingMessage</a>&gt;</dt>
+    <dd><p>The messages the outbox handed to the host's transport.</p>
+</dd>
+  </dl>
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>The test registered its own <a class="xref" href="Varig.Messaging.IMessageTransport.html">IMessageTransport</a>.</p>
+</dd>
+  </dl>
+
+
+
   <a id="Varig_Testing_WorkflowTestHost_Services_" data-uid="Varig.Testing.WorkflowTestHost.Services*" data-overload></a>
 
   <h3 id="Varig_Testing_WorkflowTestHost_Services" data-uid="Varig.Testing.WorkflowTestHost.Services">
     <span dir="auto">Services</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L54"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L64"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the services, to resolve the fakes the workflows use.</p>
@@ -238,7 +277,7 @@ is due. A test can therefore assert at once, and nothing runs in the background.
 
   <h3 id="Varig_Testing_WorkflowTestHost_Store" data-uid="Varig.Testing.WorkflowTestHost.Store">
     <span dir="auto">Store</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L46"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L48"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the store, to inspect journals or to set crash points.</p>
@@ -271,7 +310,7 @@ is due. A test can therefore assert at once, and nothing runs in the background.
 
   <h3 id="Varig_Testing_WorkflowTestHost_TimeProvider" data-uid="Varig.Testing.WorkflowTestHost.TimeProvider">
     <span dir="auto">TimeProvider</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L42"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L44"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the clock the engine reads. It moves only when the test moves it.</p>
@@ -308,7 +347,7 @@ is due. A test can therefore assert at once, and nothing runs in the background.
 
   <h3 id="Varig_Testing_WorkflowTestHost_AdvanceTimeAsync_System_TimeSpan_System_Threading_CancellationToken_" data-uid="Varig.Testing.WorkflowTestHost.AdvanceTimeAsync(System.TimeSpan,System.Threading.CancellationToken)">
     <span dir="auto">AdvanceTimeAsync(TimeSpan, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L155"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L192"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Moves the clock forward, then executes due runs until no run is due.</p>
@@ -350,7 +389,7 @@ is due. A test can therefore assert at once, and nothing runs in the background.
 
   <h3 id="Varig_Testing_WorkflowTestHost_Create_System_Action_Varig_VarigBuilder__" data-uid="Varig.Testing.WorkflowTestHost.Create(System.Action{Varig.VarigBuilder})">
     <span dir="auto">Create(Action&lt;VarigBuilder&gt;)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L59"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L69"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Creates a host with the workflows that <code class="paramref">configureVarig</code> registers.</p>
@@ -389,7 +428,7 @@ is due. A test can therefore assert at once, and nothing runs in the background.
 
   <h3 id="Varig_Testing_WorkflowTestHost_Create_System_Action_Varig_VarigBuilder__System_Action_Microsoft_Extensions_DependencyInjection_IServiceCollection__" data-uid="Varig.Testing.WorkflowTestHost.Create(System.Action{Varig.VarigBuilder},System.Action{Microsoft.Extensions.DependencyInjection.IServiceCollection})">
     <span dir="auto">Create(Action&lt;VarigBuilder&gt;, Action&lt;IServiceCollection&gt;)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L66"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L79"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Creates a host with the workflows that <code class="paramref">configureVarig</code> registers and the services they use.</p>
@@ -406,7 +445,8 @@ is due. A test can therefore assert at once, and nothing runs in the background.
     <dd><p>Registers workflows and events, as in <a class="xref" href="Varig.VarigServiceCollectionExtensions.html#Varig_VarigServiceCollectionExtensions_AddVarig_Microsoft_Extensions_DependencyInjection_IServiceCollection_System_Action_Varig_VarigBuilder__">AddVarig(IServiceCollection, Action&lt;VarigBuilder&gt;)</a>.</p>
 </dd>
     <dt><code>configureServices</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.action-1">Action</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.extensions.dependencyinjection.iservicecollection">IServiceCollection</a>&gt;</dt>
-    <dd><p>Registers the services the workflows take, typically fakes.</p>
+    <dd><p>Registers the services the workflows take, typically fakes. An <a class="xref" href="Varig.Messaging.IMessageTransport.html">IMessageTransport</a> registered here
+replaces the one that records <a class="xref" href="Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_SentMessages">SentMessages</a>.</p>
 </dd>
   </dl>
 
@@ -431,7 +471,7 @@ is due. A test can therefore assert at once, and nothing runs in the background.
 
   <h3 id="Varig_Testing_WorkflowTestHost_DisposeAsync" data-uid="Varig.Testing.WorkflowTestHost.DisposeAsync">
     <span dir="auto">DisposeAsync()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L216"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L255"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Disposes the host's services.</p>
@@ -464,7 +504,7 @@ is due. A test can therefore assert at once, and nothing runs in the background.
 
   <h3 id="Varig_Testing_WorkflowTestHost_GetResultAsync__1_System_String_System_Threading_CancellationToken_" data-uid="Varig.Testing.WorkflowTestHost.GetResultAsync``1(System.String,System.Threading.CancellationToken)">
     <span dir="auto">GetResultAsync&lt;TResult&gt;(string, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L194"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L233"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the result of a completed run.</p>
@@ -518,7 +558,7 @@ is due. A test can therefore assert at once, and nothing runs in the background.
 
   <h3 id="Varig_Testing_WorkflowTestHost_GetRunAsync_System_String_System_Threading_CancellationToken_" data-uid="Varig.Testing.WorkflowTestHost.GetRunAsync(System.String,System.Threading.CancellationToken)">
     <span dir="auto">GetRunAsync(string, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L184"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L223"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets a run's current state.</p>
@@ -566,7 +606,7 @@ is due. A test can therefore assert at once, and nothing runs in the background.
 
   <h3 id="Varig_Testing_WorkflowTestHost_PublishEventAsync__1_System_String___0_System_Threading_CancellationToken_" data-uid="Varig.Testing.WorkflowTestHost.PublishEventAsync``1(System.String,``0,System.Threading.CancellationToken)">
     <span dir="auto">PublishEventAsync&lt;TEvent&gt;(string, TEvent, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L140"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L154"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Publishes an event, then executes due runs until no run is due.</p>
@@ -613,14 +653,72 @@ is due. A test can therefore assert at once, and nothing runs in the background.
 
 
 
+  <a id="Varig_Testing_WorkflowTestHost_ReceiveEventAsync_" data-uid="Varig.Testing.WorkflowTestHost.ReceiveEventAsync*" data-overload></a>
+
+  <h3 id="Varig_Testing_WorkflowTestHost_ReceiveEventAsync__1___0_System_String_System_Threading_CancellationToken_" data-uid="Varig.Testing.WorkflowTestHost.ReceiveEventAsync``1(``0,System.String,System.Threading.CancellationToken)">
+    <span dir="auto">ReceiveEventAsync&lt;TEvent&gt;(TEvent, string?, CancellationToken)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L177"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Receives an event from a message broker, as a transport's consumer does, then executes due runs until no run is due.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Task&lt;int&gt; ReceiveEventAsync&lt;TEvent&gt;(TEvent workflowEvent, string? messageId, CancellationToken cancellationToken = default) where TEvent : class</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>workflowEvent</code> <span class="xref">TEvent</span></dt>
+    <dd><p>The event.</p>
+</dd>
+    <dt><code>messageId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The broker's id of the message, so a second delivery of it stores no second event; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> when the
+message has no id.</p>
+</dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>A token that cancels the operation.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>&gt;</dt>
+    <dd><p>The number of parked runs the event woke.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TEvent</code></dt>
+    <dd><p>The event's type. Its correlation key comes from its registration in <code>AddVarig</code>.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>No correlation key is registered for <code class="typeparamref">TEvent</code>.</p>
+</dd>
+  </dl>
+
+
+
   <a id="Varig_Testing_WorkflowTestHost_RunUntilIdleAsync_" data-uid="Varig.Testing.WorkflowTestHost.RunUntilIdleAsync*" data-overload></a>
 
   <h3 id="Varig_Testing_WorkflowTestHost_RunUntilIdleAsync_System_Threading_CancellationToken_" data-uid="Varig.Testing.WorkflowTestHost.RunUntilIdleAsync(System.Threading.CancellationToken)">
     <span dir="auto">RunUntilIdleAsync(CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L165"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L202"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Executes due runs, one at a time, until no run is due.</p>
+  <div class="markdown level1 summary"><p>Executes due runs, one at a time, and sends due messages, until nothing is due.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -638,7 +736,7 @@ is due. A test can therefore assert at once, and nothing runs in the background.
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a></dt>
-    <dd><p>A task that completes when no run is due.</p>
+    <dd><p>A task that completes when no run and no message is due.</p>
 </dd>
   </dl>
 
@@ -662,7 +760,7 @@ is due. A test can therefore assert at once, and nothing runs in the background.
 
   <h3 id="Varig_Testing_WorkflowTestHost_SimulateCrash_System_String_Varig_Testing_CrashPoint_" data-uid="Varig.Testing.WorkflowTestHost.SimulateCrash(System.String,Varig.Testing.CrashPoint)">
     <span dir="auto">SimulateCrash(string, CrashPoint)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L212"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L251"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Makes the next save of an operation's journal entry crash, as if the instance that executes the run crashed. The
@@ -699,7 +797,7 @@ run then resumes from its journal, like after a real crash.</p>
 
   <h3 id="Varig_Testing_WorkflowTestHost_StartAsync__1_System_String_System_Object_System_Threading_CancellationToken_" data-uid="Varig.Testing.WorkflowTestHost.StartAsync``1(System.String,System.Object,System.Threading.CancellationToken)">
     <span dir="auto">StartAsync&lt;TWorkflow&gt;(string, object, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L94"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L108"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Starts a run, then executes due runs until no run is due.</p>
@@ -750,7 +848,7 @@ run then resumes from its journal, like after a real crash.</p>
 
   <h3 id="Varig_Testing_WorkflowTestHost_StartOnVersionAsync__1_System_String_System_Object_System_Int32_System_Threading_CancellationToken_" data-uid="Varig.Testing.WorkflowTestHost.StartOnVersionAsync``1(System.String,System.Object,System.Int32,System.Threading.CancellationToken)">
     <span dir="auto">StartOnVersionAsync&lt;TWorkflow&gt;(string, object, int, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L119"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L133"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Starts a run on an earlier version of the workflow, then executes due runs until no run is due. Use it to test the
@@ -812,7 +910,7 @@ workflow's <a class="xref" href="Varig.WorkflowVersionAttribute.html">WorkflowVe
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L16" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/WorkflowTestHost.cs/#L18" class="edit-link">Edit this page</a>
         </div>
 
 

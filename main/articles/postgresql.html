@@ -104,7 +104,7 @@
     }
 }
 </code></pre>
-<p>Then add a migration as usual, for example <code>dotnet ef migrations add AddVarig</code>. It creates four tables:</p>
+<p>Then add a migration as usual, for example <code>dotnet ef migrations add AddVarig</code>. It creates five tables:</p>
 <table>
 <thead>
 <tr>
@@ -128,6 +128,10 @@
 <tr>
 <td><code>varig_events</code></td>
 <td>The published events</td>
+</tr>
+<tr>
+<td><code>varig_outbox</code></td>
+<td>The <a href="messaging.html">messages</a> that runs sent and the relay did not send yet</td>
 </tr>
 </tbody>
 </table>
