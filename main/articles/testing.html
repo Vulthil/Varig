@@ -144,7 +144,7 @@ Assert.Equal(new SendWelcomeEmail(&quot;42&quot;, &quot;ada@example.com&quot;), 
 <p><code>ReceiveEventAsync</code> receives an event as the consumer of a broker does. It reads the correlation key from the event's registration in <code>AddVarig</code>, and executes the runs the event woke:</p>
 <pre><code class="lang-csharp">await host.ReceiveEventAsync(new EmailDelivered(&quot;42&quot;), messageId: &quot;delivery-1&quot;);
 </code></pre>
-<p>To test a transport that fails, register your own <code>IMessageTransport</code> in the services. The host then uses it, and <code>SentMessages</code> throws. After a failed send, <code>AdvanceTimeAsync</code> moves the clock to the next attempt.</p>
+<p>To test a transport that fails, register your own <code>IMessageTransport</code> in the services. The host then uses it, and <code>SentMessages</code> throws. After a failed send, <code>AdvanceTimeAsync</code> moves the clock to the next attempt. A transport package's registration, such as <code>UseRabbitMq</code>, also replaces the recording transport, so leave it out of the host's configuration.</p>
 <h2 id="simulate-a-crash">Simulate a crash</h2>
 <p><code>SimulateCrash</code> makes the next save of an operation's journal entry crash, as if the instance died. The run then resumes from its journal, like after a real crash.</p>
 <table>

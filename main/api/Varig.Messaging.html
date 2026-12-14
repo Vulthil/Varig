@@ -109,6 +109,12 @@ Classes
 Interfaces
 </h3>
     <dl class="jumplist">
+      <dt><a class="xref" href="Varig.Messaging.IEventRegistry.html">IEventRegistry</a></dt>
+      <dd><p>Reads how Varig names event types and finds their correlation keys, for a transport that receives events from a
+message broker and gives them to <a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_ReceiveEventAsync__1___0_System_String_System_Threading_CancellationToken_">ReceiveEventAsync&lt;TEvent&gt;(TEvent, string?, CancellationToken)</a>.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
       <dt><a class="xref" href="Varig.Messaging.IMessageTransport.html">IMessageTransport</a></dt>
       <dd><p>Hands the messages that runs send to a message broker or another system. A transport package, such as
 Varig.RabbitMq, implements it; workflow code never uses it.</p>

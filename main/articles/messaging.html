@@ -99,7 +99,7 @@
 <li>The <em>relay</em>, a part of the background worker, sends the messages in the outbox to the broker through an <code>IMessageTransport</code>.</li>
 <li><code>IWorkflowClient.ReceiveEventAsync</code> stores an event from the broker and wakes the runs that wait for it.</li>
 </ul>
-<p>A transport package connects Varig to a broker. Until one ships for your broker, <a href="#write-a-transport">write a transport</a> of a few lines.</p>
+<p>A transport package connects Varig to a broker: <a href="rabbitmq.html">RabbitMQ</a> sends the messages and receives the events for you. For another broker, <a href="#write-a-transport">write a transport</a> of a few lines.</p>
 <h2 id="send-a-message">Send a message</h2>
 <pre><code class="lang-csharp">public sealed class SubscriptionOnboarding : Workflow&lt;OnboardingInput, OnboardingResult&gt;
 {
@@ -184,6 +184,7 @@
 </tbody>
 </table>
 <h2 id="wake-runs-with-events-from-the-broker">Wake runs with events from the broker</h2>
+<p>On RabbitMQ, <code>Receive&lt;T&gt;()</code> in <code>UseRabbitMq</code> does the steps below for you: see <a href="rabbitmq.html#receive-events">Receive events</a>.</p>
 <p>Tell Varig how to read the correlation key from an event:</p>
 <pre><code class="lang-csharp">services.AddVarig(varig =&gt; varig
     .AddWorkflow&lt;SubscriptionOnboarding&gt;()

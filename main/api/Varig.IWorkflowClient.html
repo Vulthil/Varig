@@ -136,7 +136,7 @@ the runs.</p>
 
   <h3 id="Varig_IWorkflowClient_GetRunAsync_System_String_System_Threading_CancellationToken_" data-uid="Varig.IWorkflowClient.GetRunAsync(System.String,System.Threading.CancellationToken)">
     <span dir="auto">GetRunAsync(string, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L67"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L71"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets a run's current state.</p>
@@ -231,7 +231,7 @@ does, so 0 does not mean the event is lost.</p>
 
   <h3 id="Varig_IWorkflowClient_ReceiveEventAsync__1___0_System_String_System_Threading_CancellationToken_" data-uid="Varig.IWorkflowClient.ReceiveEventAsync``1(``0,System.String,System.Threading.CancellationToken)">
     <span dir="auto">ReceiveEventAsync&lt;TEvent&gt;(TEvent, string?, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L60"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L64"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Publishes an event that arrived from outside, such as a broker message, to the runs that wait for it. The
@@ -282,6 +282,10 @@ same event type stores one event, so a broker that delivers a message twice wake
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
     <dd><p><code class="paramref">workflowEvent</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p>The registered correlation key of <code class="paramref">workflowEvent</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>, or the key's selector
+threw, which the inner exception holds.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
     <dd><p>No correlation key is registered for <code class="typeparamref">TEvent</code>.</p>

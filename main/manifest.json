@@ -279,6 +279,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Messaging.IEventRegistry.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Messaging.IEventRegistry.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Messaging.IEventRegistry",
+      "Summary": "<p sourcefile=\"api/Varig.Messaging.IEventRegistry.yml\" sourcestartlinenumber=\"1\">Reads how Varig names event types and finds their correlation keys, for a transport that receives events from a\nmessage broker and gives them to <xref href=\"Varig.IWorkflowClient.ReceiveEventAsync%60%601(%60%600%2cSystem.String%2cSystem.Threading.CancellationToken)\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Varig.Messaging.IMessageTransport.yml",
       "output": {
         ".html": {
@@ -345,6 +359,48 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Varig.Npgsql",
+      "Summary": null
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.RabbitMq.RabbitMqBuilder.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.RabbitMq.RabbitMqBuilder.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.RabbitMq.RabbitMqBuilder",
+      "Summary": "<p sourcefile=\"api/Varig.RabbitMq.RabbitMqBuilder.yml\" sourcestartlinenumber=\"1\">Configures how Varig connects to RabbitMQ, and which events this application receives from it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.RabbitMq.RabbitMqVarigBuilderExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.RabbitMq.RabbitMqVarigBuilderExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.RabbitMq.RabbitMqVarigBuilderExtensions",
+      "Summary": "<p sourcefile=\"api/Varig.RabbitMq.RabbitMqVarigBuilderExtensions.yml\" sourcestartlinenumber=\"1\">Registers RabbitMQ as Varig's message transport.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.RabbitMq.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.RabbitMq.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.RabbitMq",
       "Summary": null
     },
     {
@@ -918,6 +974,16 @@
       "output": {
         ".html": {
           "relative_path": "articles/postgresql.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/rabbitmq.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/rabbitmq.html"
         }
       },
       "version": ""

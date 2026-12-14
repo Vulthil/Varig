@@ -920,6 +920,38 @@ references:
   commentId: N:Varig.Messaging
   fullName: Varig.Messaging
   nameWithType: Varig.Messaging
+- uid: Varig.Messaging.IEventRegistry
+  name: IEventRegistry
+  href: api/Varig.Messaging.IEventRegistry.html
+  commentId: T:Varig.Messaging.IEventRegistry
+  fullName: Varig.Messaging.IEventRegistry
+  nameWithType: IEventRegistry
+- uid: Varig.Messaging.IEventRegistry.GetEventName(System.Type)
+  name: GetEventName(Type)
+  href: api/Varig.Messaging.IEventRegistry.html#Varig_Messaging_IEventRegistry_GetEventName_System_Type_
+  commentId: M:Varig.Messaging.IEventRegistry.GetEventName(System.Type)
+  fullName: Varig.Messaging.IEventRegistry.GetEventName(System.Type)
+  nameWithType: IEventRegistry.GetEventName(Type)
+- uid: Varig.Messaging.IEventRegistry.GetEventName*
+  name: GetEventName
+  href: api/Varig.Messaging.IEventRegistry.html#Varig_Messaging_IEventRegistry_GetEventName_
+  commentId: Overload:Varig.Messaging.IEventRegistry.GetEventName
+  isSpec: "True"
+  fullName: Varig.Messaging.IEventRegistry.GetEventName
+  nameWithType: IEventRegistry.GetEventName
+- uid: Varig.Messaging.IEventRegistry.HasCorrelationKey(System.Type)
+  name: HasCorrelationKey(Type)
+  href: api/Varig.Messaging.IEventRegistry.html#Varig_Messaging_IEventRegistry_HasCorrelationKey_System_Type_
+  commentId: M:Varig.Messaging.IEventRegistry.HasCorrelationKey(System.Type)
+  fullName: Varig.Messaging.IEventRegistry.HasCorrelationKey(System.Type)
+  nameWithType: IEventRegistry.HasCorrelationKey(Type)
+- uid: Varig.Messaging.IEventRegistry.HasCorrelationKey*
+  name: HasCorrelationKey
+  href: api/Varig.Messaging.IEventRegistry.html#Varig_Messaging_IEventRegistry_HasCorrelationKey_
+  commentId: Overload:Varig.Messaging.IEventRegistry.HasCorrelationKey
+  isSpec: "True"
+  fullName: Varig.Messaging.IEventRegistry.HasCorrelationKey
+  nameWithType: IEventRegistry.HasCorrelationKey
 - uid: Varig.Messaging.IMessageTransport
   name: IMessageTransport
   href: api/Varig.Messaging.IMessageTransport.html
@@ -1083,6 +1115,108 @@ references:
   fullName.vb: Varig.Npgsql.NpgsqlVarigBuilderExtensions.UseNpgsql(Of TDbContext)(Varig.VarigBuilder)
   nameWithType: NpgsqlVarigBuilderExtensions.UseNpgsql<TDbContext>(VarigBuilder)
   nameWithType.vb: NpgsqlVarigBuilderExtensions.UseNpgsql(Of TDbContext)(VarigBuilder)
+- uid: Varig.RabbitMq
+  name: Varig.RabbitMq
+  href: api/Varig.RabbitMq.html
+  commentId: N:Varig.RabbitMq
+  fullName: Varig.RabbitMq
+  nameWithType: Varig.RabbitMq
+- uid: Varig.RabbitMq.RabbitMqBuilder
+  name: RabbitMqBuilder
+  href: api/Varig.RabbitMq.RabbitMqBuilder.html
+  commentId: T:Varig.RabbitMq.RabbitMqBuilder
+  fullName: Varig.RabbitMq.RabbitMqBuilder
+  nameWithType: RabbitMqBuilder
+- uid: Varig.RabbitMq.RabbitMqBuilder.ConnectionString
+  name: ConnectionString
+  href: api/Varig.RabbitMq.RabbitMqBuilder.html#Varig_RabbitMq_RabbitMqBuilder_ConnectionString
+  commentId: P:Varig.RabbitMq.RabbitMqBuilder.ConnectionString
+  fullName: Varig.RabbitMq.RabbitMqBuilder.ConnectionString
+  nameWithType: RabbitMqBuilder.ConnectionString
+- uid: Varig.RabbitMq.RabbitMqBuilder.ConnectionString*
+  name: ConnectionString
+  href: api/Varig.RabbitMq.RabbitMqBuilder.html#Varig_RabbitMq_RabbitMqBuilder_ConnectionString_
+  commentId: Overload:Varig.RabbitMq.RabbitMqBuilder.ConnectionString
+  isSpec: "True"
+  fullName: Varig.RabbitMq.RabbitMqBuilder.ConnectionString
+  nameWithType: RabbitMqBuilder.ConnectionString
+- uid: Varig.RabbitMq.RabbitMqBuilder.PrefetchCount
+  name: PrefetchCount
+  href: api/Varig.RabbitMq.RabbitMqBuilder.html#Varig_RabbitMq_RabbitMqBuilder_PrefetchCount
+  commentId: P:Varig.RabbitMq.RabbitMqBuilder.PrefetchCount
+  fullName: Varig.RabbitMq.RabbitMqBuilder.PrefetchCount
+  nameWithType: RabbitMqBuilder.PrefetchCount
+- uid: Varig.RabbitMq.RabbitMqBuilder.PrefetchCount*
+  name: PrefetchCount
+  href: api/Varig.RabbitMq.RabbitMqBuilder.html#Varig_RabbitMq_RabbitMqBuilder_PrefetchCount_
+  commentId: Overload:Varig.RabbitMq.RabbitMqBuilder.PrefetchCount
+  isSpec: "True"
+  fullName: Varig.RabbitMq.RabbitMqBuilder.PrefetchCount
+  nameWithType: RabbitMqBuilder.PrefetchCount
+- uid: Varig.RabbitMq.RabbitMqBuilder.QueueName
+  name: QueueName
+  href: api/Varig.RabbitMq.RabbitMqBuilder.html#Varig_RabbitMq_RabbitMqBuilder_QueueName
+  commentId: P:Varig.RabbitMq.RabbitMqBuilder.QueueName
+  fullName: Varig.RabbitMq.RabbitMqBuilder.QueueName
+  nameWithType: RabbitMqBuilder.QueueName
+- uid: Varig.RabbitMq.RabbitMqBuilder.QueueName*
+  name: QueueName
+  href: api/Varig.RabbitMq.RabbitMqBuilder.html#Varig_RabbitMq_RabbitMqBuilder_QueueName_
+  commentId: Overload:Varig.RabbitMq.RabbitMqBuilder.QueueName
+  isSpec: "True"
+  fullName: Varig.RabbitMq.RabbitMqBuilder.QueueName
+  nameWithType: RabbitMqBuilder.QueueName
+- uid: Varig.RabbitMq.RabbitMqBuilder.Receive*
+  name: Receive
+  href: api/Varig.RabbitMq.RabbitMqBuilder.html#Varig_RabbitMq_RabbitMqBuilder_Receive_
+  commentId: Overload:Varig.RabbitMq.RabbitMqBuilder.Receive
+  isSpec: "True"
+  fullName: Varig.RabbitMq.RabbitMqBuilder.Receive
+  nameWithType: RabbitMqBuilder.Receive
+- uid: Varig.RabbitMq.RabbitMqBuilder.Receive``1
+  name: Receive<TEvent>()
+  href: api/Varig.RabbitMq.RabbitMqBuilder.html#Varig_RabbitMq_RabbitMqBuilder_Receive__1
+  commentId: M:Varig.RabbitMq.RabbitMqBuilder.Receive``1
+  name.vb: Receive(Of TEvent)()
+  fullName: Varig.RabbitMq.RabbitMqBuilder.Receive<TEvent>()
+  fullName.vb: Varig.RabbitMq.RabbitMqBuilder.Receive(Of TEvent)()
+  nameWithType: RabbitMqBuilder.Receive<TEvent>()
+  nameWithType.vb: RabbitMqBuilder.Receive(Of TEvent)()
+- uid: Varig.RabbitMq.RabbitMqBuilder.RetryDelay
+  name: RetryDelay
+  href: api/Varig.RabbitMq.RabbitMqBuilder.html#Varig_RabbitMq_RabbitMqBuilder_RetryDelay
+  commentId: P:Varig.RabbitMq.RabbitMqBuilder.RetryDelay
+  fullName: Varig.RabbitMq.RabbitMqBuilder.RetryDelay
+  nameWithType: RabbitMqBuilder.RetryDelay
+- uid: Varig.RabbitMq.RabbitMqBuilder.RetryDelay*
+  name: RetryDelay
+  href: api/Varig.RabbitMq.RabbitMqBuilder.html#Varig_RabbitMq_RabbitMqBuilder_RetryDelay_
+  commentId: Overload:Varig.RabbitMq.RabbitMqBuilder.RetryDelay
+  isSpec: "True"
+  fullName: Varig.RabbitMq.RabbitMqBuilder.RetryDelay
+  nameWithType: RabbitMqBuilder.RetryDelay
+- uid: Varig.RabbitMq.RabbitMqVarigBuilderExtensions
+  name: RabbitMqVarigBuilderExtensions
+  href: api/Varig.RabbitMq.RabbitMqVarigBuilderExtensions.html
+  commentId: T:Varig.RabbitMq.RabbitMqVarigBuilderExtensions
+  fullName: Varig.RabbitMq.RabbitMqVarigBuilderExtensions
+  nameWithType: RabbitMqVarigBuilderExtensions
+- uid: Varig.RabbitMq.RabbitMqVarigBuilderExtensions.UseRabbitMq(Varig.VarigBuilder,System.Action{Varig.RabbitMq.RabbitMqBuilder})
+  name: UseRabbitMq(VarigBuilder, Action<RabbitMqBuilder>)
+  href: api/Varig.RabbitMq.RabbitMqVarigBuilderExtensions.html#Varig_RabbitMq_RabbitMqVarigBuilderExtensions_UseRabbitMq_Varig_VarigBuilder_System_Action_Varig_RabbitMq_RabbitMqBuilder__
+  commentId: M:Varig.RabbitMq.RabbitMqVarigBuilderExtensions.UseRabbitMq(Varig.VarigBuilder,System.Action{Varig.RabbitMq.RabbitMqBuilder})
+  name.vb: UseRabbitMq(VarigBuilder, Action(Of RabbitMqBuilder))
+  fullName: Varig.RabbitMq.RabbitMqVarigBuilderExtensions.UseRabbitMq(Varig.VarigBuilder, System.Action<Varig.RabbitMq.RabbitMqBuilder>)
+  fullName.vb: Varig.RabbitMq.RabbitMqVarigBuilderExtensions.UseRabbitMq(Varig.VarigBuilder, System.Action(Of Varig.RabbitMq.RabbitMqBuilder))
+  nameWithType: RabbitMqVarigBuilderExtensions.UseRabbitMq(VarigBuilder, Action<RabbitMqBuilder>)
+  nameWithType.vb: RabbitMqVarigBuilderExtensions.UseRabbitMq(VarigBuilder, Action(Of RabbitMqBuilder))
+- uid: Varig.RabbitMq.RabbitMqVarigBuilderExtensions.UseRabbitMq*
+  name: UseRabbitMq
+  href: api/Varig.RabbitMq.RabbitMqVarigBuilderExtensions.html#Varig_RabbitMq_RabbitMqVarigBuilderExtensions_UseRabbitMq_
+  commentId: Overload:Varig.RabbitMq.RabbitMqVarigBuilderExtensions.UseRabbitMq
+  isSpec: "True"
+  fullName: Varig.RabbitMq.RabbitMqVarigBuilderExtensions.UseRabbitMq
+  nameWithType: RabbitMqVarigBuilderExtensions.UseRabbitMq
 - uid: Varig.RetryPolicy
   name: RetryPolicy
   href: api/Varig.RetryPolicy.html

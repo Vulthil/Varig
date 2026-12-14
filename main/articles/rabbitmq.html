@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>RabbitMQ | Varig </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="RabbitMQ | Varig ">
+      
+      
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Vulthil/Varig/blob/main/docs/articles/rabbitmq.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/logo.png" alt="Varig">
+            Varig
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="rabbitmq">RabbitMQ</h1>
+
+<p><code>Varig.RabbitMq</code> connects Varig's <a href="messaging.html">messaging</a> to RabbitMQ. It sends the messages of the outbox to RabbitMQ, and it gives the events in your application's queue to <code>ReceiveEventAsync</code>, which wakes the runs that wait for them.</p>
+<h2 id="register-the-transport">Register the transport</h2>
+<p>Install <code>Varig.RabbitMq</code>, then call <code>UseRabbitMq</code> in <code>AddVarig</code>:</p>
+<pre><code class="lang-csharp">using Varig;
+using Varig.RabbitMq;
+
+builder.Services.AddVarig(varig =&gt; varig
+    .AddWorkflow&lt;SubscriptionOnboarding&gt;()
+    .AddMessage&lt;SendWelcomeEmail&gt;()
+    .AddEvent&lt;EmailDelivered&gt;(delivered =&gt; delivered.CustomerId)
+    .UseNpgsql&lt;AppDbContext&gt;()
+    .UseRabbitMq(rabbit =&gt;
+    {
+        rabbit.ConnectionString = builder.Configuration.GetConnectionString(&quot;rabbitmq&quot;);
+        rabbit.QueueName = &quot;onboarding&quot;;
+        rabbit.Receive&lt;EmailDelivered&gt;();
+    }));
+</code></pre>
+<p><code>ConnectionString</code> is an AMQP URI, such as <code>amqp://user:password@localhost:5672/</code>. Without it, Varig uses the <code>IConnection</code> in your services. Aspire's <code>builder.AddRabbitMQClient(&quot;rabbitmq&quot;)</code> registers one.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ConnectionString</code></td>
+<td><code>null</code></td>
+<td>The broker to connect to. <code>null</code> uses the registered <code>IConnection</code>.</td>
+</tr>
+<tr>
+<td><code>QueueName</code></td>
+<td><code>null</code></td>
+<td>Your application's queue. Required when you receive events.</td>
+</tr>
+<tr>
+<td><code>PrefetchCount</code></td>
+<td>16</td>
+<td>How many messages the broker gives each instance before it acknowledges one.</td>
+</tr>
+<tr>
+<td><code>RetryDelay</code></td>
+<td>1 second</td>
+<td>How long an instance waits before it returns an event that it could not store.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="send-messages">Send messages</h2>
+<p>Each message goes to a durable fanout exchange that has the message's name, as <code>AddMessage</code> registered it: <code>SendWelcomeEmail</code> in the example. Varig declares the exchange before its first send. Bind the queue of the service that handles the message to that exchange.</p>
+<p>The relay waits until RabbitMQ confirms that it stored the message. Then it removes the message from the outbox:</p>
+<ul>
+<li><strong>No queue yet.</strong> Varig sends with the <em>mandatory</em> flag, so RabbitMQ returns a message that reaches no queue. The message stays in the outbox, and the relay tries again after one second, then two, up to five minutes. Deploy the service that handles the message, and the messages that waited go out.</li>
+<li><strong>A broker error.</strong> The message stays in the outbox, and the relay tries again in the same way.</li>
+</ul>
+<p>A message has these properties:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Body</td>
+<td>The message as JSON (<code>OutgoingMessage.Payload</code>).</td>
+</tr>
+<tr>
+<td><code>message-id</code></td>
+<td><code>{WorkflowId}:{Name}</code>, the same on each attempt, so the consumer can drop a second delivery.</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>The message's name.</td>
+</tr>
+<tr>
+<td><code>content-type</code></td>
+<td><code>application/json</code></td>
+</tr>
+<tr>
+<td><code>delivery-mode</code></td>
+<td>2: RabbitMQ keeps the message on disk.</td>
+</tr>
+<tr>
+<td><code>timestamp</code></td>
+<td>When the run sent the message, in seconds.</td>
+</tr>
+<tr>
+<td><code>varig-workflow-id</code> header</td>
+<td>The run that sent the message.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="receive-events">Receive events</h2>
+<p><code>QueueName</code> is your application's queue: a durable quorum queue. All instances of the application share it, and RabbitMQ gives each message to one of them. For each event that <code>Receive&lt;T&gt;()</code> registers, Varig binds the queue to a durable fanout exchange that has the event's name, as <code>AddEvent</code> registered it: <code>EmailDelivered</code> in the example. Varig declares the queue, the exchanges and the bindings when the application starts.</p>
+<p>To send an event to the application, publish it to the exchange of the event's name, with a message id. The body is the event as JSON, as <code>VarigBuilder.JsonSerializerOptions</code> reads it (camelCase by default). Varig reads the correlation key with the selector of <code>AddEvent</code>, and gives the event to <code>ReceiveEventAsync</code> with the message id. The store keeps one event for each message id, so a second delivery of the same message wakes nothing.</p>
+<p>The queue's consumer is part of the background worker: with <code>WorkerEnabled = false</code>, the instance receives no events. When RabbitMQ is not reachable at start, the consumer tries again after one second, then two, up to 30 seconds. After it started, the RabbitMQ client reconnects by itself.</p>
+<p>The application does not start when an event of <code>Receive&lt;T&gt;()</code> has no correlation key, or when two events have the same name.</p>
+<h2 id="messages-that-fail">Messages that fail</h2>
+<p>Each queue has an error queue, <code>{QueueName}.error</code>, such as <code>onboarding.error</code>. Varig declares it, and RabbitMQ moves the messages that Varig rejects to it:</p>
+<table>
+<thead>
+<tr>
+<th>What happened</th>
+<th>What Varig does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The body is not JSON, is the JSON <code>null</code>, or does not fit the event type</td>
+<td>Moves it to the error queue</td>
+</tr>
+<tr>
+<td>The correlation key is <code>null</code>, or its selector throws</td>
+<td>Moves it to the error queue</td>
+</tr>
+<tr>
+<td>The message came from an exchange of no event that the application receives</td>
+<td>Moves it to the error queue</td>
+</tr>
+<tr>
+<td>The store failed</td>
+<td>Waits, then returns the message to the queue</td>
+</tr>
+<tr>
+<td>The instance stopped while it handled the message</td>
+<td>Leaves it to RabbitMQ, which gives it to another instance</td>
+</tr>
+</tbody>
+</table>
+<p>RabbitMQ adds an <code>x-death</code> header to a message in the error queue: it holds the exchange that the message came from. After you fixed the cause, move the messages back to the queue, for example with <em>Move messages</em> in the management UI.</p>
+<p>When the store fails, the instance waits <code>RetryDelay</code>, then returns the message to the front of the queue. The wait doubles with each delivery of the same message, up to five minutes, so a store that is down gets few tries. An instance handles one message at a time, so the other messages wait too.</p>
+<p>In RabbitMQ 4, a quorum queue moves a message to the error queue after 20 deliveries that an instance did not settle, for example because the instance crashed while it handled the message. A return after a store failure does not count.</p>
+<h2 id="test-without-rabbitmq">Test without RabbitMQ</h2>
+<p><code>WorkflowTestHost</code> records the messages that runs send, and its <code>ReceiveEventAsync</code> receives an event as the queue's consumer does. Leave <code>UseRabbitMq</code> out of the test host's configuration: it replaces the recording transport. See <a href="testing.html#test-messages">Testing</a>.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/Vulthil/Varig/blob/main/docs/articles/rabbitmq.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
