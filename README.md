@@ -97,7 +97,7 @@ builder.Services.AddVarig(varig => varig
     .UseNpgsql<AppDbContext>());
 ```
 
-On SQL Server or Azure SQL, install `Varig.SqlServer` instead of `Varig.Npgsql`, and call `UseSqlServer`: see [SQL Server](docs/articles/sqlserver.md).
+On SQL Server or Azure SQL, install `Varig.SqlServer` instead of `Varig.Npgsql`, and call `UseSqlServer`: see [SQL Server](docs/articles/sqlserver.md). To send messages and receive events through RabbitMQ, install `Varig.RabbitMq` and call `UseRabbitMq`: see [RabbitMQ](docs/articles/rabbitmq.md).
 
 Start runs and publish events with `IWorkflowClient`:
 
@@ -108,7 +108,7 @@ await client.PublishEventAsync(serviceId, new ProvisionConfirmed(serviceId));
 
 You choose the workflow id. Starting the same id again returns the existing run, so a retry never starts a second run. To start a run in the same `SaveChanges` as your own data, add it to your `DbContext` with `IDbContextWorkflowStarter`: see [Start a run with your own data](docs/articles/postgresql.md#start-a-run-with-your-own-data).
 
-The [SubscriptionOnboarding sample](samples/SubscriptionOnboarding) is the complete application, with tests. [Getting started](docs/articles/getting-started.md) builds a smaller application step by step. The [docs](docs/articles/index.md) also explain the [concepts](docs/articles/concepts.md), the [determinism rules](docs/articles/determinism.md), [PostgreSQL](docs/articles/postgresql.md), [SQL Server](docs/articles/sqlserver.md), [testing](docs/articles/testing.md), and the [analyzers](docs/articles/analyzers.md).
+The [SubscriptionOnboarding sample](samples/SubscriptionOnboarding) is the complete application, with tests. [Getting started](docs/articles/getting-started.md) builds a smaller application step by step. The [docs](docs/articles/index.md) also explain the [concepts](docs/articles/concepts.md), the [determinism rules](docs/articles/determinism.md), [PostgreSQL](docs/articles/postgresql.md), [SQL Server](docs/articles/sqlserver.md), [messaging](docs/articles/messaging.md), [RabbitMQ](docs/articles/rabbitmq.md), [testing](docs/articles/testing.md), and the [analyzers](docs/articles/analyzers.md).
 
 ## Packages
 
@@ -118,6 +118,7 @@ The [SubscriptionOnboarding sample](samples/SubscriptionOnboarding) is the compl
 | `Varig.EntityFrameworkCore` | Runs, journals and events in your own `DbContext`, in tables that your migrations create; runs that start in the same `SaveChanges` as your data |
 | `Varig.Npgsql` | PostgreSQL work pickup (`FOR UPDATE SKIP LOCKED`) and `LISTEN/NOTIFY` wake-ups |
 | `Varig.SqlServer` | SQL Server and Azure SQL work pickup (`UPDLOCK, READPAST`) and deadlock retries |
+| `Varig.RabbitMq` | Sends the outbox's messages to RabbitMQ with publisher confirms, and wakes runs with events from your application's queue |
 | `Varig.Testing` | In-memory runtime, controllable clock, crash simulation between steps |
 | `Varig.Analyzers` | Compile-time warnings for code that breaks workflow determinism |
 
@@ -131,7 +132,7 @@ dotnet build -c Release
 pwsh ./eng/coverage.ps1 -NoBuild -NoCoverage
 ```
 
-The PostgreSQL tests start a database in a container, so they need Docker.
+The PostgreSQL, SQL Server and RabbitMQ tests start their server in a container, so they need Docker.
 
 ## Contributing
 

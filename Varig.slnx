@@ -58,6 +58,7 @@
     <Project Path="src/Varig.Analyzers/Varig.Analyzers.csproj" />
     <Project Path="src/Varig.EntityFrameworkCore/Varig.EntityFrameworkCore.csproj" />
     <Project Path="src/Varig.Npgsql/Varig.Npgsql.csproj" />
+    <Project Path="src/Varig.RabbitMq/Varig.RabbitMq.csproj" />
     <Project Path="src/Varig.SqlServer/Varig.SqlServer.csproj" />
     <Project Path="src/Varig.Testing/Varig.Testing.csproj" />
   </Folder>
@@ -69,6 +70,7 @@
     <File Path="tests/Varig.TestRunner.props" />
     <Project Path="tests/Varig.Analyzers.Tests/Varig.Analyzers.Tests.csproj" />
     <Project Path="tests/Varig.Npgsql.Tests/Varig.Npgsql.Tests.csproj" />
+    <Project Path="tests/Varig.RabbitMq.Tests/Varig.RabbitMq.Tests.csproj" />
     <Project Path="tests/Varig.SqlServer.Tests/Varig.SqlServer.Tests.csproj" />
     <Project Path="tests/Varig.Tests/Varig.Tests.csproj" />
     <Project Path="tests/Varig.Testing.Tests/Varig.Testing.Tests.csproj" />

@@ -384,3 +384,6 @@ static Varig.Storage.MessageLease.operator ==(Varig.Storage.MessageLease? left, 
 static Varig.Storage.OutboxMessage.operator !=(Varig.Storage.OutboxMessage? left, Varig.Storage.OutboxMessage? right) -> bool
 static Varig.Storage.OutboxMessage.operator ==(Varig.Storage.OutboxMessage? left, Varig.Storage.OutboxMessage? right) -> bool
 static Varig.WorkflowContextExtensions.SendAsync<TMessage>(this Varig.IWorkflowContext! context, System.Enum! name, TMessage! message) -> System.Threading.Tasks.Task!
+Varig.Messaging.IEventRegistry
+Varig.Messaging.IEventRegistry.GetEventName(System.Type! eventType) -> string!
+Varig.Messaging.IEventRegistry.HasCorrelationKey(System.Type! eventType) -> bool

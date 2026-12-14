@@ -56,6 +56,10 @@ public interface IWorkflowClient
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <returns>The number of parked runs the event woke. 0 also when the message id was received before.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="workflowEvent"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// The registered correlation key of <paramref name="workflowEvent"/> is <see langword="null"/>, or the key's selector
+    /// threw, which the inner exception holds.
+    /// </exception>
     /// <exception cref="InvalidOperationException">No correlation key is registered for <typeparamref name="TEvent"/>.</exception>
     Task<int> ReceiveEventAsync<TEvent>(TEvent workflowEvent, string? messageId, CancellationToken cancellationToken = default)
         where TEvent : class;

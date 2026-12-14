@@ -11,6 +11,7 @@ Varig is in early development. Start with [Getting started](getting-started.md),
 - [Determinism rules](determinism.md) shows what workflow code may do outside a step, and how to change a workflow while runs are parked.
 - [PostgreSQL](postgresql.md) shows how to keep runs in your database.
 - [SQL Server](sqlserver.md) shows the same for SQL Server and Azure SQL.
+- [RabbitMQ](rabbitmq.md) shows how messages and events go through RabbitMQ.
 - [Testing](testing.md) shows how to test a workflow.
 - [Analyzers](analyzers.md) shows the build-time checks for workflow code.
 

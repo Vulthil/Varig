@@ -122,10 +122,11 @@ v1 ships a single-database, Postgres-first engine that is correct under crashes 
 - [x] Compensation: a `Compensation` keeps an undo action per completed step and runs them newest first, when the workflow asks or when a run fails (`docs/articles/compensation.md`)
 - [x] Child workflows: `RunChildAsync`, and `StartChildAsync` to run children at the same time; a child is a run of its own (`docs/articles/child-workflows.md`)
 - [x] Messaging core: `SendAsync` saves a message in an outbox in the transaction of its journal entry, a relay sends it through an `IMessageTransport`, and `ReceiveEventAsync` wakes runs with broker events (`docs/articles/messaging.md`)
+- [x] RabbitMQ transport (`Varig.RabbitMq`): publisher-confirmed sends with the mandatory flag, one quorum queue per application bound to an exchange per event, and an error queue for messages that are not events (`docs/articles/rabbitmq.md`)
 
 **Deferred**
 
-- RabbitMQ / Azure Service Bus transport packages and the MassTransit bridge. *The core outbox and `IMessageTransport` are done; `Varig.RabbitMq` is next.*
+- Azure Service Bus transport package and the MassTransit bridge. *`Varig.RabbitMq` is done.*
 - Dashboard
 
 ## Draft API sketch

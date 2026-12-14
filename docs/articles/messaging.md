@@ -6,7 +6,7 @@ A workflow sends commands to other services through a message broker, and those 
 - The *relay*, a part of the background worker, sends the messages in the outbox to the broker through an `IMessageTransport`.
 - `IWorkflowClient.ReceiveEventAsync` stores an event from the broker and wakes the runs that wait for it.
 
-A transport package connects Varig to a broker. Until one ships for your broker, [write a transport](#write-a-transport) of a few lines.
+A transport package connects Varig to a broker: [RabbitMQ](rabbitmq.md) sends the messages and receives the events for you. For another broker, [write a transport](#write-a-transport) of a few lines.
 
 ## Send a message
 
@@ -86,6 +86,8 @@ services.AddSingleton<IMessageTransport, ServiceBusTransport>();
 | `CreatedAt` | When the run sent the message. |
 
 ## Wake runs with events from the broker
+
+On RabbitMQ, `Receive<T>()` in `UseRabbitMq` does the steps below for you: see [Receive events](rabbitmq.md#receive-events).
 
 Tell Varig how to read the correlation key from an event:
 

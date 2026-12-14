@@ -1,0 +1,13 @@
+#nullable enable
+Varig.RabbitMq.RabbitMqBuilder
+Varig.RabbitMq.RabbitMqBuilder.ConnectionString.get -> string?
+Varig.RabbitMq.RabbitMqBuilder.ConnectionString.set -> void
+Varig.RabbitMq.RabbitMqBuilder.PrefetchCount.get -> ushort
+Varig.RabbitMq.RabbitMqBuilder.PrefetchCount.set -> void
+Varig.RabbitMq.RabbitMqBuilder.QueueName.get -> string?
+Varig.RabbitMq.RabbitMqBuilder.QueueName.set -> void
+Varig.RabbitMq.RabbitMqBuilder.Receive<TEvent>() -> Varig.RabbitMq.RabbitMqBuilder!
+Varig.RabbitMq.RabbitMqBuilder.RetryDelay.get -> System.TimeSpan
+Varig.RabbitMq.RabbitMqBuilder.RetryDelay.set -> void
+Varig.RabbitMq.RabbitMqVarigBuilderExtensions
+static Varig.RabbitMq.RabbitMqVarigBuilderExtensions.UseRabbitMq(this Varig.VarigBuilder! varig, System.Action<Varig.RabbitMq.RabbitMqBuilder!>! configure) -> Varig.VarigBuilder!

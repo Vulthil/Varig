@@ -1,10 +1,11 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Text.Json;
+using Varig.Messaging;
 
 namespace Varig.Runtime;
 
-internal sealed class VarigOptions
+internal sealed class VarigOptions : IEventRegistry
 {
     private const string ReservedEventNamePrefix = "Varig.";
 
@@ -107,8 +108,17 @@ internal sealed class VarigOptions
         _eventNames[eventType] = name;
     }
 
-    public string GetEventName(Type eventType) =>
-        _eventNames.TryGetValue(eventType, out var name) ? name : eventType.Name;
+    public string GetEventName(Type eventType)
+    {
+        ArgumentNullException.ThrowIfNull(eventType);
+        return _eventNames.TryGetValue(eventType, out var name) ? name : eventType.Name;
+    }
+
+    public bool HasCorrelationKey(Type eventType)
+    {
+        ArgumentNullException.ThrowIfNull(eventType);
+        return _correlationKeys.ContainsKey(eventType);
+    }
 
     public void AddCorrelationKey<TEvent>(Func<TEvent, string> correlationKey)
         where TEvent : class
@@ -125,8 +135,22 @@ internal sealed class VarigOptions
                 $"'{eventType}' has no correlation key. Register one with AddEvent<{eventType.Name}>(workflowEvent => ...) in AddVarig.");
         }
 
-        return correlationKey(workflowEvent)
-            ?? throw new InvalidOperationException($"The correlation key of the '{eventType}' event is null.");
+        string? key;
+        try
+        {
+            key = correlationKey(workflowEvent);
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            // The selector is application code that reads the event, so its failure means the event is malformed, as a
+            // null key does; a transport then sets the message aside instead of trying it again.
+            throw new ArgumentException(
+                $"The correlation key of the '{eventType}' event could not be read: {exception.Message}",
+                nameof(workflowEvent),
+                exception);
+        }
+
+        return key ?? throw new ArgumentException($"The correlation key of the '{eventType}' event is null.", nameof(workflowEvent));
     }
 
     public void AddMessage(string name, Type messageType)
