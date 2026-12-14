@@ -16,6 +16,8 @@
   href: postgresql.md
 - name: SQL Server
   href: sqlserver.md
+- name: RabbitMQ
+  href: rabbitmq.md
 - name: Testing
   href: testing.md
 - name: Analyzers

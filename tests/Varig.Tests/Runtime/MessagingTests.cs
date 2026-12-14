@@ -225,6 +225,33 @@ public sealed class MessagingTests
     }
 
     [Fact]
+    public async Task ReceivingAnEventWhoseCorrelationKeyIsNullThrowsArgumentException()
+    {
+        // Arrange
+        await using var host = MessagingHost.Create();
+
+        // Act
+        var act = () => host.Client.ReceiveEventAsync(new EmailDelivered(null!, "delivered"), "message-1", _cancellationToken);
+
+        // Assert
+        await act.ShouldThrowAsync<ArgumentException>();
+    }
+
+    [Fact]
+    public async Task ReceivingAnEventWhoseSelectorThrowsThrowsArgumentException()
+    {
+        // Arrange
+        await using var host = WorkflowTestHost.Create(varig =>
+            varig.AddEvent<EmailDelivered>(delivered => delivered.AccountId.Trim()));
+
+        // Act
+        var act = () => host.Client.ReceiveEventAsync(new EmailDelivered(null!, "delivered"), "message-1", _cancellationToken);
+
+        // Assert
+        (await act.ShouldThrowAsync<ArgumentException>()).InnerException.ShouldBeOfType<NullReferenceException>();
+    }
+
+    [Fact]
     public void AMessageIdNeverChangesBetweenVersionsOfVarig()
     {
         // Act

@@ -89,7 +89,7 @@ Assert.Equal(new SendWelcomeEmail("42", "ada@example.com"), sent.Message);
 await host.ReceiveEventAsync(new EmailDelivered("42"), messageId: "delivery-1");
 ```
 
-To test a transport that fails, register your own `IMessageTransport` in the services. The host then uses it, and `SentMessages` throws. After a failed send, `AdvanceTimeAsync` moves the clock to the next attempt.
+To test a transport that fails, register your own `IMessageTransport` in the services. The host then uses it, and `SentMessages` throws. After a failed send, `AdvanceTimeAsync` moves the clock to the next attempt. A transport package's registration, such as `UseRabbitMq`, also replaces the recording transport, so leave it out of the host's configuration.
 
 ## Simulate a crash
 
