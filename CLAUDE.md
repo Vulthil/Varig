@@ -43,7 +43,7 @@ Varig is a durable execution library for .NET. The vision, scope, and the open d
 ### Dependencies
 - `Varig` (the core) depends on Microsoft.Extensions.* abstractions only. Provider and transport packages depend on the core, never the reverse.
 - Each target framework takes the EF Core major of its own runtime (EF Core 10 on net10.0, 11 on net11.0), and an EF Core provider package takes the provider major that matches. An application's EF Core provider must have Varig's EF Core major: an older provider fails at run time on a newer EF Core.
-- Varig depends on no Vulthil.* package, tests included. Ideas from Vulthil.SharedKernel are ported, not referenced; the integration lives in the kernel repo as `Vulthil.SharedKernel.Varig`.
+- Varig depends on no Vulthil.* package, tests included. Ideas from Vulthil.SharedKernel are ported, not referenced; the integration lives in the kernel repo, in its Varig family: `Vulthil.Varig` and `Vulthil.Varig.Messaging`.
 
 ## Git
 - Do not commit without explicit permission. Allow the developers a chance to review the code and give feedback before committing.
