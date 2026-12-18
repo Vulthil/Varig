@@ -89,7 +89,7 @@ public sealed class RegistrationTests
         var run = host.Services.GetRequiredService<IWorkflowRunFactory>().CreateRun<OrderWorkflow>("order-2", new OrderInput("1"));
 
         // Assert
-        run.ShouldBe(started with { Id = "order-2", TraceParent = run.TraceParent, TraceState = run.TraceState });
+        run.ShouldBe(started with { Id = "order-2" });
     }
 
     [Fact]

@@ -6,6 +6,7 @@ using Varig.Tests.Runtime.Fixtures;
 
 namespace Varig.Tests.Runtime;
 
+[Collection(nameof(ActivityListenerCollection))]
 public sealed class TracingTests
 {
     private const string ErrorType = "error.type";
