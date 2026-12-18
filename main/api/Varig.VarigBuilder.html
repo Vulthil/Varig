@@ -214,6 +214,49 @@ name with the overloads that take a name.</p>
 
 
 
+  <a id="Varig_VarigBuilder_FinishedRunRetention_" data-uid="Varig.VarigBuilder.FinishedRunRetention*" data-overload></a>
+
+  <h3 id="Varig_VarigBuilder_FinishedRunRetention" data-uid="Varig.VarigBuilder.FinishedRunRetention">
+    <span dir="auto">FinishedRunRetention</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L119"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets or sets how long the store keeps a finished run before the worker deletes it.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public TimeSpan? FinishedRunRetention { get; set; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.timespan">TimeSpan</a>?</dt>
+    <dd><p>30 days by default; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> keeps finished runs forever. About once an hour, the worker deletes the
+runs that finished longer ago, with their journals, and the events that no unfinished run can still match. It
+keeps a finished child run while its parent is unfinished. After a run is deleted,
+<a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_StartAsync__1_System_String_System_Object_System_Threading_CancellationToken_">StartAsync&lt;TWorkflow&gt;(string, object, CancellationToken)</a> with its id starts a new run, and a broker message that is delivered
+again is no longer recognized as a duplicate.</p>
+</dd>
+  </dl>
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></dt>
+    <dd><p>The value is not positive.</p>
+</dd>
+  </dl>
+
+
+
   <a id="Varig_VarigBuilder_JsonSerializerOptions_" data-uid="Varig.VarigBuilder.JsonSerializerOptions*" data-overload></a>
 
   <h3 id="Varig_VarigBuilder_JsonSerializerOptions" data-uid="Varig.VarigBuilder.JsonSerializerOptions">
@@ -448,7 +491,7 @@ that calls <a class="xref" href="Varig.WorkflowEngine.html#Varig_WorkflowEngine_
 
   <h3 id="Varig_VarigBuilder_AddEvent__1_System_Func___0_System_String__" data-uid="Varig.VarigBuilder.AddEvent``1(System.Func{``0,System.String})">
     <span dir="auto">AddEvent&lt;TEvent&gt;(Func&lt;TEvent, string&gt;)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L158"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L184"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers how to read the correlation key from an event, so <a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_ReceiveEventAsync__1___0_System_String_System_Threading_CancellationToken_">ReceiveEventAsync&lt;TEvent&gt;(TEvent, string?, CancellationToken)</a> can
@@ -500,7 +543,7 @@ wake the runs that wait for it.</p>
 
   <h3 id="Varig_VarigBuilder_AddEvent__1_System_String_" data-uid="Varig.VarigBuilder.AddEvent``1(System.String)">
     <span dir="auto">AddEvent&lt;TEvent&gt;(string)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L143"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L169"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers an event type under a name of your choice, for example to keep the name after a class rename.</p>
@@ -554,7 +597,7 @@ wake the runs that wait for it.</p>
 
   <h3 id="Varig_VarigBuilder_AddEvent__1_System_String_System_Func___0_System_String__" data-uid="Varig.VarigBuilder.AddEvent``1(System.String,System.Func{``0,System.String})">
     <span dir="auto">AddEvent&lt;TEvent&gt;(string, Func&lt;TEvent, string&gt;)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L175"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L201"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers an event type under a name of your choice, with how to read the correlation key from an event.</p>
@@ -614,7 +657,7 @@ wake the runs that wait for it.</p>
 
   <h3 id="Varig_VarigBuilder_AddMessage__1" data-uid="Varig.VarigBuilder.AddMessage``1">
     <span dir="auto">AddMessage&lt;TMessage&gt;()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L190"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L216"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers a message type that workflows send, under its class name.</p>
@@ -659,7 +702,7 @@ wake the runs that wait for it.</p>
 
   <h3 id="Varig_VarigBuilder_AddMessage__1_System_String_" data-uid="Varig.VarigBuilder.AddMessage``1(System.String)">
     <span dir="auto">AddMessage&lt;TMessage&gt;(string)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L204"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L230"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers a message type that workflows send, under a name of your choice.</p>
@@ -714,7 +757,7 @@ keep it after a class rename.</p>
 
   <h3 id="Varig_VarigBuilder_AddWorkflow__1" data-uid="Varig.VarigBuilder.AddWorkflow``1">
     <span dir="auto">AddWorkflow&lt;TWorkflow&gt;()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L115"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L141"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers a workflow under its class name.</p>
@@ -762,7 +805,7 @@ keep it after a class rename.</p>
 
   <h3 id="Varig_VarigBuilder_AddWorkflow__1_System_String_" data-uid="Varig.VarigBuilder.AddWorkflow``1(System.String)">
     <span dir="auto">AddWorkflow&lt;TWorkflow&gt;(string)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L127"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L153"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers a workflow under a name of your choice, for example to keep the name after a class rename.</p>

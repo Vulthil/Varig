@@ -486,6 +486,159 @@ alone.
 
 
 
+  <a id="Varig_Testing_InMemoryWorkflowStore_DeleteEventsAsync_" data-uid="Varig.Testing.InMemoryWorkflowStore.DeleteEventsAsync*" data-overload></a>
+
+  <h3 id="Varig_Testing_InMemoryWorkflowStore_DeleteEventsAsync_System_DateTimeOffset_System_Int32_System_Threading_CancellationToken_" data-uid="Varig.Testing.InMemoryWorkflowStore.DeleteEventsAsync(System.DateTimeOffset,System.Int32,System.Threading.CancellationToken)">
+    <span dir="auto">DeleteEventsAsync(DateTimeOffset, int, CancellationToken)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/InMemoryWorkflowStore.cs/#L388"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Deletes events, published before a time, that no unfinished run can match.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Task&lt;int&gt; DeleteEventsAsync(DateTimeOffset publishedBefore, int maxCount, CancellationToken cancellationToken)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>publishedBefore</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.datetimeoffset">DateTimeOffset</a></dt>
+    <dd><p>The time that an event must have been published before.</p>
+</dd>
+    <dt><code>maxCount</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd><p>The most events to delete.</p>
+</dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>A token that cancels the operation.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>&gt;</dt>
+    <dd><p>The number of events deleted; less than <code class="paramref">maxCount</code> when no more events can be deleted.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Varig_Testing_InMemoryWorkflowStore_DeleteEventsAsync_System_DateTimeOffset_System_Int32_System_Threading_CancellationToken__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>An event matches only runs created at or before its publish time, so the store deletes only events published
+before every unfinished run was created. A run that took an event keeps a copy in its journal, so its replay
+never needs the deleted event.</p>
+</div>
+
+
+
+
+  <a id="Varig_Testing_InMemoryWorkflowStore_DeleteFinishedRunsAsync_" data-uid="Varig.Testing.InMemoryWorkflowStore.DeleteFinishedRunsAsync*" data-overload></a>
+
+  <h3 id="Varig_Testing_InMemoryWorkflowStore_DeleteFinishedRunsAsync_System_DateTimeOffset_System_Int32_System_Threading_CancellationToken_" data-uid="Varig.Testing.InMemoryWorkflowStore.DeleteFinishedRunsAsync(System.DateTimeOffset,System.Int32,System.Threading.CancellationToken)">
+    <span dir="auto">DeleteFinishedRunsAsync(DateTimeOffset, int, CancellationToken)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/InMemoryWorkflowStore.cs/#L366"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Deletes runs that finished before a time, with their journals.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Task&lt;int&gt; DeleteFinishedRunsAsync(DateTimeOffset finishedBefore, int maxCount, CancellationToken cancellationToken)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>finishedBefore</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.datetimeoffset">DateTimeOffset</a></dt>
+    <dd><p>The time that a run must have finished before.</p>
+</dd>
+    <dt><code>maxCount</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd><p>The most runs to delete.</p>
+</dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>A token that cancels the operation.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>&gt;</dt>
+    <dd><p>The number of runs deleted; less than <code class="paramref">maxCount</code> when no more runs can be deleted.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Varig_Testing_InMemoryWorkflowStore_DeleteFinishedRunsAsync_System_DateTimeOffset_System_Int32_System_Threading_CancellationToken__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The store deletes the runs that finished first. It keeps a run whose parent is unfinished, because the parent
+reads the result of its child. A run whose parent is finished or deleted can be deleted. Outbox messages stay,
+so the relay still sends a message of a deleted run.</p>
+</div>
+
+
+
+
+  <a id="Varig_Testing_InMemoryWorkflowStore_DeleteRunAsync_" data-uid="Varig.Testing.InMemoryWorkflowStore.DeleteRunAsync*" data-overload></a>
+
+  <h3 id="Varig_Testing_InMemoryWorkflowStore_DeleteRunAsync_System_String_System_Threading_CancellationToken_" data-uid="Varig.Testing.InMemoryWorkflowStore.DeleteRunAsync(System.String,System.Threading.CancellationToken)">
+    <span dir="auto">DeleteRunAsync(string, CancellationToken)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.Testing/InMemoryWorkflowStore.cs/#L410"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Deletes a finished run, its child runs and their journals.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Task&lt;bool&gt; DeleteRunAsync(string workflowId, CancellationToken cancellationToken)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>workflowId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The run's id.</p>
+</dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>A token that cancels the operation.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a>&gt;</dt>
+    <dd><p><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> when the store deleted the run; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a> when no run has the id.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Varig_Testing_InMemoryWorkflowStore_DeleteRunAsync_System_String_System_Threading_CancellationToken__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The store deletes the run and its child runs, with their children, in one transaction. Outbox messages stay, so
+the relay still sends a message of a deleted run.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>The run or one of its child runs is unfinished, or the run's parent is unfinished and may still read its result.
+Nothing is deleted.</p>
+</dd>
+  </dl>
+
+
+
   <a id="Varig_Testing_InMemoryWorkflowStore_FailRunAsync_" data-uid="Varig.Testing.InMemoryWorkflowStore.FailRunAsync*" data-overload></a>
 
   <h3 id="Varig_Testing_InMemoryWorkflowStore_FailRunAsync_Varig_Storage_WorkflowLease_Varig_WorkflowError_System_DateTimeOffset_System_Threading_CancellationToken_" data-uid="Varig.Testing.InMemoryWorkflowStore.FailRunAsync(Varig.Storage.WorkflowLease,Varig.WorkflowError,System.DateTimeOffset,System.Threading.CancellationToken)">

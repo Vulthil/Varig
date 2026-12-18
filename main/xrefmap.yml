@@ -698,6 +698,22 @@ references:
   isSpec: "True"
   fullName: Varig.IWorkflowClient.CancelAsync
   nameWithType: IWorkflowClient.CancelAsync
+- uid: Varig.IWorkflowClient.DeleteRunAsync(System.String,System.Threading.CancellationToken)
+  name: DeleteRunAsync(string, CancellationToken)
+  href: api/Varig.IWorkflowClient.html#Varig_IWorkflowClient_DeleteRunAsync_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.IWorkflowClient.DeleteRunAsync(System.String,System.Threading.CancellationToken)
+  name.vb: DeleteRunAsync(String, CancellationToken)
+  fullName: Varig.IWorkflowClient.DeleteRunAsync(string, System.Threading.CancellationToken)
+  fullName.vb: Varig.IWorkflowClient.DeleteRunAsync(String, System.Threading.CancellationToken)
+  nameWithType: IWorkflowClient.DeleteRunAsync(string, CancellationToken)
+  nameWithType.vb: IWorkflowClient.DeleteRunAsync(String, CancellationToken)
+- uid: Varig.IWorkflowClient.DeleteRunAsync*
+  name: DeleteRunAsync
+  href: api/Varig.IWorkflowClient.html#Varig_IWorkflowClient_DeleteRunAsync_
+  commentId: Overload:Varig.IWorkflowClient.DeleteRunAsync
+  isSpec: "True"
+  fullName: Varig.IWorkflowClient.DeleteRunAsync
+  nameWithType: IWorkflowClient.DeleteRunAsync
 - uid: Varig.IWorkflowClient.GetRunAsync(System.String,System.Threading.CancellationToken)
   name: GetRunAsync(string, CancellationToken)
   href: api/Varig.IWorkflowClient.html#Varig_IWorkflowClient_GetRunAsync_System_String_System_Threading_CancellationToken_
@@ -1778,6 +1794,54 @@ references:
   isSpec: "True"
   fullName: Varig.Storage.IWorkflowStore.CreateRunAsync
   nameWithType: IWorkflowStore.CreateRunAsync
+- uid: Varig.Storage.IWorkflowStore.DeleteEventsAsync(System.DateTimeOffset,System.Int32,System.Threading.CancellationToken)
+  name: DeleteEventsAsync(DateTimeOffset, int, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_DeleteEventsAsync_System_DateTimeOffset_System_Int32_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.DeleteEventsAsync(System.DateTimeOffset,System.Int32,System.Threading.CancellationToken)
+  name.vb: DeleteEventsAsync(DateTimeOffset, Integer, CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.DeleteEventsAsync(System.DateTimeOffset, int, System.Threading.CancellationToken)
+  fullName.vb: Varig.Storage.IWorkflowStore.DeleteEventsAsync(System.DateTimeOffset, Integer, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.DeleteEventsAsync(DateTimeOffset, int, CancellationToken)
+  nameWithType.vb: IWorkflowStore.DeleteEventsAsync(DateTimeOffset, Integer, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.DeleteEventsAsync*
+  name: DeleteEventsAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_DeleteEventsAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.DeleteEventsAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.DeleteEventsAsync
+  nameWithType: IWorkflowStore.DeleteEventsAsync
+- uid: Varig.Storage.IWorkflowStore.DeleteFinishedRunsAsync(System.DateTimeOffset,System.Int32,System.Threading.CancellationToken)
+  name: DeleteFinishedRunsAsync(DateTimeOffset, int, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_DeleteFinishedRunsAsync_System_DateTimeOffset_System_Int32_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.DeleteFinishedRunsAsync(System.DateTimeOffset,System.Int32,System.Threading.CancellationToken)
+  name.vb: DeleteFinishedRunsAsync(DateTimeOffset, Integer, CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.DeleteFinishedRunsAsync(System.DateTimeOffset, int, System.Threading.CancellationToken)
+  fullName.vb: Varig.Storage.IWorkflowStore.DeleteFinishedRunsAsync(System.DateTimeOffset, Integer, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.DeleteFinishedRunsAsync(DateTimeOffset, int, CancellationToken)
+  nameWithType.vb: IWorkflowStore.DeleteFinishedRunsAsync(DateTimeOffset, Integer, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.DeleteFinishedRunsAsync*
+  name: DeleteFinishedRunsAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_DeleteFinishedRunsAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.DeleteFinishedRunsAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.DeleteFinishedRunsAsync
+  nameWithType: IWorkflowStore.DeleteFinishedRunsAsync
+- uid: Varig.Storage.IWorkflowStore.DeleteRunAsync(System.String,System.Threading.CancellationToken)
+  name: DeleteRunAsync(string, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_DeleteRunAsync_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.DeleteRunAsync(System.String,System.Threading.CancellationToken)
+  name.vb: DeleteRunAsync(String, CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.DeleteRunAsync(string, System.Threading.CancellationToken)
+  fullName.vb: Varig.Storage.IWorkflowStore.DeleteRunAsync(String, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.DeleteRunAsync(string, CancellationToken)
+  nameWithType.vb: IWorkflowStore.DeleteRunAsync(String, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.DeleteRunAsync*
+  name: DeleteRunAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_DeleteRunAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.DeleteRunAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.DeleteRunAsync
+  nameWithType: IWorkflowStore.DeleteRunAsync
 - uid: Varig.Storage.IWorkflowStore.FailRunAsync(Varig.Storage.WorkflowLease,Varig.WorkflowError,System.DateTimeOffset,System.Threading.CancellationToken)
   name: FailRunAsync(WorkflowLease, WorkflowError, DateTimeOffset, CancellationToken)
   href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_FailRunAsync_Varig_Storage_WorkflowLease_Varig_WorkflowError_System_DateTimeOffset_System_Threading_CancellationToken_
@@ -2943,6 +3007,54 @@ references:
   isSpec: "True"
   fullName: Varig.Testing.InMemoryWorkflowStore.CreateRunAsync
   nameWithType: InMemoryWorkflowStore.CreateRunAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.DeleteEventsAsync(System.DateTimeOffset,System.Int32,System.Threading.CancellationToken)
+  name: DeleteEventsAsync(DateTimeOffset, int, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_DeleteEventsAsync_System_DateTimeOffset_System_Int32_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.DeleteEventsAsync(System.DateTimeOffset,System.Int32,System.Threading.CancellationToken)
+  name.vb: DeleteEventsAsync(DateTimeOffset, Integer, CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.DeleteEventsAsync(System.DateTimeOffset, int, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.InMemoryWorkflowStore.DeleteEventsAsync(System.DateTimeOffset, Integer, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.DeleteEventsAsync(DateTimeOffset, int, CancellationToken)
+  nameWithType.vb: InMemoryWorkflowStore.DeleteEventsAsync(DateTimeOffset, Integer, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.DeleteEventsAsync*
+  name: DeleteEventsAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_DeleteEventsAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.DeleteEventsAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.DeleteEventsAsync
+  nameWithType: InMemoryWorkflowStore.DeleteEventsAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.DeleteFinishedRunsAsync(System.DateTimeOffset,System.Int32,System.Threading.CancellationToken)
+  name: DeleteFinishedRunsAsync(DateTimeOffset, int, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_DeleteFinishedRunsAsync_System_DateTimeOffset_System_Int32_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.DeleteFinishedRunsAsync(System.DateTimeOffset,System.Int32,System.Threading.CancellationToken)
+  name.vb: DeleteFinishedRunsAsync(DateTimeOffset, Integer, CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.DeleteFinishedRunsAsync(System.DateTimeOffset, int, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.InMemoryWorkflowStore.DeleteFinishedRunsAsync(System.DateTimeOffset, Integer, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.DeleteFinishedRunsAsync(DateTimeOffset, int, CancellationToken)
+  nameWithType.vb: InMemoryWorkflowStore.DeleteFinishedRunsAsync(DateTimeOffset, Integer, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.DeleteFinishedRunsAsync*
+  name: DeleteFinishedRunsAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_DeleteFinishedRunsAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.DeleteFinishedRunsAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.DeleteFinishedRunsAsync
+  nameWithType: InMemoryWorkflowStore.DeleteFinishedRunsAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.DeleteRunAsync(System.String,System.Threading.CancellationToken)
+  name: DeleteRunAsync(string, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_DeleteRunAsync_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.DeleteRunAsync(System.String,System.Threading.CancellationToken)
+  name.vb: DeleteRunAsync(String, CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.DeleteRunAsync(string, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.InMemoryWorkflowStore.DeleteRunAsync(String, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.DeleteRunAsync(string, CancellationToken)
+  nameWithType.vb: InMemoryWorkflowStore.DeleteRunAsync(String, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.DeleteRunAsync*
+  name: DeleteRunAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_DeleteRunAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.DeleteRunAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.DeleteRunAsync
+  nameWithType: InMemoryWorkflowStore.DeleteRunAsync
 - uid: Varig.Testing.InMemoryWorkflowStore.FailRunAsync(Varig.Storage.WorkflowLease,Varig.WorkflowError,System.DateTimeOffset,System.Threading.CancellationToken)
   name: FailRunAsync(WorkflowLease, WorkflowError, DateTimeOffset, CancellationToken)
   href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_FailRunAsync_Varig_Storage_WorkflowLease_Varig_WorkflowError_System_DateTimeOffset_System_Threading_CancellationToken_
@@ -3542,6 +3654,19 @@ references:
   isSpec: "True"
   fullName: Varig.VarigBuilder.DefaultRetryPolicy
   nameWithType: VarigBuilder.DefaultRetryPolicy
+- uid: Varig.VarigBuilder.FinishedRunRetention
+  name: FinishedRunRetention
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_FinishedRunRetention
+  commentId: P:Varig.VarigBuilder.FinishedRunRetention
+  fullName: Varig.VarigBuilder.FinishedRunRetention
+  nameWithType: VarigBuilder.FinishedRunRetention
+- uid: Varig.VarigBuilder.FinishedRunRetention*
+  name: FinishedRunRetention
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_FinishedRunRetention_
+  commentId: Overload:Varig.VarigBuilder.FinishedRunRetention
+  isSpec: "True"
+  fullName: Varig.VarigBuilder.FinishedRunRetention
+  nameWithType: VarigBuilder.FinishedRunRetention
 - uid: Varig.VarigBuilder.JsonSerializerOptions
   name: JsonSerializerOptions
   href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_JsonSerializerOptions

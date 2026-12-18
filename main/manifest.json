@@ -1014,6 +1014,16 @@
     },
     {
       "type": "Conceptual",
+      "source_relative_path": "articles/retention.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/retention.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
       "source_relative_path": "articles/sqlserver.md",
       "output": {
         ".html": {
