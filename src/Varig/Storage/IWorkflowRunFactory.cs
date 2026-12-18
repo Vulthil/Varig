@@ -7,7 +7,9 @@ namespace Varig.Storage;
 /// <remarks>
 /// <see cref="VarigServiceCollectionExtensions.AddVarig"/> registers it. The run it builds is pending and due at once: its
 /// <see cref="WorkflowRun.CreatedAt"/> and <see cref="WorkflowRun.WakeAt"/> are the current time of the registered
-/// <see cref="TimeProvider"/>, to the microsecond, and its input is serialized with Varig's JSON settings.
+/// <see cref="TimeProvider"/>, to the microsecond, and its input is serialized with Varig's JSON settings. It keeps the
+/// trace context of the current <see cref="System.Diagnostics.Activity"/> in <see cref="WorkflowRun.TraceParent"/>, so its
+/// executions show in the trace of the code that created it.
 /// </remarks>
 public interface IWorkflowRunFactory
 {

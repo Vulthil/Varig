@@ -10,12 +10,25 @@ internal sealed class WorkflowClient(
     VarigOptions options)
     : IWorkflowClient
 {
-    public Task<WorkflowRun> StartAsync<TWorkflow>(
+    public async Task<WorkflowRun> StartAsync<TWorkflow>(
         string workflowId,
         object input,
         CancellationToken cancellationToken = default)
-        where TWorkflow : class =>
-        store.CreateRunAsync(runFactory.CreateRun<TWorkflow>(workflowId, input), cancellationToken);
+        where TWorkflow : class
+    {
+        using var activity = WorkflowTracing.StartRun(options.GetWorkflow(typeof(TWorkflow)).Name, workflowId);
+        try
+        {
+            return await store
+                .CreateRunAsync(runFactory.CreateRun<TWorkflow>(workflowId, input), cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            WorkflowTracing.RecordException(activity, exception);
+            throw;
+        }
+    }
 
     public Task<int> PublishEventAsync<TEvent>(
         string correlationKey,

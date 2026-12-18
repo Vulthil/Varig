@@ -48,6 +48,7 @@ public sealed class WorkflowEngine
     private readonly MessageSignal _messageSignal;
     private readonly TimeProvider _timeProvider;
     private readonly VarigOptions _options;
+    private readonly VarigMetrics _metrics;
     private readonly ILogger _logger;
 
     internal WorkflowEngine(
@@ -58,6 +59,7 @@ public sealed class WorkflowEngine
         MessageSignal messageSignal,
         TimeProvider timeProvider,
         VarigOptions options,
+        VarigMetrics metrics,
         ILoggerFactory loggerFactory)
     {
         _store = store;
@@ -67,6 +69,7 @@ public sealed class WorkflowEngine
         _messageSignal = messageSignal;
         _timeProvider = timeProvider;
         _options = options;
+        _metrics = metrics;
         _logger = loggerFactory.CreateLogger<WorkflowEngine>();
     }
 
@@ -184,9 +187,11 @@ public sealed class WorkflowEngine
                 message.Payload,
                 message.CreatedAt);
             await transport.SendAsync(outgoing, cancellationToken).ConfigureAwait(false);
+            _metrics.MessageSent(message.MessageName, exception: null);
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
+            _metrics.MessageSent(message.MessageName, exception);
             var attempt = message.Attempts + 1;
             var delay = GetSendRetryDelay(attempt);
             Log.MessageSendFailed(_logger, exception, message.Id, attempt, delay);
@@ -215,6 +220,7 @@ public sealed class WorkflowEngine
 
     private async Task ExecuteAsync(WorkflowRun run, WorkflowLease lease, CancellationToken cancellationToken)
     {
+        using var telemetry = new ExecutionTelemetry(run, _metrics, _timeProvider);
         try
         {
             if (FindSupportedWorkflow(run) is not { } registration)
@@ -228,6 +234,7 @@ public sealed class WorkflowEngine
                         wakeOnCancel: false,
                         cancellationToken)
                     .ConfigureAwait(false);
+                telemetry.Parked();
                 return;
             }
 
@@ -243,13 +250,13 @@ public sealed class WorkflowEngine
                 cancellationToken);
             await using (renewal.ConfigureAwait(false))
             {
-                await ExecuteWorkflowAsync(run, lease, registration, journal, cancellation, renewal, cancellationToken)
+                await ExecuteWorkflowAsync(run, lease, registration, journal, cancellation, renewal, telemetry, cancellationToken)
                     .ConfigureAwait(false);
             }
         }
         catch (Exception exception)
         {
-            await HandleInterruptionAsync(run.Id, lease, exception, cancellationToken).ConfigureAwait(false);
+            await HandleInterruptionAsync(run.Id, lease, exception, telemetry, cancellationToken).ConfigureAwait(false);
         }
     }
 
@@ -289,6 +296,7 @@ public sealed class WorkflowEngine
         IReadOnlyList<JournalEntry> journal,
         RunCancellation cancellation,
         LeaseRenewal renewal,
+        ExecutionTelemetry telemetry,
         CancellationToken cancellationToken)
     {
         var scope = _scopeFactory.CreateAsyncScope();
@@ -303,6 +311,7 @@ public sealed class WorkflowEngine
                 _messageSignal,
                 _timeProvider,
                 _options,
+                _metrics,
                 _logger,
                 cancellation,
                 renewal.ExecutionToken);
@@ -315,11 +324,11 @@ public sealed class WorkflowEngine
             if (context.Halted.IsCompleted)
             {
                 ObserveAbandoned(execution);
-                await StopAsync(context, lease, renewal, cancellationToken).ConfigureAwait(false);
+                await StopAsync(context, lease, renewal, telemetry, cancellationToken).ConfigureAwait(false);
             }
             else
             {
-                await FinishAsync(run, lease, execution, renewal, cancellationToken).ConfigureAwait(false);
+                await FinishAsync(run, lease, execution, renewal, telemetry, cancellationToken).ConfigureAwait(false);
             }
         }
     }
@@ -375,16 +384,18 @@ public sealed class WorkflowEngine
         WorkflowContext context,
         WorkflowLease lease,
         LeaseRenewal renewal,
+        ExecutionTelemetry telemetry,
         CancellationToken cancellationToken)
     {
         if (context.ParkRequest is { } park)
         {
             await _store.ParkRunAsync(lease, park.WakeAt, park.Waits, park.WakeOnCancel, cancellationToken).ConfigureAwait(false);
+            telemetry.Parked();
         }
         else
         {
             var interruption = ToInterruption(renewal, context.Interruption!);
-            await HandleInterruptionAsync(lease.WorkflowId, lease, interruption, cancellationToken).ConfigureAwait(false);
+            await HandleInterruptionAsync(lease.WorkflowId, lease, interruption, telemetry, cancellationToken).ConfigureAwait(false);
         }
     }
 
@@ -393,6 +404,7 @@ public sealed class WorkflowEngine
         WorkflowLease lease,
         Task<string> execution,
         LeaseRenewal renewal,
+        ExecutionTelemetry telemetry,
         CancellationToken cancellationToken)
     {
         string result;
@@ -403,35 +415,43 @@ public sealed class WorkflowEngine
         catch (Exception exception) when (renewal.ExecutionToken.IsCancellationRequested)
         {
             var interruption = ToInterruption(renewal, exception);
-            await HandleInterruptionAsync(run.Id, lease, interruption, cancellationToken).ConfigureAwait(false);
+            await HandleInterruptionAsync(run.Id, lease, interruption, telemetry, cancellationToken).ConfigureAwait(false);
             return;
         }
         catch (WorkflowCanceledException exception)
         {
             Log.RunCanceled(_logger, run.Id, run.WorkflowName);
+            var canceledAt = _timeProvider.GetUtcNowInMicroseconds();
             await _store
-                .CancelRunAsync(lease, WorkflowError.FromException(exception), _timeProvider.GetUtcNowInMicroseconds(), cancellationToken)
+                .CancelRunAsync(lease, WorkflowError.FromException(exception), canceledAt, cancellationToken)
                 .ConfigureAwait(false);
+            telemetry.Canceled(canceledAt);
             return;
         }
         catch (Exception exception)
         {
             Log.RunFailed(_logger, exception, run.Id, run.WorkflowName);
+            var failedAt = _timeProvider.GetUtcNowInMicroseconds();
             await _store
-                .FailRunAsync(lease, WorkflowError.FromException(exception), _timeProvider.GetUtcNowInMicroseconds(), cancellationToken)
+                .FailRunAsync(lease, WorkflowError.FromException(exception), failedAt, cancellationToken)
                 .ConfigureAwait(false);
+            telemetry.Failed(exception, failedAt);
             return;
         }
 
-        await _store.CompleteRunAsync(lease, result, _timeProvider.GetUtcNowInMicroseconds(), cancellationToken).ConfigureAwait(false);
+        var completedAt = _timeProvider.GetUtcNowInMicroseconds();
+        await _store.CompleteRunAsync(lease, result, completedAt, cancellationToken).ConfigureAwait(false);
+        telemetry.Completed(completedAt);
     }
 
     private async Task HandleInterruptionAsync(
         string workflowId,
         WorkflowLease lease,
         Exception interruption,
+        ExecutionTelemetry telemetry,
         CancellationToken cancellationToken)
     {
+        telemetry.Interrupted(interruption);
         if (interruption is LeaseLostException)
         {
             Log.LeaseLost(_logger, workflowId);

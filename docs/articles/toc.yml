@@ -12,6 +12,8 @@
   href: cancellation.md
 - name: Retention
   href: retention.md
+- name: Monitoring
+  href: monitoring.md
 - name: Messaging
   href: messaging.md
 - name: Determinism rules

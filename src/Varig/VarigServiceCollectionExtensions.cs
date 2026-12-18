@@ -1,3 +1,4 @@
+using System.Diagnostics.Metrics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
@@ -58,6 +59,7 @@ public static class VarigServiceCollectionExtensions
             provider.GetRequiredService<TimeProvider>(),
             options));
         services.TryAddSingleton<MessageSignal>();
+        services.TryAddSingleton(provider => new VarigMetrics(provider.GetService<IMeterFactory>()));
         services.TryAddSingleton(provider => new WorkflowEngine(
             provider.GetRequiredService<IWorkflowStore>(),
             provider.GetRequiredService<IWorkflowRunFactory>(),
@@ -66,6 +68,7 @@ public static class VarigServiceCollectionExtensions
             provider.GetRequiredService<MessageSignal>(),
             provider.GetRequiredService<TimeProvider>(),
             options,
+            provider.GetRequiredService<VarigMetrics>(),
             provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance));
         services.AddHostedService(provider => new WorkflowWorker(
             provider.GetRequiredService<WorkflowEngine>(),

@@ -160,6 +160,10 @@ The run takes the cancel at its next durable operation, which throws `WorkflowCa
 
 The worker deletes a run and its journal 30 days after the run finished. `FinishedRunRetention` changes the period, and `null` keeps runs forever. To delete one finished run at once, for example to erase personal data, call `IWorkflowClient.DeleteRunAsync`. See [Retention](retention.md).
 
+## Monitor runs
+
+Varig reports traces and metrics to OpenTelemetry. Add `VarigTelemetry.ActivitySourceName` and `VarigTelemetry.MeterName` to your OpenTelemetry setup. Each execution of a run is a span in the trace that started the run, also days later. See [Monitoring](monitoring.md).
+
 ## Timers and events park the run
 
 `SleepAsync` parks the run in the database until the duration has passed. Nothing stays in memory, so a wait of days is safe.

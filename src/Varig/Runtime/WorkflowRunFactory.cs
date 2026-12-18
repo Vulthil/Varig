@@ -19,7 +19,7 @@ internal sealed class WorkflowRunFactory(TimeProvider timeProvider, VarigOptions
         }
 
         var now = timeProvider.GetUtcNowInMicroseconds();
-        return new WorkflowRun
+        return WorkflowTracing.WithCurrentTrace(new WorkflowRun
         {
             Id = workflowId,
             WorkflowName = registration.Name,
@@ -28,6 +28,6 @@ internal sealed class WorkflowRunFactory(TimeProvider timeProvider, VarigOptions
             Status = WorkflowStatus.Pending,
             CreatedAt = now,
             WakeAt = now,
-        };
+        });
     }
 }

@@ -12,6 +12,10 @@ internal sealed class WorkflowRunRow
 
     public string? ParentWorkflowId { get; set; }
 
+    public string? TraceParent { get; set; }
+
+    public string? TraceState { get; set; }
+
     public required string Input { get; set; }
 
     public WorkflowStatus Status { get; set; }
@@ -44,6 +48,8 @@ internal sealed class WorkflowRunRow
         WorkflowName = run.WorkflowName,
         WorkflowVersion = run.WorkflowVersion,
         ParentWorkflowId = run.ParentWorkflowId,
+        TraceParent = run.TraceParent,
+        TraceState = run.TraceState,
         Input = run.Input,
         Status = run.Status,
         CreatedAt = run.CreatedAt.ToUniversalTime(),
@@ -65,6 +71,8 @@ internal sealed class WorkflowRunRow
         WorkflowName = WorkflowName,
         WorkflowVersion = WorkflowVersion,
         ParentWorkflowId = ParentWorkflowId,
+        TraceParent = TraceParent,
+        TraceState = TraceState,
         Input = Input,
         Status = Status,
         CreatedAt = CreatedAt,

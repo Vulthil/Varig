@@ -124,6 +124,7 @@ v1 ships a single-database, Postgres-first engine that is correct under crashes 
 - [x] Messaging core: `SendAsync` saves a message in an outbox in the transaction of its journal entry, a relay sends it through an `IMessageTransport`, and `ReceiveEventAsync` wakes runs with broker events (`docs/articles/messaging.md`)
 - [x] Cancellation: `IWorkflowClient.CancelAsync` saves a cancel request; the run takes it at its next durable operation as `WorkflowCanceledException`, runs its undo actions and ends as `Canceled`, and the cancel reaches its unfinished children (`docs/articles/cancellation.md`)
 - [x] Retention: the worker deletes finished runs, their journals and old events after `FinishedRunRetention` (30 days by default), and `IWorkflowClient.DeleteRunAsync` deletes one finished run with its children (`docs/articles/retention.md`)
+- [x] Monitoring: traces and metrics through `ActivitySource` and `Meter` under the names in `VarigTelemetry`, with no OpenTelemetry package; a run stores the trace context of its start, so its executions show in that trace (`docs/articles/monitoring.md`)
 - [x] RabbitMQ transport (`Varig.RabbitMq`): publisher-confirmed sends with the mandatory flag, one quorum queue per application bound to an exchange per event, and an error queue for messages that are not events (`docs/articles/rabbitmq.md`)
 
 **Deferred**
