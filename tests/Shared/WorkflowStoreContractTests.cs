@@ -1138,6 +1138,28 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         (await Store.GetRunAsync("parent-1:child", CancellationToken)).ShouldNotBeNull();
     }
 
+    [Fact]
+    public async Task TheStoreKeepsTheTraceContextOfARun()
+    {
+        // Arrange
+        var run = NewRun("run-1") with
+        {
+            TraceParent = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+            TraceState = "vendor=value",
+        };
+
+        // Act
+        await Store.CreateRunAsync(run, CancellationToken);
+        var acquired = (await AcquireAsync("instance-1", Start)).ShouldHaveSingleItem();
+        var stored = await Store.GetRunAsync("run-1", CancellationToken);
+
+        // Assert
+        acquired.TraceParent.ShouldBe(run.TraceParent);
+        acquired.TraceState.ShouldBe(run.TraceState);
+        stored.ShouldNotBeNull().TraceParent.ShouldBe(run.TraceParent);
+        stored.TraceState.ShouldBe(run.TraceState);
+    }
+
     protected static WorkflowRun FinishedRun(string id, DateTimeOffset finishedAt) => NewRun(id) with
     {
         Status = WorkflowStatus.Completed,

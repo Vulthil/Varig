@@ -5,7 +5,9 @@ namespace Varig.Tests.Runtime.Fixtures;
 
 internal static class TestHost
 {
-    public static WorkflowTestHost Create() => WorkflowTestHost.Create(
+    public static WorkflowTestHost Create() => Create(static _ => { });
+
+    public static WorkflowTestHost Create(Action<IServiceCollection> configureServices) => WorkflowTestHost.Create(
         varig => varig
             .AddWorkflow<OrderWorkflow>()
             .AddWorkflow<TrialWorkflow>()
@@ -28,7 +30,11 @@ internal static class TestHost
             .AddWorkflow<SelfCancelingWorkflow>()
             .AddWorkflow<CleanupChildWorkflow>()
             .AddWorkflow<ChildWaitCatchWorkflow>(),
-        services => services.AddSingleton<SideEffects>());
+        services =>
+        {
+            services.AddSingleton<SideEffects>();
+            configureServices(services);
+        });
 
     public static SideEffects SideEffects(this WorkflowTestHost host) =>
         host.Services.GetRequiredService<SideEffects>();

@@ -18,6 +18,7 @@ internal sealed class WorkflowContext : IWorkflowContext
     private readonly MessageSignal _messageSignal;
     private readonly TimeProvider _timeProvider;
     private readonly VarigOptions _options;
+    private readonly VarigMetrics _metrics;
     private readonly ILogger _logger;
     private readonly RunCancellation _cancellation;
     private readonly CancellationToken _cancellationToken;
@@ -35,6 +36,7 @@ internal sealed class WorkflowContext : IWorkflowContext
         MessageSignal messageSignal,
         TimeProvider timeProvider,
         VarigOptions options,
+        VarigMetrics metrics,
         ILogger logger,
         RunCancellation cancellation,
         CancellationToken cancellationToken)
@@ -47,6 +49,7 @@ internal sealed class WorkflowContext : IWorkflowContext
         _messageSignal = messageSignal;
         _timeProvider = timeProvider;
         _options = options;
+        _metrics = metrics;
         _logger = logger;
         _cancellation = cancellation;
         _cancellationToken = cancellationToken;
@@ -262,7 +265,7 @@ internal sealed class WorkflowContext : IWorkflowContext
             TResult result;
             try
             {
-                result = await action(new StepContext(WorkflowId, name, attempt, _cancellationToken)).ConfigureAwait(false);
+                result = await AttemptStepAsync(name, attempt, action).ConfigureAwait(false);
             }
             catch (Exception exception) when (_cancellationToken.IsCancellationRequested)
             {
@@ -324,6 +327,24 @@ internal sealed class WorkflowContext : IWorkflowContext
             }).ConfigureAwait(false);
             Now = finishedAt;
             return result;
+        }
+    }
+
+    private async Task<TResult> AttemptStepAsync<TResult>(string name, int attempt, Func<StepContext, Task<TResult>> action)
+    {
+        var startedAt = _timeProvider.GetTimestamp();
+        using var activity = WorkflowTracing.StartStep(_run, name, attempt);
+        try
+        {
+            var result = await action(new StepContext(WorkflowId, name, attempt, _cancellationToken)).ConfigureAwait(false);
+            _metrics.StepAttempted(_run.WorkflowName, _timeProvider.GetElapsedTime(startedAt), exception: null);
+            return result;
+        }
+        catch (Exception exception)
+        {
+            WorkflowTracing.RecordException(activity, exception);
+            _metrics.StepAttempted(_run.WorkflowName, _timeProvider.GetElapsedTime(startedAt), exception);
+            throw;
         }
     }
 
@@ -431,13 +452,7 @@ internal sealed class WorkflowContext : IWorkflowContext
         var childWorkflowId = GetChildWorkflowId(WorkflowId, name);
         if (entry is null)
         {
-            var child = _runFactory.CreateRun<TWorkflow>(childWorkflowId, input) with { ParentWorkflowId = WorkflowId };
-            var stored = await CreateRunAsync(child).ConfigureAwait(false);
-            if (stored.ParentWorkflowId != WorkflowId || stored.WorkflowName != child.WorkflowName)
-            {
-                throw new InvalidOperationException(
-                    $"The store holds a run with the id '{childWorkflowId}' that is not the child '{name}' of this run.");
-            }
+            await CreateChildRunAsync<TWorkflow>(name, childWorkflowId, registration.Name, input).ConfigureAwait(false);
 
             entry = new JournalEntry
             {
@@ -452,6 +467,20 @@ internal sealed class WorkflowContext : IWorkflowContext
         Now = entry.StartedAt;
         _reservedNames.Add(name);
         return new ChildWorkflow<TResult>(name, childWorkflowId, () => WaitForChildAsync<TResult>(name, childWorkflowId));
+    }
+
+    // The child run keeps the trace context of its start span, so its executions show under the parent's execution.
+    private async Task CreateChildRunAsync<TWorkflow>(string name, string childWorkflowId, string workflowName, object input)
+        where TWorkflow : class
+    {
+        using var activity = WorkflowTracing.StartRun(workflowName, childWorkflowId);
+        var child = _runFactory.CreateRun<TWorkflow>(childWorkflowId, input) with { ParentWorkflowId = WorkflowId };
+        var stored = await CreateRunAsync(child).ConfigureAwait(false);
+        if (stored.ParentWorkflowId != WorkflowId || stored.WorkflowName != child.WorkflowName)
+        {
+            throw new InvalidOperationException(
+                $"The store holds a run with the id '{childWorkflowId}' that is not the child '{name}' of this run.");
+        }
     }
 
     // The wait shares the name of the start, which reserved the name for it.

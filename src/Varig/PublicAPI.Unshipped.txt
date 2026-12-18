@@ -1,6 +1,8 @@
 #nullable enable
 abstract Varig.Workflow<TInput, TResult>.RunAsync(TInput input, Varig.IWorkflowContext! context) -> System.Threading.Tasks.Task<TResult>!
 const Varig.Storage.WorkflowEvent.ChildFinishedEventType = "Varig.ChildFinished" -> string!
+const Varig.VarigTelemetry.ActivitySourceName = "Varig" -> string!
+const Varig.VarigTelemetry.MeterName = "Varig" -> string!
 override Varig.RetryPolicy.Equals(object? obj) -> bool
 override Varig.RetryPolicy.GetHashCode() -> int
 override Varig.RetryPolicy.ToString() -> string!
@@ -262,6 +264,10 @@ Varig.Storage.WorkflowRun.Result.get -> string?
 Varig.Storage.WorkflowRun.Result.init -> void
 Varig.Storage.WorkflowRun.Status.get -> Varig.Storage.WorkflowStatus
 Varig.Storage.WorkflowRun.Status.init -> void
+Varig.Storage.WorkflowRun.TraceParent.get -> string?
+Varig.Storage.WorkflowRun.TraceParent.init -> void
+Varig.Storage.WorkflowRun.TraceState.get -> string?
+Varig.Storage.WorkflowRun.TraceState.init -> void
 Varig.Storage.WorkflowRun.WakeAt.get -> System.DateTimeOffset?
 Varig.Storage.WorkflowRun.WakeAt.init -> void
 Varig.Storage.WorkflowRun.WorkflowName.get -> string!
@@ -292,6 +298,7 @@ Varig.VarigBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.ISer
 Varig.VarigBuilder.WorkerEnabled.get -> bool
 Varig.VarigBuilder.WorkerEnabled.set -> void
 Varig.VarigServiceCollectionExtensions
+Varig.VarigTelemetry
 Varig.Workflow<TInput, TResult>
 Varig.Workflow<TInput, TResult>.Workflow() -> void
 Varig.WorkflowCanceledException

@@ -24,6 +24,21 @@ public sealed record WorkflowRun
     /// </value>
     public string? ParentWorkflowId { get; init; }
 
+    /// <summary>Gets the W3C <c>traceparent</c> of the trace that started the run.</summary>
+    /// <value>
+    /// The id of the <see cref="System.Diagnostics.Activity"/> that was current when the run was created;
+    /// <see langword="null"/> when none was. Every execution of the run is a span in this trace, so a run that executes
+    /// days later still shows in the trace of the request that started it. See <see cref="VarigTelemetry"/>.
+    /// </value>
+    public string? TraceParent { get; init; }
+
+    /// <summary>Gets the W3C <c>tracestate</c> of the trace that started the run.</summary>
+    /// <value>
+    /// The vendor data of the trace in <see cref="TraceParent"/>; <see langword="null"/> when it had none, or more than
+    /// the 512 characters that W3C asks every system to keep.
+    /// </value>
+    public string? TraceState { get; init; }
+
     /// <summary>Gets the run's serialized input.</summary>
     /// <value>JSON.</value>
     public required string Input { get; init; }

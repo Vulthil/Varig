@@ -14,6 +14,8 @@ internal sealed class WorkflowRunRowConfiguration : IEntityTypeConfiguration<Wor
         // A row that a Varig without versions stored, or inserts during a rolling deploy, holds a run of version 1.
         builder.Property(run => run.WorkflowVersion).HasDefaultValue(1);
         builder.Property(run => run.LeaseOwner).HasMaxLength(256);
+        builder.Property(run => run.TraceParent).HasMaxLength(128);
+        builder.Property(run => run.TraceState).HasMaxLength(512);
         builder.HasIndex(run => run.WakeAt);
 
         // A cancel request reaches a run's children, which the store finds by their parent.

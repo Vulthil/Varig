@@ -55,6 +55,8 @@ namespace Onboarding.Migrations
                     WorkflowName = table.Column<string>(type: "text", nullable: false),
                     WorkflowVersion = table.Column<int>(type: "integer", nullable: false, defaultValue: 1),
                     ParentWorkflowId = table.Column<string>(type: "text", nullable: true),
+                    TraceParent = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: true),
+                    TraceState = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: true),
                     Input = table.Column<string>(type: "text", nullable: false),
                     Status = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                     CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
