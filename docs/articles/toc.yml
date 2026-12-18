@@ -10,6 +10,8 @@
   href: child-workflows.md
 - name: Cancellation
   href: cancellation.md
+- name: Retention
+  href: retention.md
 - name: Messaging
   href: messaging.md
 - name: Determinism rules

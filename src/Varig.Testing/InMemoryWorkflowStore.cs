@@ -362,6 +362,92 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
         }
     }
 
+    /// <inheritdoc />
+    public Task<int> DeleteFinishedRunsAsync(DateTimeOffset finishedBefore, int maxCount, CancellationToken cancellationToken)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxCount, 1);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            var expired = _runs.Values
+                .Where(stored => stored.Run.FinishedAt < finishedBefore && !HasUnfinishedParent(stored.Run))
+                .OrderBy(stored => stored.Run.FinishedAt)
+                .Take(maxCount)
+                .Select(stored => stored.Run.Id)
+                .ToList();
+            foreach (var workflowId in expired)
+            {
+                _runs.Remove(workflowId);
+            }
+
+            return Task.FromResult(expired.Count);
+        }
+    }
+
+    /// <inheritdoc />
+    public Task<int> DeleteEventsAsync(DateTimeOffset publishedBefore, int maxCount, CancellationToken cancellationToken)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxCount, 1);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            var before = _runs.Values
+                .Where(stored => stored.Run.FinishedAt is null)
+                .Select(stored => stored.Run.CreatedAt)
+                .Append(publishedBefore)
+                .Min();
+            var expired = _events
+                .Where(workflowEvent => workflowEvent.PublishedAt < before)
+                .OrderBy(workflowEvent => workflowEvent.PublishedAt)
+                .Take(maxCount)
+                .ToHashSet();
+            _events.RemoveAll(expired.Contains);
+            return Task.FromResult(expired.Count);
+        }
+    }
+
+    /// <inheritdoc />
+    public Task<bool> DeleteRunAsync(string workflowId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(workflowId);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            if (!_runs.TryGetValue(workflowId, out var stored))
+            {
+                return Task.FromResult(false);
+            }
+
+            if (HasUnfinishedParent(stored.Run))
+            {
+                throw ParentUnfinished(stored.Run);
+            }
+
+            var tree = new List<WorkflowRun>();
+            var parents = new Queue<WorkflowRun>([stored.Run]);
+            while (parents.TryDequeue(out var parent))
+            {
+                if (parent.FinishedAt is null)
+                {
+                    throw Unfinished(workflowId, parent);
+                }
+
+                tree.Add(parent);
+                foreach (var child in _runs.Values.Where(candidate => candidate.Run.ParentWorkflowId == parent.Id))
+                {
+                    parents.Enqueue(child.Run);
+                }
+            }
+
+            foreach (var run in tree)
+            {
+                _runs.Remove(run.Id);
+            }
+
+            return Task.FromResult(true);
+        }
+    }
+
     private static bool IsDue(WorkflowRun run, DateTimeOffset now) =>
         run.Status is WorkflowStatus.Pending or WorkflowStatus.Parked
         && run.WakeAt <= now
@@ -443,6 +529,19 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
             .OrderBy(candidate => candidate.PublishedAt)
             .FirstOrDefault();
     }
+
+    private static InvalidOperationException Unfinished(string workflowId, WorkflowRun run) => new(
+        run.Id == workflowId
+            ? $"Workflow run '{workflowId}' is {run.Status}, not finished, so it cannot be deleted. Cancel it, and delete it after it ends."
+            : $"Workflow run '{workflowId}' cannot be deleted, because its child run '{run.Id}' is {run.Status}, not finished.");
+
+    private static InvalidOperationException ParentUnfinished(WorkflowRun run) => new(
+        $"Workflow run '{run.Id}' cannot be deleted, because its parent run '{run.ParentWorkflowId}' is unfinished and may still read its result.");
+
+    private bool HasUnfinishedParent(WorkflowRun run) =>
+        run.ParentWorkflowId is { } parentId
+        && _runs.TryGetValue(parentId, out var parent)
+        && parent.Run.FinishedAt is null;
 
     private StoredRun? FindCurrent(WorkflowLease lease) =>
         _runs.TryGetValue(lease.WorkflowId, out var stored) && stored.Run.Lease?.Id == lease.Id ? stored : null;

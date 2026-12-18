@@ -66,6 +66,9 @@ internal sealed class RecordingClient(IWorkflowClient client) : IWorkflowClient
     public Task<bool> CancelAsync(string workflowId, string? reason = null, CancellationToken cancellationToken = default) =>
         client.CancelAsync(workflowId, reason, cancellationToken);
 
+    public Task<bool> DeleteRunAsync(string workflowId, CancellationToken cancellationToken = default) =>
+        client.DeleteRunAsync(workflowId, cancellationToken);
+
     public Task<WorkflowRun?> GetRunAsync(string workflowId, CancellationToken cancellationToken = default) =>
         client.GetRunAsync(workflowId, cancellationToken);
 }

@@ -133,9 +133,19 @@ namespace Onboarding.Migrations
                 columns: new[] { "EventType", "CorrelationKey", "PublishedAt" });
 
             migrationBuilder.CreateIndex(
+                name: "IX_varig_events_PublishedAt",
+                table: "varig_events",
+                column: "PublishedAt");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_varig_outbox_DueAt",
                 table: "varig_outbox",
                 column: "DueAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_varig_workflow_runs_FinishedAt",
+                table: "varig_workflow_runs",
+                column: "FinishedAt");
 
             migrationBuilder.CreateIndex(
                 name: "IX_varig_workflow_runs_ParentWorkflowId",

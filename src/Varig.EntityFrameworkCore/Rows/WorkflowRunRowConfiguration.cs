@@ -18,5 +18,8 @@ internal sealed class WorkflowRunRowConfiguration : IEntityTypeConfiguration<Wor
 
         // A cancel request reaches a run's children, which the store finds by their parent.
         builder.HasIndex(run => run.ParentWorkflowId);
+
+        // The retention finds the runs that finished first, and the oldest unfinished run.
+        builder.HasIndex(run => run.FinishedAt);
     }
 }

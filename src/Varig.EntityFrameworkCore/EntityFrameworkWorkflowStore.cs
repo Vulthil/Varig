@@ -307,6 +307,94 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
             cancellationToken);
     }
 
+    public Task<int> DeleteFinishedRunsAsync(DateTimeOffset finishedBefore, int maxCount, CancellationToken cancellationToken)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxCount, 1);
+        var before = finishedBefore.ToUniversalTime();
+        return ExecuteAsync(async context =>
+        {
+            var runs = context.Set<WorkflowRunRow>();
+            var expired = await runs
+                .Where(run => run.FinishedAt < before
+                    && (run.ParentWorkflowId == null
+                        || !runs.Any(parent => parent.Id == run.ParentWorkflowId && parent.FinishedAt == null)))
+                .OrderBy(run => run.FinishedAt)
+                .Take(maxCount)
+                .Select(run => run.Id)
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+            return await DeleteRunsAsync(context, expired, cancellationToken).ConfigureAwait(false);
+        });
+    }
+
+    public Task<int> DeleteEventsAsync(DateTimeOffset publishedBefore, int maxCount, CancellationToken cancellationToken)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxCount, 1);
+        var latest = publishedBefore.ToUniversalTime();
+        return ExecuteAsync(async context =>
+        {
+            var oldestUnfinished = await context.Set<WorkflowRunRow>()
+                .Where(run => run.FinishedAt == null)
+                .MinAsync(run => (DateTimeOffset?)run.CreatedAt, cancellationToken)
+                .ConfigureAwait(false);
+            var before = Earliest(oldestUnfinished, latest);
+            var events = context.Set<WorkflowEventRow>();
+            var expired = await events
+                .Where(workflowEvent => workflowEvent.PublishedAt < before)
+                .OrderBy(workflowEvent => workflowEvent.PublishedAt)
+                .Take(maxCount)
+                .Select(workflowEvent => workflowEvent.Id)
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+            return expired.Count == 0
+                ? 0
+                : await events.Where(workflowEvent => expired.Contains(workflowEvent.Id))
+                    .ExecuteDeleteAsync(cancellationToken)
+                    .ConfigureAwait(false);
+        });
+    }
+
+    public Task<bool> DeleteRunAsync(string workflowId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(workflowId);
+        return ExecuteAsync(async context =>
+        {
+            var runs = context.Set<WorkflowRunRow>();
+            var run = await runs.FirstOrDefaultAsync(candidate => candidate.Id == workflowId, cancellationToken).ConfigureAwait(false);
+            if (run is null)
+            {
+                return false;
+            }
+
+            if (run.ParentWorkflowId is { } parentId
+                && await runs.AnyAsync(parent => parent.Id == parentId && parent.FinishedAt == null, cancellationToken).ConfigureAwait(false))
+            {
+                throw ParentUnfinished(workflowId, parentId);
+            }
+
+            // Every run of the tree is finished, so none of them starts a child while the tree is read and deleted.
+            List<string> tree = [];
+            List<WorkflowRunRow> level = [run];
+            while (level.Count > 0)
+            {
+                if (level.Find(candidate => candidate.FinishedAt is null) is { } unfinished)
+                {
+                    throw Unfinished(workflowId, unfinished);
+                }
+
+                var parentIds = level.ConvertAll(candidate => candidate.Id);
+                tree.AddRange(parentIds);
+                level = await runs
+                    .Where(candidate => candidate.ParentWorkflowId != null && parentIds.Contains(candidate.ParentWorkflowId))
+                    .ToListAsync(cancellationToken)
+                    .ConfigureAwait(false);
+            }
+
+            await DeleteRunsAsync(context, tree, cancellationToken).ConfigureAwait(false);
+            return true;
+        });
+    }
+
     public Task<bool> RequestCancelAsync(
         string workflowId,
         string? reason,
@@ -694,6 +782,24 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
             Column(nameof(WorkflowRunRow.LeaseExpiresAt)),
             Column(nameof(WorkflowRunRow.CreatedAt)));
     }
+
+    // The journal entries and the waits of a run go with it, by the cascade of their foreign keys. A run that was deleted
+    // and started again under the same id after the read is unfinished, so the delete keeps it.
+    private static async Task<int> DeleteRunsAsync(TDbContext context, List<string> workflowIds, CancellationToken cancellationToken) =>
+        workflowIds.Count == 0
+            ? 0
+            : await context.Set<WorkflowRunRow>()
+                .Where(run => workflowIds.Contains(run.Id) && run.FinishedAt != null)
+                .ExecuteDeleteAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+    private static InvalidOperationException Unfinished(string workflowId, WorkflowRunRow run) => new(
+        run.Id == workflowId
+            ? $"Workflow run '{workflowId}' is {run.Status}, not finished, so it cannot be deleted. Cancel it, and delete it after it ends."
+            : $"Workflow run '{workflowId}' cannot be deleted, because its child run '{run.Id}' is {run.Status}, not finished.");
+
+    private static InvalidOperationException ParentUnfinished(string workflowId, string parentWorkflowId) => new(
+        $"Workflow run '{workflowId}' cannot be deleted, because its parent run '{parentWorkflowId}' is unfinished and may still read its result.");
 
     private static void RequestCancel(WorkflowRunRow run, string? reason, DateTimeOffset requestedAt)
     {

@@ -156,6 +156,10 @@ await client.CancelAsync("onboarding-42", reason: "The customer canceled the ord
 
 The run takes the cancel at its next durable operation, which throws `WorkflowCanceledException`. A step that runs finishes first. When the exception leaves `RunAsync`, Varig runs the undo actions and the run ends as `Canceled`. See [Cancellation](cancellation.md).
 
+## Finished runs are deleted
+
+The worker deletes a run and its journal 30 days after the run finished. `FinishedRunRetention` changes the period, and `null` keeps runs forever. To delete one finished run at once, for example to erase personal data, call `IWorkflowClient.DeleteRunAsync`. See [Retention](retention.md).
+
 ## Timers and events park the run
 
 `SleepAsync` parks the run in the database until the duration has passed. Nothing stays in memory, so a wait of days is safe.

@@ -127,4 +127,16 @@ internal static partial class Log
         Level = LogLevel.Warning,
         Message = "The cancel request of workflow run '{WorkflowId}' could not be read. The engine reads it again when it next renews the lease.")]
     public static partial void CancelRequestReadFailed(ILogger logger, Exception exception, string workflowId);
+
+    [LoggerMessage(
+        EventId = 19,
+        Level = LogLevel.Information,
+        Message = "The retention deleted {RunCount} finished runs and {EventCount} events.")]
+    public static partial void RetentionDeleted(ILogger logger, int runCount, int eventCount);
+
+    [LoggerMessage(
+        EventId = 20,
+        Level = LogLevel.Warning,
+        Message = "The retention could not delete the finished runs and events. It tries again in {CleanupInterval}.")]
+    public static partial void RetentionFailed(ILogger logger, Exception exception, TimeSpan cleanupInterval);
 }

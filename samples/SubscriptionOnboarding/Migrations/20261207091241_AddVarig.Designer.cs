@@ -163,6 +163,8 @@ namespace Onboarding.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("PublishedAt");
+
                     b.HasIndex("EventType", "CorrelationKey", "PublishedAt");
 
                     b.ToTable("varig_events", (string)null);
@@ -229,6 +231,8 @@ namespace Onboarding.Migrations
                         .HasDefaultValue(1);
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FinishedAt");
 
                     b.HasIndex("ParentWorkflowId");
 

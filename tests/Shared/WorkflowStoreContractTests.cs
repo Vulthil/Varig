@@ -931,6 +931,221 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         child.WakeAt.ShouldBe(Start.AddMinutes(2));
     }
 
+    [Fact]
+    public async Task DeletingFinishedRunsDeletesTheRunsThatFinishedBeforeTheTimeWithTheirJournals()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("old");
+        await Store.SaveJournalEntryAsync(lease, NewEntry("step-1"), CancellationToken);
+        await Store.CompleteRunAsync(lease, "1", Start.AddMinutes(1), CancellationToken);
+        await Store.CreateRunAsync(FinishedRun("recent", Start.AddMinutes(3)), CancellationToken);
+        await Store.CreateRunAsync(NewRun("unfinished") with { WakeAt = Start.AddDays(1) }, CancellationToken);
+
+        // Act
+        var deleted = await Store.DeleteFinishedRunsAsync(Start.AddMinutes(2), maxCount: 10, CancellationToken);
+
+        // Assert
+        deleted.ShouldBe(1);
+        (await Store.GetRunAsync("old", CancellationToken)).ShouldBeNull();
+        (await Store.GetJournalAsync("old", CancellationToken)).ShouldBeEmpty();
+        (await Store.GetRunAsync("recent", CancellationToken)).ShouldNotBeNull();
+        (await Store.GetRunAsync("unfinished", CancellationToken)).ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task DeletingFinishedRunsDeletesTheRunsThatFinishedFirstUpToTheCount()
+    {
+        // Arrange
+        await Store.CreateRunAsync(FinishedRun("third", Start.AddMinutes(3)), CancellationToken);
+        await Store.CreateRunAsync(FinishedRun("first", Start.AddMinutes(1)), CancellationToken);
+        await Store.CreateRunAsync(FinishedRun("second", Start.AddMinutes(2)), CancellationToken);
+
+        // Act
+        var deleted = await Store.DeleteFinishedRunsAsync(Start.AddMinutes(10), maxCount: 2, CancellationToken);
+
+        // Assert
+        deleted.ShouldBe(2);
+        (await Store.GetRunAsync("first", CancellationToken)).ShouldBeNull();
+        (await Store.GetRunAsync("second", CancellationToken)).ShouldBeNull();
+        (await Store.GetRunAsync("third", CancellationToken)).ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task DeletingFinishedRunsKeepsAFinishedChildWhoseParentIsUnfinished()
+    {
+        // Arrange
+        await Store.CreateRunAsync(NewRun("parent-1") with { WakeAt = Start.AddDays(1) }, CancellationToken);
+        await Store.CreateRunAsync(FinishedRun("parent-1:child", Start) with { ParentWorkflowId = "parent-1" }, CancellationToken);
+
+        // Act
+        var deleted = await Store.DeleteFinishedRunsAsync(Start.AddMinutes(10), maxCount: 10, CancellationToken);
+
+        // Assert
+        deleted.ShouldBe(0);
+        (await Store.GetRunAsync("parent-1:child", CancellationToken)).ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task DeletingFinishedRunsDeletesAChildWhoseParentIsFinishedOrDeleted()
+    {
+        // Arrange
+        await Store.CreateRunAsync(FinishedRun("parent-1", Start.AddMinutes(30)), CancellationToken);
+        await Store.CreateRunAsync(FinishedRun("parent-1:child", Start) with { ParentWorkflowId = "parent-1" }, CancellationToken);
+        await Store.CreateRunAsync(FinishedRun("deleted:child", Start) with { ParentWorkflowId = "deleted" }, CancellationToken);
+
+        // Act
+        var deleted = await Store.DeleteFinishedRunsAsync(Start.AddMinutes(10), maxCount: 10, CancellationToken);
+
+        // Assert
+        deleted.ShouldBe(2);
+        (await Store.GetRunAsync("parent-1", CancellationToken)).ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task DeletingEventsDeletesTheEventsPublishedBeforeTheTime()
+    {
+        // Arrange
+        await Store.PublishEventAsync(NewEvent("key-1", Start.AddMinutes(1)), CancellationToken);
+        var kept = NewEvent("key-1", Start.AddMinutes(3));
+        await Store.PublishEventAsync(kept, CancellationToken);
+
+        // Act
+        var deleted = await Store.DeleteEventsAsync(Start.AddMinutes(2), maxCount: 10, CancellationToken);
+
+        // Assert
+        deleted.ShouldBe(1);
+        await Store.CreateRunAsync(NewRun("run-1"), CancellationToken);
+        (await Store.FindEventAsync("run-1", "Confirmed", "key-1", CancellationToken)).ShouldNotBeNull().Id.ShouldBe(kept.Id);
+    }
+
+    [Fact]
+    public async Task DeletingEventsKeepsTheEventsThatAnUnfinishedRunCanStillMatch()
+    {
+        // Arrange
+        await Store.CreateRunAsync(NewRun("run-1") with { CreatedAt = Start.AddMinutes(2), WakeAt = Start.AddDays(1) }, CancellationToken);
+        await Store.PublishEventAsync(NewEvent("key-1", Start.AddMinutes(1)), CancellationToken);
+        var matching = NewEvent("key-1", Start.AddMinutes(3));
+        await Store.PublishEventAsync(matching, CancellationToken);
+
+        // Act
+        var deleted = await Store.DeleteEventsAsync(Start.AddMinutes(10), maxCount: 10, CancellationToken);
+
+        // Assert
+        deleted.ShouldBe(1);
+        (await Store.FindEventAsync("run-1", "Confirmed", "key-1", CancellationToken)).ShouldNotBeNull().Id.ShouldBe(matching.Id);
+    }
+
+    [Fact]
+    public async Task DeletingEventsDeletesTheEventsPublishedFirstUpToTheCount()
+    {
+        // Arrange
+        var latest = NewEvent("key-1", Start.AddMinutes(3));
+        await Store.PublishEventAsync(latest, CancellationToken);
+        await Store.PublishEventAsync(NewEvent("key-1", Start.AddMinutes(1)), CancellationToken);
+        await Store.PublishEventAsync(NewEvent("key-1", Start.AddMinutes(2)), CancellationToken);
+
+        // Act
+        var deleted = await Store.DeleteEventsAsync(Start.AddMinutes(10), maxCount: 2, CancellationToken);
+
+        // Assert
+        deleted.ShouldBe(2);
+        await Store.CreateRunAsync(NewRun("run-1"), CancellationToken);
+        (await Store.FindEventAsync("run-1", "Confirmed", "key-1", CancellationToken)).ShouldNotBeNull().Id.ShouldBe(latest.Id);
+    }
+
+    [Fact]
+    public async Task DeletingARunDeletesItsChildrenTheirChildrenAndTheirJournals()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("parent-1");
+        await Store.SaveJournalEntryAsync(lease, NewEntry("step-1"), CancellationToken);
+        await Store.CompleteRunAsync(lease, "1", Start, CancellationToken);
+        await Store.CreateRunAsync(FinishedRun("parent-1:child", Start) with { ParentWorkflowId = "parent-1" }, CancellationToken);
+        await Store.CreateRunAsync(
+            FinishedRun("parent-1:child:grandchild", Start) with { ParentWorkflowId = "parent-1:child" },
+            CancellationToken);
+        await Store.CreateRunAsync(FinishedRun("parent-2", Start), CancellationToken);
+
+        // Act
+        var deleted = await Store.DeleteRunAsync("parent-1", CancellationToken);
+
+        // Assert
+        deleted.ShouldBeTrue();
+        (await Store.GetRunAsync("parent-1", CancellationToken)).ShouldBeNull();
+        (await Store.GetJournalAsync("parent-1", CancellationToken)).ShouldBeEmpty();
+        (await Store.GetRunAsync("parent-1:child", CancellationToken)).ShouldBeNull();
+        (await Store.GetRunAsync("parent-1:child:grandchild", CancellationToken)).ShouldBeNull();
+        (await Store.GetRunAsync("parent-2", CancellationToken)).ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task DeletingAnUnknownRunReturnsFalse()
+    {
+        // Act
+        var deleted = await Store.DeleteRunAsync("run-1", CancellationToken);
+
+        // Assert
+        deleted.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task DeletingAnUnfinishedRunThrowsAndDeletesNothing()
+    {
+        // Arrange
+        await Store.CreateRunAsync(NewRun("run-1"), CancellationToken);
+
+        // Act
+        var delete = () => Store.DeleteRunAsync("run-1", CancellationToken);
+
+        // Assert
+        await delete.ShouldThrowAsync<InvalidOperationException>();
+        (await Store.GetRunAsync("run-1", CancellationToken)).ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task DeletingARunWithAnUnfinishedGrandchildThrowsAndDeletesNothing()
+    {
+        // Arrange
+        await Store.CreateRunAsync(FinishedRun("parent-1", Start), CancellationToken);
+        await Store.CreateRunAsync(FinishedRun("parent-1:child", Start) with { ParentWorkflowId = "parent-1" }, CancellationToken);
+        await Store.CreateRunAsync(
+            NewRun("parent-1:child:grandchild") with { ParentWorkflowId = "parent-1:child", WakeAt = Start.AddDays(1) },
+            CancellationToken);
+
+        // Act
+        var delete = () => Store.DeleteRunAsync("parent-1", CancellationToken);
+
+        // Assert
+        var exception = await delete.ShouldThrowAsync<InvalidOperationException>();
+        exception.Message.ShouldContain("'parent-1:child:grandchild'");
+        (await Store.GetRunAsync("parent-1", CancellationToken)).ShouldNotBeNull();
+        (await Store.GetRunAsync("parent-1:child", CancellationToken)).ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task DeletingAFinishedChildOfAnUnfinishedParentThrowsAndDeletesNothing()
+    {
+        // Arrange
+        await Store.CreateRunAsync(NewRun("parent-1") with { WakeAt = Start.AddDays(1) }, CancellationToken);
+        await Store.CreateRunAsync(FinishedRun("parent-1:child", Start) with { ParentWorkflowId = "parent-1" }, CancellationToken);
+
+        // Act
+        var delete = () => Store.DeleteRunAsync("parent-1:child", CancellationToken);
+
+        // Assert
+        var exception = await delete.ShouldThrowAsync<InvalidOperationException>();
+        exception.Message.ShouldContain("'parent-1'");
+        (await Store.GetRunAsync("parent-1:child", CancellationToken)).ShouldNotBeNull();
+    }
+
+    protected static WorkflowRun FinishedRun(string id, DateTimeOffset finishedAt) => NewRun(id) with
+    {
+        Status = WorkflowStatus.Completed,
+        WakeAt = null,
+        FinishedAt = finishedAt,
+        Result = "1",
+    };
+
     protected static WorkflowRun NewRun(string id) => new()
     {
         Id = id,

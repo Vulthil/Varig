@@ -16,6 +16,7 @@ internal sealed class ObservedStore : IWorkflowStore
     private int _messageAcquisitions;
     private int _failingMessageAcquisitions;
     private int _failingRenewals;
+    private int _failingDeletes;
 
     public int Acquisitions
     {
@@ -52,6 +53,14 @@ internal sealed class ObservedStore : IWorkflowStore
         lock (_gate)
         {
             _failingAcquisitions = count;
+        }
+    }
+
+    public void FailDeletes(int count)
+    {
+        lock (_gate)
+        {
+            _failingDeletes = count;
         }
     }
 
@@ -179,6 +188,25 @@ internal sealed class ObservedStore : IWorkflowStore
         DateTimeOffset requestedAt,
         CancellationToken cancellationToken) =>
         _inner.RequestCancelAsync(workflowId, reason, requestedAt, cancellationToken);
+
+    public Task<int> DeleteFinishedRunsAsync(DateTimeOffset finishedBefore, int maxCount, CancellationToken cancellationToken)
+    {
+        lock (_gate)
+        {
+            if (TakeFailure(ref _failingDeletes))
+            {
+                throw new InvalidOperationException("The store is down.");
+            }
+        }
+
+        return _inner.DeleteFinishedRunsAsync(finishedBefore, maxCount, cancellationToken);
+    }
+
+    public Task<int> DeleteEventsAsync(DateTimeOffset publishedBefore, int maxCount, CancellationToken cancellationToken) =>
+        _inner.DeleteEventsAsync(publishedBefore, maxCount, cancellationToken);
+
+    public Task<bool> DeleteRunAsync(string workflowId, CancellationToken cancellationToken) =>
+        _inner.DeleteRunAsync(workflowId, cancellationToken);
 
     public Task<int> PublishEventAsync(WorkflowEvent workflowEvent, CancellationToken cancellationToken) =>
         _inner.PublishEventAsync(workflowEvent, cancellationToken);
