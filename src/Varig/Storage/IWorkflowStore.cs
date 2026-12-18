@@ -248,4 +248,42 @@ public interface IWorkflowStore
     /// message's current lease, another relay holds the message, and nothing changes.
     /// </remarks>
     Task RetryMessageAsync(MessageLease lease, DateTimeOffset dueAt, string error, CancellationToken cancellationToken);
+
+    /// <summary>Deletes runs that finished before a time, with their journals.</summary>
+    /// <param name="finishedBefore">The time that a run must have finished before.</param>
+    /// <param name="maxCount">The most runs to delete.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>The number of runs deleted; less than <paramref name="maxCount"/> when no more runs can be deleted.</returns>
+    /// <remarks>
+    /// The store deletes the runs that finished first. It keeps a run whose parent is unfinished, because the parent
+    /// reads the result of its child. A run whose parent is finished or deleted can be deleted. Outbox messages stay,
+    /// so the relay still sends a message of a deleted run.
+    /// </remarks>
+    Task<int> DeleteFinishedRunsAsync(DateTimeOffset finishedBefore, int maxCount, CancellationToken cancellationToken);
+
+    /// <summary>Deletes events, published before a time, that no unfinished run can match.</summary>
+    /// <param name="publishedBefore">The time that an event must have been published before.</param>
+    /// <param name="maxCount">The most events to delete.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>The number of events deleted; less than <paramref name="maxCount"/> when no more events can be deleted.</returns>
+    /// <remarks>
+    /// An event matches only runs created at or before its publish time, so the store deletes only events published
+    /// before every unfinished run was created. A run that took an event keeps a copy in its journal, so its replay
+    /// never needs the deleted event.
+    /// </remarks>
+    Task<int> DeleteEventsAsync(DateTimeOffset publishedBefore, int maxCount, CancellationToken cancellationToken);
+
+    /// <summary>Deletes a finished run, its child runs and their journals.</summary>
+    /// <param name="workflowId">The run's id.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns><see langword="true"/> when the store deleted the run; <see langword="false"/> when no run has the id.</returns>
+    /// <remarks>
+    /// The store deletes the run and its child runs, with their children, in one transaction. Outbox messages stay, so
+    /// the relay still sends a message of a deleted run.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    /// The run or one of its child runs is unfinished, or the run's parent is unfinished and may still read its result.
+    /// Nothing is deleted.
+    /// </exception>
+    Task<bool> DeleteRunAsync(string workflowId, CancellationToken cancellationToken);
 }

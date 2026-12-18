@@ -90,6 +90,15 @@ internal sealed class CrashingStore(IWorkflowStore inner, int? crashAtWrite, Cra
         CancellationToken cancellationToken) =>
         inner.RequestCancelAsync(workflowId, reason, requestedAt, cancellationToken);
 
+    public Task<int> DeleteFinishedRunsAsync(DateTimeOffset finishedBefore, int maxCount, CancellationToken cancellationToken) =>
+        inner.DeleteFinishedRunsAsync(finishedBefore, maxCount, cancellationToken);
+
+    public Task<int> DeleteEventsAsync(DateTimeOffset publishedBefore, int maxCount, CancellationToken cancellationToken) =>
+        inner.DeleteEventsAsync(publishedBefore, maxCount, cancellationToken);
+
+    public Task<bool> DeleteRunAsync(string workflowId, CancellationToken cancellationToken) =>
+        inner.DeleteRunAsync(workflowId, cancellationToken);
+
     public Task<int> PublishEventAsync(WorkflowEvent workflowEvent, CancellationToken cancellationToken) =>
         inner.PublishEventAsync(workflowEvent, cancellationToken);
 

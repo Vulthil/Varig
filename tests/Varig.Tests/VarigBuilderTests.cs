@@ -15,6 +15,38 @@ public sealed class VarigBuilderTests
         act.ShouldThrow<ArgumentOutOfRangeException>();
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void AFinishedRunRetentionThatIsNotPositiveIsRejected(int days)
+    {
+        // Act
+        Action act = () => new ServiceCollection().AddVarig(varig => varig.FinishedRunRetention = TimeSpan.FromDays(days));
+
+        // Assert
+        act.ShouldThrow<ArgumentOutOfRangeException>();
+    }
+
+    [Fact]
+    public void FinishedRunsAreKeptForThirtyDaysByDefaultOrForeverWithoutARetention()
+    {
+        // Arrange
+        TimeSpan? byDefault = null;
+        TimeSpan? withoutRetention = TimeSpan.Zero;
+
+        // Act
+        new ServiceCollection().AddVarig(varig =>
+        {
+            byDefault = varig.FinishedRunRetention;
+            varig.FinishedRunRetention = null;
+            withoutRetention = varig.FinishedRunRetention;
+        });
+
+        // Assert
+        byDefault.ShouldBe(TimeSpan.FromDays(30));
+        withoutRetention.ShouldBeNull();
+    }
+
     [Fact]
     public void APollingIntervalThatIsNotPositiveIsRejected()
     {

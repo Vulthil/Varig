@@ -94,6 +94,23 @@ public interface IWorkflowClient
     /// <exception cref="ArgumentNullException"><paramref name="workflowId"/> is <see langword="null"/>.</exception>
     Task<bool> CancelAsync(string workflowId, string? reason = null, CancellationToken cancellationToken = default);
 
+    /// <summary>Deletes a finished run at once, with its child runs and their journals.</summary>
+    /// <param name="workflowId">The run's id.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns><see langword="true"/> when the run was deleted; <see langword="false"/> when no run has the id.</returns>
+    /// <remarks>
+    /// Use it to erase a run's input and result before <see cref="VarigBuilder.FinishedRunRetention"/> deletes them,
+    /// for example when a customer asks to be forgotten. A message that the run sent and that is still in the outbox is
+    /// sent and then removed. Events stay until the retention deletes them. After the delete,
+    /// <see cref="StartAsync"/> with the run's id starts a new run.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="workflowId"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The run or one of its child runs is unfinished, or the run's parent is unfinished. Cancel an unfinished run with
+    /// <see cref="CancelAsync"/>, and delete it after it ends.
+    /// </exception>
+    Task<bool> DeleteRunAsync(string workflowId, CancellationToken cancellationToken = default);
+
     /// <summary>Gets a run's current state.</summary>
     /// <param name="workflowId">The run's id.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>

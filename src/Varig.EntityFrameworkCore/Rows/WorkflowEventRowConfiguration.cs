@@ -11,5 +11,8 @@ internal sealed class WorkflowEventRowConfiguration : IEntityTypeConfiguration<W
         builder.HasKey(workflowEvent => workflowEvent.Id);
         builder.Property(workflowEvent => workflowEvent.Id).ValueGeneratedNever();
         builder.HasIndex(workflowEvent => new { workflowEvent.EventType, workflowEvent.CorrelationKey, workflowEvent.PublishedAt });
+
+        // The retention deletes the events that were published first.
+        builder.HasIndex(workflowEvent => workflowEvent.PublishedAt);
     }
 }

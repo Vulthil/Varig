@@ -80,6 +80,11 @@ public static class VarigServiceCollectionExtensions
             provider.GetService<IMessageTransport>(),
             provider.GetRequiredService<MessageSignal>(),
             provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance));
+        services.AddHostedService(provider => new RunRetention(
+            provider.GetRequiredService<IWorkflowStore>(),
+            options,
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance));
         return options;
     }
 }

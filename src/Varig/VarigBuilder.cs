@@ -107,6 +107,32 @@ public sealed class VarigBuilder
         }
     }
 
+    /// <summary>Gets or sets how long the store keeps a finished run before the worker deletes it.</summary>
+    /// <value>
+    /// 30 days by default; <see langword="null"/> keeps finished runs forever. About once an hour, the worker deletes the
+    /// runs that finished longer ago, with their journals, and the events that no unfinished run can still match. It
+    /// keeps a finished child run while its parent is unfinished. After a run is deleted,
+    /// <see cref="IWorkflowClient.StartAsync"/> with its id starts a new run, and a broker message that is delivered
+    /// again is no longer recognized as a duplicate.
+    /// </value>
+    /// <exception cref="ArgumentOutOfRangeException">The value is not positive.</exception>
+    public TimeSpan? FinishedRunRetention
+    {
+        get => _options.FinishedRunRetention;
+        set
+        {
+            if (value <= TimeSpan.Zero)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(value),
+                    value,
+                    "The retention must be positive, or null to keep finished runs forever.");
+            }
+
+            _options.FinishedRunRetention = value;
+        }
+    }
+
     /// <summary>Registers a workflow under its class name.</summary>
     /// <typeparam name="TWorkflow">The workflow, a class that derives from <see cref="Workflow{TInput, TResult}"/>.</typeparam>
     /// <returns>This builder, to chain registrations.</returns>

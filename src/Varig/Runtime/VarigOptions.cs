@@ -28,6 +28,8 @@ internal sealed class VarigOptions : IEventRegistry
 
     public int MaxConcurrentRuns { get; set; } = 10;
 
+    public TimeSpan? FinishedRunRetention { get; set; } = TimeSpan.FromDays(30);
+
     public string Owner { get; } = $"{Environment.MachineName}/{Environment.ProcessId}";
 
     public void AddWorkflow(string name, Type workflowType)
