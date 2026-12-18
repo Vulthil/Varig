@@ -162,7 +162,7 @@ The worker deletes a run and its journal 30 days after the run finished. `Finish
 
 ## Monitor runs
 
-Varig reports traces and metrics to OpenTelemetry. Add `VarigTelemetry.ActivitySourceName` and `VarigTelemetry.MeterName` to your OpenTelemetry setup. Each execution of a run is a span in the trace that started the run, also days later. See [Monitoring](monitoring.md).
+Varig reports traces and metrics to OpenTelemetry. Add `VarigTelemetry.ActivitySourceName` and `VarigTelemetry.MeterName` to your OpenTelemetry setup. Each execution of a run is a span in the trace that started the run, also days later. A message that the run sends carries that trace to the service that receives it. See [Monitoring](monitoring.md).
 
 ## Timers and events park the run
 

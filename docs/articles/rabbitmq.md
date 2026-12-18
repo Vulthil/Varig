@@ -52,12 +52,15 @@ A message has these properties:
 | `delivery-mode` | 2: RabbitMQ keeps the message on disk. |
 | `timestamp` | When the run sent the message, in seconds. |
 | `varig-workflow-id` header | The run that sent the message. |
+| `traceparent`, `tracestate` headers | The trace of the relay's span `send {message}`, when [tracing](monitoring.md#traces) is on. The service that receives the message continues the run's trace. |
 
 ## Receive events
 
 `QueueName` is your application's queue: a durable quorum queue. All instances of the application share it, and RabbitMQ gives each message to one of them. For each event that `Receive<T>()` registers, Varig binds the queue to a durable fanout exchange that has the event's name, as `AddEvent` registered it: `EmailDelivered` in the example. Varig declares the queue, the exchanges and the bindings when the application starts.
 
 To send an event to the application, publish it to the exchange of the event's name, with a message id. The body is the event as JSON, as `VarigBuilder.JsonSerializerOptions` reads it (camelCase by default). Varig reads the correlation key with the selector of `AddEvent`, and gives the event to `ReceiveEventAsync` with the message id. The store keeps one event for each message id, so a second delivery of the same message wakes nothing.
+
+When the message has a `traceparent` header, the delivery's span continues that trace, and the run that takes the event links to it. See [Monitoring](monitoring.md#traces).
 
 The queue's consumer is part of the background worker: with `WorkerEnabled = false`, the instance receives no events. When RabbitMQ is not reachable at start, the consumer tries again after one second, then two, up to 30 seconds. After it started, the RabbitMQ client reconnects by itself.
 

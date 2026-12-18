@@ -10,5 +10,8 @@ internal static class TelemetryTags
     public const string ExecutionOutcome = "varig.execution.outcome";
     public const string RunStatus = "varig.run.status";
     public const string MessageName = "varig.message.name";
+    public const string MessageId = "varig.message.id";
+    public const string EventName = "varig.event.name";
+    public const string CorrelationKey = "varig.event.correlation_key";
     public const string ErrorType = "error.type";
 }

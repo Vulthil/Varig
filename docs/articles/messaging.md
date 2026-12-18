@@ -85,6 +85,8 @@ services.AddSingleton<IMessageTransport, ServiceBusTransport>();
 | `Payload` | The message as JSON, serialized with `VarigBuilder.JsonSerializerOptions`. |
 | `CreatedAt` | When the run sent the message. |
 
+The relay's span `send {message}` is `Activity.Current` while `SendAsync` runs. Write its trace context in the message's headers, for example with `DistributedContextPropagator.Current.Inject`, so the service that receives the message continues the run's trace. See [Monitoring](monitoring.md#traces).
+
 ## Wake runs with events from the broker
 
 On RabbitMQ, `Receive<T>()` in `UseRabbitMq` does the steps below for you: see [Receive events](rabbitmq.md#receive-events).
@@ -108,7 +110,7 @@ public sealed class EmailDeliveredConsumer(IWorkflowClient client)
 }
 ```
 
-The store keeps one event for each message id, so a second delivery of the same message wakes nothing and stores nothing. Pass `null` when the message has no id: then each call stores a new event. An event type without a correlation key in `AddVarig` throws `InvalidOperationException`.
+The store keeps one event for each message id, so a second delivery of the same message wakes nothing and stores nothing. Pass `null` when the message has no id: then each call stores a new event. The event stores the trace of `Activity.Current`, so call `ReceiveEventAsync` while the span of the delivery is current: the run that takes the event links to it. An event type without a correlation key in `AddVarig` throws `InvalidOperationException`.
 
 `PublishEventAsync` still takes the key as an argument, for events from your own code.
 

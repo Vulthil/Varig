@@ -54,6 +54,8 @@ internal sealed class RabbitMqTransport(RabbitMqConnection connection) : IMessag
             _declaredExchanges.Add(message.MessageName);
         }
 
+        var headers = new Dictionary<string, object?>(StringComparer.Ordinal) { [WorkflowIdHeader] = message.WorkflowId };
+        RabbitMqTracing.InjectCurrentTrace(headers);
         var properties = new BasicProperties
         {
             MessageId = message.MessageId,
@@ -61,7 +63,7 @@ internal sealed class RabbitMqTransport(RabbitMqConnection connection) : IMessag
             ContentType = "application/json",
             Persistent = true,
             Timestamp = new AmqpTimestamp(message.CreatedAt.ToUnixTimeSeconds()),
-            Headers = new Dictionary<string, object?>(StringComparer.Ordinal) { [WorkflowIdHeader] = message.WorkflowId },
+            Headers = headers,
         };
 
         // With publisher confirms tracked, the publish completes when the broker took the message, and throws when the

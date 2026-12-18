@@ -211,6 +211,10 @@ Varig.Storage.LeaseLostException.LeaseLostException() -> void
 Varig.Storage.LeaseLostException.LeaseLostException(string! message) -> void
 Varig.Storage.LeaseLostException.LeaseLostException(string! message, System.Exception! innerException) -> void
 Varig.Storage.LeaseLostException.LeaseLostException(Varig.Storage.WorkflowLease! lease) -> void
+Varig.Storage.OutboxMessage.TraceParent.get -> string?
+Varig.Storage.OutboxMessage.TraceParent.init -> void
+Varig.Storage.OutboxMessage.TraceState.get -> string?
+Varig.Storage.OutboxMessage.TraceState.init -> void
 Varig.Storage.WorkflowEvent
 Varig.Storage.WorkflowEvent.<Clone>$() -> Varig.Storage.WorkflowEvent!
 Varig.Storage.WorkflowEvent.CorrelationKey.get -> string!
@@ -225,6 +229,10 @@ Varig.Storage.WorkflowEvent.Payload.get -> string!
 Varig.Storage.WorkflowEvent.Payload.init -> void
 Varig.Storage.WorkflowEvent.PublishedAt.get -> System.DateTimeOffset
 Varig.Storage.WorkflowEvent.PublishedAt.init -> void
+Varig.Storage.WorkflowEvent.TraceParent.get -> string?
+Varig.Storage.WorkflowEvent.TraceParent.init -> void
+Varig.Storage.WorkflowEvent.TraceState.get -> string?
+Varig.Storage.WorkflowEvent.TraceState.init -> void
 Varig.Storage.WorkflowEvent.WorkflowEvent(System.Guid Id, string! EventType, string! CorrelationKey, string! Payload, System.DateTimeOffset PublishedAt) -> void
 Varig.Storage.WorkflowLease
 Varig.Storage.WorkflowLease.<Clone>$() -> Varig.Storage.WorkflowLease!

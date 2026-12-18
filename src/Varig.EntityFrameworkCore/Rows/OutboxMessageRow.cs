@@ -10,6 +10,10 @@ internal sealed class OutboxMessageRow
 
     public required string MessageName { get; set; }
 
+    public string? TraceParent { get; set; }
+
+    public string? TraceState { get; set; }
+
     public required string Payload { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
@@ -31,6 +35,8 @@ internal sealed class OutboxMessageRow
         Id = message.Id,
         WorkflowId = message.WorkflowId,
         MessageName = message.MessageName,
+        TraceParent = message.TraceParent,
+        TraceState = message.TraceState,
         Payload = message.Payload,
         CreatedAt = message.CreatedAt.ToUniversalTime(),
         DueAt = message.DueAt.ToUniversalTime(),
@@ -46,6 +52,8 @@ internal sealed class OutboxMessageRow
         Id = Id,
         WorkflowId = WorkflowId,
         MessageName = MessageName,
+        TraceParent = TraceParent,
+        TraceState = TraceState,
         Payload = Payload,
         CreatedAt = CreatedAt,
         DueAt = DueAt,

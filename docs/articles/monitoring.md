@@ -25,6 +25,9 @@ A run can execute many times over days: once for each lease, until it completes,
 - **Each execution.** The worker creates a span `execute {workflow}` of kind `Consumer` for each execution, with the start as its parent. So the executions of a run show under the request that started it, also when they run days later on another instance.
 - **Each step attempt.** A step creates a span `step {name}` for each attempt, as a child of its execution. A failed attempt has the status `Error` and the exception. The calls that the step makes, such as HTTP calls, show under it.
 - **A child run.** Its start is a span `start {workflow}` in its parent's execution, so the child's executions show in the parent's trace.
+- **A message.** The outbox message stores the trace context of the execution that sent it. The relay creates a span `send {message}` of kind `Producer` for each try, as a child of that execution. The span is current while the transport sends, so the transport can pass it on: Varig.RabbitMq writes it in the message's `traceparent` and `tracestate` headers, and the service that receives the message continues the run's trace.
+- **An event.** `PublishEventAsync` creates a span `publish {event}` of kind `Producer`. The event stores the trace context of the code that published it, or that gave it to `ReceiveEventAsync`. The execution that takes the event has a *link* to that trace: a pointer to a span of another trace. So you go from the code that published the event to the run that it woke, and the run stays in the trace that started it.
+- **A delivery from RabbitMQ.** Varig.RabbitMq creates a span `receive {event}` of kind `Consumer` for each delivery, with the trace in the message's `traceparent` header as its parent. When you also turn on the spans of RabbitMQ.Client (`AddSource("RabbitMQ.Client.*")`), the receive span is a child of its delivery span.
 
 A transactional start with `IDbContextWorkflowStarter` creates no start span. The run stores the trace context of the code that adds it. A run without a stored trace context, such as one stored before Varig traced, executes in the trace of the code that executes it.
 
@@ -32,15 +35,21 @@ The spans have these tags:
 
 | Tag | On | Value |
 | --- | --- | --- |
-| `varig.workflow.name` | every span | The registered name of the workflow |
-| `varig.workflow.id` | every span | The run's id |
+| `varig.workflow.name` | `start`, `execute`, `step` | The registered name of the workflow |
+| `varig.workflow.id` | `start`, `execute`, `step`, `send` | The run's id |
 | `varig.workflow.version` | `execute` | The version that the run started on |
 | `varig.execution.outcome` | `execute` | `completed`, `failed`, `canceled`, `parked` or `interrupted` |
 | `varig.step.name` | `step` | The step's name |
 | `varig.step.attempt` | `step` | The attempt, from 1 |
+| `varig.message.name` | `send` | The name the message type has in `AddMessage` |
+| `varig.message.id` | `send`, `receive` | The message's id |
+| `varig.event.name` | `publish`, `receive` | The name the event type has in `AddEvent` |
+| `varig.event.correlation_key` | `publish` | The event's correlation key |
 | `error.type` | a failed span | The full name of the exception type |
 
 An execution is `interrupted` when it stopped before it finished or parked: the store failed, the instance lost the lease, or the host stopped. A failed run and an interruption by the store or a lost lease mark the span as an error. A canceled run and a shutdown do not.
+
+A failed try to send a message is an error too, as is a publish that the store refused. A delivery is an error when the consumer moved it to the error queue, or returned it to the queue because the store failed.
 
 ## Metrics
 

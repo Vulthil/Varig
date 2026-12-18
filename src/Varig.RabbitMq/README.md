@@ -32,6 +32,7 @@ Without a `ConnectionString`, Varig uses the `IConnection` in your services, for
 - **Sends with publisher confirms.** Each message goes to a durable fanout exchange named after the message. A message stays in the outbox until RabbitMQ stored it, and a message that reaches no queue stays too, until a queue is bound.
 - **One queue per application.** Varig binds your queue to an exchange per event that you receive, and gives each event to `ReceiveEventAsync`. A second delivery of a message wakes nothing.
 - **An error queue.** A message that is not an event moves to `{QueueName}.error`. An event that the store could not save returns to the queue after a delay.
+- **Traces across services.** A message carries the run's trace in its `traceparent` header, and a received event continues the trace of its message.
 
 ## Learn more
 

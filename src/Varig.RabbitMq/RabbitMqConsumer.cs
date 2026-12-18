@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using Microsoft.Extensions.Hosting;
@@ -230,9 +231,11 @@ internal sealed class RabbitMqConsumer : BackgroundService
     private async Task ReceiveAsync(IChannel channel, BasicDeliverEventArgs delivery, CancellationToken stoppingToken)
     {
         var messageId = delivery.BasicProperties.MessageId;
+        using var activity = RabbitMqTracing.StartReceive(delivery.Exchange, delivery.BasicProperties);
         if (!_receiversByExchange.TryGetValue(delivery.Exchange, out var receiver))
         {
             Log.UnknownExchange(_logger, messageId, _options.QueueName!, delivery.Exchange);
+            activity?.SetStatus(ActivityStatusCode.Error, "No event is received from the exchange.");
             await RejectAsync(channel, delivery).ConfigureAwait(false);
             return;
         }
@@ -244,6 +247,7 @@ internal sealed class RabbitMqConsumer : BackgroundService
         }
         catch (Exception exception) when (exception is JsonException or NotSupportedException)
         {
+            RabbitMqTracing.RecordException(activity, exception);
             Log.EventRejected(_logger, exception, messageId, delivery.Exchange);
             await RejectAsync(channel, delivery).ConfigureAwait(false);
             return;
@@ -255,12 +259,14 @@ internal sealed class RabbitMqConsumer : BackgroundService
         }
         catch (ArgumentException exception)
         {
+            RabbitMqTracing.RecordException(activity, exception);
             Log.EventRejected(_logger, exception, messageId, delivery.Exchange);
             await RejectAsync(channel, delivery).ConfigureAwait(false);
             return;
         }
         catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
         {
+            RabbitMqTracing.RecordException(activity, exception);
             var delay = GetRetryDelay(delivery.BasicProperties, _options.RetryDelay);
             Log.ReceiveFailed(_logger, exception, messageId, delivery.Exchange, delay);
             await Task.Delay(delay, _timeProvider, stoppingToken).ConfigureAwait(false);

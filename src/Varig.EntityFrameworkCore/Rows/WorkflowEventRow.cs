@@ -14,6 +14,10 @@ internal sealed class WorkflowEventRow
 
     public DateTimeOffset PublishedAt { get; set; }
 
+    public string? TraceParent { get; set; }
+
+    public string? TraceState { get; set; }
+
     public static WorkflowEventRow From(WorkflowEvent workflowEvent) => new()
     {
         Id = workflowEvent.Id,
@@ -21,7 +25,13 @@ internal sealed class WorkflowEventRow
         CorrelationKey = workflowEvent.CorrelationKey,
         Payload = workflowEvent.Payload,
         PublishedAt = workflowEvent.PublishedAt.ToUniversalTime(),
+        TraceParent = workflowEvent.TraceParent,
+        TraceState = workflowEvent.TraceState,
     };
 
-    public WorkflowEvent ToEvent() => new(Id, EventType, CorrelationKey, Payload, PublishedAt);
+    public WorkflowEvent ToEvent() => new(Id, EventType, CorrelationKey, Payload, PublishedAt)
+    {
+        TraceParent = TraceParent,
+        TraceState = TraceState,
+    };
 }

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
+using Varig.Messaging;
 using Varig.Storage;
 using Varig.Testing;
 using Varig.Tests.Runtime.Fixtures;
@@ -75,6 +76,94 @@ public sealed class TracingTests
         attempts[0].Status.ShouldBe(ActivityStatusCode.Error);
         attempts[0].GetTagItem(ErrorType).ShouldBe("System.TimeoutException");
         attempts[1].Status.ShouldBe(ActivityStatusCode.Unset);
+    }
+
+    [Fact]
+    public async Task EachSendOfAMessageIsASpanInTheTraceOfTheExecutionThatSentIt()
+    {
+        // Arrange
+        using var spans = new ActivityRecorder();
+        await using var host = MessagingHost.Create(services => services.AddSingleton<IMessageTransport, FailingTransport>());
+        var transport = (FailingTransport)host.Services.GetRequiredService<IMessageTransport>();
+        transport.Failures = 1;
+        await host.StartAsync<SignupWorkflow>("signup-1", new SignupInput("account-1", "ada@example.com"), _cancellationToken);
+
+        // Act
+        await host.AdvanceTimeAsync(TimeSpan.FromSeconds(1), _cancellationToken);
+
+        // Assert
+        var execution = spans.Single("execute SignupWorkflow");
+        var sends = spans.Named("send WelcomeEmail");
+        sends.Count.ShouldBe(2);
+        sends.ShouldAllBe(send =>
+            send.ParentSpanId == execution.SpanId
+            && send.Kind == ActivityKind.Producer
+            && Equals(send.GetTagItem("varig.message.name"), "WelcomeEmail")
+            && Equals(send.GetTagItem("varig.message.id"), "signup-1:welcome")
+            && Equals(send.GetTagItem("varig.workflow.id"), "signup-1"));
+        sends[0].Status.ShouldBe(ActivityStatusCode.Error);
+        sends[0].GetTagItem(ErrorType).ShouldBe("System.TimeoutException");
+        sends[1].Status.ShouldBe(ActivityStatusCode.Unset);
+        transport.Activities.ShouldBe([sends[0], sends[1]]);
+    }
+
+    [Fact]
+    public async Task AnExecutionThatTakesAnEventLinksToTheSpanThatPublishedIt()
+    {
+        // Arrange
+        using var spans = new ActivityRecorder();
+        await using var host = MessagingHost.Create();
+        await host.StartAsync<SignupWorkflow>("signup-1", new SignupInput("account-1", "ada@example.com"), _cancellationToken);
+
+        // Act
+        await host.PublishEventAsync("account-1", new EmailDelivered("account-1", "delivered"), _cancellationToken);
+
+        // Assert
+        var publish = spans.Single("publish EmailDelivered");
+        publish.Kind.ShouldBe(ActivityKind.Producer);
+        publish.ParentSpanId.ShouldBe(spans.Root.SpanId);
+        publish.GetTagItem("varig.event.name").ShouldBe("EmailDelivered");
+        publish.GetTagItem("varig.event.correlation_key").ShouldBe("account-1");
+        var executions = spans.Named("execute SignupWorkflow");
+        executions.Count.ShouldBe(2);
+        executions[0].Links.ShouldBeEmpty();
+        executions[1].Links.ShouldHaveSingleItem().Context.SpanId.ShouldBe(publish.SpanId);
+    }
+
+    [Fact]
+    public async Task AnExecutionThatTakesAReceivedEventLinksToTheSpanThatReceivedIt()
+    {
+        // Arrange
+        using var spans = new ActivityRecorder();
+        await using var host = MessagingHost.Create();
+        await host.StartAsync<SignupWorkflow>("signup-1", new SignupInput("account-1", "ada@example.com"), _cancellationToken);
+        spans.Root.TraceStateString = "vendor=value";
+
+        // Act
+        await host.ReceiveEventAsync(new EmailDelivered("account-1", "delivered"), "message-1", _cancellationToken);
+
+        // Assert
+        var link = spans.Named("execute SignupWorkflow")[1].Links.ShouldHaveSingleItem();
+        link.Context.SpanId.ShouldBe(spans.Root.SpanId);
+        link.Context.TraceState.ShouldBe("vendor=value");
+    }
+
+    [Fact]
+    public async Task APublishThatTheStoreRefusesIsAnError()
+    {
+        // Arrange
+        using var spans = new ActivityRecorder();
+        await using var harness = new ExecutionHarness();
+        harness.Store.FailPublishes(1);
+
+        // Act
+        var publish = () => harness.Client.PublishEventAsync("service-1", new ProvisionConfirmed("ok"), _cancellationToken);
+
+        // Assert
+        await publish.ShouldThrowAsync<InvalidOperationException>();
+        var span = spans.Single("publish ProvisionConfirmed");
+        span.Status.ShouldBe(ActivityStatusCode.Error);
+        span.GetTagItem(ErrorType).ShouldBe("System.InvalidOperationException");
     }
 
     [Fact]
