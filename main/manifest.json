@@ -783,6 +783,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Varig.VarigTelemetry.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.VarigTelemetry.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.VarigTelemetry",
+      "Summary": "<p sourcefile=\"api/Varig.VarigTelemetry.yml\" sourcestartlinenumber=\"1\">Gives the names under which Varig reports its traces and metrics, so that an application turns them on without a\nstring of its own.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Varig.Workflow-2.yml",
       "output": {
         ".html": {
@@ -988,6 +1002,16 @@
       "output": {
         ".html": {
           "relative_path": "articles/messaging.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/monitoring.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/monitoring.html"
         }
       },
       "version": ""

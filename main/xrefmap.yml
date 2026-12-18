@@ -2815,6 +2815,32 @@ references:
   isSpec: "True"
   fullName: Varig.Storage.WorkflowRun.Status
   nameWithType: WorkflowRun.Status
+- uid: Varig.Storage.WorkflowRun.TraceParent
+  name: TraceParent
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_TraceParent
+  commentId: P:Varig.Storage.WorkflowRun.TraceParent
+  fullName: Varig.Storage.WorkflowRun.TraceParent
+  nameWithType: WorkflowRun.TraceParent
+- uid: Varig.Storage.WorkflowRun.TraceParent*
+  name: TraceParent
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_TraceParent_
+  commentId: Overload:Varig.Storage.WorkflowRun.TraceParent
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowRun.TraceParent
+  nameWithType: WorkflowRun.TraceParent
+- uid: Varig.Storage.WorkflowRun.TraceState
+  name: TraceState
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_TraceState
+  commentId: P:Varig.Storage.WorkflowRun.TraceState
+  fullName: Varig.Storage.WorkflowRun.TraceState
+  nameWithType: WorkflowRun.TraceState
+- uid: Varig.Storage.WorkflowRun.TraceState*
+  name: TraceState
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_TraceState_
+  commentId: Overload:Varig.Storage.WorkflowRun.TraceState
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowRun.TraceState
+  nameWithType: WorkflowRun.TraceState
 - uid: Varig.Storage.WorkflowRun.WakeAt
   name: WakeAt
   href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_WakeAt
@@ -3767,6 +3793,24 @@ references:
   isSpec: "True"
   fullName: Varig.VarigServiceCollectionExtensions.AddVarig
   nameWithType: VarigServiceCollectionExtensions.AddVarig
+- uid: Varig.VarigTelemetry
+  name: VarigTelemetry
+  href: api/Varig.VarigTelemetry.html
+  commentId: T:Varig.VarigTelemetry
+  fullName: Varig.VarigTelemetry
+  nameWithType: VarigTelemetry
+- uid: Varig.VarigTelemetry.ActivitySourceName
+  name: ActivitySourceName
+  href: api/Varig.VarigTelemetry.html#Varig_VarigTelemetry_ActivitySourceName
+  commentId: F:Varig.VarigTelemetry.ActivitySourceName
+  fullName: Varig.VarigTelemetry.ActivitySourceName
+  nameWithType: VarigTelemetry.ActivitySourceName
+- uid: Varig.VarigTelemetry.MeterName
+  name: MeterName
+  href: api/Varig.VarigTelemetry.html#Varig_VarigTelemetry_MeterName
+  commentId: F:Varig.VarigTelemetry.MeterName
+  fullName: Varig.VarigTelemetry.MeterName
+  nameWithType: VarigTelemetry.MeterName
 - uid: Varig.WorkflowCanceledException
   name: WorkflowCanceledException
   href: api/Varig.WorkflowCanceledException.html

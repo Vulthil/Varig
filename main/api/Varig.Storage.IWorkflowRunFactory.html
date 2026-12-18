@@ -96,7 +96,7 @@
 
   <h1 id="Varig_Storage_IWorkflowRunFactory" data-uid="Varig.Storage.IWorkflowRunFactory" class="text-break">
     <span dir="auto">Interface IWorkflowRunFactory</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowRunFactory.cs/#L12"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowRunFactory.cs/#L14"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -126,7 +126,9 @@ uses it to add a run to a write of its own, such as one in the application's own
   <h2 id="Varig_Storage_IWorkflowRunFactory_remarks">Remarks</h2>
   <div class="markdown level0 remarks"><p><a class="xref" href="Varig.VarigServiceCollectionExtensions.html#Varig_VarigServiceCollectionExtensions_AddVarig_Microsoft_Extensions_DependencyInjection_IServiceCollection_System_Action_Varig_VarigBuilder__">AddVarig(IServiceCollection, Action&lt;VarigBuilder&gt;)</a> registers it. The run it builds is pending and due at once: its
 <a class="xref" href="Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_CreatedAt">CreatedAt</a> and <a class="xref" href="Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_WakeAt">WakeAt</a> are the current time of the registered
-<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.timeprovider">TimeProvider</a>, to the microsecond, and its input is serialized with Varig's JSON settings.</p>
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.timeprovider">TimeProvider</a>, to the microsecond, and its input is serialized with Varig's JSON settings. It keeps the
+trace context of the current <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.diagnostics.activity">Activity</a> in <a class="xref" href="Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_TraceParent">TraceParent</a>, so its
+executions show in the trace of the code that created it.</p>
 </div>
 
 
@@ -138,7 +140,7 @@ uses it to add a run to a write of its own, such as one in the application's own
 
   <h3 id="Varig_Storage_IWorkflowRunFactory_CreateRun__1_System_String_System_Object_" data-uid="Varig.Storage.IWorkflowRunFactory.CreateRun``1(System.String,System.Object)">
     <span dir="auto">CreateRun&lt;TWorkflow&gt;(string, object)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowRunFactory.cs/#L23"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowRunFactory.cs/#L25"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Builds a new pending run of a registered workflow.</p>
@@ -195,7 +197,7 @@ uses it to add a run to a write of its own, such as one in the application's own
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowRunFactory.cs/#L12" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowRunFactory.cs/#L14" class="edit-link">Edit this page</a>
         </div>
 
 

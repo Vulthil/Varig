@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Monitoring | Varig </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Monitoring | Varig ">
+      
+      
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Vulthil/Varig/blob/main/docs/articles/monitoring.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/logo.png" alt="Varig">
+            Varig
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="monitoring">Monitoring</h1>
+
+<p>Varig reports traces and metrics through the .NET <code>ActivitySource</code> and <code>Meter</code>, and logs through <code>ILogger</code>. OpenTelemetry collects all three, so you see a run in the same tools as the rest of your application. The core needs no OpenTelemetry package.</p>
+<h2 id="turn-it-on">Turn it on</h2>
+<p>Add Varig's activity source and meter to your OpenTelemetry setup. <code>VarigTelemetry</code> gives their names:</p>
+<pre><code class="lang-csharp">builder.Services.AddOpenTelemetry()
+    .WithTracing(tracing =&gt; tracing
+        .AddAspNetCoreInstrumentation()
+        .AddSource(VarigTelemetry.ActivitySourceName))
+    .WithMetrics(metrics =&gt; metrics
+        .AddMeter(VarigTelemetry.MeterName));
+</code></pre>
+<p>Without these lines, Varig creates no spans and records no metrics.</p>
+<h2 id="traces">Traces</h2>
+<p>A run can execute many times over days: once for each lease, until it completes, fails or parks. Varig keeps every execution in the trace that started the run:</p>
+<ul>
+<li><strong>The start.</strong> <code>StartAsync</code> creates a span <code>start {workflow}</code> of kind <code>Producer</code>. The run stores its trace context: <code>WorkflowRun.TraceParent</code> and <code>TraceState</code>. A start in an HTTP request is therefore a child of the request's span.</li>
+<li><strong>Each execution.</strong> The worker creates a span <code>execute {workflow}</code> of kind <code>Consumer</code> for each execution, with the start as its parent. So the executions of a run show under the request that started it, also when they run days later on another instance.</li>
+<li><strong>Each step attempt.</strong> A step creates a span <code>step {name}</code> for each attempt, as a child of its execution. A failed attempt has the status <code>Error</code> and the exception. The calls that the step makes, such as HTTP calls, show under it.</li>
+<li><strong>A child run.</strong> Its start is a span <code>start {workflow}</code> in its parent's execution, so the child's executions show in the parent's trace.</li>
+</ul>
+<p>A transactional start with <code>IDbContextWorkflowStarter</code> creates no start span. The run stores the trace context of the code that adds it. A run without a stored trace context, such as one stored before Varig traced, executes in the trace of the code that executes it.</p>
+<p>The spans have these tags:</p>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>On</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>varig.workflow.name</code></td>
+<td>every span</td>
+<td>The registered name of the workflow</td>
+</tr>
+<tr>
+<td><code>varig.workflow.id</code></td>
+<td>every span</td>
+<td>The run's id</td>
+</tr>
+<tr>
+<td><code>varig.workflow.version</code></td>
+<td><code>execute</code></td>
+<td>The version that the run started on</td>
+</tr>
+<tr>
+<td><code>varig.execution.outcome</code></td>
+<td><code>execute</code></td>
+<td><code>completed</code>, <code>failed</code>, <code>canceled</code>, <code>parked</code> or <code>interrupted</code></td>
+</tr>
+<tr>
+<td><code>varig.step.name</code></td>
+<td><code>step</code></td>
+<td>The step's name</td>
+</tr>
+<tr>
+<td><code>varig.step.attempt</code></td>
+<td><code>step</code></td>
+<td>The attempt, from 1</td>
+</tr>
+<tr>
+<td><code>error.type</code></td>
+<td>a failed span</td>
+<td>The full name of the exception type</td>
+</tr>
+</tbody>
+</table>
+<p>An execution is <code>interrupted</code> when it stopped before it finished or parked: the store failed, the instance lost the lease, or the host stopped. A failed run and an interruption by the store or a lost lease mark the span as an error. A canceled run and a shutdown do not.</p>
+<h2 id="metrics">Metrics</h2>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Unit</th>
+<th>Tags</th>
+<th>What it measures</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>varig.run.finished</code></td>
+<td>Counter</td>
+<td><code>{run}</code></td>
+<td><code>varig.workflow.name</code>, <code>varig.run.status</code></td>
+<td>The runs that completed, failed or were canceled</td>
+</tr>
+<tr>
+<td><code>varig.run.duration</code></td>
+<td>Histogram</td>
+<td><code>s</code></td>
+<td><code>varig.workflow.name</code>, <code>varig.run.status</code></td>
+<td>The time from the creation of a run to its finish, with buckets from a second to a month</td>
+</tr>
+<tr>
+<td><code>varig.execution.duration</code></td>
+<td>Histogram</td>
+<td><code>s</code></td>
+<td><code>varig.workflow.name</code>, <code>varig.execution.outcome</code></td>
+<td>The time of one execution</td>
+</tr>
+<tr>
+<td><code>varig.execution.active</code></td>
+<td>UpDownCounter</td>
+<td><code>{execution}</code></td>
+<td><code>varig.workflow.name</code></td>
+<td>The executions in progress on this instance</td>
+</tr>
+<tr>
+<td><code>varig.step.duration</code></td>
+<td>Histogram</td>
+<td><code>s</code></td>
+<td><code>varig.workflow.name</code>, <code>error.type</code> when it failed</td>
+<td>The time of one attempt of a step</td>
+</tr>
+<tr>
+<td><code>varig.message.sent</code></td>
+<td>Counter</td>
+<td><code>{message}</code></td>
+<td><code>varig.message.name</code>, <code>error.type</code> when it failed</td>
+<td>Each try of the relay to hand an outbox message to the transport</td>
+</tr>
+</tbody>
+</table>
+<p><code>varig.run.status</code> is <code>completed</code>, <code>failed</code> or <code>canceled</code>. The metrics do not tag the run's id or the step's name, so that the number of time series stays small. A span has both.</p>
+<p>Some alerts to start with:</p>
+<ul>
+<li><code>varig.run.finished</code> with <code>varig.run.status = failed</code> goes up.</li>
+<li><code>varig.message.sent</code> with an <code>error.type</code> goes up: the broker is down, and messages wait in the outbox.</li>
+<li><code>varig.execution.duration</code> with <code>varig.execution.outcome = interrupted</code> goes up: the database fails, or instances lose their leases.</li>
+</ul>
+<p>When you register <code>IMeterFactory</code>, as the .NET host does, Varig creates its meter with it. Otherwise it creates a meter of its own.</p>
+<h2 id="logs">Logs</h2>
+<p>Varig logs through <code>ILogger</code>, under categories that start with <code>Varig</code>. Every log has an event id:</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Level</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Warning</td>
+<td>An attempt of a step failed.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Error</td>
+<td>A run failed.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Error</td>
+<td>A run needs a workflow that this instance has not registered. The run waits a minute.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Warning</td>
+<td>This instance lost the lease of a run, so another instance can take it over.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Error</td>
+<td>A run stopped because the store failed. It resumes on its next lease.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Warning</td>
+<td>The engine could not renew the lease of a run. It tries again.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Error</td>
+<td>The worker could not lease due runs. It tries again after <code>PollingInterval</code>.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Error</td>
+<td>The worker could not execute a run.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Warning</td>
+<td>The due-run signal failed. The worker polls.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Warning</td>
+<td>A run started on a newer version of its workflow than this instance has. It waits for an instance that knows the version.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Error</td>
+<td>A run started on a version below the workflow's <code>MinimumVersion</code>. It waits until a deploy supports the version again.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Warning</td>
+<td>A failed run runs its undo actions.</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Warning</td>
+<td>The relay could not send an outbox message. It tries again later.</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Warning</td>
+<td>An outbox message has a name that this instance does not know. It waits a minute.</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Error</td>
+<td>The relay could not lease the due messages.</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Information</td>
+<td>A canceled run runs its undo actions.</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Information</td>
+<td>A run was canceled.</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Warning</td>
+<td>The engine could not read the cancel request of a run. It reads it again at the next lease renewal.</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Information</td>
+<td>The <a href="retention.html">retention</a> deleted finished runs and events.</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Warning</td>
+<td>The retention could not delete. It tries again an hour later.</td>
+</tr>
+</tbody>
+</table>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/Vulthil/Varig/blob/main/docs/articles/monitoring.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
