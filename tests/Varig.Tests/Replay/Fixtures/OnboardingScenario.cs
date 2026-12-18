@@ -5,4 +5,5 @@ public enum OnboardingScenario
     Confirmed,
     Compensated,
     Failed,
+    Canceled,
 }

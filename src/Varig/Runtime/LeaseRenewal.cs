@@ -9,6 +9,7 @@ internal sealed class LeaseRenewal : IAsyncDisposable
     private readonly TimeProvider _timeProvider;
     private readonly TimeSpan _leaseDuration;
     private readonly ILogger _logger;
+    private readonly RunCancellation _cancellation;
     private readonly CancellationTokenSource _execution;
     private readonly CancellationTokenSource _stop = new();
     private readonly Task _renewing;
@@ -19,12 +20,14 @@ internal sealed class LeaseRenewal : IAsyncDisposable
         TimeProvider timeProvider,
         TimeSpan leaseDuration,
         ILogger logger,
+        RunCancellation cancellation,
         CancellationToken cancellationToken)
     {
         _store = store;
         _timeProvider = timeProvider;
         _leaseDuration = leaseDuration;
         _logger = logger;
+        _cancellation = cancellation;
         _execution = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         Lease = lease;
         _renewing = RenewUntilStoppedAsync(_stop.Token);
@@ -89,8 +92,31 @@ internal sealed class LeaseRenewal : IAsyncDisposable
         catch (Exception exception) when (!stopToken.IsCancellationRequested)
         {
             Log.LeaseRenewalFailed(_logger, exception, Lease.WorkflowId);
+            return true;
         }
 
+        await ReadCancelRequestAsync(stopToken).ConfigureAwait(false);
         return true;
+    }
+
+    // A cancel requested while the run executes does not wake it, so the renewal is where the execution learns of it.
+    private async Task ReadCancelRequestAsync(CancellationToken stopToken)
+    {
+        if (_cancellation.IsRequested)
+        {
+            return;
+        }
+
+        try
+        {
+            if (await _store.GetRunAsync(Lease.WorkflowId, stopToken).ConfigureAwait(false) is { CancelRequestedAt: not null } run)
+            {
+                _cancellation.Request(run.CancelReason);
+            }
+        }
+        catch (Exception exception) when (!stopToken.IsCancellationRequested)
+        {
+            Log.CancelRequestReadFailed(_logger, exception, Lease.WorkflowId);
+        }
     }
 }

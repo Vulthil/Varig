@@ -34,7 +34,7 @@ public sealed class DueRunSignalTests(PostgresServer server)
         // Arrange
         await using var instance = await ListeningInstance.StartAsync(await server.CreateDatabaseAsync());
         var lease = await LeaseNewRunAsync(instance, "run-1");
-        await instance.Store.ParkRunAsync(lease, wakeAt: null, [new EventWait("wait", "Confirmed", "key-1")], _cancellationToken);
+        await instance.Store.ParkRunAsync(lease, wakeAt: null, [new EventWait("wait", "Confirmed", "key-1")], wakeOnCancel: true, _cancellationToken);
 
         // Act
         await instance.Store.PublishEventAsync(NewEvent("key-1"), _cancellationToken);
@@ -52,7 +52,7 @@ public sealed class DueRunSignalTests(PostgresServer server)
         await instance.Store.PublishEventAsync(NewEvent("key-1"), _cancellationToken);
 
         // Act
-        await instance.Store.ParkRunAsync(lease, wakeAt: null, [new EventWait("wait", "Confirmed", "key-1")], _cancellationToken);
+        await instance.Store.ParkRunAsync(lease, wakeAt: null, [new EventWait("wait", "Confirmed", "key-1")], wakeOnCancel: true, _cancellationToken);
 
         // Assert
         await Should.NotThrowAsync(instance.WaitForSignalAsync());
@@ -85,7 +85,7 @@ public sealed class DueRunSignalTests(PostgresServer server)
 
         // Act
         await store.RenewLeaseAsync(lease, Start + LeaseDuration + LeaseDuration, _cancellationToken);
-        await store.ParkRunAsync(lease, Start.AddHours(1), [new EventWait("wait", "Confirmed", "key-1")], _cancellationToken);
+        await store.ParkRunAsync(lease, Start.AddHours(1), [new EventWait("wait", "Confirmed", "key-1")], wakeOnCancel: true, _cancellationToken);
         await store.PublishEventAsync(NewEvent("key-2"), _cancellationToken);
         var secondLease = await LeaseAsync(store, Start.AddHours(1));
         await store.CompleteRunAsync(secondLease, "\"done\"", Start.AddHours(1), _cancellationToken);

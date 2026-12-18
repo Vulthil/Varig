@@ -219,17 +219,32 @@ public sealed class WorkflowEngine
         {
             if (FindSupportedWorkflow(run) is not { } registration)
             {
+                // This instance cannot deliver a cancel, so a cancel request must not wake the run every time it parks.
                 await _store
-                    .ParkRunAsync(lease, _timeProvider.GetUtcNowInMicroseconds() + UnsupportedRunDelay, [], cancellationToken)
+                    .ParkRunAsync(
+                        lease,
+                        _timeProvider.GetUtcNowInMicroseconds() + UnsupportedRunDelay,
+                        [],
+                        wakeOnCancel: false,
+                        cancellationToken)
                     .ConfigureAwait(false);
                 return;
             }
 
             var journal = await _store.GetJournalAsync(run.Id, cancellationToken).ConfigureAwait(false);
-            var renewal = new LeaseRenewal(_store, lease, _timeProvider, _options.LeaseDuration, _logger, cancellationToken);
+            var cancellation = new RunCancellation(run);
+            var renewal = new LeaseRenewal(
+                _store,
+                lease,
+                _timeProvider,
+                _options.LeaseDuration,
+                _logger,
+                cancellation,
+                cancellationToken);
             await using (renewal.ConfigureAwait(false))
             {
-                await ExecuteWorkflowAsync(run, lease, registration, journal, renewal, cancellationToken).ConfigureAwait(false);
+                await ExecuteWorkflowAsync(run, lease, registration, journal, cancellation, renewal, cancellationToken)
+                    .ConfigureAwait(false);
             }
         }
         catch (Exception exception)
@@ -272,6 +287,7 @@ public sealed class WorkflowEngine
         WorkflowLease lease,
         WorkflowRegistration registration,
         IReadOnlyList<JournalEntry> journal,
+        RunCancellation cancellation,
         LeaseRenewal renewal,
         CancellationToken cancellationToken)
     {
@@ -288,6 +304,7 @@ public sealed class WorkflowEngine
                 _timeProvider,
                 _options,
                 _logger,
+                cancellation,
                 renewal.ExecutionToken);
             var execution = StartWorkflow(scope.ServiceProvider, registration, run.Input, context, renewal.ExecutionToken);
             await Task.WhenAny(execution, context.Halted).ConfigureAwait(false);
@@ -325,8 +342,9 @@ public sealed class WorkflowEngine
         }
     }
 
-    // An exception that leaves RunAsync fails the run for good, so the undo actions that have not run yet run first.
-    // An exception thrown while the execution is canceled is an interruption: the run replays later, so nothing is undone.
+    // An exception that leaves RunAsync fails or cancels the run for good, so the undo actions that have not run yet run
+    // first. An exception thrown while the execution is canceled is an interruption: the run replays later, so nothing is
+    // undone.
     private async Task<string> RunWorkflowAsync(
         IWorkflowRunner workflow,
         string input,
@@ -339,7 +357,15 @@ public sealed class WorkflowEngine
         }
         catch (Exception exception) when (context.UndoActions.HasPending && !executionToken.IsCancellationRequested)
         {
-            Log.CompensatingFailedRun(_logger, context.WorkflowId);
+            if (exception is WorkflowCanceledException)
+            {
+                Log.CompensatingCanceledRun(_logger, context.WorkflowId);
+            }
+            else
+            {
+                Log.CompensatingFailedRun(_logger, context.WorkflowId);
+            }
+
             await context.UndoActions.RunAsync(owner: null, cause: exception).ConfigureAwait(false);
             throw;
         }
@@ -353,7 +379,7 @@ public sealed class WorkflowEngine
     {
         if (context.ParkRequest is { } park)
         {
-            await _store.ParkRunAsync(lease, park.WakeAt, park.Waits, cancellationToken).ConfigureAwait(false);
+            await _store.ParkRunAsync(lease, park.WakeAt, park.Waits, park.WakeOnCancel, cancellationToken).ConfigureAwait(false);
         }
         else
         {
@@ -378,6 +404,14 @@ public sealed class WorkflowEngine
         {
             var interruption = ToInterruption(renewal, exception);
             await HandleInterruptionAsync(run.Id, lease, interruption, cancellationToken).ConfigureAwait(false);
+            return;
+        }
+        catch (WorkflowCanceledException exception)
+        {
+            Log.RunCanceled(_logger, run.Id, run.WorkflowName);
+            await _store
+                .CancelRunAsync(lease, WorkflowError.FromException(exception), _timeProvider.GetUtcNowInMicroseconds(), cancellationToken)
+                .ConfigureAwait(false);
             return;
         }
         catch (Exception exception)

@@ -62,10 +62,11 @@ internal sealed class CrashingStore(IWorkflowStore inner, int? crashAtWrite, Cra
         WorkflowLease lease,
         DateTimeOffset? wakeAt,
         IReadOnlyList<EventWait> waits,
+        bool wakeOnCancel,
         CancellationToken cancellationToken) =>
         WriteAsync(
             new StoreWrite("park the run", Entry: null),
-            () => inner.ParkRunAsync(lease, wakeAt, waits, cancellationToken));
+            () => inner.ParkRunAsync(lease, wakeAt, waits, wakeOnCancel, cancellationToken));
 
     public Task CompleteRunAsync(WorkflowLease lease, string result, DateTimeOffset finishedAt, CancellationToken cancellationToken) =>
         WriteAsync(
@@ -76,6 +77,18 @@ internal sealed class CrashingStore(IWorkflowStore inner, int? crashAtWrite, Cra
         WriteAsync(
             new StoreWrite("fail the run", Entry: null),
             () => inner.FailRunAsync(lease, error, finishedAt, cancellationToken));
+
+    public Task CancelRunAsync(WorkflowLease lease, WorkflowError error, DateTimeOffset finishedAt, CancellationToken cancellationToken) =>
+        WriteAsync(
+            new StoreWrite("cancel the run", Entry: null),
+            () => inner.CancelRunAsync(lease, error, finishedAt, cancellationToken));
+
+    public Task<bool> RequestCancelAsync(
+        string workflowId,
+        string? reason,
+        DateTimeOffset requestedAt,
+        CancellationToken cancellationToken) =>
+        inner.RequestCancelAsync(workflowId, reason, requestedAt, cancellationToken);
 
     public Task<int> PublishEventAsync(WorkflowEvent workflowEvent, CancellationToken cancellationToken) =>
         inner.PublishEventAsync(workflowEvent, cancellationToken);

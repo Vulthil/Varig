@@ -157,8 +157,9 @@ internal sealed class ObservedStore : IWorkflowStore
         WorkflowLease lease,
         DateTimeOffset? wakeAt,
         IReadOnlyList<EventWait> waits,
+        bool wakeOnCancel,
         CancellationToken cancellationToken) =>
-        _inner.ParkRunAsync(lease, wakeAt, waits, cancellationToken);
+        _inner.ParkRunAsync(lease, wakeAt, waits, wakeOnCancel, cancellationToken);
 
     public async Task CompleteRunAsync(WorkflowLease lease, string result, DateTimeOffset finishedAt, CancellationToken cancellationToken)
     {
@@ -168,6 +169,16 @@ internal sealed class ObservedStore : IWorkflowStore
 
     public Task FailRunAsync(WorkflowLease lease, WorkflowError error, DateTimeOffset finishedAt, CancellationToken cancellationToken) =>
         _inner.FailRunAsync(lease, error, finishedAt, cancellationToken);
+
+    public Task CancelRunAsync(WorkflowLease lease, WorkflowError error, DateTimeOffset finishedAt, CancellationToken cancellationToken) =>
+        _inner.CancelRunAsync(lease, error, finishedAt, cancellationToken);
+
+    public Task<bool> RequestCancelAsync(
+        string workflowId,
+        string? reason,
+        DateTimeOffset requestedAt,
+        CancellationToken cancellationToken) =>
+        _inner.RequestCancelAsync(workflowId, reason, requestedAt, cancellationToken);
 
     public Task<int> PublishEventAsync(WorkflowEvent workflowEvent, CancellationToken cancellationToken) =>
         _inner.PublishEventAsync(workflowEvent, cancellationToken);

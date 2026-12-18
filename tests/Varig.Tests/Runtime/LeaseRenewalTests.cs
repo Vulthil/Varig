@@ -62,6 +62,37 @@ public sealed class LeaseRenewalTests
     }
 
     [Fact]
+    public async Task ACancelThatTheRenewalReadsLetsTheRunningStepFinishAndUndoesItAtTheNextOperation()
+    {
+        // Arrange
+        await using var harness = new ExecutionHarness(varig =>
+        {
+            varig.LeaseDuration = LeaseDuration;
+            varig.AddWorkflow<GatedCompensationWorkflow>();
+        });
+        await harness.Client.StartAsync<GatedCompensationWorkflow>("run-1", "input", _cancellationToken);
+        var execution = harness.Engine.ExecuteDueRunsAsync(1, _cancellationToken);
+        await harness.Gate.WaitForStartAsync(_cancellationToken);
+        await harness.Client.CancelAsync("run-1", "Stop.", _cancellationToken);
+        await harness.TimeProvider.WaitForTimerAsync(RenewalInterval, _cancellationToken);
+
+        // Act
+        harness.TimeProvider.Advance(RenewalInterval);
+        await harness.Store.WaitForRenewalAsync(_cancellationToken);
+        await harness.TimeProvider.WaitForTimerAsync(RenewalInterval, _cancellationToken);
+        harness.Gate.Open();
+        await execution.WithinHangGuard();
+
+        // Assert
+        var run = (await harness.Store.GetRunAsync("run-1", _cancellationToken))!;
+        run.Status.ShouldBe(WorkflowStatus.Canceled);
+        run.Error.ShouldNotBeNull().Message.ShouldBe("Workflow run 'run-1' was canceled: Stop.");
+        (await harness.Store.GetJournalAsync("run-1", _cancellationToken))
+            .Select(entry => (entry.Name, entry.Status))
+            .ShouldBe([("book", JournalEntryStatus.Completed), ("unbook", JournalEntryStatus.Completed)]);
+    }
+
+    [Fact]
     public async Task AStepIsCanceledWhenAnotherInstanceTookTheRunOver()
     {
         // Arrange

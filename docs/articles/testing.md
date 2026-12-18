@@ -24,7 +24,7 @@ To check what a fake received, keep a reference to it: register an instance, as 
 var run = await host.StartAsync<SubscriptionOnboarding>("onboarding-42", input);
 ```
 
-`StartAsync` returns the run as it is after the executions. Its `Status` is `Completed`, `Failed` or `Parked`. For a completed run, `GetResultAsync` gives the typed result:
+`StartAsync` returns the run as it is after the executions. Its `Status` is `Completed`, `Failed`, `Canceled` or `Parked`. For a completed run, `GetResultAsync` gives the typed result:
 
 ```csharp
 var result = await host.GetResultAsync<OnboardingResult>("onboarding-42");
@@ -70,6 +70,17 @@ The error's message names the step, the number of attempts and the last exceptio
 
 ```csharp
 await host.PublishEventAsync("service-7", new ProvisionConfirmed());
+```
+
+## Cancel a run
+
+`CancelAsync` [cancels](cancellation.md) a run and its children, and executes the runs it woke. The canceled run runs its undo actions before it ends:
+
+```csharp
+await host.CancelAsync("onboarding-42", "The customer canceled the order.");
+
+var run = await host.GetRunAsync("onboarding-42");
+Assert.Equal(WorkflowStatus.Canceled, run.Status);
 ```
 
 ## Test messages

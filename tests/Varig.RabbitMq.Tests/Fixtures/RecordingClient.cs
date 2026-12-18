@@ -63,6 +63,9 @@ internal sealed class RecordingClient(IWorkflowClient client) : IWorkflowClient
         where TEvent : class =>
         client.PublishEventAsync(correlationKey, workflowEvent, cancellationToken);
 
+    public Task<bool> CancelAsync(string workflowId, string? reason = null, CancellationToken cancellationToken = default) =>
+        client.CancelAsync(workflowId, reason, cancellationToken);
+
     public Task<WorkflowRun?> GetRunAsync(string workflowId, CancellationToken cancellationToken = default) =>
         client.GetRunAsync(workflowId, cancellationToken);
 }

@@ -11,6 +11,7 @@ public sealed class CrashSweepTests
         (OnboardingScenario.Confirmed, 13, WorkflowStatus.Completed),
         (OnboardingScenario.Compensated, 7, WorkflowStatus.Completed),
         (OnboardingScenario.Failed, 7, WorkflowStatus.Failed),
+        (OnboardingScenario.Canceled, 7, WorkflowStatus.Canceled),
     ];
 
     private readonly CancellationToken _cancellationToken = TestContext.Current.CancellationToken;

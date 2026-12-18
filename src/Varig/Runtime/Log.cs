@@ -109,4 +109,22 @@ internal static partial class Log
         Level = LogLevel.Error,
         Message = "The outbox relay could not send the due messages. It tries again in {PollingInterval}.")]
     public static partial void RelayFailed(ILogger logger, Exception exception, TimeSpan pollingInterval);
+
+    [LoggerMessage(
+        EventId = 16,
+        Level = LogLevel.Information,
+        Message = "Workflow run '{WorkflowId}' was canceled, so it runs its undo actions before it stores the cancel.")]
+    public static partial void CompensatingCanceledRun(ILogger logger, string workflowId);
+
+    [LoggerMessage(
+        EventId = 17,
+        Level = LogLevel.Information,
+        Message = "Workflow run '{WorkflowId}' of '{WorkflowName}' was canceled.")]
+    public static partial void RunCanceled(ILogger logger, string workflowId, string workflowName);
+
+    [LoggerMessage(
+        EventId = 18,
+        Level = LogLevel.Warning,
+        Message = "The cancel request of workflow run '{WorkflowId}' could not be read. The engine reads it again when it next renews the lease.")]
+    public static partial void CancelRequestReadFailed(ILogger logger, Exception exception, string workflowId);
 }

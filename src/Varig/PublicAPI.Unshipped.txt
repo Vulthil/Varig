@@ -85,6 +85,7 @@ Varig.CompensationFailedException.CompensationFailedException(string! message, S
 Varig.CompensationFailedException.CompensationFailedException(System.Collections.Generic.IReadOnlyList<Varig.StepFailedException!>! failures, System.Exception? cause) -> void
 Varig.CompensationFailedException.Failures.get -> System.Collections.Generic.IReadOnlyList<Varig.StepFailedException!>!
 Varig.IWorkflowClient
+Varig.IWorkflowClient.CancelAsync(string! workflowId, string? reason = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Varig.IWorkflowClient.GetRunAsync(string! workflowId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowRun?>!
 Varig.IWorkflowClient.PublishEventAsync<TEvent>(string! correlationKey, TEvent! workflowEvent, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
 Varig.IWorkflowClient.StartAsync<TWorkflow>(string! workflowId, object! input, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowRun!>!
@@ -150,16 +151,18 @@ Varig.Storage.IDueRunSignal
 Varig.Storage.IDueRunSignal.WaitAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Varig.Storage.IWorkflowStore
 Varig.Storage.IWorkflowStore.AcquireDueRunsAsync(string! owner, System.DateTimeOffset now, System.TimeSpan leaseDuration, int maxCount, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Varig.Storage.WorkflowRun!>!>!
+Varig.Storage.IWorkflowStore.CancelRunAsync(Varig.Storage.WorkflowLease! lease, Varig.WorkflowError! error, System.DateTimeOffset finishedAt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Varig.Storage.IWorkflowStore.CompleteRunAsync(Varig.Storage.WorkflowLease! lease, string! result, System.DateTimeOffset finishedAt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Varig.Storage.IWorkflowStore.CreateRunAsync(Varig.Storage.WorkflowRun! run, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowRun!>!
 Varig.Storage.IWorkflowStore.FailRunAsync(Varig.Storage.WorkflowLease! lease, Varig.WorkflowError! error, System.DateTimeOffset finishedAt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Varig.Storage.IWorkflowStore.FindEventAsync(string! workflowId, string! eventType, string! correlationKey, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowEvent?>!
 Varig.Storage.IWorkflowStore.GetJournalAsync(string! workflowId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Varig.Storage.JournalEntry!>!>!
 Varig.Storage.IWorkflowStore.GetRunAsync(string! workflowId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowRun?>!
-Varig.Storage.IWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease! lease, System.DateTimeOffset? wakeAt, System.Collections.Generic.IReadOnlyList<Varig.Storage.EventWait!>! waits, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Varig.Storage.IWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease! lease, System.DateTimeOffset? wakeAt, System.Collections.Generic.IReadOnlyList<Varig.Storage.EventWait!>! waits, bool wakeOnCancel, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Varig.Storage.IWorkflowStore.PublishEventAsync(Varig.Storage.WorkflowEvent! workflowEvent, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
 Varig.Storage.IWorkflowStore.ReleaseLeaseAsync(Varig.Storage.WorkflowLease! lease, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Varig.Storage.IWorkflowStore.RenewLeaseAsync(Varig.Storage.WorkflowLease! lease, System.DateTimeOffset expiresAt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Varig.Storage.WorkflowLease?>!
+Varig.Storage.IWorkflowStore.RequestCancelAsync(string! workflowId, string? reason, System.DateTimeOffset requestedAt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 Varig.Storage.IWorkflowStore.SaveJournalEntryAsync(Varig.Storage.WorkflowLease! lease, Varig.Storage.JournalEntry! entry, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Varig.Storage.IWorkflowRunFactory
 Varig.Storage.IWorkflowRunFactory.CreateRun<TWorkflow>(string! workflowId, object! input) -> Varig.Storage.WorkflowRun!
@@ -232,6 +235,10 @@ Varig.Storage.WorkflowLease.WorkflowId.init -> void
 Varig.Storage.WorkflowLease.WorkflowLease(string! WorkflowId, System.Guid Id, string! Owner, System.DateTimeOffset ExpiresAt) -> void
 Varig.Storage.WorkflowRun
 Varig.Storage.WorkflowRun.<Clone>$() -> Varig.Storage.WorkflowRun!
+Varig.Storage.WorkflowRun.CancelReason.get -> string?
+Varig.Storage.WorkflowRun.CancelReason.init -> void
+Varig.Storage.WorkflowRun.CancelRequestedAt.get -> System.DateTimeOffset?
+Varig.Storage.WorkflowRun.CancelRequestedAt.init -> void
 Varig.Storage.WorkflowRun.CreatedAt.get -> System.DateTimeOffset
 Varig.Storage.WorkflowRun.CreatedAt.init -> void
 Varig.Storage.WorkflowRun.Equals(Varig.Storage.WorkflowRun? other) -> bool
@@ -257,6 +264,7 @@ Varig.Storage.WorkflowRun.WorkflowName.get -> string!
 Varig.Storage.WorkflowRun.WorkflowName.init -> void
 Varig.Storage.WorkflowRun.WorkflowRun() -> void
 Varig.Storage.WorkflowStatus
+Varig.Storage.WorkflowStatus.Canceled = 4 -> Varig.Storage.WorkflowStatus
 Varig.Storage.WorkflowStatus.Completed = 2 -> Varig.Storage.WorkflowStatus
 Varig.Storage.WorkflowStatus.Failed = 3 -> Varig.Storage.WorkflowStatus
 Varig.Storage.WorkflowStatus.Parked = 1 -> Varig.Storage.WorkflowStatus
@@ -280,6 +288,13 @@ Varig.VarigBuilder.WorkerEnabled.set -> void
 Varig.VarigServiceCollectionExtensions
 Varig.Workflow<TInput, TResult>
 Varig.Workflow<TInput, TResult>.Workflow() -> void
+Varig.WorkflowCanceledException
+Varig.WorkflowCanceledException.Reason.get -> string?
+Varig.WorkflowCanceledException.WorkflowCanceledException() -> void
+Varig.WorkflowCanceledException.WorkflowCanceledException(string! message) -> void
+Varig.WorkflowCanceledException.WorkflowCanceledException(string! message, System.Exception! innerException) -> void
+Varig.WorkflowCanceledException.WorkflowCanceledException(string! workflowId, string? reason) -> void
+Varig.WorkflowCanceledException.WorkflowId.get -> string!
 Varig.WorkflowContextExtensions
 Varig.WorkflowEngine
 Varig.WorkflowEngine.ExecuteDueRunsAsync(int maxCount, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
