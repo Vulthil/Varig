@@ -69,6 +69,8 @@ catch (ChildWorkflowFailedException)
 
 The parent does not undo the steps of a failed child. To undo them, give the child workflow its own [compensation](compensation.md).
 
+A canceled child throws the same exception, and its `Error` has the type `Varig.WorkflowCanceledException`. A cancel of the parent also cancels its unfinished children. See [Cancellation](cancellation.md#children).
+
 ## Rules
 
 - `TResult` must be the result type of the child workflow. Another type fails the parent run.

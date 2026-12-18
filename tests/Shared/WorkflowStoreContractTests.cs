@@ -34,6 +34,8 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
             Status = WorkflowStatus.Failed,
             WakeAt = null,
             FinishedAt = Start.AddMinutes(3),
+            CancelRequestedAt = Start.AddMinutes(2),
+            CancelReason = "The customer canceled the order.",
             Result = """{"value":1}""",
             Error = new WorkflowError("System.TimeoutException", "Timed out."),
         };
@@ -312,7 +314,7 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
     {
         // Arrange
         var lease = await CreateLeasedRunAsync("run-1");
-        await Store.ParkRunAsync(lease, Start.AddMinutes(5), [], CancellationToken);
+        await Store.ParkRunAsync(lease, Start.AddMinutes(5), [], wakeOnCancel: true, CancellationToken);
 
         // Act
         var early = await AcquireAsync("instance-1", Start.AddMinutes(5).AddSeconds(-1));
@@ -328,7 +330,7 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
     {
         // Arrange
         var lease = await CreateLeasedRunAsync("run-1");
-        await Store.ParkRunAsync(lease, wakeAt: null, [Wait("key-1")], CancellationToken);
+        await Store.ParkRunAsync(lease, wakeAt: null, [Wait("key-1")], wakeOnCancel: true, CancellationToken);
 
         // Act
         var woken = await Store.PublishEventAsync(NewEvent("key-1", Start.AddMinutes(5)), CancellationToken);
@@ -346,7 +348,7 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         await Store.PublishEventAsync(NewEvent("key-1", Start.AddSeconds(1)), CancellationToken);
 
         // Act
-        await Store.ParkRunAsync(lease, Start.AddHours(2), [Wait("key-1")], CancellationToken);
+        await Store.ParkRunAsync(lease, Start.AddHours(2), [Wait("key-1")], wakeOnCancel: true, CancellationToken);
 
         // Assert
         (await Store.GetRunAsync("run-1", CancellationToken)).ShouldNotBeNull().WakeAt.ShouldBe(Start.AddSeconds(1));
@@ -357,9 +359,9 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
     {
         // Arrange
         var lease = await CreateLeasedRunAsync("run-1");
-        await Store.ParkRunAsync(lease, Start, [Wait("key-1")], CancellationToken);
+        await Store.ParkRunAsync(lease, Start, [Wait("key-1")], wakeOnCancel: true, CancellationToken);
         var newLease = (await AcquireAsync("instance-1", Start)).ShouldHaveSingleItem().Lease.ShouldNotBeNull();
-        await Store.ParkRunAsync(newLease, wakeAt: null, [Wait("key-2")], CancellationToken);
+        await Store.ParkRunAsync(newLease, wakeAt: null, [Wait("key-2")], wakeOnCancel: true, CancellationToken);
 
         // Act
         var wokenByOldKey = await Store.PublishEventAsync(NewEvent("key-1", Start), CancellationToken);
@@ -375,7 +377,7 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
     {
         // Arrange
         var lease = await CreateLeasedRunAsync("run-1");
-        await Store.ParkRunAsync(lease, Start, [Wait("key-1")], CancellationToken);
+        await Store.ParkRunAsync(lease, Start, [Wait("key-1")], wakeOnCancel: true, CancellationToken);
         var newLease = (await AcquireAsync("instance-1", Start)).ShouldHaveSingleItem().Lease.ShouldNotBeNull();
         await Store.CompleteRunAsync(newLease, "1", Start, CancellationToken);
 
@@ -437,7 +439,7 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
     {
         // Arrange
         var lease = await CreateLeasedRunAsync("run-1");
-        await Store.ParkRunAsync(lease, wakeAt: null, [Wait("key-1")], CancellationToken);
+        await Store.ParkRunAsync(lease, wakeAt: null, [Wait("key-1")], wakeOnCancel: true, CancellationToken);
         var workflowEvent = NewEvent("key-1", Start);
         await Store.PublishEventAsync(workflowEvent, CancellationToken);
 
@@ -453,7 +455,7 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
     {
         // Arrange
         var parentLease = await CreateLeasedRunAsync("parent-1");
-        await Store.ParkRunAsync(parentLease, wakeAt: null, [ChildWait("parent-1:child")], CancellationToken);
+        await Store.ParkRunAsync(parentLease, wakeAt: null, [ChildWait("parent-1:child")], wakeOnCancel: true, CancellationToken);
         var childLease = await CreateLeasedChildRunAsync("parent-1:child", "parent-1");
 
         // Act
@@ -470,7 +472,7 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
     {
         // Arrange
         var parentLease = await CreateLeasedRunAsync("parent-1");
-        await Store.ParkRunAsync(parentLease, wakeAt: null, [ChildWait("parent-1:child")], CancellationToken);
+        await Store.ParkRunAsync(parentLease, wakeAt: null, [ChildWait("parent-1:child")], wakeOnCancel: true, CancellationToken);
         var childLease = await CreateLeasedChildRunAsync("parent-1:child", "parent-1");
 
         // Act
@@ -489,7 +491,7 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         await Store.CompleteRunAsync(childLease, "1", Start.AddMinutes(1), CancellationToken);
 
         // Act
-        await Store.ParkRunAsync(parentLease, wakeAt: null, [ChildWait("parent-1:child")], CancellationToken);
+        await Store.ParkRunAsync(parentLease, wakeAt: null, [ChildWait("parent-1:child")], wakeOnCancel: true, CancellationToken);
 
         // Assert
         (await Store.GetRunAsync("parent-1", CancellationToken)).ShouldNotBeNull().WakeAt.ShouldBe(Start.AddMinutes(1));
@@ -697,6 +699,236 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
 
         // Assert
         (await AcquireMessagesAsync("instance-1", Start)).ShouldHaveSingleItem().Payload.ShouldBe("""{"attempt":1}""");
+    }
+
+    [Fact]
+    public async Task ACancelRequestForAnUnknownRunReturnsFalse()
+    {
+        // Act
+        var requested = await Store.RequestCancelAsync("run-1", "Too late.", Start, CancellationToken);
+
+        // Assert
+        requested.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task ACancelRequestForAFinishedRunReturnsFalseAndChangesNothing()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        await Store.CompleteRunAsync(lease, "1", Start.AddMinutes(1), CancellationToken);
+        var completed = await Store.GetRunAsync("run-1", CancellationToken);
+
+        // Act
+        var requested = await Store.RequestCancelAsync("run-1", "Too late.", Start.AddMinutes(2), CancellationToken);
+
+        // Assert
+        requested.ShouldBeFalse();
+        (await Store.GetRunAsync("run-1", CancellationToken)).ShouldBe(completed);
+    }
+
+    [Fact]
+    public async Task ACancelRequestKeepsItsTimeAndReasonAndMakesAParkedRunDueAtOnce()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        await Store.ParkRunAsync(lease, Start.AddDays(1), [Wait("key-1")], wakeOnCancel: true, CancellationToken);
+
+        // Act
+        var requested = await Store.RequestCancelAsync("run-1", "The customer canceled.", Start.AddMinutes(5), CancellationToken);
+
+        // Assert
+        requested.ShouldBeTrue();
+        var run = (await Store.GetRunAsync("run-1", CancellationToken)).ShouldNotBeNull();
+        run.CancelRequestedAt.ShouldBe(Start.AddMinutes(5));
+        run.CancelReason.ShouldBe("The customer canceled.");
+        (await AcquireAsync("instance-1", Start.AddMinutes(5))).ShouldHaveSingleItem().Id.ShouldBe("run-1");
+    }
+
+    [Fact]
+    public async Task ACancelRequestDoesNotMakeARunDueLaterThanItsWakeTime()
+    {
+        // Arrange
+        await Store.CreateRunAsync(NewRun("run-1"), CancellationToken);
+
+        // Act
+        await Store.RequestCancelAsync("run-1", reason: null, Start.AddMinutes(5), CancellationToken);
+
+        // Assert
+        (await Store.GetRunAsync("run-1", CancellationToken)).ShouldNotBeNull().WakeAt.ShouldBe(Start);
+    }
+
+    [Fact]
+    public async Task ASecondCancelRequestReturnsTrueButKeepsTheFirstTimeAndReason()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        await Store.ParkRunAsync(lease, Start.AddDays(1), [], wakeOnCancel: true, CancellationToken);
+        await Store.RequestCancelAsync("run-1", "First.", Start.AddMinutes(5), CancellationToken);
+
+        // Act
+        var requested = await Store.RequestCancelAsync("run-1", "Second.", Start.AddMinutes(1), CancellationToken);
+
+        // Assert
+        requested.ShouldBeTrue();
+        var run = (await Store.GetRunAsync("run-1", CancellationToken)).ShouldNotBeNull();
+        run.CancelRequestedAt.ShouldBe(Start.AddMinutes(5));
+        run.CancelReason.ShouldBe("First.");
+        run.WakeAt.ShouldBe(Start.AddMinutes(5));
+    }
+
+    [Fact]
+    public async Task ACancelRequestReachesTheUnfinishedChildrenOfTheRunAndTheirChildren()
+    {
+        // Arrange
+        await Store.CreateRunAsync(NewRun("parent-1") with { WakeAt = Start.AddDays(1) }, CancellationToken);
+        await Store.CreateRunAsync(NewRun("parent-1:child") with { ParentWorkflowId = "parent-1", WakeAt = null }, CancellationToken);
+        await Store.CreateRunAsync(
+            NewRun("parent-1:child:grandchild") with { ParentWorkflowId = "parent-1:child", WakeAt = Start.AddDays(1) },
+            CancellationToken);
+        await Store.CreateRunAsync(NewRun("parent-2") with { WakeAt = Start.AddDays(1) }, CancellationToken);
+        await Store.CreateRunAsync(NewRun("parent-2:child") with { ParentWorkflowId = "parent-2", WakeAt = Start.AddDays(1) }, CancellationToken);
+
+        // Act
+        await Store.RequestCancelAsync("parent-1", "The order was canceled.", Start.AddMinutes(5), CancellationToken);
+
+        // Assert
+        foreach (var id in new[] { "parent-1", "parent-1:child", "parent-1:child:grandchild" })
+        {
+            var run = (await Store.GetRunAsync(id, CancellationToken)).ShouldNotBeNull();
+            run.CancelRequestedAt.ShouldBe(Start.AddMinutes(5));
+            run.CancelReason.ShouldBe("The order was canceled.");
+            run.WakeAt.ShouldBe(Start.AddMinutes(5));
+        }
+
+        (await Store.GetRunAsync("parent-2:child", CancellationToken)).ShouldNotBeNull().CancelRequestedAt.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task ACancelRequestLeavesAFinishedChildAndAChildWithItsOwnRequestAsTheyAre()
+    {
+        // Arrange
+        await Store.CreateRunAsync(NewRun("parent-1") with { WakeAt = Start.AddDays(1) }, CancellationToken);
+        var finishedLease = await CreateLeasedChildRunAsync("parent-1:finished", "parent-1");
+        await Store.CompleteRunAsync(finishedLease, "1", Start, CancellationToken);
+        await Store.CreateRunAsync(
+            NewRun("parent-1:canceled") with { ParentWorkflowId = "parent-1", WakeAt = Start.AddDays(1) },
+            CancellationToken);
+        await Store.RequestCancelAsync("parent-1:canceled", "Its own reason.", Start.AddMinutes(1), CancellationToken);
+        await Store.CreateRunAsync(
+            NewRun("parent-1:canceled:cleanup") with { ParentWorkflowId = "parent-1:canceled", WakeAt = Start.AddDays(1) },
+            CancellationToken);
+        var finished = await Store.GetRunAsync("parent-1:finished", CancellationToken);
+
+        // Act
+        await Store.RequestCancelAsync("parent-1", "The order was canceled.", Start.AddMinutes(5), CancellationToken);
+
+        // Assert
+        (await Store.GetRunAsync("parent-1:finished", CancellationToken)).ShouldBe(finished);
+        var canceled = (await Store.GetRunAsync("parent-1:canceled", CancellationToken)).ShouldNotBeNull();
+        canceled.CancelRequestedAt.ShouldBe(Start.AddMinutes(1));
+        canceled.CancelReason.ShouldBe("Its own reason.");
+        (await Store.GetRunAsync("parent-1:canceled:cleanup", CancellationToken)).ShouldNotBeNull().CancelRequestedAt.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task AParkThatWakesOnCancelMakesARunWithACancelRequestDueAtOnce()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        await Store.RequestCancelAsync("run-1", reason: null, Start.AddMinutes(1), CancellationToken);
+
+        // Act
+        await Store.ParkRunAsync(lease, Start.AddDays(1), [Wait("key-1")], wakeOnCancel: true, CancellationToken);
+
+        // Assert
+        var run = (await Store.GetRunAsync("run-1", CancellationToken)).ShouldNotBeNull();
+        run.Status.ShouldBe(WorkflowStatus.Parked);
+        run.WakeAt.ShouldBe(Start.AddMinutes(1));
+    }
+
+    [Fact]
+    public async Task AParkThatDoesNotWakeOnCancelKeepsItsWakeTime()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        await Store.RequestCancelAsync("run-1", reason: null, Start.AddMinutes(1), CancellationToken);
+
+        // Act
+        await Store.ParkRunAsync(lease, Start.AddDays(1), [], wakeOnCancel: false, CancellationToken);
+
+        // Assert
+        (await Store.GetRunAsync("run-1", CancellationToken)).ShouldNotBeNull().WakeAt.ShouldBe(Start.AddDays(1));
+    }
+
+    [Fact]
+    public async Task ACanceledRunKeepsItsErrorAndHasNoWakeTimeOrLease()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        var error = new WorkflowError("Varig.WorkflowCanceledException", "Workflow run 'run-1' was canceled.");
+
+        // Act
+        await Store.CancelRunAsync(lease, error, Start.AddMinutes(2), CancellationToken);
+
+        // Assert
+        var run = (await Store.GetRunAsync("run-1", CancellationToken)).ShouldNotBeNull();
+        run.Status.ShouldBe(WorkflowStatus.Canceled);
+        run.Error.ShouldBe(error);
+        run.FinishedAt.ShouldBe(Start.AddMinutes(2));
+        run.WakeAt.ShouldBeNull();
+        run.Lease.ShouldBeNull();
+        (await AcquireAsync("instance-2", Start.AddDays(1))).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task CancelingARunUnderALeaseThatIsNoLongerCurrentThrowsAndChangesNothing()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        await Store.ReleaseLeaseAsync(lease, CancellationToken);
+
+        // Act
+        var cancel = () => Store.CancelRunAsync(lease, new WorkflowError("Varig.WorkflowCanceledException", "Canceled."), Start, CancellationToken);
+
+        // Assert
+        await cancel.ShouldThrowAsync<LeaseLostException>();
+        (await Store.GetRunAsync("run-1", CancellationToken)).ShouldNotBeNull().Status.ShouldBe(WorkflowStatus.Pending);
+    }
+
+    [Fact]
+    public async Task CancelingAChildRunWakesItsParentThatWaitsForIt()
+    {
+        // Arrange
+        var parentLease = await CreateLeasedRunAsync("parent-1");
+        await Store.ParkRunAsync(parentLease, wakeAt: null, [ChildWait("parent-1:child")], wakeOnCancel: true, CancellationToken);
+        var childLease = await CreateLeasedChildRunAsync("parent-1:child", "parent-1");
+
+        // Act
+        await Store.CancelRunAsync(childLease, new WorkflowError("Varig.WorkflowCanceledException", "Canceled."), Start.AddMinutes(1), CancellationToken);
+
+        // Assert
+        (await Store.GetRunAsync("parent-1", CancellationToken)).ShouldNotBeNull().WakeAt.ShouldBe(Start.AddMinutes(1));
+    }
+
+    [Fact]
+    public async Task CancelingARunRequestsTheCancelOfItsUnfinishedChildrenWithItsReason()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("parent-1");
+        await Store.RequestCancelAsync("parent-1", "The order was canceled.", Start, CancellationToken);
+        await Store.CreateRunAsync(
+            NewRun("parent-1:late-child") with { ParentWorkflowId = "parent-1", WakeAt = Start.AddDays(1) },
+            CancellationToken);
+
+        // Act
+        await Store.CancelRunAsync(lease, new WorkflowError("Varig.WorkflowCanceledException", "Canceled."), Start.AddMinutes(2), CancellationToken);
+
+        // Assert
+        var child = (await Store.GetRunAsync("parent-1:late-child", CancellationToken)).ShouldNotBeNull();
+        child.CancelRequestedAt.ShouldBe(Start.AddMinutes(2));
+        child.CancelReason.ShouldBe("The order was canceled.");
+        child.WakeAt.ShouldBe(Start.AddMinutes(2));
     }
 
     protected static WorkflowRun NewRun(string id) => new()

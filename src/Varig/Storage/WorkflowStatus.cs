@@ -17,4 +17,10 @@ public enum WorkflowStatus
 
     /// <summary>The workflow threw an exception it did not catch.</summary>
     Failed = 3,
+
+    /// <summary>
+    /// A <see cref="WorkflowCanceledException"/> left the workflow, most often because the run was canceled with
+    /// <see cref="IWorkflowClient.CancelAsync"/>.
+    /// </summary>
+    Canceled = 4,
 }

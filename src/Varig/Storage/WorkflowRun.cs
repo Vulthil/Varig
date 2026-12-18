@@ -44,15 +44,29 @@ public sealed record WorkflowRun
     /// <value>The lease; <see langword="null"/> when no instance executes the run.</value>
     public WorkflowLease? Lease { get; init; }
 
-    /// <summary>Gets when the run completed or failed.</summary>
+    /// <summary>Gets when the run completed, failed or was canceled.</summary>
     /// <value>The finish time; <see langword="null"/> while the run is pending or parked.</value>
     public DateTimeOffset? FinishedAt { get; init; }
+
+    /// <summary>Gets when the store took the first cancel request for the run.</summary>
+    /// <value>
+    /// The time of the first <see cref="IWorkflowClient.CancelAsync"/> for the run or for one of its ancestors;
+    /// <see langword="null"/> when no cancel was requested. A later request never changes it.
+    /// </value>
+    public DateTimeOffset? CancelRequestedAt { get; init; }
+
+    /// <summary>Gets the reason that the first cancel request for the run gave.</summary>
+    /// <value>
+    /// The reason; <see langword="null"/> when no cancel was requested or the request gave none. A later request never
+    /// changes it, so every replay delivers the same <see cref="WorkflowCanceledException.Reason"/>.
+    /// </value>
+    public string? CancelReason { get; init; }
 
     /// <summary>Gets the serialized result of a completed run.</summary>
     /// <value>JSON; <see langword="null"/> unless the run completed.</value>
     public string? Result { get; init; }
 
-    /// <summary>Gets the error of a failed run.</summary>
-    /// <value>The error; <see langword="null"/> unless the run failed.</value>
+    /// <summary>Gets the error of a failed or canceled run.</summary>
+    /// <value>The error; <see langword="null"/> unless the run failed or was canceled.</value>
     public WorkflowError? Error { get; init; }
 }

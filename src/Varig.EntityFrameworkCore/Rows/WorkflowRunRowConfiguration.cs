@@ -15,5 +15,8 @@ internal sealed class WorkflowRunRowConfiguration : IEntityTypeConfiguration<Wor
         builder.Property(run => run.WorkflowVersion).HasDefaultValue(1);
         builder.Property(run => run.LeaseOwner).HasMaxLength(256);
         builder.HasIndex(run => run.WakeAt);
+
+        // A cancel request reaches a run's children, which the store finds by their parent.
+        builder.HasIndex(run => run.ParentWorkflowId);
     }
 }

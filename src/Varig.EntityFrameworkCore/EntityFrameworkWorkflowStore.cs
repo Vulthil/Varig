@@ -216,6 +216,7 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
         WorkflowLease lease,
         DateTimeOffset? wakeAt,
         IReadOnlyList<EventWait> waits,
+        bool wakeOnCancel,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lease);
@@ -223,7 +224,8 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
         var wake = wakeAt?.ToUniversalTime();
 
         // A park reads the stored events and writes the waits; a publish writes an event and reads the waits. As
-        // serializable transactions, two that overlap cannot both miss the other's write: the database aborts one.
+        // serializable transactions, two that overlap cannot both miss the other's write: the database aborts one. A
+        // park and a cancel request read and write the run's row, so they cannot miss each other either.
         return InTransactionAsync(
             IsolationLevel.Serializable,
             async context =>
@@ -236,15 +238,16 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
                     .ConfigureAwait(false);
                 context.AddRange(waits.Select(wait => EventWaitRow.From(run.Id, wait)));
                 var earliestEvent = await FindEarliestEventAsync(context, run.Id, waits, cancellationToken).ConfigureAwait(false);
+                var cancelRequestedAt = wakeOnCancel ? run.CancelRequestedAt : null;
                 run.Status = WorkflowStatus.Parked;
-                run.WakeAt = Earliest(wake, earliestEvent);
+                run.WakeAt = Earliest(Earliest(wake, earliestEvent), cancelRequestedAt);
                 run.LeaseId = null;
                 run.LeaseOwner = null;
                 run.LeaseExpiresAt = null;
                 var saved = await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-                // A stored event that matches a wait makes the run due at once.
-                if (earliestEvent is not null)
+                // A stored event that matches a wait, or a cancel request, makes the run due at once.
+                if (earliestEvent is not null || cancelRequestedAt is not null)
                 {
                     await NotifyAsync(context, cancellationToken).ConfigureAwait(false);
                 }
@@ -266,6 +269,7 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
                 .SetProperty(run => run.Status, WorkflowStatus.Completed)
                 .SetProperty(run => run.Result, result)
                 .SetProperty(run => run.FinishedAt, finished),
+            cancelChildren: false,
             cancellationToken);
     }
 
@@ -282,6 +286,61 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
                 .SetProperty(run => run.ErrorType, error.Type)
                 .SetProperty(run => run.ErrorMessage, error.Message)
                 .SetProperty(run => run.FinishedAt, finished),
+            cancelChildren: false,
+            cancellationToken);
+    }
+
+    public Task CancelRunAsync(WorkflowLease lease, WorkflowError error, DateTimeOffset finishedAt, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        ArgumentNullException.ThrowIfNull(error);
+        var finished = finishedAt.ToUniversalTime();
+        return FinishAsync(
+            lease,
+            finished,
+            set => set
+                .SetProperty(run => run.Status, WorkflowStatus.Canceled)
+                .SetProperty(run => run.ErrorType, error.Type)
+                .SetProperty(run => run.ErrorMessage, error.Message)
+                .SetProperty(run => run.FinishedAt, finished),
+            cancelChildren: true,
+            cancellationToken);
+    }
+
+    public Task<bool> RequestCancelAsync(
+        string workflowId,
+        string? reason,
+        DateTimeOffset requestedAt,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(workflowId);
+        var at = requestedAt.ToUniversalTime();
+
+        // A cancel request reads and writes the rows of the run and its children, which their parks read and write,
+        // so a request and a park cannot miss each other as serializable transactions.
+        return InTransactionAsync(
+            IsolationLevel.Serializable,
+            async context =>
+            {
+                var run = await context.Set<WorkflowRunRow>()
+                    .AsTracking()
+                    .FirstOrDefaultAsync(candidate => candidate.Id == workflowId, cancellationToken)
+                    .ConfigureAwait(false);
+                if (run is null || run.FinishedAt is not null)
+                {
+                    return false;
+                }
+
+                if (run.CancelRequestedAt is null)
+                {
+                    RequestCancel(run, reason, at);
+                    await RequestCancelOfChildrenAsync(context, workflowId, reason, at, cancellationToken).ConfigureAwait(false);
+                    await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                    await NotifyAsync(context, cancellationToken).ConfigureAwait(false);
+                }
+
+                return true;
+            },
             cancellationToken);
     }
 
@@ -636,6 +695,46 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
             Column(nameof(WorkflowRunRow.CreatedAt)));
     }
 
+    private static void RequestCancel(WorkflowRunRow run, string? reason, DateTimeOffset requestedAt)
+    {
+        run.CancelRequestedAt = requestedAt;
+        run.CancelReason = reason;
+        run.WakeAt = Earliest(run.WakeAt, requestedAt);
+    }
+
+    // A child that has a cancel request of its own already passed it on to its children, and a child that it started
+    // after that request, such as one that cleans up, must not be canceled by its parent's request.
+    private static async Task<int> RequestCancelOfChildrenAsync(
+        TDbContext context,
+        string workflowId,
+        string? reason,
+        DateTimeOffset requestedAt,
+        CancellationToken cancellationToken)
+    {
+        var requested = 0;
+        List<string> parentIds = [workflowId];
+        while (parentIds.Count > 0)
+        {
+            var children = await context.Set<WorkflowRunRow>()
+                .AsTracking()
+                .Where(run => run.ParentWorkflowId != null
+                    && parentIds.Contains(run.ParentWorkflowId)
+                    && run.FinishedAt == null
+                    && run.CancelRequestedAt == null)
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+            foreach (var child in children)
+            {
+                RequestCancel(child, reason, requestedAt);
+            }
+
+            requested += children.Count;
+            parentIds = [.. children.Select(child => child.Id)];
+        }
+
+        return requested;
+    }
+
     private static async Task<WorkflowRun?> FindRunAsync(TDbContext context, string workflowId, CancellationToken cancellationToken)
     {
         var row = await context.Set<WorkflowRunRow>()
@@ -682,6 +781,7 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
         WorkflowLease lease,
         DateTimeOffset finishedAt,
         Action<UpdateSettersBuilder<WorkflowRunRow>> finish,
+        bool cancelChildren,
         CancellationToken cancellationToken)
     {
         // A run's parent never changes, so it can be read before the transaction, whose isolation level depends on it.
@@ -692,14 +792,19 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
                 .FirstOrDefaultAsync(cancellationToken))
             .ConfigureAwait(false);
 
-        // A child's finish publishes the event that its parent's park reads, so the finish runs serializable like any
-        // other publish.
-        var isolationLevel = parentWorkflowId is null ? IsolationLevel.ReadCommitted : IsolationLevel.Serializable;
+        // A child's finish publishes the event that its parent's park reads, and a cancel requests the cancel of the
+        // children that their parks read, so those finishes run serializable like any other publish or cancel request.
+        var isolationLevel = parentWorkflowId is null && !cancelChildren ? IsolationLevel.ReadCommitted : IsolationLevel.Serializable;
         return await InTransactionAsync(
                 isolationLevel,
                 async context =>
                 {
                     var deleted = await FinishInTransactionAsync(context, lease, finish, cancellationToken).ConfigureAwait(false);
+                    if (cancelChildren)
+                    {
+                        await CancelChildrenAsync(context, workflowId, finishedAt, cancellationToken).ConfigureAwait(false);
+                    }
+
                     if (parentWorkflowId is not null)
                     {
                         await StoreAndWakeAsync(context, WorkflowEvent.ForFinishedChild(workflowId, finishedAt), cancellationToken)
@@ -710,6 +815,24 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
                 },
                 cancellationToken)
             .ConfigureAwait(false);
+    }
+
+    private async Task CancelChildrenAsync(
+        TDbContext context,
+        string workflowId,
+        DateTimeOffset finishedAt,
+        CancellationToken cancellationToken)
+    {
+        var reason = await context.Set<WorkflowRunRow>()
+            .Where(run => run.Id == workflowId)
+            .Select(run => run.CancelReason)
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+        if (await RequestCancelOfChildrenAsync(context, workflowId, reason, finishedAt, cancellationToken).ConfigureAwait(false) > 0)
+        {
+            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            await NotifyAsync(context, cancellationToken).ConfigureAwait(false);
+        }
     }
 
     private static async Task<int> FinishInTransactionAsync(

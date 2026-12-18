@@ -32,6 +32,10 @@ internal static class ScenarioRunner
             await host.PublishEventAsync(ServiceId, new ServiceConfirmed("active"), cancellationToken);
             await host.AdvanceTimeAsync(TimeSpan.FromDays(14), cancellationToken);
         }
+        else if (scenario == OnboardingScenario.Canceled)
+        {
+            await host.CancelAsync(WorkflowId, "The customer left.", cancellationToken);
+        }
 
         var journal = await store.GetJournalAsync(WorkflowId, cancellationToken);
         return new ScenarioRun(
@@ -48,6 +52,7 @@ internal static class ScenarioRunner
         OnboardingScenario.Confirmed => new OnboardingInput("42", ChargeFailures: 1, Compensate: true),
         OnboardingScenario.Compensated => new OnboardingInput("42", ChargeFailures: 2, Compensate: true),
         OnboardingScenario.Failed => new OnboardingInput("42", ChargeFailures: 2, Compensate: false),
+        OnboardingScenario.Canceled => new OnboardingInput("42", ChargeFailures: 0, Compensate: true),
         _ => throw new ArgumentOutOfRangeException(nameof(scenario), scenario, "The scenario has no input."),
     };
 

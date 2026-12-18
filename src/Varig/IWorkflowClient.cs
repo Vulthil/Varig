@@ -64,6 +64,36 @@ public interface IWorkflowClient
     Task<int> ReceiveEventAsync<TEvent>(TEvent workflowEvent, string? messageId, CancellationToken cancellationToken = default)
         where TEvent : class;
 
+    /// <summary>Cancels an unfinished run and its unfinished child workflows.</summary>
+    /// <param name="workflowId">The run's id.</param>
+    /// <param name="reason">
+    /// Why the run is canceled, or <see langword="null"/>. The workflow reads it from
+    /// <see cref="WorkflowCanceledException.Reason"/>, and the canceled run keeps it in its error.
+    /// </param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>
+    /// <see langword="true"/> when the run is unfinished, so the cancel reaches it; <see langword="false"/> when no run
+    /// has the id or the run has finished.
+    /// </returns>
+    /// <remarks>
+    /// <para>
+    /// The store keeps the request with the run and makes a waiting run due at once. The workflow gets a
+    /// <see cref="WorkflowCanceledException"/> at its next durable operation that would do new work. When the exception
+    /// leaves the workflow, the undo actions of its <see cref="Compensation"/> run newest first, and the run ends as
+    /// <see cref="WorkflowStatus.Canceled"/>.
+    /// </para>
+    /// <para>
+    /// A run that executes when the cancel comes sees it when the engine renews its lease, every third of
+    /// <see cref="VarigBuilder.LeaseDuration"/>, or when it waits. A step that runs at that moment runs to its end.
+    /// </para>
+    /// <para>
+    /// The cancel also reaches every unfinished child workflow of the run, and their children. A second cancel of the
+    /// same run changes nothing: the first reason stays.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="workflowId"/> is <see langword="null"/>.</exception>
+    Task<bool> CancelAsync(string workflowId, string? reason = null, CancellationToken cancellationToken = default);
+
     /// <summary>Gets a run's current state.</summary>
     /// <param name="workflowId">The run's id.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>

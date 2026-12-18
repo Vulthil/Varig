@@ -128,6 +128,25 @@ public sealed class VersioningTests
     }
 
     [Fact]
+    public async Task ACanceledRunOfANewerVersionStillWaitsAMinuteForAnInstanceThatKnowsTheVersion()
+    {
+        // Arrange
+        await using var deployments = new Deployments();
+        var version2 = deployments.Deploy(varig => varig.AddWorkflow<ShippingWorkflowVersion2>(Shipping));
+        var version1 = deployments.Deploy(varig => varig.AddWorkflow<ShippingWorkflowVersion1>(Shipping));
+        await version2.Client.StartAsync<ShippingWorkflowVersion2>("order-1", "input", _cancellationToken);
+        await version1.Client.CancelAsync("order-1", "Out of stock.", _cancellationToken);
+
+        // Act
+        await version1.RunUntilIdleAsync();
+
+        // Assert
+        var run = await deployments.GetRunAsync("order-1");
+        run.Status.ShouldBe(WorkflowStatus.Parked);
+        run.WakeAt.ShouldBe(deployments.TimeProvider.GetUtcNow() + UnsupportedRunDelay);
+    }
+
+    [Fact]
     public async Task ARunThatWaitedForItsVersionRunsOnAnInstanceThatKnowsIt()
     {
         // Arrange
