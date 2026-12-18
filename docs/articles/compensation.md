@@ -68,6 +68,8 @@ When an exception leaves `RunAsync`, Varig runs the undo actions that have not r
 | Catches the failure and completes the run | None. The workflow handled the failure. |
 | Does not catch the failure, or rethrows it | All of them, before Varig fails the run. |
 
+A [canceled](cancellation.md) run runs them the same way, before it ends as `Canceled`.
+
 ## Clear the undo actions where the process is final
 
 After some point, the steps that ran must stay. For example, a subscription is live after the provisioning system confirms it, and a later email that fails must not refund the customer. Call `Clear` at that point. It removes the undo actions added so far, so neither `CompensateAsync` nor a failing run runs them.

@@ -146,6 +146,16 @@ var shipmentId = await shipping.GetResultAsync();
 
 A child is a run of its own, with the id `{ParentId}:{ChildName}`. A failed child throws `ChildWorkflowFailedException` in the parent. See [Child workflows](child-workflows.md).
 
+## Cancel a run
+
+`IWorkflowClient.CancelAsync` cancels a run and its unfinished children:
+
+```csharp
+await client.CancelAsync("onboarding-42", reason: "The customer canceled the order.");
+```
+
+The run takes the cancel at its next durable operation, which throws `WorkflowCanceledException`. A step that runs finishes first. When the exception leaves `RunAsync`, Varig runs the undo actions and the run ends as `Canceled`. See [Cancellation](cancellation.md).
+
 ## Timers and events park the run
 
 `SleepAsync` parks the run in the database until the duration has passed. Nothing stays in memory, so a wait of days is safe.

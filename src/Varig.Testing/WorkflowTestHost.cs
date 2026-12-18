@@ -189,6 +189,24 @@ public sealed class WorkflowTestHost : IAsyncDisposable
         return woken;
     }
 
+    /// <summary>Cancels a run and its child workflows, then executes due runs until no run is due.</summary>
+    /// <param name="workflowId">The run's id.</param>
+    /// <param name="reason">Why the run is canceled, or <see langword="null"/>.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>
+    /// <see langword="true"/> when the run was unfinished, so the cancel reached it; <see langword="false"/> when no run
+    /// has the id or the run had finished.
+    /// </returns>
+    public async Task<bool> CancelAsync(
+        string workflowId,
+        string? reason = null,
+        CancellationToken cancellationToken = default)
+    {
+        var canceled = await Client.CancelAsync(workflowId, reason, cancellationToken).ConfigureAwait(false);
+        await RunUntilIdleAsync(cancellationToken).ConfigureAwait(false);
+        return canceled;
+    }
+
     /// <summary>Moves the clock forward, then executes due runs until no run is due.</summary>
     /// <param name="duration">How far to move the clock.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>

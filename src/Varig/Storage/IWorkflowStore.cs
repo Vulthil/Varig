@@ -24,6 +24,10 @@ namespace Varig.Storage;
 /// <see cref="ParkRunAsync"/> and <see cref="PublishEventAsync"/> never miss each other: an event published while a
 /// run parks either wakes the run or is found by the park.
 /// </para>
+/// <para>
+/// <see cref="ParkRunAsync"/> and <see cref="RequestCancelAsync"/> never miss each other either: a cancel requested
+/// while a run parks either wakes the run or is found by the park.
+/// </para>
 /// </remarks>
 public interface IWorkflowStore
 {
@@ -90,14 +94,23 @@ public interface IWorkflowStore
     /// <param name="lease">The run's current lease.</param>
     /// <param name="wakeAt">When the run is due without an event; <see langword="null"/> when only an event can wake it.</param>
     /// <param name="waits">The events the run waits for. They replace the waits of an earlier park.</param>
+    /// <param name="wakeOnCancel">
+    /// Whether a cancel request makes the run due at once. The engine passes <see langword="true"/> when the execution
+    /// that parks has not thrown the run's <see cref="WorkflowCanceledException"/>, and <see langword="false"/> when it
+    /// has, or when it parks a run that it cannot execute.
+    /// </param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <returns>A task that completes when the run is parked.</returns>
     /// <exception cref="LeaseLostException"><paramref name="lease"/> is no longer the run's current lease.</exception>
-    /// <remarks>When an event that matches one of the waits is already stored, the run is due at once.</remarks>
+    /// <remarks>
+    /// When an event that matches one of the waits is already stored, or <paramref name="wakeOnCancel"/> is
+    /// <see langword="true"/> and the run has a cancel request, the run is due at once.
+    /// </remarks>
     Task ParkRunAsync(
         WorkflowLease lease,
         DateTimeOffset? wakeAt,
         IReadOnlyList<EventWait> waits,
+        bool wakeOnCancel,
         CancellationToken cancellationToken);
 
     /// <summary>Completes a run with its result, and releases its lease.</summary>
@@ -125,6 +138,52 @@ public interface IWorkflowStore
     /// </remarks>
     /// <exception cref="LeaseLostException"><paramref name="lease"/> is no longer the run's current lease.</exception>
     Task FailRunAsync(WorkflowLease lease, WorkflowError error, DateTimeOffset finishedAt, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Ends a run as <see cref="WorkflowStatus.Canceled"/> with the <see cref="WorkflowCanceledException"/> that left
+    /// the workflow, and releases its lease.
+    /// </summary>
+    /// <param name="lease">The run's current lease.</param>
+    /// <param name="error">The error made from the exception.</param>
+    /// <param name="finishedAt">When the run was canceled.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>A task that completes when the cancel is durable.</returns>
+    /// <remarks>
+    /// <para>
+    /// For a child run, the same transaction publishes <see cref="WorkflowEvent.ForFinishedChild"/> as
+    /// <see cref="PublishEventAsync"/> does, so the parent never misses its child's end.
+    /// </para>
+    /// <para>
+    /// The same transaction also requests the cancel of the run's unfinished children, as
+    /// <see cref="RequestCancelAsync"/> does, so a child that the run started after its cancel request does not run on
+    /// alone.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="LeaseLostException"><paramref name="lease"/> is no longer the run's current lease.</exception>
+    Task CancelRunAsync(WorkflowLease lease, WorkflowError error, DateTimeOffset finishedAt, CancellationToken cancellationToken);
+
+    /// <summary>Requests the cancel of an unfinished run and of its unfinished children, and makes them due at once.</summary>
+    /// <param name="workflowId">The run's id.</param>
+    /// <param name="reason">The reason to store with the request, or <see langword="null"/>.</param>
+    /// <param name="requestedAt">When the cancel was requested. It is the time that the runs are due.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>
+    /// <see langword="true"/> when the run is unfinished and now has a cancel request, also one from an earlier call;
+    /// <see langword="false"/> when no run has the id or the run has finished.
+    /// </returns>
+    /// <remarks>
+    /// <para>
+    /// The store sets <see cref="WorkflowRun.CancelRequestedAt"/> and <see cref="WorkflowRun.CancelReason"/> on the run
+    /// and on every unfinished run below it (<see cref="WorkflowRun.ParentWorkflowId"/>), in one transaction. A run
+    /// that already has a cancel request keeps it unchanged and is not woken again, so the reason that a replay
+    /// delivers never changes.
+    /// </para>
+    /// <para>
+    /// A run that an engine executes is not woken: the engine reads the request when it renews the lease, and a park
+    /// of the run finds it.
+    /// </para>
+    /// </remarks>
+    Task<bool> RequestCancelAsync(string workflowId, string? reason, DateTimeOffset requestedAt, CancellationToken cancellationToken);
 
     /// <summary>Stores an event and makes every parked run with a matching wait due at once.</summary>
     /// <param name="workflowEvent">The event. An event whose id is already stored is ignored.</param>

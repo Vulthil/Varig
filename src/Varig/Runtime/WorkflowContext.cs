@@ -19,10 +19,12 @@ internal sealed class WorkflowContext : IWorkflowContext
     private readonly TimeProvider _timeProvider;
     private readonly VarigOptions _options;
     private readonly ILogger _logger;
+    private readonly RunCancellation _cancellation;
     private readonly CancellationToken _cancellationToken;
     private readonly TaskCompletionSource _halted = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private int _operationInProgress;
     private int _haltRequested;
+    private bool _operationTakesCancel;
 
     public WorkflowContext(
         WorkflowRun run,
@@ -34,6 +36,7 @@ internal sealed class WorkflowContext : IWorkflowContext
         TimeProvider timeProvider,
         VarigOptions options,
         ILogger logger,
+        RunCancellation cancellation,
         CancellationToken cancellationToken)
     {
         _run = run;
@@ -45,6 +48,7 @@ internal sealed class WorkflowContext : IWorkflowContext
         _timeProvider = timeProvider;
         _options = options;
         _logger = logger;
+        _cancellation = cancellation;
         _cancellationToken = cancellationToken;
         Now = run.CreatedAt;
         UndoActions = new UndoActionList(this);
@@ -76,13 +80,13 @@ internal sealed class WorkflowContext : IWorkflowContext
     public Task StepAsync(string name, Func<StepContext, Task> action, RetryPolicy? retryPolicy)
     {
         ArgumentNullException.ThrowIfNull(action);
-        return RunStepAsync(name, action, retryPolicy, nameReserved: false);
+        return RunStepAsync(name, action, retryPolicy, isUndoAction: false);
     }
 
     public bool TryReserveName(string name) => _usedNames.Add(name) && _reservedNames.Add(name);
 
     public Task RunUndoActionAsync(UndoAction action) =>
-        RunStepAsync(action.Name, action.Action, action.RetryPolicy, nameReserved: true);
+        RunStepAsync(action.Name, action.Action, action.RetryPolicy, isUndoAction: true);
 
     public Task SleepAsync(string name, TimeSpan duration)
     {
@@ -106,6 +110,8 @@ internal sealed class WorkflowContext : IWorkflowContext
         return RunOperationAsync(
             name,
             JournalEntryKind.ChildWorkflow,
+            nameReserved: false,
+            CancelPoint.WithoutEntry,
             entry => ExecuteStartChildAsync<TWorkflow, TResult>(name, entry, input));
     }
 
@@ -143,11 +149,12 @@ internal sealed class WorkflowContext : IWorkflowContext
         // collector frees the suspended code.
         new TaskCompletionSource<T>().Task;
 
-    private Task<object?> RunStepAsync(string name, Func<StepContext, Task> action, RetryPolicy? retryPolicy, bool nameReserved) =>
+    private Task<object?> RunStepAsync(string name, Func<StepContext, Task> action, RetryPolicy? retryPolicy, bool isUndoAction) =>
         RunOperationAsync(
             name,
             JournalEntryKind.Step,
-            nameReserved,
+            nameReserved: isUndoAction,
+            isUndoAction ? CancelPoint.Never : CancelPoint.WithoutOutcome,
             entry => ExecuteStepAsync<object?>(
                 name,
                 entry,
@@ -160,7 +167,7 @@ internal sealed class WorkflowContext : IWorkflowContext
                 hasResult: false));
 
     private Task<T> RunOperationAsync<T>(string name, JournalEntryKind kind, Func<JournalEntry?, Task<T>> operation) =>
-        RunOperationAsync(name, kind, nameReserved: false, operation);
+        RunOperationAsync(name, kind, nameReserved: false, CancelPoint.WithoutOutcome, operation);
 
     // An undo action's name was reserved when the workflow added it, so running the undo action takes the reservation
     // instead of the name, and a second run of the same undo action fails like any other second use of a name.
@@ -168,6 +175,7 @@ internal sealed class WorkflowContext : IWorkflowContext
         string name,
         JournalEntryKind kind,
         bool nameReserved,
+        CancelPoint cancelPoint,
         Func<JournalEntry?, Task<T>> operation)
     {
         ValidateName(name);
@@ -196,6 +204,12 @@ internal sealed class WorkflowContext : IWorkflowContext
                     $"The journal has a {entry.Kind} named '{name}', but the workflow now runs a {kind} with that name. Give the new operation a new name.");
             }
 
+            _operationTakesCancel = IsCancelPoint(cancelPoint, entry);
+            if (_operationTakesCancel && _cancellation.TryDeliver(WorkflowId, out var canceled))
+            {
+                throw canceled;
+            }
+
             return await operation(entry).ConfigureAwait(false);
         }
         finally
@@ -203,6 +217,13 @@ internal sealed class WorkflowContext : IWorkflowContext
             Volatile.Write(ref _operationInProgress, 0);
         }
     }
+
+    private static bool IsCancelPoint(CancelPoint cancelPoint, JournalEntry? entry) => cancelPoint switch
+    {
+        CancelPoint.WithoutEntry => entry is null,
+        CancelPoint.WithoutOutcome => entry is null or { Status: JournalEntryStatus.Started },
+        _ => false,
+    };
 
     private async Task<TResult> ExecuteStepAsync<TResult>(
         string name,
@@ -439,6 +460,7 @@ internal sealed class WorkflowContext : IWorkflowContext
             name,
             JournalEntryKind.ChildWorkflow,
             nameReserved: true,
+            CancelPoint.WithoutOutcome,
             entry => ExecuteChildWaitAsync<TResult>(name, childWorkflowId, entry));
 
     private async Task<TResult> ExecuteChildWaitAsync<TResult>(string name, string childWorkflowId, JournalEntry? entry)
@@ -478,7 +500,7 @@ internal sealed class WorkflowContext : IWorkflowContext
                 await SaveAsync(finishedEntry with { Status = JournalEntryStatus.Completed, Result = child.Result }).ConfigureAwait(false);
                 Now = now;
                 return Deserialize<TResult>(child.Result);
-            case WorkflowStatus.Failed:
+            case WorkflowStatus.Failed or WorkflowStatus.Canceled:
                 var error = child.Error ?? MissingError;
                 await SaveAsync(finishedEntry with { Status = JournalEntryStatus.Failed, Error = error }).ConfigureAwait(false);
                 Now = now;
@@ -584,7 +606,11 @@ internal sealed class WorkflowContext : IWorkflowContext
 
     private Task<T> ParkAsync<T>(DateTimeOffset? wakeAt, EventWait? wait)
     {
-        Halt(new ParkRequest(wakeAt, wait is null ? [] : [wait]), interruption: null);
+        // A run that parks before it took a cancel request that came during the execution must not wait out the park
+        // to take it. A park at an operation that never takes the cancel (an undo action) must not wake for it: the
+        // next execution would park there again without taking it, and wake again at once.
+        var wakeOnCancel = _operationTakesCancel && !_cancellation.IsDelivered;
+        Halt(new ParkRequest(wakeAt, wait is null ? [] : [wait], wakeOnCancel), interruption: null);
         return Never<T>();
     }
 

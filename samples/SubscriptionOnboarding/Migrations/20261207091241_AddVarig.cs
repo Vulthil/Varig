@@ -63,6 +63,8 @@ namespace Onboarding.Migrations
                     LeaseOwner = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
                     LeaseExpiresAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     FinishedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    CancelRequestedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    CancelReason = table.Column<string>(type: "text", nullable: true),
                     Result = table.Column<string>(type: "text", nullable: true),
                     ErrorType = table.Column<string>(type: "text", nullable: true),
                     ErrorMessage = table.Column<string>(type: "text", nullable: true)
@@ -134,6 +136,11 @@ namespace Onboarding.Migrations
                 name: "IX_varig_outbox_DueAt",
                 table: "varig_outbox",
                 column: "DueAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_varig_workflow_runs_ParentWorkflowId",
+                table: "varig_workflow_runs",
+                column: "ParentWorkflowId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_varig_workflow_runs_WakeAt",

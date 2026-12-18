@@ -1,9 +1,10 @@
 namespace Varig;
 
-/// <summary>Thrown into workflow code when a child workflow run that the workflow waits for has failed.</summary>
+/// <summary>Thrown into workflow code when a child workflow run that the workflow waits for has failed or was canceled.</summary>
 /// <remarks>
 /// <para>
 /// The child's failure is journaled in the parent, so every replay throws this exception again at the same wait.
+/// A canceled child's <see cref="Error"/> has the type of <see cref="WorkflowCanceledException"/>.
 /// </para>
 /// <para>
 /// Catch it in the parent to go on without the child's result, or to undo the parent's completed steps with

@@ -32,6 +32,7 @@ var result = await host.GetResultAsync<OnboardingResult>("onboarding-42");
 
 - `AdvanceTimeAsync` moves the clock and executes the runs whose timers, wait timeouts or retry delays came due.
 - `GetRunAsync` gives a run's status and error, for example to test a step that fails on its last attempt.
+- `CancelAsync` cancels a run and executes the runs it woke, so the canceled run runs its undo actions at once.
 - `SentMessages` lists the messages that runs sent with `SendAsync`. `ReceiveEventAsync` receives an event as the consumer of a broker does.
 
 ## Simulate a crash

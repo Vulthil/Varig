@@ -57,6 +57,12 @@ internal sealed class WorkflowClient(
         return store.PublishEventAsync(storedEvent, cancellationToken);
     }
 
+    public Task<bool> CancelAsync(string workflowId, string? reason = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(workflowId);
+        return store.RequestCancelAsync(workflowId, reason, timeProvider.GetUtcNowInMicroseconds(), cancellationToken);
+    }
+
     public Task<WorkflowRun?> GetRunAsync(string workflowId, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(workflowId);

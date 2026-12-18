@@ -238,6 +238,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
         WorkflowLease lease,
         DateTimeOffset? wakeAt,
         IReadOnlyList<EventWait> waits,
+        bool wakeOnCancel,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lease);
@@ -252,6 +253,11 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
                 {
                     wakeAt = Earliest(wakeAt, matchingEvent.PublishedAt);
                 }
+            }
+
+            if (wakeOnCancel && stored.Run.CancelRequestedAt is { } cancelRequestedAt)
+            {
+                wakeAt = Earliest(wakeAt, cancelRequestedAt);
             }
 
             stored.Run = stored.Run with { Status = WorkflowStatus.Parked, WakeAt = wakeAt, Lease = null };
@@ -283,6 +289,47 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
         {
             Finish(GetCurrent(lease), run => run with { Status = WorkflowStatus.Failed, Error = error, FinishedAt = finishedAt });
             return Task.CompletedTask;
+        }
+    }
+
+    /// <inheritdoc />
+    public Task CancelRunAsync(WorkflowLease lease, WorkflowError error, DateTimeOffset finishedAt, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        ArgumentNullException.ThrowIfNull(error);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            var stored = GetCurrent(lease);
+            Finish(stored, run => run with { Status = WorkflowStatus.Canceled, Error = error, FinishedAt = finishedAt });
+            RequestCancelOfChildren(stored.Run.Id, stored.Run.CancelReason, finishedAt);
+            return Task.CompletedTask;
+        }
+    }
+
+    /// <inheritdoc />
+    public Task<bool> RequestCancelAsync(
+        string workflowId,
+        string? reason,
+        DateTimeOffset requestedAt,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(workflowId);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            if (!_runs.TryGetValue(workflowId, out var stored) || stored.Run.FinishedAt is not null)
+            {
+                return Task.FromResult(false);
+            }
+
+            if (stored.Run.CancelRequestedAt is null)
+            {
+                RequestCancel(stored, reason, requestedAt);
+                RequestCancelOfChildren(workflowId, reason, requestedAt);
+            }
+
+            return Task.FromResult(true);
         }
     }
 
@@ -336,6 +383,33 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
         if (stored.Run is { ParentWorkflowId: not null, FinishedAt: { } finishedAt })
         {
             StoreAndWake(WorkflowEvent.ForFinishedChild(stored.Run.Id, finishedAt));
+        }
+    }
+
+    private static void RequestCancel(StoredRun stored, string? reason, DateTimeOffset requestedAt) =>
+        stored.Run = stored.Run with
+        {
+            CancelRequestedAt = requestedAt,
+            CancelReason = reason,
+            WakeAt = Earliest(stored.Run.WakeAt, requestedAt),
+        };
+
+    // A child that has a cancel request of its own already passed it on to its children, and a child that it started
+    // after that request, such as one that cleans up, must not be canceled by its parent's request.
+    private void RequestCancelOfChildren(string workflowId, string? reason, DateTimeOffset requestedAt)
+    {
+        var parents = new Queue<string>([workflowId]);
+        while (parents.TryDequeue(out var parentId))
+        {
+            var children = _runs.Values.Where(stored =>
+                stored.Run.ParentWorkflowId == parentId
+                && stored.Run.FinishedAt is null
+                && stored.Run.CancelRequestedAt is null);
+            foreach (var child in children)
+            {
+                RequestCancel(child, reason, requestedAt);
+                parents.Enqueue(child.Run.Id);
+            }
         }
     }
 

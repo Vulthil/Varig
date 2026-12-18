@@ -28,6 +28,10 @@ internal sealed class WorkflowRunRow
 
     public DateTimeOffset? FinishedAt { get; set; }
 
+    public DateTimeOffset? CancelRequestedAt { get; set; }
+
+    public string? CancelReason { get; set; }
+
     public string? Result { get; set; }
 
     public string? ErrorType { get; set; }
@@ -48,6 +52,8 @@ internal sealed class WorkflowRunRow
         LeaseOwner = run.Lease?.Owner,
         LeaseExpiresAt = run.Lease?.ExpiresAt.ToUniversalTime(),
         FinishedAt = run.FinishedAt?.ToUniversalTime(),
+        CancelRequestedAt = run.CancelRequestedAt?.ToUniversalTime(),
+        CancelReason = run.CancelReason,
         Result = run.Result,
         ErrorType = run.Error?.Type,
         ErrorMessage = run.Error?.Message,
@@ -67,6 +73,8 @@ internal sealed class WorkflowRunRow
             ? new WorkflowLease(Id, leaseId, LeaseOwner ?? string.Empty, LeaseExpiresAt ?? CreatedAt)
             : null,
         FinishedAt = FinishedAt,
+        CancelRequestedAt = CancelRequestedAt,
+        CancelReason = CancelReason,
         Result = Result,
         Error = ErrorType is { } errorType ? new WorkflowError(errorType, ErrorMessage ?? string.Empty) : null,
     };
