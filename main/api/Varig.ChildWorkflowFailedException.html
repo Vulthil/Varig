@@ -6,7 +6,7 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta name="title" content="Class ChildWorkflowFailedException | Varig ">
       
-      <meta name="description" content="Thrown into workflow code when a child workflow run that the workflow waits for has failed.">
+      <meta name="description" content="Thrown into workflow code when a child workflow run that the workflow waits for has failed or was canceled.">
       <link rel="icon" href="../images/favicon.ico">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -96,7 +96,7 @@
 
   <h1 id="Varig_ChildWorkflowFailedException" data-uid="Varig.ChildWorkflowFailedException" class="text-break">
     <span dir="auto">Class ChildWorkflowFailedException</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/ChildWorkflowFailedException.cs/#L13"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/ChildWorkflowFailedException.cs/#L14"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -104,7 +104,7 @@
   <dl><dt>Assembly</dt><dd>Varig.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>Thrown into workflow code when a child workflow run that the workflow waits for has failed.</p>
+  <div class="markdown summary"><p>Thrown into workflow code when a child workflow run that the workflow waits for has failed or was canceled.</p>
 </div>
   <div class="markdown conceptual"></div>
 
@@ -188,6 +188,7 @@
   <h2 id="Varig_ChildWorkflowFailedException_remarks">Remarks</h2>
   <div class="markdown level0 remarks"><p>
 The child's failure is journaled in the parent, so every replay throws this exception again at the same wait.
+A canceled child's <a class="xref" href="Varig.ChildWorkflowFailedException.html#Varig_ChildWorkflowFailedException_Error">Error</a> has the type of <a class="xref" href="Varig.WorkflowCanceledException.html">WorkflowCanceledException</a>.
 </p>
 <p>
 Catch it in the parent to go on without the child's result, or to undo the parent's completed steps with
@@ -204,7 +205,7 @@ Catch it in the parent to go on without the child's result, or to undo the paren
 
   <h3 id="Varig_ChildWorkflowFailedException__ctor" data-uid="Varig.ChildWorkflowFailedException.#ctor">
     <span dir="auto">ChildWorkflowFailedException()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/ChildWorkflowFailedException.cs/#L16"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/ChildWorkflowFailedException.cs/#L17"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Varig.ChildWorkflowFailedException.html">ChildWorkflowFailedException</a> class.</p>
@@ -231,7 +232,7 @@ Catch it in the parent to go on without the child's result, or to undo the paren
 
   <h3 id="Varig_ChildWorkflowFailedException__ctor_System_String_" data-uid="Varig.ChildWorkflowFailedException.#ctor(System.String)">
     <span dir="auto">ChildWorkflowFailedException(string)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/ChildWorkflowFailedException.cs/#L22"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/ChildWorkflowFailedException.cs/#L23"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Varig.ChildWorkflowFailedException.html">ChildWorkflowFailedException</a> class with a message.</p>
@@ -264,7 +265,7 @@ Catch it in the parent to go on without the child's result, or to undo the paren
 
   <h3 id="Varig_ChildWorkflowFailedException__ctor_System_String_System_Exception_" data-uid="Varig.ChildWorkflowFailedException.#ctor(System.String,System.Exception)">
     <span dir="auto">ChildWorkflowFailedException(string, Exception)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/ChildWorkflowFailedException.cs/#L32"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/ChildWorkflowFailedException.cs/#L33"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Varig.ChildWorkflowFailedException.html">ChildWorkflowFailedException</a> class with a message and a cause.</p>
@@ -300,7 +301,7 @@ Catch it in the parent to go on without the child's result, or to undo the paren
 
   <h3 id="Varig_ChildWorkflowFailedException__ctor_System_String_System_String_Varig_WorkflowError_" data-uid="Varig.ChildWorkflowFailedException.#ctor(System.String,System.String,Varig.WorkflowError)">
     <span dir="auto">ChildWorkflowFailedException(string, string, WorkflowError)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/ChildWorkflowFailedException.cs/#L42"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/ChildWorkflowFailedException.cs/#L43"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Varig.ChildWorkflowFailedException.html">ChildWorkflowFailedException</a> class for a failed child run.</p>
@@ -349,7 +350,7 @@ Catch it in the parent to go on without the child's result, or to undo the paren
 
   <h3 id="Varig_ChildWorkflowFailedException_ChildName" data-uid="Varig.ChildWorkflowFailedException.ChildName">
     <span dir="auto">ChildName</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/ChildWorkflowFailedException.cs/#L52"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/ChildWorkflowFailedException.cs/#L53"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the child's name in the parent's journal.</p>
@@ -382,7 +383,7 @@ Catch it in the parent to go on without the child's result, or to undo the paren
 
   <h3 id="Varig_ChildWorkflowFailedException_ChildWorkflowId" data-uid="Varig.ChildWorkflowFailedException.ChildWorkflowId">
     <span dir="auto">ChildWorkflowId</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/ChildWorkflowFailedException.cs/#L56"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/ChildWorkflowFailedException.cs/#L57"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the id of the child run that failed.</p>
@@ -415,7 +416,7 @@ Catch it in the parent to go on without the child's result, or to undo the paren
 
   <h3 id="Varig_ChildWorkflowFailedException_Error" data-uid="Varig.ChildWorkflowFailedException.Error">
     <span dir="auto">Error</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/ChildWorkflowFailedException.cs/#L60"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/ChildWorkflowFailedException.cs/#L61"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the error that failed the child run.</p>
@@ -448,7 +449,7 @@ Catch it in the parent to go on without the child's result, or to undo the paren
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/ChildWorkflowFailedException.cs/#L13" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/ChildWorkflowFailedException.cs/#L14" class="edit-link">Edit this page</a>
         </div>
 
 

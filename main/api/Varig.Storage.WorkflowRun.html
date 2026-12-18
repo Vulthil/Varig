@@ -163,6 +163,74 @@
 </h2>
 
 
+  <a id="Varig_Storage_WorkflowRun_CancelReason_" data-uid="Varig.Storage.WorkflowRun.CancelReason*" data-overload></a>
+
+  <h3 id="Varig_Storage_WorkflowRun_CancelReason" data-uid="Varig.Storage.WorkflowRun.CancelReason">
+    <span dir="auto">CancelReason</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L63"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets the reason that the first cancel request for the run gave.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public string? CancelReason { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The reason; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> when no cancel was requested or the request gave none. A later request never
+changes it, so every replay delivers the same <a class="xref" href="Varig.WorkflowCanceledException.html#Varig_WorkflowCanceledException_Reason">Reason</a>.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Varig_Storage_WorkflowRun_CancelRequestedAt_" data-uid="Varig.Storage.WorkflowRun.CancelRequestedAt*" data-overload></a>
+
+  <h3 id="Varig_Storage_WorkflowRun_CancelRequestedAt" data-uid="Varig.Storage.WorkflowRun.CancelRequestedAt">
+    <span dir="auto">CancelRequestedAt</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L56"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets when the store took the first cancel request for the run.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public DateTimeOffset? CancelRequestedAt { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.datetimeoffset">DateTimeOffset</a>?</dt>
+    <dd><p>The time of the first <a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_CancelAsync_System_String_System_String_System_Threading_CancellationToken_">CancelAsync(string, string?, CancellationToken)</a> for the run or for one of its ancestors;
+<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> when no cancel was requested. A later request never changes it.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
   <a id="Varig_Storage_WorkflowRun_CreatedAt_" data-uid="Varig.Storage.WorkflowRun.CreatedAt*" data-overload></a>
 
   <h3 id="Varig_Storage_WorkflowRun_CreatedAt" data-uid="Varig.Storage.WorkflowRun.CreatedAt">
@@ -200,10 +268,10 @@
 
   <h3 id="Varig_Storage_WorkflowRun_Error" data-uid="Varig.Storage.WorkflowRun.Error">
     <span dir="auto">Error</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L57"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L71"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Gets the error of a failed run.</p>
+  <div class="markdown level1 summary"><p>Gets the error of a failed or canceled run.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -218,7 +286,7 @@
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="Varig.WorkflowError.html">WorkflowError</a></dt>
-    <dd><p>The error; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> unless the run failed.</p>
+    <dd><p>The error; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> unless the run failed or was canceled.</p>
 </dd>
   </dl>
 
@@ -236,7 +304,7 @@
   <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L49"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Gets when the run completed or failed.</p>
+  <div class="markdown level1 summary"><p>Gets when the run completed, failed or was canceled.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -399,7 +467,7 @@ store publishes <a class="xref" href="Varig.Storage.WorkflowEvent.html#Varig_Sto
 
   <h3 id="Varig_Storage_WorkflowRun_Result" data-uid="Varig.Storage.WorkflowRun.Result">
     <span dir="auto">Result</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L53"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L67"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the serialized result of a completed run.</p>

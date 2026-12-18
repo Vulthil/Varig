@@ -107,7 +107,7 @@ Classes
     </dl>
     <dl class="jumplist">
       <dt><a class="xref" href="Varig.ChildWorkflowFailedException.html">ChildWorkflowFailedException</a></dt>
-      <dd><p>Thrown into workflow code when a child workflow run that the workflow waits for has failed.</p>
+      <dd><p>Thrown into workflow code when a child workflow run that the workflow waits for has failed or was canceled.</p>
 </dd>
     </dl>
     <dl class="jumplist">
@@ -150,6 +150,11 @@ policies allow no more attempts.</p>
       <dt><a class="xref" href="Varig.Workflow-2.html">Workflow&lt;TInput, TResult&gt;</a></dt>
       <dd><p>A durable workflow: a multi-step process written as one method that resumes where it stopped after a crash,
 restart, or redeploy.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.WorkflowCanceledException.html">WorkflowCanceledException</a></dt>
+      <dd><p>Thrown into workflow code when the run was canceled with <a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_CancelAsync_System_String_System_String_System_Threading_CancellationToken_">CancelAsync(string, string?, CancellationToken)</a>.</p>
 </dd>
     </dl>
     <dl class="jumplist">

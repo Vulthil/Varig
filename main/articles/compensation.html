@@ -167,6 +167,7 @@
 </tr>
 </tbody>
 </table>
+<p>A <a href="cancellation.html">canceled</a> run runs them the same way, before it ends as <code>Canceled</code>.</p>
 <h2 id="clear-the-undo-actions-where-the-process-is-final">Clear the undo actions where the process is final</h2>
 <p>After some point, the steps that ran must stay. For example, a subscription is live after the provisioning system confirms it, and a later email that fails must not refund the customer. Call <code>Clear</code> at that point. It removes the undo actions added so far, so neither <code>CompensateAsync</code> nor a failing run runs them.</p>
 <pre><code class="lang-csharp">var confirmation = await context.WaitForEventAsync&lt;ProvisionConfirmed&gt;(

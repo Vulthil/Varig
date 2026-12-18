@@ -96,7 +96,7 @@
 
   <h1 id="Varig_Storage_IWorkflowStore" data-uid="Varig.Storage.IWorkflowStore" class="text-break">
     <span dir="auto">Interface IWorkflowStore</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L28"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L32"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -140,8 +140,12 @@ A run is due when its status is <a class="xref" href="Varig.Storage.WorkflowStat
 <p>
 An event matches a run's wait when it has the wait's event type and correlation key, was published at or after the
 time the run was created, and no journal entry of the run took it yet (<a class="xref" href="Varig.Storage.JournalEntry.html#Varig_Storage_JournalEntry_EventId">EventId</a>).
-<a class="xref" href="Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_ParkRunAsync_Varig_Storage_WorkflowLease_System_Nullable_System_DateTimeOffset__System_Collections_Generic_IReadOnlyList_Varig_Storage_EventWait__System_Threading_CancellationToken_">ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList&lt;EventWait&gt;, CancellationToken)</a> and <a class="xref" href="Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_PublishEventAsync_Varig_Storage_WorkflowEvent_System_Threading_CancellationToken_">PublishEventAsync(WorkflowEvent, CancellationToken)</a> never miss each other: an event published while a
+<a class="xref" href="Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_ParkRunAsync_Varig_Storage_WorkflowLease_System_Nullable_System_DateTimeOffset__System_Collections_Generic_IReadOnlyList_Varig_Storage_EventWait__System_Boolean_System_Threading_CancellationToken_">ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList&lt;EventWait&gt;, bool, CancellationToken)</a> and <a class="xref" href="Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_PublishEventAsync_Varig_Storage_WorkflowEvent_System_Threading_CancellationToken_">PublishEventAsync(WorkflowEvent, CancellationToken)</a> never miss each other: an event published while a
 run parks either wakes the run or is found by the park.
+</p>
+<p>
+<a class="xref" href="Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_ParkRunAsync_Varig_Storage_WorkflowLease_System_Nullable_System_DateTimeOffset__System_Collections_Generic_IReadOnlyList_Varig_Storage_EventWait__System_Boolean_System_Threading_CancellationToken_">ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList&lt;EventWait&gt;, bool, CancellationToken)</a> and <a class="xref" href="Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_RequestCancelAsync_System_String_System_String_System_DateTimeOffset_System_Threading_CancellationToken_">RequestCancelAsync(string, string?, DateTimeOffset, CancellationToken)</a> never miss each other either: a cancel requested
+while a run parks either wakes the run or is found by the park.
 </p>
 </div>
 
@@ -154,7 +158,7 @@ run parks either wakes the run or is found by the park.
 
   <h3 id="Varig_Storage_IWorkflowStore_AcquireDueMessagesAsync_System_String_System_DateTimeOffset_System_TimeSpan_System_Int32_System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.AcquireDueMessagesAsync(System.String,System.DateTimeOffset,System.TimeSpan,System.Int32,System.Threading.CancellationToken)">
     <span dir="auto">AcquireDueMessagesAsync(string, DateTimeOffset, TimeSpan, int, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L167"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L226"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Leases outbox messages that are due, for one relay to hand to the transport.</p>
@@ -207,7 +211,7 @@ leased to one relay at a time.</p>
 
   <h3 id="Varig_Storage_IWorkflowStore_AcquireDueRunsAsync_System_String_System_DateTimeOffset_System_TimeSpan_System_Int32_System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.AcquireDueRunsAsync(System.String,System.DateTimeOffset,System.TimeSpan,System.Int32,System.Threading.CancellationToken)">
     <span dir="auto">AcquireDueRunsAsync(string, DateTimeOffset, TimeSpan, int, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L53"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L57"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Leases runs that are due, for one engine instance to execute.</p>
@@ -255,11 +259,77 @@ leased to one relay at a time.</p>
 
 
 
+  <a id="Varig_Storage_IWorkflowStore_CancelRunAsync_" data-uid="Varig.Storage.IWorkflowStore.CancelRunAsync*" data-overload></a>
+
+  <h3 id="Varig_Storage_IWorkflowStore_CancelRunAsync_Varig_Storage_WorkflowLease_Varig_WorkflowError_System_DateTimeOffset_System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.CancelRunAsync(Varig.Storage.WorkflowLease,Varig.WorkflowError,System.DateTimeOffset,System.Threading.CancellationToken)">
+    <span dir="auto">CancelRunAsync(WorkflowLease, WorkflowError, DateTimeOffset, CancellationToken)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L163"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Ends a run as <a class="xref" href="Varig.Storage.WorkflowStatus.html#Varig_Storage_WorkflowStatus_Canceled">Canceled</a> with the <a class="xref" href="Varig.WorkflowCanceledException.html">WorkflowCanceledException</a> that left
+the workflow, and releases its lease.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">Task CancelRunAsync(WorkflowLease lease, WorkflowError error, DateTimeOffset finishedAt, CancellationToken cancellationToken)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>lease</code> <a class="xref" href="Varig.Storage.WorkflowLease.html">WorkflowLease</a></dt>
+    <dd><p>The run's current lease.</p>
+</dd>
+    <dt><code>error</code> <a class="xref" href="Varig.WorkflowError.html">WorkflowError</a></dt>
+    <dd><p>The error made from the exception.</p>
+</dd>
+    <dt><code>finishedAt</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.datetimeoffset">DateTimeOffset</a></dt>
+    <dd><p>When the run was canceled.</p>
+</dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>A token that cancels the operation.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a></dt>
+    <dd><p>A task that completes when the cancel is durable.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Varig_Storage_IWorkflowStore_CancelRunAsync_Varig_Storage_WorkflowLease_Varig_WorkflowError_System_DateTimeOffset_System_Threading_CancellationToken__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>
+For a child run, the same transaction publishes <a class="xref" href="Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_ForFinishedChild_System_String_System_DateTimeOffset_">ForFinishedChild(string, DateTimeOffset)</a> as
+<a class="xref" href="Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_PublishEventAsync_Varig_Storage_WorkflowEvent_System_Threading_CancellationToken_">PublishEventAsync(WorkflowEvent, CancellationToken)</a> does, so the parent never misses its child's end.
+</p>
+<p>
+The same transaction also requests the cancel of the run's unfinished children, as
+<a class="xref" href="Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_RequestCancelAsync_System_String_System_String_System_DateTimeOffset_System_Threading_CancellationToken_">RequestCancelAsync(string, string?, DateTimeOffset, CancellationToken)</a> does, so a child that the run started after its cancel request does not run on
+alone.
+</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Varig.Storage.LeaseLostException.html">LeaseLostException</a></dt>
+    <dd><p><code class="paramref">lease</code> is no longer the run's current lease.</p>
+</dd>
+  </dl>
+
+
+
   <a id="Varig_Storage_IWorkflowStore_CompleteMessageAsync_" data-uid="Varig.Storage.IWorkflowStore.CompleteMessageAsync*" data-overload></a>
 
   <h3 id="Varig_Storage_IWorkflowStore_CompleteMessageAsync_Varig_Storage_MessageLease_System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.CompleteMessageAsync(Varig.Storage.MessageLease,System.Threading.CancellationToken)">
     <span dir="auto">CompleteMessageAsync(MessageLease, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L179"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L238"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Removes a message that the transport has, so no relay sends it again.</p>
@@ -304,7 +374,7 @@ leased to one relay at a time.</p>
 
   <h3 id="Varig_Storage_IWorkflowStore_CompleteRunAsync_Varig_Storage_WorkflowLease_System_String_System_DateTimeOffset_System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.CompleteRunAsync(Varig.Storage.WorkflowLease,System.String,System.DateTimeOffset,System.Threading.CancellationToken)">
     <span dir="auto">CompleteRunAsync(WorkflowLease, string, DateTimeOffset, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L114"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L127"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Completes a run with its result, and releases its lease.</p>
@@ -362,7 +432,7 @@ leased to one relay at a time.</p>
 
   <h3 id="Varig_Storage_IWorkflowStore_CreateRunAsync_Varig_Storage_WorkflowRun_System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.CreateRunAsync(Varig.Storage.WorkflowRun,System.Threading.CancellationToken)">
     <span dir="auto">CreateRunAsync(WorkflowRun, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L35"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L39"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Creates a run, unless a run with the same id exists.</p>
@@ -407,7 +477,7 @@ leased to one relay at a time.</p>
 
   <h3 id="Varig_Storage_IWorkflowStore_FailRunAsync_Varig_Storage_WorkflowLease_Varig_WorkflowError_System_DateTimeOffset_System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.FailRunAsync(Varig.Storage.WorkflowLease,Varig.WorkflowError,System.DateTimeOffset,System.Threading.CancellationToken)">
     <span dir="auto">FailRunAsync(WorkflowLease, WorkflowError, DateTimeOffset, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L127"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L140"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Fails a run with the error the workflow threw, and releases its lease.</p>
@@ -465,7 +535,7 @@ leased to one relay at a time.</p>
 
   <h3 id="Varig_Storage_IWorkflowStore_FindEventAsync_System_String_System_String_System_String_System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.FindEventAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
     <span dir="auto">FindEventAsync(string, string, string, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L141"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L200"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Finds the oldest stored event that matches a wait of a run.</p>
@@ -513,7 +583,7 @@ leased to one relay at a time.</p>
 
   <h3 id="Varig_Storage_IWorkflowStore_GetJournalAsync_System_String_System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.GetJournalAsync(System.String,System.Threading.CancellationToken)">
     <span dir="auto">GetJournalAsync(string, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L79"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L83"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets a run's journal, which a replay reads instead of repeating completed operations.</p>
@@ -555,7 +625,7 @@ leased to one relay at a time.</p>
 
   <h3 id="Varig_Storage_IWorkflowStore_GetRunAsync_System_String_System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.GetRunAsync(System.String,System.Threading.CancellationToken)">
     <span dir="auto">GetRunAsync(string, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L41"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L45"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets a run by its id.</p>
@@ -595,9 +665,9 @@ leased to one relay at a time.</p>
 
   <a id="Varig_Storage_IWorkflowStore_ParkRunAsync_" data-uid="Varig.Storage.IWorkflowStore.ParkRunAsync*" data-overload></a>
 
-  <h3 id="Varig_Storage_IWorkflowStore_ParkRunAsync_Varig_Storage_WorkflowLease_System_Nullable_System_DateTimeOffset__System_Collections_Generic_IReadOnlyList_Varig_Storage_EventWait__System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease,System.Nullable{System.DateTimeOffset},System.Collections.Generic.IReadOnlyList{Varig.Storage.EventWait},System.Threading.CancellationToken)">
-    <span dir="auto">ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList&lt;EventWait&gt;, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L97"><i class="bi bi-code-slash"></i></a>
+  <h3 id="Varig_Storage_IWorkflowStore_ParkRunAsync_Varig_Storage_WorkflowLease_System_Nullable_System_DateTimeOffset__System_Collections_Generic_IReadOnlyList_Varig_Storage_EventWait__System_Boolean_System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease,System.Nullable{System.DateTimeOffset},System.Collections.Generic.IReadOnlyList{Varig.Storage.EventWait},System.Boolean,System.Threading.CancellationToken)">
+    <span dir="auto">ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList&lt;EventWait&gt;, bool, CancellationToken)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L109"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Parks a run until a timer is due or a matching event arrives, and releases its lease.</p>
@@ -605,7 +675,7 @@ leased to one relay at a time.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">Task ParkRunAsync(WorkflowLease lease, DateTimeOffset? wakeAt, IReadOnlyList&lt;EventWait&gt; waits, CancellationToken cancellationToken)</code></pre>
+    <pre><code class="lang-csharp hljs">Task ParkRunAsync(WorkflowLease lease, DateTimeOffset? wakeAt, IReadOnlyList&lt;EventWait&gt; waits, bool wakeOnCancel, CancellationToken cancellationToken)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -618,6 +688,11 @@ leased to one relay at a time.</p>
 </dd>
     <dt><code>waits</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Varig.Storage.EventWait.html">EventWait</a>&gt;</dt>
     <dd><p>The events the run waits for. They replace the waits of an earlier park.</p>
+</dd>
+    <dt><code>wakeOnCancel</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd><p>Whether a cancel request makes the run due at once. The engine passes <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> when the execution
+that parks has not thrown the run's <a class="xref" href="Varig.WorkflowCanceledException.html">WorkflowCanceledException</a>, and <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a> when it
+has, or when it parks a run that it cannot execute.</p>
 </dd>
     <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
     <dd><p>A token that cancels the operation.</p>
@@ -637,8 +712,9 @@ leased to one relay at a time.</p>
 
 
 
-  <h4 class="section" id="Varig_Storage_IWorkflowStore_ParkRunAsync_Varig_Storage_WorkflowLease_System_Nullable_System_DateTimeOffset__System_Collections_Generic_IReadOnlyList_Varig_Storage_EventWait__System_Threading_CancellationToken__remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>When an event that matches one of the waits is already stored, the run is due at once.</p>
+  <h4 class="section" id="Varig_Storage_IWorkflowStore_ParkRunAsync_Varig_Storage_WorkflowLease_System_Nullable_System_DateTimeOffset__System_Collections_Generic_IReadOnlyList_Varig_Storage_EventWait__System_Boolean_System_Threading_CancellationToken__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>When an event that matches one of the waits is already stored, or <code class="paramref">wakeOnCancel</code> is
+<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> and the run has a cancel request, the run is due at once.</p>
 </div>
 
   <h4 class="section">Exceptions</h4>
@@ -654,7 +730,7 @@ leased to one relay at a time.</p>
 
   <h3 id="Varig_Storage_IWorkflowStore_PublishEventAsync_Varig_Storage_WorkflowEvent_System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.PublishEventAsync(Varig.Storage.WorkflowEvent,System.Threading.CancellationToken)">
     <span dir="auto">PublishEventAsync(WorkflowEvent, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L133"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L192"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Stores an event and makes every parked run with a matching wait due at once.</p>
@@ -696,7 +772,7 @@ leased to one relay at a time.</p>
 
   <h3 id="Varig_Storage_IWorkflowStore_ReleaseLeaseAsync_Varig_Storage_WorkflowLease_System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.ReleaseLeaseAsync(Varig.Storage.WorkflowLease,System.Threading.CancellationToken)">
     <span dir="auto">ReleaseLeaseAsync(WorkflowLease, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L73"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L77"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gives up a lease without changing the run, so another instance can execute it at once.</p>
@@ -738,7 +814,7 @@ leased to one relay at a time.</p>
 
   <h3 id="Varig_Storage_IWorkflowStore_RenewLeaseAsync_Varig_Storage_WorkflowLease_System_DateTimeOffset_System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.RenewLeaseAsync(Varig.Storage.WorkflowLease,System.DateTimeOffset,System.Threading.CancellationToken)">
     <span dir="auto">RenewLeaseAsync(WorkflowLease, DateTimeOffset, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L67"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L71"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Extends a lease, so a long execution keeps its run.</p>
@@ -779,11 +855,72 @@ leased to one relay at a time.</p>
 
 
 
+  <a id="Varig_Storage_IWorkflowStore_RequestCancelAsync_" data-uid="Varig.Storage.IWorkflowStore.RequestCancelAsync*" data-overload></a>
+
+  <h3 id="Varig_Storage_IWorkflowStore_RequestCancelAsync_System_String_System_String_System_DateTimeOffset_System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.RequestCancelAsync(System.String,System.String,System.DateTimeOffset,System.Threading.CancellationToken)">
+    <span dir="auto">RequestCancelAsync(string, string?, DateTimeOffset, CancellationToken)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L186"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Requests the cancel of an unfinished run and of its unfinished children, and makes them due at once.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">Task&lt;bool&gt; RequestCancelAsync(string workflowId, string? reason, DateTimeOffset requestedAt, CancellationToken cancellationToken)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>workflowId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The run's id.</p>
+</dd>
+    <dt><code>reason</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The reason to store with the request, or <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><code>requestedAt</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.datetimeoffset">DateTimeOffset</a></dt>
+    <dd><p>When the cancel was requested. It is the time that the runs are due.</p>
+</dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>A token that cancels the operation.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a>&gt;</dt>
+    <dd><p><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> when the run is unfinished and now has a cancel request, also one from an earlier call;
+<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a> when no run has the id or the run has finished.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Varig_Storage_IWorkflowStore_RequestCancelAsync_System_String_System_String_System_DateTimeOffset_System_Threading_CancellationToken__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>
+The store sets <a class="xref" href="Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_CancelRequestedAt">CancelRequestedAt</a> and <a class="xref" href="Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_CancelReason">CancelReason</a> on the run
+and on every unfinished run below it (<a class="xref" href="Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_ParentWorkflowId">ParentWorkflowId</a>), in one transaction. A run
+that already has a cancel request keeps it unchanged and is not woken again, so the reason that a replay
+delivers never changes.
+</p>
+<p>
+A run that an engine executes is not woken: the engine reads the request when it renews the lease, and a park
+of the run finds it.
+</p>
+</div>
+
+
+
+
   <a id="Varig_Storage_IWorkflowStore_RetryMessageAsync_" data-uid="Varig.Storage.IWorkflowStore.RetryMessageAsync*" data-overload></a>
 
   <h3 id="Varig_Storage_IWorkflowStore_RetryMessageAsync_Varig_Storage_MessageLease_System_DateTimeOffset_System_String_System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.RetryMessageAsync(Varig.Storage.MessageLease,System.DateTimeOffset,System.String,System.Threading.CancellationToken)">
     <span dir="auto">RetryMessageAsync(MessageLease, DateTimeOffset, string, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L191"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L250"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Records a failed send, releases the lease, and makes the message due again later.</p>
@@ -835,7 +972,7 @@ message's current lease, another relay holds the message, and nothing changes.</
 
   <h3 id="Varig_Storage_IWorkflowStore_SaveJournalEntryAsync_Varig_Storage_WorkflowLease_Varig_Storage_JournalEntry_System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.SaveJournalEntryAsync(Varig.Storage.WorkflowLease,Varig.Storage.JournalEntry,System.Threading.CancellationToken)">
     <span dir="auto">SaveJournalEntryAsync(WorkflowLease, JournalEntry, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L87"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L91"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Adds an entry to a run's journal, or replaces the entry with the same name.</p>
@@ -886,7 +1023,7 @@ message's current lease, another relay holds the message, and nothing changes.</
 
   <h3 id="Varig_Storage_IWorkflowStore_SaveMessageAsync_Varig_Storage_WorkflowLease_Varig_Storage_JournalEntry_Varig_Storage_OutboxMessage_System_Threading_CancellationToken_" data-uid="Varig.Storage.IWorkflowStore.SaveMessageAsync(Varig.Storage.WorkflowLease,Varig.Storage.JournalEntry,Varig.Storage.OutboxMessage,System.Threading.CancellationToken)">
     <span dir="auto">SaveMessageAsync(WorkflowLease, JournalEntry, OutboxMessage, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L154"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L213"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Saves the journal entry of a send and its message in the outbox, in one transaction.</p>
@@ -940,7 +1077,7 @@ message's current lease, another relay holds the message, and nothing changes.</
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L28" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IWorkflowStore.cs/#L32" class="edit-link">Edit this page</a>
         </div>
 
 

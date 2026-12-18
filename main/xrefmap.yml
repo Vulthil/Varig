@@ -682,6 +682,22 @@ references:
   commentId: T:Varig.IWorkflowClient
   fullName: Varig.IWorkflowClient
   nameWithType: IWorkflowClient
+- uid: Varig.IWorkflowClient.CancelAsync(System.String,System.String,System.Threading.CancellationToken)
+  name: CancelAsync(string, string?, CancellationToken)
+  href: api/Varig.IWorkflowClient.html#Varig_IWorkflowClient_CancelAsync_System_String_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.IWorkflowClient.CancelAsync(System.String,System.String,System.Threading.CancellationToken)
+  name.vb: CancelAsync(String, String, CancellationToken)
+  fullName: Varig.IWorkflowClient.CancelAsync(string, string?, System.Threading.CancellationToken)
+  fullName.vb: Varig.IWorkflowClient.CancelAsync(String, String, System.Threading.CancellationToken)
+  nameWithType: IWorkflowClient.CancelAsync(string, string?, CancellationToken)
+  nameWithType.vb: IWorkflowClient.CancelAsync(String, String, CancellationToken)
+- uid: Varig.IWorkflowClient.CancelAsync*
+  name: CancelAsync
+  href: api/Varig.IWorkflowClient.html#Varig_IWorkflowClient_CancelAsync_
+  commentId: Overload:Varig.IWorkflowClient.CancelAsync
+  isSpec: "True"
+  fullName: Varig.IWorkflowClient.CancelAsync
+  nameWithType: IWorkflowClient.CancelAsync
 - uid: Varig.IWorkflowClient.GetRunAsync(System.String,System.Threading.CancellationToken)
   name: GetRunAsync(string, CancellationToken)
   href: api/Varig.IWorkflowClient.html#Varig_IWorkflowClient_GetRunAsync_System_String_System_Threading_CancellationToken_
@@ -1707,6 +1723,19 @@ references:
   isSpec: "True"
   fullName: Varig.Storage.IWorkflowStore.AcquireDueRunsAsync
   nameWithType: IWorkflowStore.AcquireDueRunsAsync
+- uid: Varig.Storage.IWorkflowStore.CancelRunAsync(Varig.Storage.WorkflowLease,Varig.WorkflowError,System.DateTimeOffset,System.Threading.CancellationToken)
+  name: CancelRunAsync(WorkflowLease, WorkflowError, DateTimeOffset, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_CancelRunAsync_Varig_Storage_WorkflowLease_Varig_WorkflowError_System_DateTimeOffset_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.CancelRunAsync(Varig.Storage.WorkflowLease,Varig.WorkflowError,System.DateTimeOffset,System.Threading.CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.CancelRunAsync(Varig.Storage.WorkflowLease, Varig.WorkflowError, System.DateTimeOffset, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.CancelRunAsync(WorkflowLease, WorkflowError, DateTimeOffset, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.CancelRunAsync*
+  name: CancelRunAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_CancelRunAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.CancelRunAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.CancelRunAsync
+  nameWithType: IWorkflowStore.CancelRunAsync
 - uid: Varig.Storage.IWorkflowStore.CompleteMessageAsync(Varig.Storage.MessageLease,System.Threading.CancellationToken)
   name: CompleteMessageAsync(MessageLease, CancellationToken)
   href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_CompleteMessageAsync_Varig_Storage_MessageLease_System_Threading_CancellationToken_
@@ -1810,15 +1839,15 @@ references:
   isSpec: "True"
   fullName: Varig.Storage.IWorkflowStore.GetRunAsync
   nameWithType: IWorkflowStore.GetRunAsync
-- uid: Varig.Storage.IWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease,System.Nullable{System.DateTimeOffset},System.Collections.Generic.IReadOnlyList{Varig.Storage.EventWait},System.Threading.CancellationToken)
-  name: ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList<EventWait>, CancellationToken)
-  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_ParkRunAsync_Varig_Storage_WorkflowLease_System_Nullable_System_DateTimeOffset__System_Collections_Generic_IReadOnlyList_Varig_Storage_EventWait__System_Threading_CancellationToken_
-  commentId: M:Varig.Storage.IWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease,System.Nullable{System.DateTimeOffset},System.Collections.Generic.IReadOnlyList{Varig.Storage.EventWait},System.Threading.CancellationToken)
-  name.vb: ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList(Of EventWait), CancellationToken)
-  fullName: Varig.Storage.IWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease, System.DateTimeOffset?, System.Collections.Generic.IReadOnlyList<Varig.Storage.EventWait>, System.Threading.CancellationToken)
-  fullName.vb: Varig.Storage.IWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease, System.DateTimeOffset?, System.Collections.Generic.IReadOnlyList(Of Varig.Storage.EventWait), System.Threading.CancellationToken)
-  nameWithType: IWorkflowStore.ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList<EventWait>, CancellationToken)
-  nameWithType.vb: IWorkflowStore.ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList(Of EventWait), CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease,System.Nullable{System.DateTimeOffset},System.Collections.Generic.IReadOnlyList{Varig.Storage.EventWait},System.Boolean,System.Threading.CancellationToken)
+  name: ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList<EventWait>, bool, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_ParkRunAsync_Varig_Storage_WorkflowLease_System_Nullable_System_DateTimeOffset__System_Collections_Generic_IReadOnlyList_Varig_Storage_EventWait__System_Boolean_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease,System.Nullable{System.DateTimeOffset},System.Collections.Generic.IReadOnlyList{Varig.Storage.EventWait},System.Boolean,System.Threading.CancellationToken)
+  name.vb: ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList(Of EventWait), Boolean, CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease, System.DateTimeOffset?, System.Collections.Generic.IReadOnlyList<Varig.Storage.EventWait>, bool, System.Threading.CancellationToken)
+  fullName.vb: Varig.Storage.IWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease, System.DateTimeOffset?, System.Collections.Generic.IReadOnlyList(Of Varig.Storage.EventWait), Boolean, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList<EventWait>, bool, CancellationToken)
+  nameWithType.vb: IWorkflowStore.ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList(Of EventWait), Boolean, CancellationToken)
 - uid: Varig.Storage.IWorkflowStore.ParkRunAsync*
   name: ParkRunAsync
   href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_ParkRunAsync_
@@ -1865,6 +1894,22 @@ references:
   isSpec: "True"
   fullName: Varig.Storage.IWorkflowStore.RenewLeaseAsync
   nameWithType: IWorkflowStore.RenewLeaseAsync
+- uid: Varig.Storage.IWorkflowStore.RequestCancelAsync(System.String,System.String,System.DateTimeOffset,System.Threading.CancellationToken)
+  name: RequestCancelAsync(string, string?, DateTimeOffset, CancellationToken)
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_RequestCancelAsync_System_String_System_String_System_DateTimeOffset_System_Threading_CancellationToken_
+  commentId: M:Varig.Storage.IWorkflowStore.RequestCancelAsync(System.String,System.String,System.DateTimeOffset,System.Threading.CancellationToken)
+  name.vb: RequestCancelAsync(String, String, DateTimeOffset, CancellationToken)
+  fullName: Varig.Storage.IWorkflowStore.RequestCancelAsync(string, string?, System.DateTimeOffset, System.Threading.CancellationToken)
+  fullName.vb: Varig.Storage.IWorkflowStore.RequestCancelAsync(String, String, System.DateTimeOffset, System.Threading.CancellationToken)
+  nameWithType: IWorkflowStore.RequestCancelAsync(string, string?, DateTimeOffset, CancellationToken)
+  nameWithType.vb: IWorkflowStore.RequestCancelAsync(String, String, DateTimeOffset, CancellationToken)
+- uid: Varig.Storage.IWorkflowStore.RequestCancelAsync*
+  name: RequestCancelAsync
+  href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_RequestCancelAsync_
+  commentId: Overload:Varig.Storage.IWorkflowStore.RequestCancelAsync
+  isSpec: "True"
+  fullName: Varig.Storage.IWorkflowStore.RequestCancelAsync
+  nameWithType: IWorkflowStore.RequestCancelAsync
 - uid: Varig.Storage.IWorkflowStore.RetryMessageAsync(Varig.Storage.MessageLease,System.DateTimeOffset,System.String,System.Threading.CancellationToken)
   name: RetryMessageAsync(MessageLease, DateTimeOffset, string, CancellationToken)
   href: api/Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_RetryMessageAsync_Varig_Storage_MessageLease_System_DateTimeOffset_System_String_System_Threading_CancellationToken_
@@ -2563,6 +2608,32 @@ references:
   commentId: T:Varig.Storage.WorkflowRun
   fullName: Varig.Storage.WorkflowRun
   nameWithType: WorkflowRun
+- uid: Varig.Storage.WorkflowRun.CancelReason
+  name: CancelReason
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_CancelReason
+  commentId: P:Varig.Storage.WorkflowRun.CancelReason
+  fullName: Varig.Storage.WorkflowRun.CancelReason
+  nameWithType: WorkflowRun.CancelReason
+- uid: Varig.Storage.WorkflowRun.CancelReason*
+  name: CancelReason
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_CancelReason_
+  commentId: Overload:Varig.Storage.WorkflowRun.CancelReason
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowRun.CancelReason
+  nameWithType: WorkflowRun.CancelReason
+- uid: Varig.Storage.WorkflowRun.CancelRequestedAt
+  name: CancelRequestedAt
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_CancelRequestedAt
+  commentId: P:Varig.Storage.WorkflowRun.CancelRequestedAt
+  fullName: Varig.Storage.WorkflowRun.CancelRequestedAt
+  nameWithType: WorkflowRun.CancelRequestedAt
+- uid: Varig.Storage.WorkflowRun.CancelRequestedAt*
+  name: CancelRequestedAt
+  href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_CancelRequestedAt_
+  commentId: Overload:Varig.Storage.WorkflowRun.CancelRequestedAt
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowRun.CancelRequestedAt
+  nameWithType: WorkflowRun.CancelRequestedAt
 - uid: Varig.Storage.WorkflowRun.CreatedAt
   name: CreatedAt
   href: api/Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_CreatedAt
@@ -2725,6 +2796,12 @@ references:
   commentId: T:Varig.Storage.WorkflowStatus
   fullName: Varig.Storage.WorkflowStatus
   nameWithType: WorkflowStatus
+- uid: Varig.Storage.WorkflowStatus.Canceled
+  name: Canceled
+  href: api/Varig.Storage.WorkflowStatus.html#Varig_Storage_WorkflowStatus_Canceled
+  commentId: F:Varig.Storage.WorkflowStatus.Canceled
+  fullName: Varig.Storage.WorkflowStatus.Canceled
+  nameWithType: WorkflowStatus.Canceled
 - uid: Varig.Storage.WorkflowStatus.Completed
   name: Completed
   href: api/Varig.Storage.WorkflowStatus.html#Varig_Storage_WorkflowStatus_Completed
@@ -2811,6 +2888,19 @@ references:
   isSpec: "True"
   fullName: Varig.Testing.InMemoryWorkflowStore.AcquireDueRunsAsync
   nameWithType: InMemoryWorkflowStore.AcquireDueRunsAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.CancelRunAsync(Varig.Storage.WorkflowLease,Varig.WorkflowError,System.DateTimeOffset,System.Threading.CancellationToken)
+  name: CancelRunAsync(WorkflowLease, WorkflowError, DateTimeOffset, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_CancelRunAsync_Varig_Storage_WorkflowLease_Varig_WorkflowError_System_DateTimeOffset_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.CancelRunAsync(Varig.Storage.WorkflowLease,Varig.WorkflowError,System.DateTimeOffset,System.Threading.CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.CancelRunAsync(Varig.Storage.WorkflowLease, Varig.WorkflowError, System.DateTimeOffset, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.CancelRunAsync(WorkflowLease, WorkflowError, DateTimeOffset, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.CancelRunAsync*
+  name: CancelRunAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_CancelRunAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.CancelRunAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.CancelRunAsync
+  nameWithType: InMemoryWorkflowStore.CancelRunAsync
 - uid: Varig.Testing.InMemoryWorkflowStore.CompleteMessageAsync(Varig.Storage.MessageLease,System.Threading.CancellationToken)
   name: CompleteMessageAsync(MessageLease, CancellationToken)
   href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_CompleteMessageAsync_Varig_Storage_MessageLease_System_Threading_CancellationToken_
@@ -2914,15 +3004,15 @@ references:
   isSpec: "True"
   fullName: Varig.Testing.InMemoryWorkflowStore.GetRunAsync
   nameWithType: InMemoryWorkflowStore.GetRunAsync
-- uid: Varig.Testing.InMemoryWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease,System.Nullable{System.DateTimeOffset},System.Collections.Generic.IReadOnlyList{Varig.Storage.EventWait},System.Threading.CancellationToken)
-  name: ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList<EventWait>, CancellationToken)
-  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_ParkRunAsync_Varig_Storage_WorkflowLease_System_Nullable_System_DateTimeOffset__System_Collections_Generic_IReadOnlyList_Varig_Storage_EventWait__System_Threading_CancellationToken_
-  commentId: M:Varig.Testing.InMemoryWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease,System.Nullable{System.DateTimeOffset},System.Collections.Generic.IReadOnlyList{Varig.Storage.EventWait},System.Threading.CancellationToken)
-  name.vb: ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList(Of EventWait), CancellationToken)
-  fullName: Varig.Testing.InMemoryWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease, System.DateTimeOffset?, System.Collections.Generic.IReadOnlyList<Varig.Storage.EventWait>, System.Threading.CancellationToken)
-  fullName.vb: Varig.Testing.InMemoryWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease, System.DateTimeOffset?, System.Collections.Generic.IReadOnlyList(Of Varig.Storage.EventWait), System.Threading.CancellationToken)
-  nameWithType: InMemoryWorkflowStore.ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList<EventWait>, CancellationToken)
-  nameWithType.vb: InMemoryWorkflowStore.ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList(Of EventWait), CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease,System.Nullable{System.DateTimeOffset},System.Collections.Generic.IReadOnlyList{Varig.Storage.EventWait},System.Boolean,System.Threading.CancellationToken)
+  name: ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList<EventWait>, bool, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_ParkRunAsync_Varig_Storage_WorkflowLease_System_Nullable_System_DateTimeOffset__System_Collections_Generic_IReadOnlyList_Varig_Storage_EventWait__System_Boolean_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease,System.Nullable{System.DateTimeOffset},System.Collections.Generic.IReadOnlyList{Varig.Storage.EventWait},System.Boolean,System.Threading.CancellationToken)
+  name.vb: ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList(Of EventWait), Boolean, CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease, System.DateTimeOffset?, System.Collections.Generic.IReadOnlyList<Varig.Storage.EventWait>, bool, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.InMemoryWorkflowStore.ParkRunAsync(Varig.Storage.WorkflowLease, System.DateTimeOffset?, System.Collections.Generic.IReadOnlyList(Of Varig.Storage.EventWait), Boolean, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList<EventWait>, bool, CancellationToken)
+  nameWithType.vb: InMemoryWorkflowStore.ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList(Of EventWait), Boolean, CancellationToken)
 - uid: Varig.Testing.InMemoryWorkflowStore.ParkRunAsync*
   name: ParkRunAsync
   href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_ParkRunAsync_
@@ -2969,6 +3059,22 @@ references:
   isSpec: "True"
   fullName: Varig.Testing.InMemoryWorkflowStore.RenewLeaseAsync
   nameWithType: InMemoryWorkflowStore.RenewLeaseAsync
+- uid: Varig.Testing.InMemoryWorkflowStore.RequestCancelAsync(System.String,System.String,System.DateTimeOffset,System.Threading.CancellationToken)
+  name: RequestCancelAsync(string, string?, DateTimeOffset, CancellationToken)
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_RequestCancelAsync_System_String_System_String_System_DateTimeOffset_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.InMemoryWorkflowStore.RequestCancelAsync(System.String,System.String,System.DateTimeOffset,System.Threading.CancellationToken)
+  name.vb: RequestCancelAsync(String, String, DateTimeOffset, CancellationToken)
+  fullName: Varig.Testing.InMemoryWorkflowStore.RequestCancelAsync(string, string?, System.DateTimeOffset, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.InMemoryWorkflowStore.RequestCancelAsync(String, String, System.DateTimeOffset, System.Threading.CancellationToken)
+  nameWithType: InMemoryWorkflowStore.RequestCancelAsync(string, string?, DateTimeOffset, CancellationToken)
+  nameWithType.vb: InMemoryWorkflowStore.RequestCancelAsync(String, String, DateTimeOffset, CancellationToken)
+- uid: Varig.Testing.InMemoryWorkflowStore.RequestCancelAsync*
+  name: RequestCancelAsync
+  href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_RequestCancelAsync_
+  commentId: Overload:Varig.Testing.InMemoryWorkflowStore.RequestCancelAsync
+  isSpec: "True"
+  fullName: Varig.Testing.InMemoryWorkflowStore.RequestCancelAsync
+  nameWithType: InMemoryWorkflowStore.RequestCancelAsync
 - uid: Varig.Testing.InMemoryWorkflowStore.RetryMessageAsync(Varig.Storage.MessageLease,System.DateTimeOffset,System.String,System.Threading.CancellationToken)
   name: RetryMessageAsync(MessageLease, DateTimeOffset, string, CancellationToken)
   href: api/Varig.Testing.InMemoryWorkflowStore.html#Varig_Testing_InMemoryWorkflowStore_RetryMessageAsync_Varig_Storage_MessageLease_System_DateTimeOffset_System_String_System_Threading_CancellationToken_
@@ -3089,6 +3195,22 @@ references:
   isSpec: "True"
   fullName: Varig.Testing.WorkflowTestHost.AdvanceTimeAsync
   nameWithType: WorkflowTestHost.AdvanceTimeAsync
+- uid: Varig.Testing.WorkflowTestHost.CancelAsync(System.String,System.String,System.Threading.CancellationToken)
+  name: CancelAsync(string, string?, CancellationToken)
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_CancelAsync_System_String_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.Testing.WorkflowTestHost.CancelAsync(System.String,System.String,System.Threading.CancellationToken)
+  name.vb: CancelAsync(String, String, CancellationToken)
+  fullName: Varig.Testing.WorkflowTestHost.CancelAsync(string, string?, System.Threading.CancellationToken)
+  fullName.vb: Varig.Testing.WorkflowTestHost.CancelAsync(String, String, System.Threading.CancellationToken)
+  nameWithType: WorkflowTestHost.CancelAsync(string, string?, CancellationToken)
+  nameWithType.vb: WorkflowTestHost.CancelAsync(String, String, CancellationToken)
+- uid: Varig.Testing.WorkflowTestHost.CancelAsync*
+  name: CancelAsync
+  href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_CancelAsync_
+  commentId: Overload:Varig.Testing.WorkflowTestHost.CancelAsync
+  isSpec: "True"
+  fullName: Varig.Testing.WorkflowTestHost.CancelAsync
+  nameWithType: WorkflowTestHost.CancelAsync
 - uid: Varig.Testing.WorkflowTestHost.Client
   name: Client
   href: api/Varig.Testing.WorkflowTestHost.html#Varig_Testing_WorkflowTestHost_Client
@@ -3520,6 +3642,84 @@ references:
   isSpec: "True"
   fullName: Varig.VarigServiceCollectionExtensions.AddVarig
   nameWithType: VarigServiceCollectionExtensions.AddVarig
+- uid: Varig.WorkflowCanceledException
+  name: WorkflowCanceledException
+  href: api/Varig.WorkflowCanceledException.html
+  commentId: T:Varig.WorkflowCanceledException
+  fullName: Varig.WorkflowCanceledException
+  nameWithType: WorkflowCanceledException
+- uid: Varig.WorkflowCanceledException.#ctor
+  name: WorkflowCanceledException()
+  href: api/Varig.WorkflowCanceledException.html#Varig_WorkflowCanceledException__ctor
+  commentId: M:Varig.WorkflowCanceledException.#ctor
+  name.vb: New()
+  fullName: Varig.WorkflowCanceledException.WorkflowCanceledException()
+  fullName.vb: Varig.WorkflowCanceledException.New()
+  nameWithType: WorkflowCanceledException.WorkflowCanceledException()
+  nameWithType.vb: WorkflowCanceledException.New()
+- uid: Varig.WorkflowCanceledException.#ctor(System.String)
+  name: WorkflowCanceledException(string)
+  href: api/Varig.WorkflowCanceledException.html#Varig_WorkflowCanceledException__ctor_System_String_
+  commentId: M:Varig.WorkflowCanceledException.#ctor(System.String)
+  name.vb: New(String)
+  fullName: Varig.WorkflowCanceledException.WorkflowCanceledException(string)
+  fullName.vb: Varig.WorkflowCanceledException.New(String)
+  nameWithType: WorkflowCanceledException.WorkflowCanceledException(string)
+  nameWithType.vb: WorkflowCanceledException.New(String)
+- uid: Varig.WorkflowCanceledException.#ctor(System.String,System.Exception)
+  name: WorkflowCanceledException(string, Exception)
+  href: api/Varig.WorkflowCanceledException.html#Varig_WorkflowCanceledException__ctor_System_String_System_Exception_
+  commentId: M:Varig.WorkflowCanceledException.#ctor(System.String,System.Exception)
+  name.vb: New(String, Exception)
+  fullName: Varig.WorkflowCanceledException.WorkflowCanceledException(string, System.Exception)
+  fullName.vb: Varig.WorkflowCanceledException.New(String, System.Exception)
+  nameWithType: WorkflowCanceledException.WorkflowCanceledException(string, Exception)
+  nameWithType.vb: WorkflowCanceledException.New(String, Exception)
+- uid: Varig.WorkflowCanceledException.#ctor(System.String,System.String)
+  name: WorkflowCanceledException(string, string?)
+  href: api/Varig.WorkflowCanceledException.html#Varig_WorkflowCanceledException__ctor_System_String_System_String_
+  commentId: M:Varig.WorkflowCanceledException.#ctor(System.String,System.String)
+  name.vb: New(String, String)
+  fullName: Varig.WorkflowCanceledException.WorkflowCanceledException(string, string?)
+  fullName.vb: Varig.WorkflowCanceledException.New(String, String)
+  nameWithType: WorkflowCanceledException.WorkflowCanceledException(string, string?)
+  nameWithType.vb: WorkflowCanceledException.New(String, String)
+- uid: Varig.WorkflowCanceledException.#ctor*
+  name: WorkflowCanceledException
+  href: api/Varig.WorkflowCanceledException.html#Varig_WorkflowCanceledException__ctor_
+  commentId: Overload:Varig.WorkflowCanceledException.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Varig.WorkflowCanceledException.WorkflowCanceledException
+  fullName.vb: Varig.WorkflowCanceledException.New
+  nameWithType: WorkflowCanceledException.WorkflowCanceledException
+  nameWithType.vb: WorkflowCanceledException.New
+- uid: Varig.WorkflowCanceledException.Reason
+  name: Reason
+  href: api/Varig.WorkflowCanceledException.html#Varig_WorkflowCanceledException_Reason
+  commentId: P:Varig.WorkflowCanceledException.Reason
+  fullName: Varig.WorkflowCanceledException.Reason
+  nameWithType: WorkflowCanceledException.Reason
+- uid: Varig.WorkflowCanceledException.Reason*
+  name: Reason
+  href: api/Varig.WorkflowCanceledException.html#Varig_WorkflowCanceledException_Reason_
+  commentId: Overload:Varig.WorkflowCanceledException.Reason
+  isSpec: "True"
+  fullName: Varig.WorkflowCanceledException.Reason
+  nameWithType: WorkflowCanceledException.Reason
+- uid: Varig.WorkflowCanceledException.WorkflowId
+  name: WorkflowId
+  href: api/Varig.WorkflowCanceledException.html#Varig_WorkflowCanceledException_WorkflowId
+  commentId: P:Varig.WorkflowCanceledException.WorkflowId
+  fullName: Varig.WorkflowCanceledException.WorkflowId
+  nameWithType: WorkflowCanceledException.WorkflowId
+- uid: Varig.WorkflowCanceledException.WorkflowId*
+  name: WorkflowId
+  href: api/Varig.WorkflowCanceledException.html#Varig_WorkflowCanceledException_WorkflowId_
+  commentId: Overload:Varig.WorkflowCanceledException.WorkflowId
+  isSpec: "True"
+  fullName: Varig.WorkflowCanceledException.WorkflowId
+  nameWithType: WorkflowCanceledException.WorkflowId
 - uid: Varig.WorkflowContextExtensions
   name: WorkflowContextExtensions
   href: api/Varig.WorkflowContextExtensions.html

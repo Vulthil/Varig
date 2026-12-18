@@ -144,6 +144,7 @@ catch (ChildWorkflowFailedException)
 }
 </code></pre>
 <p>The parent does not undo the steps of a failed child. To undo them, give the child workflow its own <a href="compensation.html">compensation</a>.</p>
+<p>A canceled child throws the same exception, and its <code>Error</code> has the type <code>Varig.WorkflowCanceledException</code>. A cancel of the parent also cancels its unfinished children. See <a href="cancellation.html#children">Cancellation</a>.</p>
 <h2 id="rules">Rules</h2>
 <ul>
 <li><code>TResult</code> must be the result type of the child workflow. Another type fails the parent run.</li>

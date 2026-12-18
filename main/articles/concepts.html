@@ -211,6 +211,11 @@ var invoiceId = await context.RunChildAsync&lt;Invoicing, string&gt;(&quot;invoi
 var shipmentId = await shipping.GetResultAsync();
 </code></pre>
 <p>A child is a run of its own, with the id <code>{ParentId}:{ChildName}</code>. A failed child throws <code>ChildWorkflowFailedException</code> in the parent. See <a href="child-workflows.html">Child workflows</a>.</p>
+<h2 id="cancel-a-run">Cancel a run</h2>
+<p><code>IWorkflowClient.CancelAsync</code> cancels a run and its unfinished children:</p>
+<pre><code class="lang-csharp">await client.CancelAsync(&quot;onboarding-42&quot;, reason: &quot;The customer canceled the order.&quot;);
+</code></pre>
+<p>The run takes the cancel at its next durable operation, which throws <code>WorkflowCanceledException</code>. A step that runs finishes first. When the exception leaves <code>RunAsync</code>, Varig runs the undo actions and the run ends as <code>Canceled</code>. See <a href="cancellation.html">Cancellation</a>.</p>
 <h2 id="timers-and-events-park-the-run">Timers and events park the run</h2>
 <p><code>SleepAsync</code> parks the run in the database until the duration has passed. Nothing stays in memory, so a wait of days is safe.</p>
 <p><code>WaitForEventAsync&lt;TEvent&gt;</code> parks the run until an event of that type with the same <em>correlation key</em> arrives. A correlation key is a string that both sides know, such as an order id. It returns <code>null</code> when the timeout passes first. An event that arrives after the run starts, but before the run waits, is kept, so the wait still finds it.</p>

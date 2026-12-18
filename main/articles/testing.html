@@ -107,7 +107,7 @@
 <h2 id="start-a-run">Start a run</h2>
 <pre><code class="lang-csharp">var run = await host.StartAsync&lt;SubscriptionOnboarding&gt;(&quot;onboarding-42&quot;, input);
 </code></pre>
-<p><code>StartAsync</code> returns the run as it is after the executions. Its <code>Status</code> is <code>Completed</code>, <code>Failed</code> or <code>Parked</code>. For a completed run, <code>GetResultAsync</code> gives the typed result:</p>
+<p><code>StartAsync</code> returns the run as it is after the executions. Its <code>Status</code> is <code>Completed</code>, <code>Failed</code>, <code>Canceled</code> or <code>Parked</code>. For a completed run, <code>GetResultAsync</code> gives the typed result:</p>
 <pre><code class="lang-csharp">var result = await host.GetResultAsync&lt;OnboardingResult&gt;(&quot;onboarding-42&quot;);
 </code></pre>
 <h2 id="move-time">Move time</h2>
@@ -133,6 +133,13 @@ Assert.Equal(&quot;Varig.StepFailedException&quot;, run.Error?.Type);
 <h2 id="publish-events">Publish events</h2>
 <p><code>PublishEventAsync</code> stores the event and executes the runs it woke:</p>
 <pre><code class="lang-csharp">await host.PublishEventAsync(&quot;service-7&quot;, new ProvisionConfirmed());
+</code></pre>
+<h2 id="cancel-a-run">Cancel a run</h2>
+<p><code>CancelAsync</code> <a href="cancellation.html">cancels</a> a run and its children, and executes the runs it woke. The canceled run runs its undo actions before it ends:</p>
+<pre><code class="lang-csharp">await host.CancelAsync(&quot;onboarding-42&quot;, &quot;The customer canceled the order.&quot;);
+
+var run = await host.GetRunAsync(&quot;onboarding-42&quot;);
+Assert.Equal(WorkflowStatus.Canceled, run.Status);
 </code></pre>
 <h2 id="test-messages">Test messages</h2>
 <p>The host sends the messages that runs <a href="messaging.html">send</a> at once, and records them in <code>SentMessages</code>, oldest first:</p>

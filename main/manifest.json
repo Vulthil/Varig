@@ -107,7 +107,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Varig.ChildWorkflowFailedException",
-      "Summary": "<p sourcefile=\"api/Varig.ChildWorkflowFailedException.yml\" sourcestartlinenumber=\"1\">Thrown into workflow code when a child workflow run that the workflow waits for has failed.</p>\n"
+      "Summary": "<p sourcefile=\"api/Varig.ChildWorkflowFailedException.yml\" sourcestartlinenumber=\"1\">Thrown into workflow code when a child workflow run that the workflow waits for has failed or was canceled.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -797,6 +797,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Varig.WorkflowCanceledException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.WorkflowCanceledException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.WorkflowCanceledException",
+      "Summary": "<p sourcefile=\"api/Varig.WorkflowCanceledException.yml\" sourcestartlinenumber=\"1\">Thrown into workflow code when the run was canceled with <xref href=\"Varig.IWorkflowClient.CancelAsync(System.String%2cSystem.String%2cSystem.Threading.CancellationToken)\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Varig.WorkflowContextExtensions.yml",
       "output": {
         ".html": {
@@ -894,6 +908,16 @@
       "output": {
         ".html": {
           "relative_path": "articles/analyzers.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/cancellation.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/cancellation.html"
         }
       },
       "version": ""

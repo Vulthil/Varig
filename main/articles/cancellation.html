@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Cancellation | Varig </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Cancellation | Varig ">
+      
+      
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Vulthil/Varig/blob/main/docs/articles/cancellation.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/logo.png" alt="Varig">
+            Varig
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="cancellation">Cancellation</h1>
+
+<p>A business process sometimes must stop before its end: the customer cancels the order while it waits for payment. <code>IWorkflowClient.CancelAsync</code> cancels a run. The run undoes the steps that ran, with its <a href="compensation.html">compensation</a>, and ends as <code>Canceled</code>.</p>
+<h2 id="cancel-a-run">Cancel a run</h2>
+<pre><code class="lang-csharp">var canceled = await client.CancelAsync(&quot;trip-42&quot;, reason: &quot;The customer canceled the trip.&quot;);
+</code></pre>
+<p><code>CancelAsync</code> returns <code>true</code> when the run was unfinished, so the cancel reached it. It returns <code>false</code> when no run has the id or the run has finished. Any instance can cancel a run, also one without a worker.</p>
+<p>The cancel does not stop the run at once. The store saves a cancel request, and the run takes it at its next durable operation. A second cancel of the run returns <code>true</code>, but the first request and its reason stay.</p>
+<h2 id="where-the-run-takes-the-cancel">Where the run takes the cancel</h2>
+<ul>
+<li>A parked run wakes at once: a run that waits for a timer, an event, a child or the retry of a step.</li>
+<li>A run that executes reads the cancel request when it renews its lease, every third of <code>LeaseDuration</code> (100 seconds by default). A run that parks first wakes again at once.</li>
+<li>A step that runs when the cancel comes runs to its end, and the journal saves its result. The cancel does not cancel the step's <code>CancellationToken</code>.</li>
+</ul>
+<p>The run takes the cancel at its first durable operation that the journal holds no result for: a step, timer, event wait, wait for a child, or send. There, the operation throws <code>WorkflowCanceledException</code>, and its <code>Reason</code> gives the reason of the request. The operations before it replay from the journal as usual, so every replay of the run throws at the same operation.</p>
+<h2 id="a-canceled-run-compensates-by-itself">A canceled run compensates by itself</h2>
+<p>When <code>WorkflowCanceledException</code> leaves <code>RunAsync</code>, Varig runs the undo actions that have not run yet, newest first, as for a failing run. Then the run ends as <code>WorkflowStatus.Canceled</code>. The run's <code>Error</code> has the type <code>Varig.WorkflowCanceledException</code> and a message with the reason. So the workflow needs no <code>try</code> and <code>catch</code> to undo its steps:</p>
+<pre><code class="lang-csharp">public sealed class TripBooking(IFlights flights, IHotels hotels) : Workflow&lt;TripInput, TripResult&gt;
+{
+    public override async Task&lt;TripResult&gt; RunAsync(TripInput input, IWorkflowContext context)
+    {
+        var compensation = new Compensation(context);
+
+        var flightId = await context.StepAsync(
+            &quot;book-flight&quot;,
+            step =&gt; flights.BookAsync(input.Flight, step.IdempotencyKey, step.CancellationToken));
+        compensation.Add(
+            &quot;cancel-flight&quot;,
+            step =&gt; flights.CancelAsync(flightId, step.IdempotencyKey, step.CancellationToken));
+
+        var hotelId = await context.StepAsync(
+            &quot;book-hotel&quot;,
+            step =&gt; hotels.BookAsync(input.Hotel, step.IdempotencyKey, step.CancellationToken));
+        compensation.Add(
+            &quot;cancel-hotel&quot;,
+            step =&gt; hotels.CancelAsync(hotelId, step.IdempotencyKey, step.CancellationToken));
+
+        await context.WaitForEventAsync&lt;PaymentReceived&gt;(&quot;payment&quot;, input.OrderId, TimeSpan.FromDays(3));
+        return TripResult.Booked;
+    }
+}
+</code></pre>
+<p>A cancel while the run waits for the payment runs <code>cancel-hotel</code> and then <code>cancel-flight</code>, and the run is <code>Canceled</code>. When an undo action fails for good, the run fails with <code>CompensationFailedException</code>, as a failing run does.</p>
+<h2 id="catch-the-cancel-to-clean-up">Catch the cancel to clean up</h2>
+<p>The run takes the cancel once per execution. After it, durable operations run as usual, so a <code>catch</code> can run cleanup steps, wait, or start a child. A workflow that catches the cancel and returns a result completes:</p>
+<pre><code class="lang-csharp">try
+{
+    await context.WaitForEventAsync&lt;PaymentReceived&gt;(&quot;payment&quot;, input.OrderId, TimeSpan.FromDays(3));
+}
+catch (WorkflowCanceledException exception)
+{
+    await compensation.CompensateAsync();
+    await context.StepAsync(
+        &quot;notify-customer&quot;,
+        step =&gt; email.SendCanceledAsync(input.CustomerId, exception.Reason, step.IdempotencyKey, step.CancellationToken));
+    return TripResult.Canceled;
+}
+</code></pre>
+<p>Undo actions never take the cancel. A run that undoes its steps after a failure runs its undo actions to the end, and fails as before.</p>
+<h2 id="children">Children</h2>
+<ul>
+<li>A cancel of a run also cancels its unfinished children, and their children, with the same reason. A child with a cancel request of its own keeps that request.</li>
+<li>A child that a workflow starts after it caught the cancel is not canceled, so cleanup code can run children.</li>
+<li>When a run ends as <code>Canceled</code>, Varig also cancels its children that are still unfinished.</li>
+<li>A parent that waits for a canceled child gets <code>ChildWorkflowFailedException</code>. Its <code>Error</code> has the type <code>Varig.WorkflowCanceledException</code>. See <a href="child-workflows.html#when-the-child-fails">Child workflows</a>.</li>
+</ul>
+<h2 id="rules">Rules</h2>
+<ul>
+<li>A message that the run <a href="messaging.html">sent</a> before the cancel stays in the outbox, and the relay sends it.</li>
+<li>An instance that cannot execute the run's workflow or <a href="concepts.html#workflow-versions">version</a> parks the run for a minute, with or without a cancel request. The cancel waits for an instance that can execute the run.</li>
+<li><code>GetRunAsync</code> shows a cancel request before the run takes it: <code>CancelRequestedAt</code> gives the time of the request, and <code>CancelReason</code> its reason.</li>
+</ul>
+<h2 id="test-a-cancel">Test a cancel</h2>
+<p><code>WorkflowTestHost.CancelAsync</code> cancels a run, then executes the due runs until no run is due:</p>
+<pre><code class="lang-csharp">await host.StartAsync&lt;TripBooking&gt;(&quot;trip-42&quot;, input);
+await host.CancelAsync(&quot;trip-42&quot;, &quot;The customer canceled the trip.&quot;);
+
+var run = await host.GetRunAsync(&quot;trip-42&quot;);
+Assert.Equal(WorkflowStatus.Canceled, run.Status);
+</code></pre>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/Vulthil/Varig/blob/main/docs/articles/cancellation.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

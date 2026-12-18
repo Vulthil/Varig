@@ -124,6 +124,11 @@
   <h2 id="fields">Fields
 </h2>
   <dl class="parameters">
+    <dt id="Varig_Storage_WorkflowStatus_Canceled"><code>Canceled = 4</code></dt>
+  
+  <dd><p>A <a class="xref" href="Varig.WorkflowCanceledException.html">WorkflowCanceledException</a> left the workflow, most often because the run was canceled with
+<a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_CancelAsync_System_String_System_String_System_Threading_CancellationToken_">CancelAsync(string, string?, CancellationToken)</a>.</p>
+</dd>
     <dt id="Varig_Storage_WorkflowStatus_Completed"><code>Completed = 2</code></dt>
   
   <dd><p>The workflow returned a result.</p>
