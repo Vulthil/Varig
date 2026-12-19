@@ -2464,6 +2464,32 @@ references:
   isSpec: "True"
   fullName: Varig.Storage.OutboxMessage.Payload
   nameWithType: OutboxMessage.Payload
+- uid: Varig.Storage.OutboxMessage.TraceParent
+  name: TraceParent
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_TraceParent
+  commentId: P:Varig.Storage.OutboxMessage.TraceParent
+  fullName: Varig.Storage.OutboxMessage.TraceParent
+  nameWithType: OutboxMessage.TraceParent
+- uid: Varig.Storage.OutboxMessage.TraceParent*
+  name: TraceParent
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_TraceParent_
+  commentId: Overload:Varig.Storage.OutboxMessage.TraceParent
+  isSpec: "True"
+  fullName: Varig.Storage.OutboxMessage.TraceParent
+  nameWithType: OutboxMessage.TraceParent
+- uid: Varig.Storage.OutboxMessage.TraceState
+  name: TraceState
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_TraceState
+  commentId: P:Varig.Storage.OutboxMessage.TraceState
+  fullName: Varig.Storage.OutboxMessage.TraceState
+  nameWithType: OutboxMessage.TraceState
+- uid: Varig.Storage.OutboxMessage.TraceState*
+  name: TraceState
+  href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_TraceState_
+  commentId: Overload:Varig.Storage.OutboxMessage.TraceState
+  isSpec: "True"
+  fullName: Varig.Storage.OutboxMessage.TraceState
+  nameWithType: OutboxMessage.TraceState
 - uid: Varig.Storage.OutboxMessage.WorkflowId
   name: WorkflowId
   href: api/Varig.Storage.OutboxMessage.html#Varig_Storage_OutboxMessage_WorkflowId
@@ -2589,6 +2615,32 @@ references:
   isSpec: "True"
   fullName: Varig.Storage.WorkflowEvent.PublishedAt
   nameWithType: WorkflowEvent.PublishedAt
+- uid: Varig.Storage.WorkflowEvent.TraceParent
+  name: TraceParent
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_TraceParent
+  commentId: P:Varig.Storage.WorkflowEvent.TraceParent
+  fullName: Varig.Storage.WorkflowEvent.TraceParent
+  nameWithType: WorkflowEvent.TraceParent
+- uid: Varig.Storage.WorkflowEvent.TraceParent*
+  name: TraceParent
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_TraceParent_
+  commentId: Overload:Varig.Storage.WorkflowEvent.TraceParent
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowEvent.TraceParent
+  nameWithType: WorkflowEvent.TraceParent
+- uid: Varig.Storage.WorkflowEvent.TraceState
+  name: TraceState
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_TraceState
+  commentId: P:Varig.Storage.WorkflowEvent.TraceState
+  fullName: Varig.Storage.WorkflowEvent.TraceState
+  nameWithType: WorkflowEvent.TraceState
+- uid: Varig.Storage.WorkflowEvent.TraceState*
+  name: TraceState
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_TraceState_
+  commentId: Overload:Varig.Storage.WorkflowEvent.TraceState
+  isSpec: "True"
+  fullName: Varig.Storage.WorkflowEvent.TraceState
+  nameWithType: WorkflowEvent.TraceState
 - uid: Varig.Storage.WorkflowLease
   name: WorkflowLease
   href: api/Varig.Storage.WorkflowLease.html

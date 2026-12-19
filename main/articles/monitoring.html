@@ -111,6 +111,9 @@
 <li><strong>Each execution.</strong> The worker creates a span <code>execute {workflow}</code> of kind <code>Consumer</code> for each execution, with the start as its parent. So the executions of a run show under the request that started it, also when they run days later on another instance.</li>
 <li><strong>Each step attempt.</strong> A step creates a span <code>step {name}</code> for each attempt, as a child of its execution. A failed attempt has the status <code>Error</code> and the exception. The calls that the step makes, such as HTTP calls, show under it.</li>
 <li><strong>A child run.</strong> Its start is a span <code>start {workflow}</code> in its parent's execution, so the child's executions show in the parent's trace.</li>
+<li><strong>A message.</strong> The outbox message stores the trace context of the execution that sent it. The relay creates a span <code>send {message}</code> of kind <code>Producer</code> for each try, as a child of that execution. The span is current while the transport sends, so the transport can pass it on: Varig.RabbitMq writes it in the message's <code>traceparent</code> and <code>tracestate</code> headers, and the service that receives the message continues the run's trace.</li>
+<li><strong>An event.</strong> <code>PublishEventAsync</code> creates a span <code>publish {event}</code> of kind <code>Producer</code>. The event stores the trace context of the code that published it, or that gave it to <code>ReceiveEventAsync</code>. The execution that takes the event has a <em>link</em> to that trace: a pointer to a span of another trace. So you go from the code that published the event to the run that it woke, and the run stays in the trace that started it.</li>
+<li><strong>A delivery from RabbitMQ.</strong> Varig.RabbitMq creates a span <code>receive {event}</code> of kind <code>Consumer</code> for each delivery, with the trace in the message's <code>traceparent</code> header as its parent. When you also turn on the spans of RabbitMQ.Client (<code>AddSource(&quot;RabbitMQ.Client.*&quot;)</code>), the receive span is a child of its delivery span.</li>
 </ul>
 <p>A transactional start with <code>IDbContextWorkflowStarter</code> creates no start span. The run stores the trace context of the code that adds it. A run without a stored trace context, such as one stored before Varig traced, executes in the trace of the code that executes it.</p>
 <p>The spans have these tags:</p>
@@ -125,12 +128,12 @@
 <tbody>
 <tr>
 <td><code>varig.workflow.name</code></td>
-<td>every span</td>
+<td><code>start</code>, <code>execute</code>, <code>step</code></td>
 <td>The registered name of the workflow</td>
 </tr>
 <tr>
 <td><code>varig.workflow.id</code></td>
-<td>every span</td>
+<td><code>start</code>, <code>execute</code>, <code>step</code>, <code>send</code></td>
 <td>The run's id</td>
 </tr>
 <tr>
@@ -154,6 +157,26 @@
 <td>The attempt, from 1</td>
 </tr>
 <tr>
+<td><code>varig.message.name</code></td>
+<td><code>send</code></td>
+<td>The name the message type has in <code>AddMessage</code></td>
+</tr>
+<tr>
+<td><code>varig.message.id</code></td>
+<td><code>send</code>, <code>receive</code></td>
+<td>The message's id</td>
+</tr>
+<tr>
+<td><code>varig.event.name</code></td>
+<td><code>publish</code>, <code>receive</code></td>
+<td>The name the event type has in <code>AddEvent</code></td>
+</tr>
+<tr>
+<td><code>varig.event.correlation_key</code></td>
+<td><code>publish</code></td>
+<td>The event's correlation key</td>
+</tr>
+<tr>
 <td><code>error.type</code></td>
 <td>a failed span</td>
 <td>The full name of the exception type</td>
@@ -161,6 +184,7 @@
 </tbody>
 </table>
 <p>An execution is <code>interrupted</code> when it stopped before it finished or parked: the store failed, the instance lost the lease, or the host stopped. A failed run and an interruption by the store or a lost lease mark the span as an error. A canceled run and a shutdown do not.</p>
+<p>A failed try to send a message is an error too, as is a publish that the store refused. A delivery is an error when the consumer moved it to the error queue, or returned it to the queue because the store failed.</p>
 <h2 id="metrics">Metrics</h2>
 <table>
 <thead>

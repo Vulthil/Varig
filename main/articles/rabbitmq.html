@@ -187,11 +187,16 @@ builder.Services.AddVarig(varig =&gt; varig
 <td><code>varig-workflow-id</code> header</td>
 <td>The run that sent the message.</td>
 </tr>
+<tr>
+<td><code>traceparent</code>, <code>tracestate</code> headers</td>
+<td>The trace of the relay's span <code>send {message}</code>, when <a href="monitoring.html#traces">tracing</a> is on. The service that receives the message continues the run's trace.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="receive-events">Receive events</h2>
 <p><code>QueueName</code> is your application's queue: a durable quorum queue. All instances of the application share it, and RabbitMQ gives each message to one of them. For each event that <code>Receive&lt;T&gt;()</code> registers, Varig binds the queue to a durable fanout exchange that has the event's name, as <code>AddEvent</code> registered it: <code>EmailDelivered</code> in the example. Varig declares the queue, the exchanges and the bindings when the application starts.</p>
 <p>To send an event to the application, publish it to the exchange of the event's name, with a message id. The body is the event as JSON, as <code>VarigBuilder.JsonSerializerOptions</code> reads it (camelCase by default). Varig reads the correlation key with the selector of <code>AddEvent</code>, and gives the event to <code>ReceiveEventAsync</code> with the message id. The store keeps one event for each message id, so a second delivery of the same message wakes nothing.</p>
+<p>When the message has a <code>traceparent</code> header, the delivery's span continues that trace, and the run that takes the event links to it. See <a href="monitoring.html#traces">Monitoring</a>.</p>
 <p>The queue's consumer is part of the background worker: with <code>WorkerEnabled = false</code>, the instance receives no events. When RabbitMQ is not reachable at start, the consumer tries again after one second, then two, up to 30 seconds. After it started, the RabbitMQ client reconnects by itself.</p>
 <p>The application does not start when an event of <code>Receive&lt;T&gt;()</code> has no correlation key, or when two events have the same name.</p>
 <h2 id="messages-that-fail">Messages that fail</h2>
