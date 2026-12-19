@@ -520,6 +520,8 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         {
             Payload = """{"email":"ada@example.com"}""",
             CreatedAt = Start.AddSeconds(-1),
+            TraceParent = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+            TraceState = "vendor=value",
         };
         await SaveMessageAsync(lease, message);
 
@@ -1158,6 +1160,25 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         acquired.TraceState.ShouldBe(run.TraceState);
         stored.ShouldNotBeNull().TraceParent.ShouldBe(run.TraceParent);
         stored.TraceState.ShouldBe(run.TraceState);
+    }
+
+    [Fact]
+    public async Task TheStoreKeepsTheTraceContextOfAnEvent()
+    {
+        // Arrange
+        await Store.CreateRunAsync(NewRun("run-1"), CancellationToken);
+        var workflowEvent = NewEvent("key-1", Start) with
+        {
+            TraceParent = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+            TraceState = "vendor=value",
+        };
+        await Store.PublishEventAsync(workflowEvent, CancellationToken);
+
+        // Act
+        var found = await Store.FindEventAsync("run-1", "Confirmed", "key-1", CancellationToken);
+
+        // Assert
+        found.ShouldBe(workflowEvent);
     }
 
     protected static WorkflowRun FinishedRun(string id, DateTimeOffset finishedAt) => NewRun(id) with

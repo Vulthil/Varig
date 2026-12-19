@@ -47,9 +47,6 @@ internal sealed class Broker : IAsyncDisposable
         {
             // The body's memory belongs to the client only until the handler returns.
             var properties = delivery.BasicProperties;
-            var workflowId = properties.Headers?.TryGetValue("varig-workflow-id", out var value) == true && value is byte[] bytes
-                ? Encoding.UTF8.GetString(bytes)
-                : null;
             deliveries.Writer.TryWrite(new DeliveredMessage(
                 delivery.Exchange,
                 Encoding.UTF8.GetString(delivery.Body.Span),
@@ -57,16 +54,22 @@ internal sealed class Broker : IAsyncDisposable
                 properties.Type,
                 properties.ContentType,
                 properties.Persistent,
-                workflowId));
+                ReadHeader(properties, "varig-workflow-id"),
+                ReadHeader(properties, "traceparent")));
             return Task.CompletedTask;
         };
         await channel.BasicConsumeAsync(queue, autoAck: true, consumer, cancellationToken);
         return deliveries;
     }
 
-    public async Task PublishAsync(string exchange, string body, string? messageId = "message-1")
+    public async Task PublishAsync(string exchange, string body, string? messageId = "message-1", string? traceParent = null)
     {
-        var properties = new BasicProperties { MessageId = messageId, ContentType = "application/json" };
+        var properties = new BasicProperties
+        {
+            MessageId = messageId,
+            ContentType = "application/json",
+            Headers = traceParent is null ? null : new Dictionary<string, object?>(StringComparer.Ordinal) { ["traceparent"] = traceParent },
+        };
         await _channel.BasicPublishAsync(
             exchange,
             string.Empty,
@@ -102,6 +105,11 @@ internal sealed class Broker : IAsyncDisposable
         await Connection.CloseAsync();
         await Connection.DisposeAsync();
     }
+
+    private static string? ReadHeader(IReadOnlyBasicProperties properties, string header) =>
+        properties.Headers?.TryGetValue(header, out var value) == true && value is byte[] bytes
+            ? Encoding.UTF8.GetString(bytes)
+            : null;
 
     private async Task<bool> ExistsAsync(Func<IChannel, Task> declare)
     {

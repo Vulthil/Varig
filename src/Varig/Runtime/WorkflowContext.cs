@@ -18,7 +18,7 @@ internal sealed class WorkflowContext : IWorkflowContext
     private readonly MessageSignal _messageSignal;
     private readonly TimeProvider _timeProvider;
     private readonly VarigOptions _options;
-    private readonly VarigMetrics _metrics;
+    private readonly ExecutionTelemetry _telemetry;
     private readonly ILogger _logger;
     private readonly RunCancellation _cancellation;
     private readonly CancellationToken _cancellationToken;
@@ -36,7 +36,7 @@ internal sealed class WorkflowContext : IWorkflowContext
         MessageSignal messageSignal,
         TimeProvider timeProvider,
         VarigOptions options,
-        VarigMetrics metrics,
+        ExecutionTelemetry telemetry,
         ILogger logger,
         RunCancellation cancellation,
         CancellationToken cancellationToken)
@@ -49,7 +49,7 @@ internal sealed class WorkflowContext : IWorkflowContext
         _messageSignal = messageSignal;
         _timeProvider = timeProvider;
         _options = options;
-        _metrics = metrics;
+        _telemetry = telemetry;
         _logger = logger;
         _cancellation = cancellation;
         _cancellationToken = cancellationToken;
@@ -337,13 +337,13 @@ internal sealed class WorkflowContext : IWorkflowContext
         try
         {
             var result = await action(new StepContext(WorkflowId, name, attempt, _cancellationToken)).ConfigureAwait(false);
-            _metrics.StepAttempted(_run.WorkflowName, _timeProvider.GetElapsedTime(startedAt), exception: null);
+            _telemetry.StepAttempted(_timeProvider.GetElapsedTime(startedAt), exception: null);
             return result;
         }
         catch (Exception exception)
         {
             WorkflowTracing.RecordException(activity, exception);
-            _metrics.StepAttempted(_run.WorkflowName, _timeProvider.GetElapsedTime(startedAt), exception);
+            _telemetry.StepAttempted(_timeProvider.GetElapsedTime(startedAt), exception);
             throw;
         }
     }
@@ -430,6 +430,11 @@ internal sealed class WorkflowContext : IWorkflowContext
             EventId = workflowEvent?.Id,
             Result = workflowEvent?.Payload,
         }).ConfigureAwait(false);
+        if (workflowEvent is not null)
+        {
+            _telemetry.TookEvent(workflowEvent);
+        }
+
         Now = now;
         return Deserialize<TEvent?>(workflowEvent?.Payload);
     }
@@ -558,7 +563,7 @@ internal sealed class WorkflowContext : IWorkflowContext
             StartedAt = now,
             FinishedAt = now,
         };
-        var outboxMessage = new OutboxMessage
+        var outboxMessage = WorkflowTracing.WithCurrentTrace(new OutboxMessage
         {
             Id = GetMessageId(WorkflowId, name),
             WorkflowId = WorkflowId,
@@ -566,7 +571,7 @@ internal sealed class WorkflowContext : IWorkflowContext
             Payload = JsonSerializer.Serialize(message, _options.JsonSerializerOptions),
             CreatedAt = now,
             DueAt = now,
-        };
+        });
         try
         {
             await _store.SaveMessageAsync(_lease, sent, outboxMessage, _cancellationToken).ConfigureAwait(false);

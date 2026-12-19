@@ -30,7 +30,7 @@ internal sealed class WorkflowClient(
         }
     }
 
-    public Task<int> PublishEventAsync<TEvent>(
+    public async Task<int> PublishEventAsync<TEvent>(
         string correlationKey,
         TEvent workflowEvent,
         CancellationToken cancellationToken = default)
@@ -38,14 +38,24 @@ internal sealed class WorkflowClient(
     {
         ArgumentNullException.ThrowIfNull(correlationKey);
         ArgumentNullException.ThrowIfNull(workflowEvent);
+        var eventName = options.GetEventName(typeof(TEvent));
+        using var activity = WorkflowTracing.StartPublish(eventName, correlationKey);
         var now = timeProvider.GetUtcNowInMicroseconds();
-        var storedEvent = new WorkflowEvent(
+        var storedEvent = WorkflowTracing.WithCurrentTrace(new WorkflowEvent(
             Guid.CreateVersion7(now),
-            options.GetEventName(typeof(TEvent)),
+            eventName,
             correlationKey,
             JsonSerializer.Serialize(workflowEvent, options.JsonSerializerOptions),
-            now);
-        return store.PublishEventAsync(storedEvent, cancellationToken);
+            now));
+        try
+        {
+            return await store.PublishEventAsync(storedEvent, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            WorkflowTracing.RecordException(activity, exception);
+            throw;
+        }
     }
 
     public Task<int> ReceiveEventAsync<TEvent>(
@@ -61,12 +71,12 @@ internal sealed class WorkflowClient(
         var eventId = messageId is null
             ? Guid.CreateVersion7(now)
             : WorkflowContextExtensions.CreateReceivedEventId(eventName, messageId);
-        var storedEvent = new WorkflowEvent(
+        var storedEvent = WorkflowTracing.WithCurrentTrace(new WorkflowEvent(
             eventId,
             eventName,
             correlationKey,
             JsonSerializer.Serialize(workflowEvent, options.JsonSerializerOptions),
-            now);
+            now));
         return store.PublishEventAsync(storedEvent, cancellationToken);
     }
 

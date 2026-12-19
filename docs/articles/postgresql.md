@@ -23,8 +23,8 @@ Then add a migration as usual, for example `dotnet ef migrations add AddVarig`. 
 | `varig_workflow_runs` | One row per run: its workflow and [version](determinism.md#keep-the-old-path-with-a-workflow-version), input, status, wake time, lease, result or error, and the [trace](monitoring.md#traces) that started it |
 | `varig_journal_entries` | The journal: one row per durable operation of a run |
 | `varig_event_waits` | The events that each parked run waits for |
-| `varig_events` | The published events |
-| `varig_outbox` | The [messages](messaging.md) that runs sent and the relay did not send yet |
+| `varig_events` | The published events, each with the [trace](monitoring.md#traces) that published it |
+| `varig_outbox` | The [messages](messaging.md) that runs sent and the relay did not send yet, each with the trace of the execution that sent it |
 
 ## Register the store
 

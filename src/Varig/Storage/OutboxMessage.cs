@@ -22,6 +22,21 @@ public sealed record OutboxMessage
     /// <value>The name the message type was registered under with <see cref="VarigBuilder.AddMessage{TMessage}(string)"/>.</value>
     public required string MessageName { get; init; }
 
+    /// <summary>Gets the W3C <c>traceparent</c> of the execution that sent the message.</summary>
+    /// <value>
+    /// The id of the <see cref="System.Diagnostics.Activity"/> that was current when the run sent the message;
+    /// <see langword="null"/> when none was. The relay's send span is a child of it, and a transport passes the send span
+    /// on in the message's headers, so the service that receives the message continues the run's trace.
+    /// </value>
+    public string? TraceParent { get; init; }
+
+    /// <summary>Gets the W3C <c>tracestate</c> of the execution that sent the message.</summary>
+    /// <value>
+    /// The vendor data of the trace in <see cref="TraceParent"/>; <see langword="null"/> when it had none, or more than
+    /// the 512 characters that W3C asks every system to keep.
+    /// </value>
+    public string? TraceState { get; init; }
+
     /// <summary>Gets the serialized message.</summary>
     /// <value>JSON.</value>
     public required string Payload { get; init; }

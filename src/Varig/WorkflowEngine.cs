@@ -176,6 +176,7 @@ public sealed class WorkflowEngine
             return;
         }
 
+        using var activity = WorkflowTracing.StartSend(message);
         try
         {
             var outgoing = new OutgoingMessage(
@@ -191,6 +192,7 @@ public sealed class WorkflowEngine
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
+            WorkflowTracing.RecordException(activity, exception);
             _metrics.MessageSent(message.MessageName, exception);
             var attempt = message.Attempts + 1;
             var delay = GetSendRetryDelay(attempt);
@@ -311,7 +313,7 @@ public sealed class WorkflowEngine
                 _messageSignal,
                 _timeProvider,
                 _options,
-                _metrics,
+                telemetry,
                 _logger,
                 cancellation,
                 renewal.ExecutionToken);

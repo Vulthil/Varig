@@ -14,6 +14,21 @@ public sealed record WorkflowEvent(Guid Id, string EventType, string Correlation
     /// </remarks>
     public const string ChildFinishedEventType = "Varig.ChildFinished";
 
+    /// <summary>Gets the W3C <c>traceparent</c> of the code that published the event.</summary>
+    /// <value>
+    /// The id of the <see cref="System.Diagnostics.Activity"/> that was current when the event was published or received;
+    /// <see langword="null"/> when none was, and for <see cref="ForFinishedChild"/>. The execution that takes the event
+    /// links to this trace, so a tracing tool leads from the code that published the event to the run that it woke.
+    /// </value>
+    public string? TraceParent { get; init; }
+
+    /// <summary>Gets the W3C <c>tracestate</c> of the code that published the event.</summary>
+    /// <value>
+    /// The vendor data of the trace in <see cref="TraceParent"/>; <see langword="null"/> when it had none, or more than
+    /// the 512 characters that W3C asks every system to keep.
+    /// </value>
+    public string? TraceState { get; init; }
+
     /// <summary>Creates the event that a child run publishes when it completes or fails.</summary>
     /// <param name="childWorkflowId">The child run's id, which is the event's correlation key.</param>
     /// <param name="finishedAt">When the child run finished, which is when the event is published.</param>

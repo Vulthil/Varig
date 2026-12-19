@@ -22,19 +22,50 @@ internal static class WorkflowTracing
         return activity;
     }
 
+    public static Activity? StartPublish(string eventName, string correlationKey)
+    {
+        var activity = Source.StartActivity($"publish {eventName}", ActivityKind.Producer);
+        activity?.SetTag(TelemetryTags.EventName, eventName);
+        activity?.SetTag(TelemetryTags.CorrelationKey, correlationKey);
+        return activity;
+    }
+
+    public static Activity? StartSend(OutboxMessage message)
+    {
+        ActivityContext.TryParse(message.TraceParent, message.TraceState, isRemote: true, out var parent);
+        var activity = Source.StartActivity($"send {message.MessageName}", ActivityKind.Producer, parent);
+        activity?.SetTag(TelemetryTags.MessageName, message.MessageName);
+        activity?.SetTag(TelemetryTags.MessageId, message.Id);
+        activity?.SetTag(TelemetryTags.WorkflowId, message.WorkflowId);
+        return activity;
+    }
+
     public static WorkflowRun WithCurrentTrace(WorkflowRun run)
     {
-        if (Activity.Current is not { IdFormat: ActivityIdFormat.W3C } activity)
-        {
-            return run;
-        }
+        var (traceParent, traceState) = GetCurrentTrace();
+        return run with { TraceParent = traceParent, TraceState = traceState };
+    }
 
-        var traceState = activity.TraceStateString;
-        return run with
+    public static OutboxMessage WithCurrentTrace(OutboxMessage message)
+    {
+        var (traceParent, traceState) = GetCurrentTrace();
+        return message with { TraceParent = traceParent, TraceState = traceState };
+    }
+
+    public static WorkflowEvent WithCurrentTrace(WorkflowEvent workflowEvent)
+    {
+        var (traceParent, traceState) = GetCurrentTrace();
+        return workflowEvent with { TraceParent = traceParent, TraceState = traceState };
+    }
+
+    // The event belongs to another trace than the run, so the execution links to it instead of taking it as a parent.
+    public static void LinkEvent(Activity? activity, WorkflowEvent workflowEvent)
+    {
+        if (activity is not null
+            && ActivityContext.TryParse(workflowEvent.TraceParent, workflowEvent.TraceState, isRemote: true, out var eventContext))
         {
-            TraceParent = activity.Id,
-            TraceState = traceState is { Length: <= MaxTraceStateLength } ? traceState : null,
-        };
+            activity.AddLink(new ActivityLink(eventContext));
+        }
     }
 
     // A run without a stored trace, such as one stored before Varig traced, joins the trace of the code that executes it.
@@ -68,5 +99,16 @@ internal static class WorkflowTracing
         activity.SetStatus(ActivityStatusCode.Error, exception.Message);
         activity.SetTag(TelemetryTags.ErrorType, exception.GetType().FullName);
         activity.AddException(exception);
+    }
+
+    private static (string? TraceParent, string? TraceState) GetCurrentTrace()
+    {
+        if (Activity.Current is not { IdFormat: ActivityIdFormat.W3C } activity)
+        {
+            return (null, null);
+        }
+
+        var traceState = activity.TraceStateString;
+        return (activity.Id, traceState is { Length: <= MaxTraceStateLength } ? traceState : null);
     }
 }

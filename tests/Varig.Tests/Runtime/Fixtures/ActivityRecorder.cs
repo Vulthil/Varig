@@ -25,7 +25,7 @@ internal sealed class ActivityRecorder : IDisposable
 
     public Activity Root { get; }
 
-    // Tests run at the same time and share the activity source, so a test sees only the spans of its own trace.
+    // The listener hears every span in the process, so a test sees only the spans of its own trace.
     public IReadOnlyList<Activity> Named(string displayName) =>
         [.. _stopped.Where(activity => activity.TraceId == Root.TraceId && activity.DisplayName == displayName)];
 

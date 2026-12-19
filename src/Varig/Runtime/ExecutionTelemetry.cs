@@ -30,6 +30,11 @@ internal sealed class ExecutionTelemetry : IDisposable
         metrics.ExecutionStarted(run.WorkflowName);
     }
 
+    public void StepAttempted(TimeSpan elapsed, Exception? exception) =>
+        _metrics.StepAttempted(_run.WorkflowName, elapsed, exception);
+
+    public void TookEvent(WorkflowEvent workflowEvent) => WorkflowTracing.LinkEvent(_activity, workflowEvent);
+
     public void Parked() => _outcome = ParkedOutcome;
 
     public void Completed(DateTimeOffset finishedAt) => Finish(CompletedOutcome, finishedAt);

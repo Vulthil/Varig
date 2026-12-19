@@ -7,4 +7,5 @@ internal sealed record DeliveredMessage(
     string? Type,
     string? ContentType,
     bool Persistent,
-    string? WorkflowId);
+    string? WorkflowId,
+    string? TraceParent = null);
