@@ -27,6 +27,8 @@ internal sealed class JournalEntryRow
 
     public string? ErrorMessage { get; set; }
 
+    public string? ErrorStackTrace { get; set; }
+
     public static JournalEntryRow From(string workflowId, JournalEntry entry)
     {
         var row = new JournalEntryRow { WorkflowId = workflowId, Name = entry.Name };
@@ -46,6 +48,7 @@ internal sealed class JournalEntryRow
         EventId = entry.EventId;
         ErrorType = entry.Error?.Type;
         ErrorMessage = entry.Error?.Message;
+        ErrorStackTrace = entry.Error?.StackTrace;
     }
 
     public JournalEntry ToEntry() => new()
@@ -59,6 +62,13 @@ internal sealed class JournalEntryRow
         FinishedAt = FinishedAt,
         Result = Result,
         EventId = EventId,
-        Error = ErrorType is { } errorType ? new WorkflowError(errorType, ErrorMessage ?? string.Empty) : null,
+        Error = ErrorType is { } errorType
+            ? new WorkflowError
+            {
+                Type = errorType,
+                Message = ErrorMessage ?? string.Empty,
+                StackTrace = ErrorStackTrace,
+            }
+            : null,
     };
 }

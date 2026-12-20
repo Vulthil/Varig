@@ -104,10 +104,10 @@ internal sealed class CrashingStore(IWorkflowStore inner, int? crashAtWrite, Cra
 
     public Task<WorkflowEvent?> FindEventAsync(
         string workflowId,
-        string eventType,
+        string eventName,
         string correlationKey,
         CancellationToken cancellationToken) =>
-        inner.FindEventAsync(workflowId, eventType, correlationKey, cancellationToken);
+        inner.FindEventAsync(workflowId, eventName, correlationKey, cancellationToken);
 
     private async Task WriteAsync(StoreWrite write, Func<Task> save)
     {

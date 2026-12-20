@@ -232,10 +232,10 @@ internal sealed class ObservedStore : IWorkflowStore
 
     public Task<WorkflowEvent?> FindEventAsync(
         string workflowId,
-        string eventType,
+        string eventName,
         string correlationKey,
         CancellationToken cancellationToken) =>
-        _inner.FindEventAsync(workflowId, eventType, correlationKey, cancellationToken);
+        _inner.FindEventAsync(workflowId, eventName, correlationKey, cancellationToken);
 
     private static bool TakeFailure(ref int failures)
     {

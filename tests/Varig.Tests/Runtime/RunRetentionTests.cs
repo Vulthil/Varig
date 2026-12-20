@@ -45,9 +45,23 @@ public sealed class RunRetentionTests : IDisposable
     {
         // Arrange
         await _store.PublishEventAsync(
-            new WorkflowEvent(Guid.NewGuid(), "Confirmed", "key-1", "{}", Start - Retention),
+            new WorkflowEvent
+            {
+                Id = Guid.NewGuid(),
+                EventName = "Confirmed",
+                CorrelationKey = "key-1",
+                Payload = "{}",
+                PublishedAt = Start - Retention,
+            },
             _cancellationToken);
-        await _store.PublishEventAsync(new WorkflowEvent(Guid.NewGuid(), "Confirmed", "key-1", "{}", Start), _cancellationToken);
+        await _store.PublishEventAsync(new WorkflowEvent
+        {
+            Id = Guid.NewGuid(),
+            EventName = "Confirmed",
+            CorrelationKey = "key-1",
+            Payload = "{}",
+            PublishedAt = Start,
+        }, _cancellationToken);
         using var retention = CreateRetention(Retention);
         await retention.StartAsync(_cancellationToken);
         await _timeProvider.WaitForTimerAsync(CleanupInterval, _cancellationToken);

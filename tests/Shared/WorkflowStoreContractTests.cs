@@ -37,7 +37,12 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
             CancelRequestedAt = Start.AddMinutes(2),
             CancelReason = "The customer canceled the order.",
             Result = """{"value":1}""",
-            Error = new WorkflowError("System.TimeoutException", "Timed out."),
+            Error = new WorkflowError
+            {
+                Type = "System.TimeoutException",
+                Message = "Timed out.",
+                StackTrace = "   at Shop.Payments.ChargeAsync()",
+            },
         };
 
         // Act
@@ -243,7 +248,12 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
             FinishedAt = Start.AddMinutes(1),
             Result = """{"status":"active"}""",
             EventId = Guid.NewGuid(),
-            Error = new WorkflowError("System.InvalidOperationException", "Declined."),
+            Error = new WorkflowError
+            {
+                Type = "System.InvalidOperationException",
+                Message = "Declined.",
+                StackTrace = "   at Shop.Payments.ChargeAsync()",
+            },
         };
 
         // Act
@@ -293,7 +303,12 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
     {
         // Arrange
         var lease = await CreateLeasedRunAsync("run-1");
-        var error = new WorkflowError("System.InvalidOperationException", "Declined.");
+        var error = new WorkflowError
+        {
+            Type = "System.InvalidOperationException",
+            Message = "Declined.",
+            StackTrace = "   at Shop.Payments.ChargeAsync()",
+        };
 
         // Act
         await Store.FailRunAsync(lease, error, Start.AddMinutes(1), CancellationToken);
@@ -463,7 +478,7 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
 
         // Assert
         (await Store.GetRunAsync("parent-1", CancellationToken)).ShouldNotBeNull().WakeAt.ShouldBe(Start.AddMinutes(1));
-        var finished = await Store.FindEventAsync("parent-1", WorkflowEvent.ChildFinishedEventType, "parent-1:child", CancellationToken);
+        var finished = await Store.FindEventAsync("parent-1", WorkflowEvent.ChildFinishedEventName, "parent-1:child", CancellationToken);
         finished.ShouldNotBeNull().PublishedAt.ShouldBe(Start.AddMinutes(1));
     }
 
@@ -476,7 +491,11 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         var childLease = await CreateLeasedChildRunAsync("parent-1:child", "parent-1");
 
         // Act
-        await Store.FailRunAsync(childLease, new WorkflowError("System.InvalidOperationException", "Declined."), Start.AddMinutes(1), CancellationToken);
+        await Store.FailRunAsync(childLease, new WorkflowError
+        {
+            Type = "System.InvalidOperationException",
+            Message = "Declined.",
+        }, Start.AddMinutes(1), CancellationToken);
 
         // Assert
         (await Store.GetRunAsync("parent-1", CancellationToken)).ShouldNotBeNull().WakeAt.ShouldBe(Start.AddMinutes(1));
@@ -508,7 +527,7 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         await Store.CompleteRunAsync(lease, "1", Start.AddMinutes(1), CancellationToken);
 
         // Assert
-        (await Store.FindEventAsync("observer-1", WorkflowEvent.ChildFinishedEventType, "run-1", CancellationToken)).ShouldBeNull();
+        (await Store.FindEventAsync("observer-1", WorkflowEvent.ChildFinishedEventName, "run-1", CancellationToken)).ShouldBeNull();
     }
 
     [Fact]
@@ -531,7 +550,13 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         // Assert
         acquired.ShouldBe(message with
         {
-            Lease = new MessageLease("run-1:welcome", acquired.Lease.ShouldNotBeNull().Id, "instance-1", Start + LeaseDuration),
+            Lease = new MessageLease
+            {
+                MessageId = "run-1:welcome",
+                Id = acquired.Lease.ShouldNotBeNull().Id,
+                Owner = "instance-1",
+                ExpiresAt = Start + LeaseDuration,
+            },
         });
     }
 
@@ -868,7 +893,12 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
     {
         // Arrange
         var lease = await CreateLeasedRunAsync("run-1");
-        var error = new WorkflowError("Varig.WorkflowCanceledException", "Workflow run 'run-1' was canceled.");
+        var error = new WorkflowError
+        {
+            Type = "Varig.WorkflowCanceledException",
+            Message = "Workflow run 'run-1' was canceled.",
+            StackTrace = "   at Shop.Orders.RunAsync()",
+        };
 
         // Act
         await Store.CancelRunAsync(lease, error, Start.AddMinutes(2), CancellationToken);
@@ -891,7 +921,11 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         await Store.ReleaseLeaseAsync(lease, CancellationToken);
 
         // Act
-        var cancel = () => Store.CancelRunAsync(lease, new WorkflowError("Varig.WorkflowCanceledException", "Canceled."), Start, CancellationToken);
+        var cancel = () => Store.CancelRunAsync(lease, new WorkflowError
+        {
+            Type = "Varig.WorkflowCanceledException",
+            Message = "Canceled.",
+        }, Start, CancellationToken);
 
         // Assert
         await cancel.ShouldThrowAsync<LeaseLostException>();
@@ -907,7 +941,11 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         var childLease = await CreateLeasedChildRunAsync("parent-1:child", "parent-1");
 
         // Act
-        await Store.CancelRunAsync(childLease, new WorkflowError("Varig.WorkflowCanceledException", "Canceled."), Start.AddMinutes(1), CancellationToken);
+        await Store.CancelRunAsync(childLease, new WorkflowError
+        {
+            Type = "Varig.WorkflowCanceledException",
+            Message = "Canceled.",
+        }, Start.AddMinutes(1), CancellationToken);
 
         // Assert
         (await Store.GetRunAsync("parent-1", CancellationToken)).ShouldNotBeNull().WakeAt.ShouldBe(Start.AddMinutes(1));
@@ -924,7 +962,11 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
             CancellationToken);
 
         // Act
-        await Store.CancelRunAsync(lease, new WorkflowError("Varig.WorkflowCanceledException", "Canceled."), Start.AddMinutes(2), CancellationToken);
+        await Store.CancelRunAsync(lease, new WorkflowError
+        {
+            Type = "Varig.WorkflowCanceledException",
+            Message = "Canceled.",
+        }, Start.AddMinutes(2), CancellationToken);
 
         // Assert
         var child = (await Store.GetRunAsync("parent-1:late-child", CancellationToken)).ShouldNotBeNull();
@@ -1209,13 +1251,20 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         FinishedAt = Start,
     };
 
-    protected static EventWait Wait(string correlationKey) => new("wait-1", "Confirmed", correlationKey);
+    protected static EventWait Wait(string correlationKey) =>
+        new() { Name = "wait-1", EventName = "Confirmed", CorrelationKey = correlationKey };
 
     protected static EventWait ChildWait(string childWorkflowId) =>
-        new("child", WorkflowEvent.ChildFinishedEventType, childWorkflowId);
+        new() { Name = "child", EventName = WorkflowEvent.ChildFinishedEventName, CorrelationKey = childWorkflowId };
 
-    protected static WorkflowEvent NewEvent(string correlationKey, DateTimeOffset publishedAt) =>
-        new(Guid.NewGuid(), "Confirmed", correlationKey, "{}", publishedAt);
+    protected static WorkflowEvent NewEvent(string correlationKey, DateTimeOffset publishedAt) => new()
+    {
+        Id = Guid.NewGuid(),
+        EventName = "Confirmed",
+        CorrelationKey = correlationKey,
+        Payload = "{}",
+        PublishedAt = publishedAt,
+    };
 
     protected static OutboxMessage NewMessage(string id, DateTimeOffset dueAt) => new()
     {

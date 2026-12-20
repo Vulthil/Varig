@@ -2,9 +2,19 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Varig.Storage;
 
-/// <summary>An event a parked run waits for. A published event with the same type and correlation key wakes the run.</summary>
-/// <param name="Name">The name of the wait in the run's journal.</param>
-/// <param name="EventType">The stable name of the event type.</param>
-/// <param name="CorrelationKey">The key that matches an event to the wait.</param>
+/// <summary>An event a parked run waits for. A published event with the same name and correlation key wakes the run.</summary>
 [Experimental(ExperimentalApi.StoreContract, UrlFormat = ExperimentalApi.StoreContractUrl)]
-public sealed record EventWait(string Name, string EventType, string CorrelationKey);
+public sealed record EventWait
+{
+    /// <summary>Gets the name of the wait in the run's journal.</summary>
+    /// <value>The operation name the workflow gave the wait.</value>
+    public required string Name { get; init; }
+
+    /// <summary>Gets the name of the event the run waits for.</summary>
+    /// <value>The name the event type is registered under.</value>
+    public required string EventName { get; init; }
+
+    /// <summary>Gets the key that matches an event to the wait.</summary>
+    /// <value>The correlation key.</value>
+    public required string CorrelationKey { get; init; }
+}

@@ -2,6 +2,7 @@
 [VARIG9001]override Varig.EntityFrameworkCore.RunTableIdentifiers.Equals(object? obj) -> bool
 [VARIG9001]override Varig.EntityFrameworkCore.RunTableIdentifiers.GetHashCode() -> int
 [VARIG9001]override Varig.EntityFrameworkCore.RunTableIdentifiers.ToString() -> string!
+[VARIG9001]Varig.EntityFrameworkCore.RunTableIdentifiers.RunTableIdentifiers() -> void
 static Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore<TDbContext>(this Varig.VarigBuilder! varig) -> Varig.VarigBuilder!
 [VARIG9001]static Varig.EntityFrameworkCore.RunTableIdentifiers.operator !=(Varig.EntityFrameworkCore.RunTableIdentifiers? left, Varig.EntityFrameworkCore.RunTableIdentifiers? right) -> bool
 [VARIG9001]static Varig.EntityFrameworkCore.RunTableIdentifiers.operator ==(Varig.EntityFrameworkCore.RunTableIdentifiers? left, Varig.EntityFrameworkCore.RunTableIdentifiers? right) -> bool
@@ -19,11 +20,9 @@ Varig.EntityFrameworkCore.IDbContextWorkflowStarter.AddRun<TWorkflow>(Microsoft.
 [VARIG9001]Varig.EntityFrameworkCore.RunTableIdentifiers.<Clone>$() -> Varig.EntityFrameworkCore.RunTableIdentifiers!
 [VARIG9001]Varig.EntityFrameworkCore.RunTableIdentifiers.CreatedAt.get -> string!
 [VARIG9001]Varig.EntityFrameworkCore.RunTableIdentifiers.CreatedAt.init -> void
-[VARIG9001]Varig.EntityFrameworkCore.RunTableIdentifiers.Deconstruct(out string! Table, out string! WakeAt, out string! LeaseExpiresAt, out string! CreatedAt) -> void
 [VARIG9001]Varig.EntityFrameworkCore.RunTableIdentifiers.Equals(Varig.EntityFrameworkCore.RunTableIdentifiers? other) -> bool
 [VARIG9001]Varig.EntityFrameworkCore.RunTableIdentifiers.LeaseExpiresAt.get -> string!
 [VARIG9001]Varig.EntityFrameworkCore.RunTableIdentifiers.LeaseExpiresAt.init -> void
-[VARIG9001]Varig.EntityFrameworkCore.RunTableIdentifiers.RunTableIdentifiers(string! Table, string! WakeAt, string! LeaseExpiresAt, string! CreatedAt) -> void
 [VARIG9001]Varig.EntityFrameworkCore.RunTableIdentifiers.Table.get -> string!
 [VARIG9001]Varig.EntityFrameworkCore.RunTableIdentifiers.Table.init -> void
 [VARIG9001]Varig.EntityFrameworkCore.RunTableIdentifiers.WakeAt.get -> string!

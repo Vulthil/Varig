@@ -47,8 +47,20 @@ public sealed class ConcurrencyTests(SqlServerContainer server) : RelationalStor
         await store.CreateRunAsync(NewRun("run-1"), CancellationToken);
         var lease = (await store.AcquireDueRunsAsync("instance-1", Start, LeaseDuration, maxCount: 1, CancellationToken))
             .Single().Lease!;
-        await store.ParkRunAsync(lease, wakeAt: null, [new EventWait("wait", "Confirmed", "key-1")], wakeOnCancel: true, CancellationToken);
-        var workflowEvent = new WorkflowEvent(Guid.NewGuid(), "Confirmed", "key-1", "{}", Start.AddSeconds(1));
+        await store.ParkRunAsync(lease, wakeAt: null, [new EventWait
+        {
+            Name = "wait",
+            EventName = "Confirmed",
+            CorrelationKey = "key-1",
+        }], wakeOnCancel: true, CancellationToken);
+        var workflowEvent = new WorkflowEvent
+        {
+            Id = Guid.NewGuid(),
+            EventName = "Confirmed",
+            CorrelationKey = "key-1",
+            Payload = "{}",
+            PublishedAt = Start.AddSeconds(1),
+        };
         await using var blocker = new SqlConnection(connectionString);
         await blocker.OpenAsync(CancellationToken);
         await using var transaction = (SqlTransaction)await blocker.BeginTransactionAsync(CancellationToken);
