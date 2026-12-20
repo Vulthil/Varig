@@ -216,22 +216,21 @@ jobs:
       - name: Refresh compatibility suppressions for the new baseline
         run: python3 eng/refresh_compat_suppressions.py --root src
 
-      # git add fails the whole commit on a pathspec that matches no file, and
-      # a repository without suppressions has no CompatibilitySuppressions.xml.
-      # The refresh above only prunes, so it never adds the first such file:
-      # the index tells whether the pattern can match.
-      - name: List the files to commit
+      # create-pull-request passes add-paths to git add, which stops at a
+      # pathspec that matches no file, and the repository can hold no
+      # CompatibilitySuppressions.xml at all. So only the paths that match a
+      # tracked or new file go to add-paths.
+      - name: List the paths of the promotion PR
         id: paths
         run: |
           {
-            echo 'list<<EOF'
-            echo 'src/**/PublicAPI.*.txt'
-            echo 'src/**/AnalyzerReleases.*.md'
-            if [ -n "$(git ls-files 'src/**/CompatibilitySuppressions.xml')" ]; then
-              echo 'src/**/CompatibilitySuppressions.xml'
-            fi
-            echo 'src/Directory.Build.props'
-            echo 'EOF'
+            echo "add<<EOF"
+            for path in 'src/**/PublicAPI.*.txt' 'src/**/AnalyzerReleases.*.md' 'src/**/CompatibilitySuppressions.xml' 'src/Directory.Build.props'; do
+              if [ -n "$(git ls-files --cached --others --exclude-standard -- "$path")" ]; then
+                echo "$path"
+              fi
+            done
+            echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
       - name: Open public API promotion PR
@@ -242,7 +241,7 @@ jobs:
           # the default GITHUB_TOKEN, pushes from a workflow do not trigger CI.
           # Enforced by the "Require automation token" step above -- no fallback.
           token: ${{ secrets.AUTOMATION_TOKEN }}
-          add-paths: ${{ steps.paths.outputs.list }}
+          add-paths: ${{ steps.paths.outputs.add }}
           branch: chore/mark-api-shipped-${{ needs.release.outputs.tag }}
           delete-branch: true
           commit-message: "chore: mark public API shipped for ${{ needs.release.outputs.tag }}"
@@ -352,6 +351,21 @@ jobs:
         if: steps.propagate.outputs.bumped == 'true'
         run: python3 eng/refresh_compat_suppressions.py --root src
 
+      # Same git add pathspec rule as mark-api-shipped's path list.
+      - name: List the paths of the propagation PR
+        id: paths
+        if: steps.propagate.outputs.bumped == 'true'
+        run: |
+          {
+            echo "add<<EOF"
+            for path in 'src/Directory.Build.props' 'src/**/CompatibilitySuppressions.xml'; do
+              if [ -n "$(git ls-files --cached --others --exclude-standard -- "$path")" ]; then
+                echo "$path"
+              fi
+            done
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Open baseline propagation PR
         id: cpr
         if: steps.propagate.outputs.bumped == 'true'
@@ -360,9 +374,7 @@ jobs:
           # AUTOMATION_TOKEN lets the required `build` check run on the PR; with
           # the default GITHUB_TOKEN, pushes from a workflow do not trigger CI.
           token: ${{ secrets.AUTOMATION_TOKEN }}
-          add-paths: |
-            src/Directory.Build.props
-            src/**/CompatibilitySuppressions.xml
+          add-paths: ${{ steps.paths.outputs.add }}
           branch: chore/baseline-${{ needs.release.outputs.tag }}-to-main
           delete-branch: true
           commit-message: "chore: validate packages against the ${{ needs.release.outputs.tag }} baseline"
