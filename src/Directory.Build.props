@@ -22,7 +22,7 @@
 	     recorded in the owning project's CompatibilitySuppressions.xml (IsBaselineSuppression) until the stable
 	     release folds it. -->
 	<PropertyGroup Condition="'$(IsPackable)' != 'false'">
-		<PackageValidationBaselineVersion></PackageValidationBaselineVersion>
+		<PackageValidationBaselineVersion>1.0.0</PackageValidationBaselineVersion>
 	</PropertyGroup>
 
 	<!-- Release notes. The Release workflow writes them to src/RELEASE_NOTES.md before it packs
