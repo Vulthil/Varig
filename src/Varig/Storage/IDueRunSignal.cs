@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Varig.Storage;
 
 /// <summary>
@@ -11,6 +13,7 @@ namespace Varig.Storage;
 /// </para>
 /// <para>Only the worker calls <see cref="WaitAsync"/>, and it makes one call at a time.</para>
 /// </remarks>
+[Experimental(ExperimentalApi.StoreContract, UrlFormat = ExperimentalApi.StoreContractUrl)]
 public interface IDueRunSignal
 {
     /// <summary>Waits until runs may have become due.</summary>

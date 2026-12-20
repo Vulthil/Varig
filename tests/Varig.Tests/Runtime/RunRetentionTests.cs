@@ -1,7 +1,9 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Varig.Runtime;
 using Varig.Shared;
 using Varig.Storage;
+using Varig.Testing;
 using Varig.Tests.Runtime.Fixtures;
 
 namespace Varig.Tests.Runtime;
@@ -128,6 +130,46 @@ public sealed class RunRetentionTests : IDisposable
 
         // Assert
         await retention.ExecuteTask.ShouldNotBeNull().WithinHangGuard();
+    }
+
+    [Fact]
+    public async Task TheEngineDeletesTheRunsThatFinishedBeforeTheRetentionPeriodWhenTheApplicationAsks()
+    {
+        // Arrange
+        await using var host = TestHost.Create();
+        await host.StartAsync<OrderWorkflow>("old", new OrderInput("1"), _cancellationToken);
+        host.TimeProvider.Advance(TimeSpan.FromDays(31));
+        await host.StartAsync<OrderWorkflow>("recent", new OrderInput("2"), _cancellationToken);
+
+        // Act
+        var deleted = await host.Services.GetRequiredService<WorkflowEngine>().DeleteExpiredRunsAsync(_cancellationToken);
+
+        // Assert
+        deleted.ShouldBe(1);
+        (await host.Client.GetRunAsync("old", _cancellationToken)).ShouldBeNull();
+        (await host.Client.GetRunAsync("recent", _cancellationToken)).ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task TheEngineDeletesNothingWhenFinishedRunsAreKeptForever()
+    {
+        // Arrange
+        await using var host = WorkflowTestHost.Create(
+            varig =>
+            {
+                varig.AddWorkflow<OrderWorkflow>();
+                varig.FinishedRunRetention = null;
+            },
+            services => services.AddSingleton<SideEffects>());
+        await host.StartAsync<OrderWorkflow>("old", new OrderInput("1"), _cancellationToken);
+        host.TimeProvider.Advance(TimeSpan.FromDays(3650));
+
+        // Act
+        var deleted = await host.Services.GetRequiredService<WorkflowEngine>().DeleteExpiredRunsAsync(_cancellationToken);
+
+        // Assert
+        deleted.ShouldBe(0);
+        (await host.Client.GetRunAsync("old", _cancellationToken)).ShouldNotBeNull();
     }
 
     public void Dispose() => _logs.Dispose();

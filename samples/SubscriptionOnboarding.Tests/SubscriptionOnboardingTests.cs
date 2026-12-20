@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Onboarding.Services;
 using Onboarding.Tests.Fakes;
-using Varig.Storage;
+using Varig;
 using Varig.Testing;
 
 namespace Onboarding.Tests;

@@ -1,9 +1,12 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Varig.Storage;
 
 /// <summary>
 /// Thrown by an <see cref="IWorkflowStore"/> when a write carries a lease that is no longer the run's current lease:
 /// the lease expired and another instance acquired the run. The execution that holds the old lease must stop.
 /// </summary>
+[Experimental(ExperimentalApi.StoreContract, UrlFormat = ExperimentalApi.StoreContractUrl)]
 public sealed class LeaseLostException : Exception
 {
     /// <summary>Initializes a new instance of the <see cref="LeaseLostException"/> class.</summary>

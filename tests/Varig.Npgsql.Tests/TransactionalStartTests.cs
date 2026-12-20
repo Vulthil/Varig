@@ -5,7 +5,6 @@ using Microsoft.Extensions.Time.Testing;
 using Varig.EntityFrameworkCore;
 using Varig.Npgsql.Tests.Fixtures;
 using Varig.Shared;
-using Varig.Storage;
 
 namespace Varig.Npgsql.Tests;
 

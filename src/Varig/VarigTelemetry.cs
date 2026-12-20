@@ -16,7 +16,7 @@ namespace Varig;
 ///     .WithMetrics(metrics => metrics.AddMeter(VarigTelemetry.MeterName));
 /// </code>
 /// <para>
-/// A run keeps the trace context that was current when it was created, in <see cref="Storage.WorkflowRun.TraceParent"/>,
+/// A run keeps the trace context that was current when it was created, in <see cref="WorkflowRun.TraceParent"/>,
 /// so every execution of the run is a span in the trace of the request that started it, also days later.
 /// </para>
 /// </remarks>

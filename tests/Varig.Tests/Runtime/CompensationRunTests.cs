@@ -1,4 +1,3 @@
-using Varig.Storage;
 using Varig.Testing;
 using Varig.Tests.Runtime.Fixtures;
 
@@ -47,7 +46,7 @@ public sealed class CompensationRunTests
         await host.StartAsync<TripWorkflow>("trip-1", new TripInput(FailureHandling.Compensate), _cancellationToken);
 
         // Assert
-        var journal = await host.Store.GetJournalAsync("trip-1", _cancellationToken);
+        var journal = await host.GetJournalAsync("trip-1", _cancellationToken);
         journal.Select(entry => (entry.Name, entry.Kind, entry.Status)).ShouldBe(
             [
                 ("book-flight", JournalEntryKind.Step, JournalEntryStatus.Completed),

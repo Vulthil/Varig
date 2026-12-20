@@ -19,7 +19,11 @@ services.AddVarig(varig =>
 - Every instance with a worker deletes. Two instances that delete at the same time do not disturb each other: a row that one deletes, the other skips.
 - To keep finished runs forever, set `FinishedRunRetention = null`.
 
-With `WorkerEnabled = false`, Varig deletes nothing. To delete on your own schedule, call `IWorkflowStore.DeleteFinishedRunsAsync` and `IWorkflowStore.DeleteEventsAsync`.
+With `WorkerEnabled = false`, Varig deletes nothing by itself. To delete on your own schedule, call `WorkflowEngine.DeleteExpiredRunsAsync`. It deletes what the worker deletes, with the same `FinishedRunRetention`, and returns the number of runs it deleted:
+
+```csharp
+var deleted = await engine.DeleteExpiredRunsAsync(cancellationToken);
+```
 
 ## What the retention keeps
 

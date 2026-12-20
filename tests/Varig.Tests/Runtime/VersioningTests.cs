@@ -1,6 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Varig.Storage;
 using Varig.Testing;
 using Varig.Tests.Runtime.Fixtures;
 
@@ -122,7 +121,7 @@ public sealed class VersioningTests
         var run = await deployments.GetRunAsync("order-1");
         run.Status.ShouldBe(WorkflowStatus.Parked);
         run.WakeAt.ShouldBe(deployments.TimeProvider.GetUtcNow() + UnsupportedRunDelay);
-        (await deployments.Store.GetJournalAsync("order-1", _cancellationToken)).ShouldBeEmpty();
+        (await deployments.GetJournalAsync("order-1")).ShouldBeEmpty();
         deployments.SideEffects.Calls.ShouldBeEmpty();
         deployments.Logs.Logs.ShouldContain(log => log.Level == LogLevel.Warning && log.EventId.Id == 10);
     }

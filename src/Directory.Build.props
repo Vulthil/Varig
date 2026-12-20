@@ -1,6 +1,12 @@
 <Project>
 	<Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
+	<!-- VARIG9001 marks the store contract experimental for applications and outside stores. Varig's own packages
+	     implement and call that contract, and change with it in the same release, so the mark is not for them. -->
+	<PropertyGroup>
+		<NoWarn>$(NoWarn);VARIG9001</NoWarn>
+	</PropertyGroup>
+
 	<!-- Package icon. eng/icon/render.ps1 renders it from eng/icon/Varig.svg. -->
 	<PropertyGroup>
 		<PackageIcon>Varig.png</PackageIcon>

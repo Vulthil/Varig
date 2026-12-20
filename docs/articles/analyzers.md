@@ -17,6 +17,8 @@ The analyzers run only in the compiler. The package adds no dependency to your a
 
 Every rule is a warning. All rules check the same code: see [What the rules check](#what-the-rules-check).
 
+The compiler also reports [VARIG9001](#varig9001) when code uses the store contract, with or without this package.
+
 ## VARIG001
 
 **Read the time from context.Now in workflow code.** Severity: warning.
@@ -168,3 +170,34 @@ To make a rule an error, or to turn it off, set its severity in `.editorconfig`:
 dotnet_diagnostic.VARIG001.severity = error
 dotnet_diagnostic.VARIG004.severity = none
 ```
+
+## VARIG9001
+
+The store contract is experimental. Code that uses it gets error VARIG9001 from the compiler. The contract is:
+
+- `IWorkflowStore`, and the types in `Varig.Storage` that only a store uses, such as `WorkflowLease`, `EventWait` and `OutboxMessage`.
+- The provider hooks in `Varig.EntityFrameworkCore`: `IRunPickupQuery`, `RunTableIdentifiers`, `IDueRunNotification` and `ITransactionRollbackDetector`.
+
+### Why
+
+A storage provider implements the contract. When a new feature needs the store, a minor version of Varig can add or change a member of it. Varig's own stores change with it, in the same release. Your application never needs the contract, so its code does not break.
+
+### How to fix
+
+Use the application API instead:
+
+| Instead of | Call |
+| --- | --- |
+| `IWorkflowStore.CreateRunAsync` for a run you built earlier | `IWorkflowClient.StartRunAsync` |
+| `IWorkflowStore.DeleteFinishedRunsAsync` and `DeleteEventsAsync` | `WorkflowEngine.DeleteExpiredRunsAsync` |
+| `IWorkflowStore.GetJournalAsync` in a test | `WorkflowTestHost.GetJournalAsync` |
+
+If you write a store of your own, turn VARIG9001 off in the store's project:
+
+```xml
+<PropertyGroup>
+  <NoWarn>$(NoWarn);VARIG9001</NoWarn>
+</PropertyGroup>
+```
+
+Then check the store against the contract tests of Varig's own stores, `tests/Shared/WorkflowStoreContractTests.cs` in the Varig repository, at every Varig update.

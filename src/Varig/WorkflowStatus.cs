@@ -1,4 +1,4 @@
-namespace Varig.Storage;
+namespace Varig;
 
 /// <summary>Where a workflow run is in its life.</summary>
 public enum WorkflowStatus

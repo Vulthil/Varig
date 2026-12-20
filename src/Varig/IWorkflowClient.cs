@@ -1,4 +1,3 @@
-using Varig.Storage;
 
 namespace Varig;
 
@@ -24,6 +23,24 @@ public interface IWorkflowClient
     /// <exception cref="InvalidOperationException"><typeparamref name="TWorkflow"/> is not registered.</exception>
     Task<WorkflowRun> StartAsync<TWorkflow>(string workflowId, object input, CancellationToken cancellationToken = default)
         where TWorkflow : class;
+
+    /// <summary>Starts a run that <see cref="IWorkflowRunFactory"/> built earlier, unless a run with the same id exists.</summary>
+    /// <param name="run">
+    /// The new run, as <see cref="IWorkflowRunFactory.CreateRun{TWorkflow}"/> built it. It can come from another instance,
+    /// or from a message that the application serialized with System.Text.Json.
+    /// </param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>The stored run: the new one, or the existing one with the same id.</returns>
+    /// <remarks>
+    /// Use it to decide on a run now and start it later, for example from the application's own outbox. The run keeps
+    /// the time and the trace context of the moment it was built. This instance does not need to know the run's
+    /// workflow: an instance that knows it executes the run.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="run"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="run"/> is not a new run: it is not <see cref="WorkflowStatus.Pending"/>, has a lease, or has a parent.
+    /// </exception>
+    Task<WorkflowRun> StartRunAsync(WorkflowRun run, CancellationToken cancellationToken = default);
 
     /// <summary>Publishes an event to the runs that wait for it.</summary>
     /// <typeparam name="TEvent">

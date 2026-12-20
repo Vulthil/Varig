@@ -23,6 +23,7 @@ public sealed class WorkflowTestHost : IAsyncDisposable
 
     private readonly ServiceProvider _services;
     private readonly WorkflowEngine _engine;
+    private readonly InMemoryWorkflowStore _store;
     private readonly JsonSerializerOptions _serializerOptions;
 
     private WorkflowTestHost(
@@ -35,17 +36,13 @@ public sealed class WorkflowTestHost : IAsyncDisposable
         _engine = services.GetRequiredService<WorkflowEngine>();
         _serializerOptions = serializerOptions;
         TimeProvider = timeProvider;
-        Store = store;
+        _store = store;
         Client = services.GetRequiredService<IWorkflowClient>();
     }
 
     /// <summary>Gets the clock the engine reads. It moves only when the test moves it.</summary>
     /// <value>The fake clock.</value>
     public FakeTimeProvider TimeProvider { get; }
-
-    /// <summary>Gets the store, to inspect journals or to set crash points.</summary>
-    /// <value>The in-memory store.</value>
-    public InMemoryWorkflowStore Store { get; }
 
     /// <summary>Gets the client, to start runs or publish events without executing them.</summary>
     /// <value>The workflow client.</value>
@@ -140,7 +137,7 @@ public sealed class WorkflowTestHost : IAsyncDisposable
         ArgumentOutOfRangeException.ThrowIfLessThan(workflowVersion, 1);
         var run = Services.GetRequiredService<IWorkflowRunFactory>().CreateRun<TWorkflow>(workflowId, input)
             with { WorkflowVersion = workflowVersion };
-        await Store.CreateRunAsync(run, cancellationToken).ConfigureAwait(false);
+        await Client.StartRunAsync(run, cancellationToken).ConfigureAwait(false);
         await RunUntilIdleAsync(cancellationToken).ConfigureAwait(false);
         return await GetRunAsync(workflowId, cancellationToken).ConfigureAwait(false);
     }
@@ -246,6 +243,13 @@ public sealed class WorkflowTestHost : IAsyncDisposable
         await Client.GetRunAsync(workflowId, cancellationToken).ConfigureAwait(false)
         ?? throw new InvalidOperationException($"No workflow run has the id '{workflowId}'.");
 
+    /// <summary>Gets the journal of a run: one entry per operation name, with its status, attempt number and result.</summary>
+    /// <param name="workflowId">The run's id.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>The run's journal entries; empty when no run has the id or the run has done no durable operation yet.</returns>
+    public Task<IReadOnlyList<JournalEntry>> GetJournalAsync(string workflowId, CancellationToken cancellationToken = default) =>
+        ((IWorkflowStore)_store).GetJournalAsync(workflowId, cancellationToken);
+
     /// <summary>Gets the result of a completed run.</summary>
     /// <typeparam name="TResult">The workflow's result type.</typeparam>
     /// <param name="workflowId">The run's id.</param>
@@ -270,7 +274,7 @@ public sealed class WorkflowTestHost : IAsyncDisposable
     /// </summary>
     /// <param name="operationName">The name of the step, timer, or event wait whose next save crashes.</param>
     /// <param name="point">Whether the crash happens before or after the entry is saved.</param>
-    public void SimulateCrash(string operationName, CrashPoint point) => Store.SimulateCrash(operationName, point);
+    public void SimulateCrash(string operationName, CrashPoint point) => _store.SimulateCrash(operationName, point);
 
     /// <summary>Disposes the host's services.</summary>
     /// <returns>A task that completes when the services are disposed.</returns>

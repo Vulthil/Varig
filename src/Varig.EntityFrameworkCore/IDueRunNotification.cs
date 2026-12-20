@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Varig.EntityFrameworkCore;
 
 /// <summary>
@@ -10,6 +12,7 @@ namespace Varig.EntityFrameworkCore;
 /// wakes parked runs, a park that finds a stored event, and a released lease. A database that sends the notification
 /// when the transaction commits, as PostgreSQL does, never announces a write that it rolled back.
 /// </remarks>
+[Experimental(ExperimentalApi.StoreContract, UrlFormat = ExperimentalApi.StoreContractUrl)]
 public interface IDueRunNotification
 {
     /// <summary>Creates the command that tells every instance that runs became due.</summary>

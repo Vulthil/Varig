@@ -12,7 +12,7 @@ namespace Varig;
 /// The engine throws it once per execution. After it, durable operations run as usual, so a <c>catch</c> can run
 /// cleanup steps, and the undo actions of a <see cref="Compensation"/> run. When it leaves the workflow, the undo
 /// actions that have not run yet run newest first, and the run ends as
-/// <see cref="Storage.WorkflowStatus.Canceled"/>. A workflow that catches it and returns a result completes.
+/// <see cref="WorkflowStatus.Canceled"/>. A workflow that catches it and returns a result completes.
 /// </para>
 /// </remarks>
 public sealed class WorkflowCanceledException : Exception

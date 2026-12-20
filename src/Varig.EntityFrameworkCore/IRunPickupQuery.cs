@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Varig.EntityFrameworkCore;
 
 /// <summary>
@@ -10,6 +12,7 @@ namespace Varig.EntityFrameworkCore;
 /// pickup query the store still leases a run to one instance at a time, but instances that look for due runs at the
 /// same time try the same runs, and all but one of them find nothing.
 /// </remarks>
+[Experimental(ExperimentalApi.StoreContract, UrlFormat = ExperimentalApi.StoreContractUrl)]
 public interface IRunPickupQuery
 {
     /// <summary>Creates the query that selects and locks up to <paramref name="maxCount"/> due runs.</summary>

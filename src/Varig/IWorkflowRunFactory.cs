@@ -1,7 +1,8 @@
-namespace Varig.Storage;
+namespace Varig;
 
 /// <summary>
-/// Builds a new run the way <see cref="IWorkflowClient.StartAsync{TWorkflow}"/> does, without storing it. A store package
+/// Builds a new run the way <see cref="IWorkflowClient.StartAsync{TWorkflow}"/> does, without storing it. An application
+/// uses it to decide on a run now and start it later with <see cref="IWorkflowClient.StartRunAsync"/>. A store package
 /// uses it to add a run to a write of its own, such as one in the application's own transaction.
 /// </summary>
 /// <remarks>

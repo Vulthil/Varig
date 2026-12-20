@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Varig.Storage;
 
 /// <summary>
@@ -8,6 +10,7 @@ namespace Varig.Storage;
 /// The store saves the message in the same transaction as the journal entry of the send, so a run that a replay
 /// finds past the send has always stored its message, and a replay never stores it twice.
 /// </remarks>
+[Experimental(ExperimentalApi.StoreContract, UrlFormat = ExperimentalApi.StoreContractUrl)]
 public sealed record OutboxMessage
 {
     /// <summary>Gets the message's id, which the transport passes on so a consumer can drop a second delivery.</summary>

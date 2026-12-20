@@ -36,7 +36,7 @@ internal sealed class RunRetention : BackgroundService
             while (true)
             {
                 await Task.Delay(CleanupInterval, _timeProvider, stoppingToken).ConfigureAwait(false);
-                await DeleteExpiredAsync(retention, stoppingToken).ConfigureAwait(false);
+                await DeleteExpiredOrLogAsync(retention, stoppingToken).ConfigureAwait(false);
             }
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -45,24 +45,36 @@ internal sealed class RunRetention : BackgroundService
         }
     }
 
-    private async Task DeleteExpiredAsync(TimeSpan retention, CancellationToken stoppingToken)
+    public static async Task<int> DeleteExpiredAsync(
+        IWorkflowStore store,
+        TimeSpan retention,
+        TimeProvider timeProvider,
+        ILogger logger,
+        CancellationToken cancellationToken)
+    {
+        var before = timeProvider.GetUtcNowInMicroseconds() - retention;
+        var runs = await DeleteInBatchesAsync(
+                maxCount => store.DeleteFinishedRunsAsync(before, maxCount, cancellationToken))
+            .ConfigureAwait(false);
+
+        // An event published before the retention period started is kept while an unfinished run that was created
+        // before it may still wait for it, so the store decides which of the old events are safe to delete.
+        var events = await DeleteInBatchesAsync(
+                maxCount => store.DeleteEventsAsync(before, maxCount, cancellationToken))
+            .ConfigureAwait(false);
+        if (runs + events > 0)
+        {
+            Log.RetentionDeleted(logger, runs, events);
+        }
+
+        return runs;
+    }
+
+    private async Task DeleteExpiredOrLogAsync(TimeSpan retention, CancellationToken stoppingToken)
     {
         try
         {
-            var before = _timeProvider.GetUtcNowInMicroseconds() - retention;
-            var runs = await DeleteInBatchesAsync(
-                    maxCount => _store.DeleteFinishedRunsAsync(before, maxCount, stoppingToken))
-                .ConfigureAwait(false);
-
-            // An event published before the retention period started is kept while an unfinished run that was created
-            // before it may still wait for it, so the store decides which of the old events are safe to delete.
-            var events = await DeleteInBatchesAsync(
-                    maxCount => _store.DeleteEventsAsync(before, maxCount, stoppingToken))
-                .ConfigureAwait(false);
-            if (runs + events > 0)
-            {
-                Log.RetentionDeleted(_logger, runs, events);
-            }
+            await DeleteExpiredAsync(_store, retention, _timeProvider, _logger, stoppingToken).ConfigureAwait(false);
         }
         catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
         {

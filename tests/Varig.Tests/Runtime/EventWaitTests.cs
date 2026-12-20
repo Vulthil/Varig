@@ -1,4 +1,3 @@
-using Varig.Storage;
 using Varig.Testing;
 using Varig.Tests.Runtime.Fixtures;
 
@@ -116,7 +115,7 @@ public sealed class EventWaitTests
         await host.Client.PublishEventAsync("service-7", new ProvisionConfirmed("active"), _cancellationToken);
 
         // Assert
-        var stored = await host.Store.FindEventAsync("confirmation-1", "provision-confirmed", "service-7", _cancellationToken);
+        var stored = await host.Store().FindEventAsync("confirmation-1", "provision-confirmed", "service-7", _cancellationToken);
         stored.ShouldNotBeNull().Payload.ShouldBe("""{"status":"active"}""");
     }
 }

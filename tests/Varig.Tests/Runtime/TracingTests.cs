@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Varig.Messaging;
-using Varig.Storage;
 using Varig.Testing;
 using Varig.Tests.Runtime.Fixtures;
 
@@ -265,7 +264,7 @@ public sealed class TracingTests
         using var spans = new ActivityRecorder();
         await using var host = TestHost.Create();
         var now = host.TimeProvider.GetUtcNow();
-        await host.Store.CreateRunAsync(
+        await host.Store().CreateRunAsync(
             new WorkflowRun
             {
                 Id = "unknown-1",
@@ -292,7 +291,7 @@ public sealed class TracingTests
         Activity.Current = null;
         var run = host.Services.GetRequiredService<IWorkflowRunFactory>().CreateRun<OrderWorkflow>("order-1", new OrderInput("1"));
         using var spans = new ActivityRecorder();
-        await host.Store.CreateRunAsync(run, _cancellationToken);
+        await host.Store().CreateRunAsync(run, _cancellationToken);
 
         // Act
         await host.RunUntilIdleAsync(_cancellationToken);

@@ -1,4 +1,4 @@
-namespace Varig.Storage;
+namespace Varig;
 
 /// <summary>The journal's record of one durable operation of a run. A replay reads it instead of repeating the operation.</summary>
 public sealed record JournalEntry

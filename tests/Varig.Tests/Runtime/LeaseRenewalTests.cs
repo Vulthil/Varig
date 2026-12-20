@@ -1,5 +1,4 @@
 using Varig.Shared;
-using Varig.Storage;
 using Varig.Tests.Runtime.Fixtures;
 
 namespace Varig.Tests.Runtime;

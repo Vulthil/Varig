@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Varig.EntityFrameworkCore;
 
 /// <summary>
@@ -8,4 +10,5 @@ namespace Varig.EntityFrameworkCore;
 /// <param name="WakeAt">The column with the time a run is due.</param>
 /// <param name="LeaseExpiresAt">The column with the time a run's lease ends.</param>
 /// <param name="CreatedAt">The column with the time a run was created.</param>
+[Experimental(ExperimentalApi.StoreContract, UrlFormat = ExperimentalApi.StoreContractUrl)]
 public sealed record RunTableIdentifiers(string Table, string WakeAt, string LeaseExpiresAt, string CreatedAt);

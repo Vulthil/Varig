@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Varig.Storage;
 
 /// <summary>An engine instance's exclusive, time-limited right to execute a workflow run.</summary>
@@ -8,4 +10,5 @@ namespace Varig.Storage;
 /// </param>
 /// <param name="Owner">The instance that holds the lease, for diagnostics.</param>
 /// <param name="ExpiresAt">When the lease ends unless the holder renews it.</param>
+[Experimental(ExperimentalApi.StoreContract, UrlFormat = ExperimentalApi.StoreContractUrl)]
 public sealed record WorkflowLease(string WorkflowId, Guid Id, string Owner, DateTimeOffset ExpiresAt);

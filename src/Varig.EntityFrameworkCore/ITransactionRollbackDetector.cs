@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Data.Common;
 
 namespace Varig.EntityFrameworkCore;
@@ -12,6 +13,7 @@ namespace Varig.EntityFrameworkCore;
 /// such as PostgreSQL report. A database whose client library reports no SQLSTATE needs a detector. Without one, a
 /// conflict fails the store call: a run that was executing replays later, and a publish throws to its caller.
 /// </remarks>
+[Experimental(ExperimentalApi.StoreContract, UrlFormat = ExperimentalApi.StoreContractUrl)]
 public interface ITransactionRollbackDetector
 {
     /// <summary>Tells whether the database rolled the transaction back when it raised <paramref name="exception"/>.</summary>

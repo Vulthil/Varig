@@ -6,7 +6,11 @@ namespace Varig.Testing;
 /// An <see cref="IWorkflowStore"/> that keeps everything in memory, for tests. It keeps every promise of the store
 /// contract, and it can simulate a crash around the save of a journal entry.
 /// </summary>
-/// <remarks>The store is thread-safe. Its contents are lost when it is garbage collected.</remarks>
+/// <remarks>
+/// <see cref="WorkflowTestHost"/> uses it. It implements the store contract explicitly, so its store methods are reachable
+/// only through the experimental <see cref="IWorkflowStore"/>. The store is thread-safe. Its contents are lost when it is
+/// garbage collected.
+/// </remarks>
 public sealed class InMemoryWorkflowStore : IWorkflowStore
 {
     private readonly Lock _gate = new();
@@ -32,7 +36,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task<WorkflowRun> CreateRunAsync(WorkflowRun run, CancellationToken cancellationToken)
+    Task<WorkflowRun> IWorkflowStore.CreateRunAsync(WorkflowRun run, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(run);
         cancellationToken.ThrowIfCancellationRequested();
@@ -49,7 +53,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task<WorkflowRun?> GetRunAsync(string workflowId, CancellationToken cancellationToken)
+    Task<WorkflowRun?> IWorkflowStore.GetRunAsync(string workflowId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(workflowId);
         cancellationToken.ThrowIfCancellationRequested();
@@ -60,7 +64,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<WorkflowRun>> AcquireDueRunsAsync(
+    Task<IReadOnlyList<WorkflowRun>> IWorkflowStore.AcquireDueRunsAsync(
         string owner,
         DateTimeOffset now,
         TimeSpan leaseDuration,
@@ -89,7 +93,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task<WorkflowLease?> RenewLeaseAsync(WorkflowLease lease, DateTimeOffset expiresAt, CancellationToken cancellationToken)
+    Task<WorkflowLease?> IWorkflowStore.RenewLeaseAsync(WorkflowLease lease, DateTimeOffset expiresAt, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lease);
         cancellationToken.ThrowIfCancellationRequested();
@@ -107,7 +111,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task ReleaseLeaseAsync(WorkflowLease lease, CancellationToken cancellationToken)
+    Task IWorkflowStore.ReleaseLeaseAsync(WorkflowLease lease, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lease);
         cancellationToken.ThrowIfCancellationRequested();
@@ -123,7 +127,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<JournalEntry>> GetJournalAsync(string workflowId, CancellationToken cancellationToken)
+    Task<IReadOnlyList<JournalEntry>> IWorkflowStore.GetJournalAsync(string workflowId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(workflowId);
         cancellationToken.ThrowIfCancellationRequested();
@@ -137,7 +141,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task SaveJournalEntryAsync(WorkflowLease lease, JournalEntry entry, CancellationToken cancellationToken)
+    Task IWorkflowStore.SaveJournalEntryAsync(WorkflowLease lease, JournalEntry entry, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lease);
         ArgumentNullException.ThrowIfNull(entry);
@@ -152,7 +156,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task SaveMessageAsync(WorkflowLease lease, JournalEntry entry, OutboxMessage message, CancellationToken cancellationToken)
+    Task IWorkflowStore.SaveMessageAsync(WorkflowLease lease, JournalEntry entry, OutboxMessage message, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lease);
         ArgumentNullException.ThrowIfNull(entry);
@@ -169,7 +173,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<OutboxMessage>> AcquireDueMessagesAsync(
+    Task<IReadOnlyList<OutboxMessage>> IWorkflowStore.AcquireDueMessagesAsync(
         string owner,
         DateTimeOffset now,
         TimeSpan leaseDuration,
@@ -199,7 +203,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task CompleteMessageAsync(MessageLease lease, CancellationToken cancellationToken)
+    Task IWorkflowStore.CompleteMessageAsync(MessageLease lease, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lease);
         cancellationToken.ThrowIfCancellationRequested();
@@ -211,7 +215,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task RetryMessageAsync(MessageLease lease, DateTimeOffset dueAt, string error, CancellationToken cancellationToken)
+    Task IWorkflowStore.RetryMessageAsync(MessageLease lease, DateTimeOffset dueAt, string error, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lease);
         ArgumentNullException.ThrowIfNull(error);
@@ -234,7 +238,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task ParkRunAsync(
+    Task IWorkflowStore.ParkRunAsync(
         WorkflowLease lease,
         DateTimeOffset? wakeAt,
         IReadOnlyList<EventWait> waits,
@@ -267,7 +271,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task CompleteRunAsync(WorkflowLease lease, string result, DateTimeOffset finishedAt, CancellationToken cancellationToken)
+    Task IWorkflowStore.CompleteRunAsync(WorkflowLease lease, string result, DateTimeOffset finishedAt, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lease);
         ArgumentNullException.ThrowIfNull(result);
@@ -280,7 +284,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task FailRunAsync(WorkflowLease lease, WorkflowError error, DateTimeOffset finishedAt, CancellationToken cancellationToken)
+    Task IWorkflowStore.FailRunAsync(WorkflowLease lease, WorkflowError error, DateTimeOffset finishedAt, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lease);
         ArgumentNullException.ThrowIfNull(error);
@@ -293,7 +297,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task CancelRunAsync(WorkflowLease lease, WorkflowError error, DateTimeOffset finishedAt, CancellationToken cancellationToken)
+    Task IWorkflowStore.CancelRunAsync(WorkflowLease lease, WorkflowError error, DateTimeOffset finishedAt, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lease);
         ArgumentNullException.ThrowIfNull(error);
@@ -308,7 +312,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task<bool> RequestCancelAsync(
+    Task<bool> IWorkflowStore.RequestCancelAsync(
         string workflowId,
         string? reason,
         DateTimeOffset requestedAt,
@@ -334,7 +338,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task<int> PublishEventAsync(WorkflowEvent workflowEvent, CancellationToken cancellationToken)
+    Task<int> IWorkflowStore.PublishEventAsync(WorkflowEvent workflowEvent, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(workflowEvent);
         cancellationToken.ThrowIfCancellationRequested();
@@ -345,7 +349,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task<WorkflowEvent?> FindEventAsync(
+    Task<WorkflowEvent?> IWorkflowStore.FindEventAsync(
         string workflowId,
         string eventType,
         string correlationKey,
@@ -363,7 +367,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task<int> DeleteFinishedRunsAsync(DateTimeOffset finishedBefore, int maxCount, CancellationToken cancellationToken)
+    Task<int> IWorkflowStore.DeleteFinishedRunsAsync(DateTimeOffset finishedBefore, int maxCount, CancellationToken cancellationToken)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxCount, 1);
         cancellationToken.ThrowIfCancellationRequested();
@@ -385,7 +389,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task<int> DeleteEventsAsync(DateTimeOffset publishedBefore, int maxCount, CancellationToken cancellationToken)
+    Task<int> IWorkflowStore.DeleteEventsAsync(DateTimeOffset publishedBefore, int maxCount, CancellationToken cancellationToken)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxCount, 1);
         cancellationToken.ThrowIfCancellationRequested();
@@ -407,7 +411,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     }
 
     /// <inheritdoc />
-    public Task<bool> DeleteRunAsync(string workflowId, CancellationToken cancellationToken)
+    Task<bool> IWorkflowStore.DeleteRunAsync(string workflowId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(workflowId);
         cancellationToken.ThrowIfCancellationRequested();

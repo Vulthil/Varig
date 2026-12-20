@@ -1,6 +1,5 @@
 using Varig.RabbitMq.Tests.Fixtures;
 using Varig.Shared;
-using Varig.Storage;
 
 namespace Varig.RabbitMq.Tests;
 
