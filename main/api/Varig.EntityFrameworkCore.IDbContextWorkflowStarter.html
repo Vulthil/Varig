@@ -96,7 +96,7 @@
 
   <h1 id="Varig_EntityFrameworkCore_IDbContextWorkflowStarter" data-uid="Varig.EntityFrameworkCore.IDbContextWorkflowStarter" class="text-break">
     <span dir="auto">Interface IDbContextWorkflowStarter</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/IDbContextWorkflowStarter.cs/#L33"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/IDbContextWorkflowStarter.cs/#L37"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -146,6 +146,10 @@ when the transaction commits. Otherwise the workers find the run when they next 
 <p>
 <a class="xref" href="Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.html#Varig_EntityFrameworkCore_EntityFrameworkCoreVarigBuilderExtensions_UseEntityFrameworkCore__1_Varig_VarigBuilder_">UseEntityFrameworkCore&lt;TDbContext&gt;(VarigBuilder)</a> registers it.
 </p>
+<p>
+Varig adds a member to this interface only with a default implementation, so a class of your own that implements it,
+such as a test double, still compiles after an update.
+</p>
 </div>
 
 
@@ -157,7 +161,7 @@ when the transaction commits. Otherwise the workers find the run when they next 
 
   <h3 id="Varig_EntityFrameworkCore_IDbContextWorkflowStarter_AddRun__1_Microsoft_EntityFrameworkCore_DbContext_System_String_System_Object_" data-uid="Varig.EntityFrameworkCore.IDbContextWorkflowStarter.AddRun``1(Microsoft.EntityFrameworkCore.DbContext,System.String,System.Object)">
     <span dir="auto">AddRun&lt;TWorkflow&gt;(DbContext, string, object)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/IDbContextWorkflowStarter.cs/#L50"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/IDbContextWorkflowStarter.cs/#L58"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Adds a new run of a registered workflow to <code class="paramref">context</code>, to store with its next save.</p>
@@ -165,7 +169,7 @@ when the transaction commits. Otherwise the workers find the run when they next 
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">void AddRun&lt;TWorkflow&gt;(DbContext context, string workflowId, object input) where TWorkflow : class</code></pre>
+    <pre><code class="lang-csharp hljs">void AddRun&lt;TWorkflow&gt;(DbContext context, string workflowId, object input) where TWorkflow : Workflow</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -175,7 +179,8 @@ when the transaction commits. Otherwise the workers find the run when they next 
 <a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.entityframeworkcore.dbcontext.onmodelcreating">OnModelCreating(ModelBuilder)</a> calls <a class="xref" href="Varig.EntityFrameworkCore.VarigModelBuilderExtensions.html#Varig_EntityFrameworkCore_VarigModelBuilderExtensions_ApplyVarig_Microsoft_EntityFrameworkCore_ModelBuilder_">ApplyVarig(ModelBuilder)</a>.</p>
 </dd>
     <dt><code>workflowId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The run's id, chosen by the caller, such as an order id. It must be unique in the store.</p>
+    <dd><p>The run's id, chosen by the caller, such as an order id. It must be unique in the store, and contains no
+<code>':'</code>, which Varig keeps for the ids of child workflows.</p>
 </dd>
     <dt><code>input</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></dt>
     <dd><p>The run's input. Its type must be the workflow's <code>TInput</code>.</p>
@@ -199,7 +204,8 @@ when the transaction commits. Otherwise the workers find the run when they next 
   <h4 class="section">Exceptions</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p><code class="paramref">workflowId</code> is empty, or <code class="paramref">input</code> is not the workflow's input type.</p>
+    <dd><p><code class="paramref">workflowId</code> is empty or contains <code>':'</code>, or <code class="paramref">input</code> is not the workflow's
+input type.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
     <dd><p><code class="typeparamref">TWorkflow</code> is not registered, <code class="paramref">context</code> does not map Varig's tables, or
@@ -213,7 +219,7 @@ when the transaction commits. Otherwise the workers find the run when they next 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/IDbContextWorkflowStarter.cs/#L33" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/IDbContextWorkflowStarter.cs/#L37" class="edit-link">Edit this page</a>
         </div>
 
 

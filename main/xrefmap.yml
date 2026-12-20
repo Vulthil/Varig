@@ -695,6 +695,22 @@ references:
   isSpec: "True"
   fullName: Varig.IWorkflowClient.DeleteRunAsync
   nameWithType: IWorkflowClient.DeleteRunAsync
+- uid: Varig.IWorkflowClient.GetResultAsync*
+  name: GetResultAsync
+  href: api/Varig.IWorkflowClient.html#Varig_IWorkflowClient_GetResultAsync_
+  commentId: Overload:Varig.IWorkflowClient.GetResultAsync
+  isSpec: "True"
+  fullName: Varig.IWorkflowClient.GetResultAsync
+  nameWithType: IWorkflowClient.GetResultAsync
+- uid: Varig.IWorkflowClient.GetResultAsync``1(System.String,System.Threading.CancellationToken)
+  name: GetResultAsync<TResult>(string, CancellationToken)
+  href: api/Varig.IWorkflowClient.html#Varig_IWorkflowClient_GetResultAsync__1_System_String_System_Threading_CancellationToken_
+  commentId: M:Varig.IWorkflowClient.GetResultAsync``1(System.String,System.Threading.CancellationToken)
+  name.vb: GetResultAsync(Of TResult)(String, CancellationToken)
+  fullName: Varig.IWorkflowClient.GetResultAsync<TResult>(string, System.Threading.CancellationToken)
+  fullName.vb: Varig.IWorkflowClient.GetResultAsync(Of TResult)(String, System.Threading.CancellationToken)
+  nameWithType: IWorkflowClient.GetResultAsync<TResult>(string, CancellationToken)
+  nameWithType.vb: IWorkflowClient.GetResultAsync(Of TResult)(String, CancellationToken)
 - uid: Varig.IWorkflowClient.GetRunAsync(System.String,System.Threading.CancellationToken)
   name: GetRunAsync(string, CancellationToken)
   href: api/Varig.IWorkflowClient.html#Varig_IWorkflowClient_GetRunAsync_System_String_System_Threading_CancellationToken_
@@ -3187,6 +3203,12 @@ references:
   commentId: F:Varig.VarigTelemetry.MeterName
   fullName: Varig.VarigTelemetry.MeterName
   nameWithType: VarigTelemetry.MeterName
+- uid: Varig.Workflow
+  name: Workflow
+  href: api/Varig.Workflow.html
+  commentId: T:Varig.Workflow
+  fullName: Varig.Workflow
+  nameWithType: Workflow
 - uid: Varig.WorkflowCanceledException
   name: WorkflowCanceledException
   href: api/Varig.WorkflowCanceledException.html

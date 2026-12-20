@@ -96,7 +96,7 @@
 
   <h1 id="Varig_Workflow_2" data-uid="Varig.Workflow`2" class="text-break">
     <span dir="auto">Class Workflow&lt;TInput, TResult&gt;</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Workflow.cs/#L30"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Workflow{TInput,TResult}.cs/#L30"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -110,7 +110,8 @@ restart, or redeploy.</p>
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public abstract class Workflow&lt;TInput, TResult&gt;</code></pre>
+    <pre><code class="lang-csharp hljs">[SuppressMessage(&quot;ApiDesign&quot;, &quot;RS0022&quot;, Justification = &quot;Workflow has no protected members. Its constructor is private protected so that this class is the only way to derive from it.&quot;)]
+public abstract class Workflow&lt;TInput, TResult&gt; : Workflow</code></pre>
   </div>
 
 
@@ -129,6 +130,7 @@ restart, or redeploy.</p>
     <dt>Inheritance</dt>
     <dd>
       <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><a class="xref" href="Varig.Workflow.html">Workflow</a></div>
       <div><span class="xref">Workflow&lt;TInput, TResult&gt;</span></div>
     </dd>
   </dl>
@@ -192,7 +194,7 @@ resumes, so the instance holds no state between replays.
 
   <h3 id="Varig_Workflow_2_RunAsync__0_Varig_IWorkflowContext_" data-uid="Varig.Workflow`2.RunAsync(`0,Varig.IWorkflowContext)">
     <span dir="auto">RunAsync(TInput, IWorkflowContext)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Workflow.cs/#L36"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Workflow{TInput,TResult}.cs/#L37"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Runs the workflow, or replays it up to the first durable operation that has not completed.</p>
@@ -234,7 +236,7 @@ resumes, so the instance holds no state between replays.
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Workflow.cs/#L30" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Workflow{TInput,TResult}.cs/#L30" class="edit-link">Edit this page</a>
         </div>
 
 

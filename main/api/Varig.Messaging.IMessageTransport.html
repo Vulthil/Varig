@@ -96,7 +96,7 @@
 
   <h1 id="Varig_Messaging_IMessageTransport" data-uid="Varig.Messaging.IMessageTransport" class="text-break">
     <span dir="auto">Interface IMessageTransport</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Messaging/IMessageTransport.cs/#L12"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Messaging/IMessageTransport.cs/#L18"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -124,9 +124,15 @@ Varig.RabbitMq, implements it; workflow code never uses it.</p>
 
 
   <h2 id="Varig_Messaging_IMessageTransport_remarks">Remarks</h2>
-  <div class="markdown level0 remarks"><p>The relay calls <a class="xref" href="Varig.Messaging.IMessageTransport.html#Varig_Messaging_IMessageTransport_SendAsync_Varig_Messaging_OutgoingMessage_System_Threading_CancellationToken_">SendAsync(OutgoingMessage, CancellationToken)</a> for each message in the outbox, and removes the message when the call
+  <div class="markdown level0 remarks"><p>
+The relay calls <a class="xref" href="Varig.Messaging.IMessageTransport.html#Varig_Messaging_IMessageTransport_SendAsync_Varig_Messaging_OutgoingMessage_System_Threading_CancellationToken_">SendAsync(OutgoingMessage, CancellationToken)</a> for each message in the outbox, and removes the message when the call
 completes. A send can repeat: after a crash between the send and the removal, or when the relay's lease on the
-message ran out. Pass <a class="xref" href="Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage_MessageId">MessageId</a> on, so the consumer can drop a second delivery.</p>
+message ran out. Pass <a class="xref" href="Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage_MessageId">MessageId</a> on, so the consumer can drop a second delivery.
+</p>
+<p>
+Varig adds a member to this interface only with a default implementation, so a class of your own that implements it,
+such as a transport for another broker, still compiles after an update.
+</p>
 </div>
 
 
@@ -138,7 +144,7 @@ message ran out. Pass <a class="xref" href="Varig.Messaging.OutgoingMessage.html
 
   <h3 id="Varig_Messaging_IMessageTransport_SendAsync_Varig_Messaging_OutgoingMessage_System_Threading_CancellationToken_" data-uid="Varig.Messaging.IMessageTransport.SendAsync(Varig.Messaging.OutgoingMessage,System.Threading.CancellationToken)">
     <span dir="auto">SendAsync(OutgoingMessage, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Messaging/IMessageTransport.cs/#L18"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Messaging/IMessageTransport.cs/#L24"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Hands one message to the broker.</p>
@@ -180,7 +186,7 @@ message ran out. Pass <a class="xref" href="Varig.Messaging.OutgoingMessage.html
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Messaging/IMessageTransport.cs/#L12" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Messaging/IMessageTransport.cs/#L18" class="edit-link">Edit this page</a>
         </div>
 
 

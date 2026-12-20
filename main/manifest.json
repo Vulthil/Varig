@@ -783,6 +783,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Workflow.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Workflow.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Workflow",
+      "Summary": "<p sourcefile=\"api/Varig.Workflow.yml\" sourcestartlinenumber=\"1\">The base of every workflow. A workflow derives from <xref href=\"Varig.Workflow%602\" data-throw-if-not-resolved=\"false\"></xref>, the only class that can\nderive from this one.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Varig.WorkflowCanceledException.yml",
       "output": {
         ".html": {

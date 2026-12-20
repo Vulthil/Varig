@@ -281,7 +281,7 @@ the call leaves the GUIDs of parked runs unchanged.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static Task&lt;TResult&gt; RunChildAsync&lt;TWorkflow, TResult&gt;(this IWorkflowContext context, Enum name, object input) where TWorkflow : class</code></pre>
+    <pre><code class="lang-csharp hljs">public static Task&lt;TResult&gt; RunChildAsync&lt;TWorkflow, TResult&gt;(this IWorkflowContext context, Enum name, object input) where TWorkflow : Workflow</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -476,7 +476,7 @@ the call leaves the GUIDs of parked runs unchanged.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static Task&lt;ChildWorkflow&lt;TResult&gt;&gt; StartChildAsync&lt;TWorkflow, TResult&gt;(this IWorkflowContext context, Enum name, object input) where TWorkflow : class</code></pre>
+    <pre><code class="lang-csharp hljs">public static Task&lt;ChildWorkflow&lt;TResult&gt;&gt; StartChildAsync&lt;TWorkflow, TResult&gt;(this IWorkflowContext context, Enum name, object input) where TWorkflow : Workflow</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>

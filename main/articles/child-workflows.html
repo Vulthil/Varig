@@ -125,7 +125,7 @@ var shipmentId = await shipping.GetResultAsync();
 <p>The start and the wait are durable operations of the parent, so await each one before the next one starts. <code>Task.WhenAll</code> over two waits fails the run. Await the results one at a time: the parent still waits only as long as the slowest child. A child that finishes before the parent waits for it is not lost. The wait finds its result at once.</p>
 <h2 id="a-child-is-a-run-of-its-own">A child is a run of its own</h2>
 <ul>
-<li>The id of the child run is <code>{ParentId}:{ChildName}</code>, such as <code>order-42:shipping</code>. <code>IWorkflowClient.GetRunAsync</code> reads it like any other run, and its <code>ParentWorkflowId</code> names the parent.</li>
+<li>The id of the child run is <code>{ParentId}:{ChildName}</code>, such as <code>order-42:shipping</code>. <code>IWorkflowClient.GetRunAsync</code> reads it like any other run, and its <code>ParentWorkflowId</code> names the parent. The id of a run that you start contains no <code>:</code>, so it never takes the id of a child.</li>
 <li>A child starts on the current <a href="concepts.html#workflow-versions">version</a> of its workflow, like a run from <code>StartAsync</code>.</li>
 <li>Any instance can execute the child. Its steps, retries, timers and events work as in any run.</li>
 <li>The child name is the name of a durable operation of the parent. It is unique within the parent's run, contains no <code>:</code>, and never changes after runs use it. An enum member can name a child.</li>

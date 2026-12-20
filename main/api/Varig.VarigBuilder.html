@@ -491,7 +491,7 @@ that calls <a class="xref" href="Varig.WorkflowEngine.html#Varig_WorkflowEngine_
 
   <h3 id="Varig_VarigBuilder_AddEvent__1_System_Func___0_System_String__" data-uid="Varig.VarigBuilder.AddEvent``1(System.Func{``0,System.String})">
     <span dir="auto">AddEvent&lt;TEvent&gt;(Func&lt;TEvent, string&gt;)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L184"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L183"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers how to read the correlation key from an event, so <a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_ReceiveEventAsync__1___0_System_String_System_Threading_CancellationToken_">ReceiveEventAsync&lt;TEvent&gt;(TEvent, string?, CancellationToken)</a> can
@@ -543,7 +543,7 @@ wake the runs that wait for it.</p>
 
   <h3 id="Varig_VarigBuilder_AddEvent__1_System_String_" data-uid="Varig.VarigBuilder.AddEvent``1(System.String)">
     <span dir="auto">AddEvent&lt;TEvent&gt;(string)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L169"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L168"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers an event type under a name of your choice, for example to keep the name after a class rename.</p>
@@ -597,7 +597,7 @@ wake the runs that wait for it.</p>
 
   <h3 id="Varig_VarigBuilder_AddEvent__1_System_String_System_Func___0_System_String__" data-uid="Varig.VarigBuilder.AddEvent``1(System.String,System.Func{``0,System.String})">
     <span dir="auto">AddEvent&lt;TEvent&gt;(string, Func&lt;TEvent, string&gt;)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L201"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L200"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers an event type under a name of your choice, with how to read the correlation key from an event.</p>
@@ -657,7 +657,7 @@ wake the runs that wait for it.</p>
 
   <h3 id="Varig_VarigBuilder_AddMessage__1" data-uid="Varig.VarigBuilder.AddMessage``1">
     <span dir="auto">AddMessage&lt;TMessage&gt;()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L216"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L215"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers a message type that workflows send, under its class name.</p>
@@ -702,7 +702,7 @@ wake the runs that wait for it.</p>
 
   <h3 id="Varig_VarigBuilder_AddMessage__1_System_String_" data-uid="Varig.VarigBuilder.AddMessage``1(System.String)">
     <span dir="auto">AddMessage&lt;TMessage&gt;(string)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L230"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L229"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers a message type that workflows send, under a name of your choice.</p>
@@ -765,7 +765,7 @@ keep it after a class rename.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public VarigBuilder AddWorkflow&lt;TWorkflow&gt;() where TWorkflow : class</code></pre>
+    <pre><code class="lang-csharp hljs">public VarigBuilder AddWorkflow&lt;TWorkflow&gt;() where TWorkflow : Workflow</code></pre>
   </div>
 
 
@@ -792,7 +792,7 @@ keep it after a class rename.</p>
   <h4 class="section">Exceptions</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p><code class="typeparamref">TWorkflow</code> does not derive from <a class="xref" href="Varig.Workflow-2.html">Workflow&lt;TInput, TResult&gt;</a>.</p>
+    <dd><p><code class="typeparamref">TWorkflow</code> is abstract.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
     <dd><p>Another workflow is registered under the same name.</p>
@@ -805,7 +805,7 @@ keep it after a class rename.</p>
 
   <h3 id="Varig_VarigBuilder_AddWorkflow__1_System_String_" data-uid="Varig.VarigBuilder.AddWorkflow``1(System.String)">
     <span dir="auto">AddWorkflow&lt;TWorkflow&gt;(string)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L153"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L152"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers a workflow under a name of your choice, for example to keep the name after a class rename.</p>
@@ -813,7 +813,7 @@ keep it after a class rename.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public VarigBuilder AddWorkflow&lt;TWorkflow&gt;(string name) where TWorkflow : class</code></pre>
+    <pre><code class="lang-csharp hljs">public VarigBuilder AddWorkflow&lt;TWorkflow&gt;(string name) where TWorkflow : Workflow</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -846,8 +846,7 @@ keep it after a class rename.</p>
   <h4 class="section">Exceptions</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p><code class="paramref">name</code> is empty, or <code class="typeparamref">TWorkflow</code> does not derive from
-<a class="xref" href="Varig.Workflow-2.html">Workflow&lt;TInput, TResult&gt;</a>.</p>
+    <dd><p><code class="paramref">name</code> is empty, or <code class="typeparamref">TWorkflow</code> is abstract.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
     <dd><p>Another workflow is registered under the same name.</p>

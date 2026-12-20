@@ -96,7 +96,7 @@
 
   <h1 id="Varig_Messaging_IEventRegistry" data-uid="Varig.Messaging.IEventRegistry" class="text-break">
     <span dir="auto">Interface IEventRegistry</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Messaging/IEventRegistry.cs/#L8"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Messaging/IEventRegistry.cs/#L14"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -125,6 +125,10 @@ message broker and gives them to <a class="xref" href="Varig.IWorkflowClient.htm
 
   <h2 id="Varig_Messaging_IEventRegistry_remarks">Remarks</h2>
   <div class="markdown level0 remarks"><p><a class="xref" href="Varig.VarigServiceCollectionExtensions.html#Varig_VarigServiceCollectionExtensions_AddVarig_Microsoft_Extensions_DependencyInjection_IServiceCollection_System_Action_Varig_VarigBuilder__">AddVarig(IServiceCollection, Action&lt;VarigBuilder&gt;)</a> registers it as a singleton.</p>
+<p>
+Varig adds a member to this interface only with a default implementation, so a class of your own that implements it,
+such as a test double, still compiles after an update.
+</p>
 </div>
 
 
@@ -136,7 +140,7 @@ message broker and gives them to <a class="xref" href="Varig.IWorkflowClient.htm
 
   <h3 id="Varig_Messaging_IEventRegistry_GetEventName_System_Type_" data-uid="Varig.Messaging.IEventRegistry.GetEventName(System.Type)">
     <span dir="auto">GetEventName(Type)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Messaging/IEventRegistry.cs/#L14"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Messaging/IEventRegistry.cs/#L20"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the name of an event type, which the store saves with its events and waits.</p>
@@ -181,7 +185,7 @@ message broker and gives them to <a class="xref" href="Varig.IWorkflowClient.htm
 
   <h3 id="Varig_Messaging_IEventRegistry_HasCorrelationKey_System_Type_" data-uid="Varig.Messaging.IEventRegistry.HasCorrelationKey(System.Type)">
     <span dir="auto">HasCorrelationKey(Type)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Messaging/IEventRegistry.cs/#L25"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Messaging/IEventRegistry.cs/#L31"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets whether an event type has a correlation key, so <a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_ReceiveEventAsync__1___0_System_String_System_Threading_CancellationToken_">ReceiveEventAsync&lt;TEvent&gt;(TEvent, string?, CancellationToken)</a> can receive it.</p>
@@ -227,7 +231,7 @@ key.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Messaging/IEventRegistry.cs/#L8" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Messaging/IEventRegistry.cs/#L14" class="edit-link">Edit this page</a>
         </div>
 
 
