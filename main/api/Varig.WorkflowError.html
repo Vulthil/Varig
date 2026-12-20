@@ -96,7 +96,7 @@
 
   <h1 id="Varig_WorkflowError" data-uid="Varig.WorkflowError" class="text-break">
     <span dir="auto">Class WorkflowError</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowError.cs/#L9"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowError.cs/#L7"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -160,33 +160,33 @@ failure on any instance and after any redeploy.</p>
 
 
 
-  <h2 class="section" id="constructors">Constructors
+  <h2 class="section" id="properties">Properties
 </h2>
 
 
-  <a id="Varig_WorkflowError__ctor_" data-uid="Varig.WorkflowError.#ctor*" data-overload></a>
+  <a id="Varig_WorkflowError_Message_" data-uid="Varig.WorkflowError.Message*" data-overload></a>
 
-  <h3 id="Varig_WorkflowError__ctor_System_String_System_String_" data-uid="Varig.WorkflowError.#ctor(System.String,System.String)">
-    <span dir="auto">WorkflowError(string, string)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowError.cs/#L9"><i class="bi bi-code-slash"></i></a>
+  <h3 id="Varig_WorkflowError_Message" data-uid="Varig.WorkflowError.Message">
+    <span dir="auto">Message</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowError.cs/#L15"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>An exception as the journal keeps it. The exception object itself is not stored, so a replay can rebuild the same
-failure on any instance and after any redeploy.</p>
+  <div class="markdown level1 summary"><p>Gets the exception's message.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public WorkflowError(string Type, string Message)</code></pre>
+    <pre><code class="lang-csharp hljs">public required string Message { get; init; }</code></pre>
   </div>
 
-  <h4 class="section">Parameters</h4>
+
+
+
+
+  <h4 class="section">Property Value</h4>
   <dl class="parameters">
-    <dt><code>Type</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The full name of the exception's type, such as <code>System.Net.Http.HttpRequestException</code>.</p>
-</dd>
-    <dt><code>Message</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The exception's message.</p>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The message.</p>
 </dd>
   </dl>
 
@@ -197,27 +197,19 @@ failure on any instance and after any redeploy.</p>
 
 
 
+  <a id="Varig_WorkflowError_StackTrace_" data-uid="Varig.WorkflowError.StackTrace*" data-overload></a>
 
-
-
-
-  <h2 class="section" id="properties">Properties
-</h2>
-
-
-  <a id="Varig_WorkflowError_Message_" data-uid="Varig.WorkflowError.Message*" data-overload></a>
-
-  <h3 id="Varig_WorkflowError_Message" data-uid="Varig.WorkflowError.Message">
-    <span dir="auto">Message</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowError.cs/#L9"><i class="bi bi-code-slash"></i></a>
+  <h3 id="Varig_WorkflowError_StackTrace" data-uid="Varig.WorkflowError.StackTrace">
+    <span dir="auto">StackTrace</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowError.cs/#L22"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The exception's message.</p>
+  <div class="markdown level1 summary"><p>Gets where the exception was thrown, to find the cause of a failure.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string Message { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public string? StackTrace { get; init; }</code></pre>
   </div>
 
 
@@ -227,7 +219,9 @@ failure on any instance and after any redeploy.</p>
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
+    <dd><p>The exception's stack trace when it was thrown; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> when it was never thrown, or when Varig
+made the error without an exception. A replay never reads it, so it can differ from one execution to the next.</p>
+</dd>
   </dl>
 
 
@@ -241,15 +235,15 @@ failure on any instance and after any redeploy.</p>
 
   <h3 id="Varig_WorkflowError_Type" data-uid="Varig.WorkflowError.Type">
     <span dir="auto">Type</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowError.cs/#L9"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowError.cs/#L11"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The full name of the exception's type, such as <code>System.Net.Http.HttpRequestException</code>.</p>
+  <div class="markdown level1 summary"><p>Gets the full name of the exception's type.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string Type { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required string Type { get; init; }</code></pre>
   </div>
 
 
@@ -259,7 +253,8 @@ failure on any instance and after any redeploy.</p>
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
+    <dd><p>The type name, such as <code>System.Net.Http.HttpRequestException</code>.</p>
+</dd>
   </dl>
 
 
@@ -277,7 +272,7 @@ failure on any instance and after any redeploy.</p>
 
   <h3 id="Varig_WorkflowError_FromException_System_Exception_" data-uid="Varig.WorkflowError.FromException(System.Exception)">
     <span dir="auto">FromException(Exception)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowError.cs/#L15"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowError.cs/#L28"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Creates the stored form of an exception.</p>
@@ -298,7 +293,7 @@ failure on any instance and after any redeploy.</p>
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="Varig.WorkflowError.html">WorkflowError</a></dt>
-    <dd><p>The exception's type name and message.</p>
+    <dd><p>The exception's type name, message and stack trace.</p>
 </dd>
   </dl>
 
@@ -322,7 +317,7 @@ failure on any instance and after any redeploy.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowError.cs/#L9" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowError.cs/#L7" class="edit-link">Edit this page</a>
         </div>
 
 

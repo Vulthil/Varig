@@ -145,7 +145,7 @@ A run is due when its status is <a class="xref" href="Varig.WorkflowStatus.html#
 <a class="xref" href="Varig.WorkflowRun.html#Varig_WorkflowRun_WakeAt">WakeAt</a> has passed, and it has no lease or its lease has expired.
 </p>
 <p>
-An event matches a run's wait when it has the wait's event type and correlation key, was published at or after the
+An event matches a run's wait when it has the wait's event name and correlation key, was published at or after the
 time the run was created, and no journal entry of the run took it yet (<a class="xref" href="Varig.JournalEntry.html#Varig_JournalEntry_EventId">EventId</a>).
 <a class="xref" href="Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_ParkRunAsync_Varig_Storage_WorkflowLease_System_Nullable_System_DateTimeOffset__System_Collections_Generic_IReadOnlyList_Varig_Storage_EventWait__System_Boolean_System_Threading_CancellationToken_">ParkRunAsync(WorkflowLease, DateTimeOffset?, IReadOnlyList&lt;EventWait&gt;, bool, CancellationToken)</a> and <a class="xref" href="Varig.Storage.IWorkflowStore.html#Varig_Storage_IWorkflowStore_PublishEventAsync_Varig_Storage_WorkflowEvent_System_Threading_CancellationToken_">PublishEventAsync(WorkflowEvent, CancellationToken)</a> never miss each other: an event published while a
 run parks either wakes the run or is found by the park.
@@ -703,7 +703,7 @@ Nothing is deleted.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">Task&lt;WorkflowEvent?&gt; FindEventAsync(string workflowId, string eventType, string correlationKey, CancellationToken cancellationToken)</code></pre>
+    <pre><code class="lang-csharp hljs">Task&lt;WorkflowEvent?&gt; FindEventAsync(string workflowId, string eventName, string correlationKey, CancellationToken cancellationToken)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -711,8 +711,8 @@ Nothing is deleted.</p>
     <dt><code>workflowId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
     <dd><p>The id of the waiting run.</p>
 </dd>
-    <dt><code>eventType</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The stable name of the event type.</p>
+    <dt><code>eventName</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The name the event type is registered under.</p>
 </dd>
     <dt><code>correlationKey</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
     <dd><p>The wait's correlation key.</p>

@@ -96,7 +96,7 @@
 
   <h1 id="Varig_Storage_MessageLease" data-uid="Varig.Storage.MessageLease" class="text-break">
     <span dir="auto">Class MessageLease</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/MessageLease.cs/#L10"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/MessageLease.cs/#L6"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -160,52 +160,6 @@ public sealed record MessageLease : IEquatable&lt;MessageLease&gt;</code></pre>
 
 
 
-  <h2 class="section" id="constructors">Constructors
-</h2>
-
-
-  <a id="Varig_Storage_MessageLease__ctor_" data-uid="Varig.Storage.MessageLease.#ctor*" data-overload></a>
-
-  <h3 id="Varig_Storage_MessageLease__ctor_System_String_System_Guid_System_String_System_DateTimeOffset_" data-uid="Varig.Storage.MessageLease.#ctor(System.String,System.Guid,System.String,System.DateTimeOffset)">
-    <span dir="auto">MessageLease(string, Guid, string, DateTimeOffset)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/MessageLease.cs/#L10"><i class="bi bi-code-slash"></i></a>
-  </h3>
-
-  <div class="markdown level1 summary"><p>A relay's claim on an outbox message while it hands the message to the transport.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public MessageLease(string MessageId, Guid Id, string Owner, DateTimeOffset ExpiresAt)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>MessageId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The message's id.</p>
-</dd>
-    <dt><code>Id</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.guid">Guid</a></dt>
-    <dd><p>The lease's id. Every acquisition gets a new one.</p>
-</dd>
-    <dt><code>Owner</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The engine instance that holds the lease.</p>
-</dd>
-    <dt><code>ExpiresAt</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.datetimeoffset">DateTimeOffset</a></dt>
-    <dd><p>When another relay may take the message.</p>
-</dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
-
   <h2 class="section" id="properties">Properties
 </h2>
 
@@ -214,15 +168,15 @@ public sealed record MessageLease : IEquatable&lt;MessageLease&gt;</code></pre>
 
   <h3 id="Varig_Storage_MessageLease_ExpiresAt" data-uid="Varig.Storage.MessageLease.ExpiresAt">
     <span dir="auto">ExpiresAt</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/MessageLease.cs/#L11"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/MessageLease.cs/#L23"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>When another relay may take the message.</p>
+  <div class="markdown level1 summary"><p>Gets when another relay may take the message.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public DateTimeOffset ExpiresAt { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required DateTimeOffset ExpiresAt { get; init; }</code></pre>
   </div>
 
 
@@ -232,7 +186,8 @@ public sealed record MessageLease : IEquatable&lt;MessageLease&gt;</code></pre>
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.datetimeoffset">DateTimeOffset</a></dt>
-    <dd></dd>
+    <dd><p>The expiry time.</p>
+</dd>
   </dl>
 
 
@@ -246,15 +201,15 @@ public sealed record MessageLease : IEquatable&lt;MessageLease&gt;</code></pre>
 
   <h3 id="Varig_Storage_MessageLease_Id" data-uid="Varig.Storage.MessageLease.Id">
     <span dir="auto">Id</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/MessageLease.cs/#L11"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/MessageLease.cs/#L15"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The lease's id. Every acquisition gets a new one.</p>
+  <div class="markdown level1 summary"><p>Gets the lease's id.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public Guid Id { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required Guid Id { get; init; }</code></pre>
   </div>
 
 
@@ -264,7 +219,8 @@ public sealed record MessageLease : IEquatable&lt;MessageLease&gt;</code></pre>
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.guid">Guid</a></dt>
-    <dd></dd>
+    <dd><p>A new id for every acquisition.</p>
+</dd>
   </dl>
 
 
@@ -281,12 +237,12 @@ public sealed record MessageLease : IEquatable&lt;MessageLease&gt;</code></pre>
   <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/MessageLease.cs/#L11"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The message's id.</p>
+  <div class="markdown level1 summary"><p>Gets the id of the leased message.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string MessageId { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required string MessageId { get; init; }</code></pre>
   </div>
 
 
@@ -296,7 +252,8 @@ public sealed record MessageLease : IEquatable&lt;MessageLease&gt;</code></pre>
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
+    <dd><p>The message id.</p>
+</dd>
   </dl>
 
 
@@ -310,15 +267,15 @@ public sealed record MessageLease : IEquatable&lt;MessageLease&gt;</code></pre>
 
   <h3 id="Varig_Storage_MessageLease_Owner" data-uid="Varig.Storage.MessageLease.Owner">
     <span dir="auto">Owner</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/MessageLease.cs/#L11"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/MessageLease.cs/#L19"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The engine instance that holds the lease.</p>
+  <div class="markdown level1 summary"><p>Gets the engine instance that holds the lease.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string Owner { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required string Owner { get; init; }</code></pre>
   </div>
 
 
@@ -328,7 +285,8 @@ public sealed record MessageLease : IEquatable&lt;MessageLease&gt;</code></pre>
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
+    <dd><p>The instance's owner name.</p>
+</dd>
   </dl>
 
 
@@ -342,7 +300,7 @@ public sealed record MessageLease : IEquatable&lt;MessageLease&gt;</code></pre>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/MessageLease.cs/#L10" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/MessageLease.cs/#L6" class="edit-link">Edit this page</a>
         </div>
 
 

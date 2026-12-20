@@ -586,25 +586,6 @@ references:
   commentId: T:Varig.EntityFrameworkCore.RunTableIdentifiers
   fullName: Varig.EntityFrameworkCore.RunTableIdentifiers
   nameWithType: RunTableIdentifiers
-- uid: Varig.EntityFrameworkCore.RunTableIdentifiers.#ctor(System.String,System.String,System.String,System.String)
-  name: RunTableIdentifiers(string, string, string, string)
-  href: api/Varig.EntityFrameworkCore.RunTableIdentifiers.html#Varig_EntityFrameworkCore_RunTableIdentifiers__ctor_System_String_System_String_System_String_System_String_
-  commentId: M:Varig.EntityFrameworkCore.RunTableIdentifiers.#ctor(System.String,System.String,System.String,System.String)
-  name.vb: New(String, String, String, String)
-  fullName: Varig.EntityFrameworkCore.RunTableIdentifiers.RunTableIdentifiers(string, string, string, string)
-  fullName.vb: Varig.EntityFrameworkCore.RunTableIdentifiers.New(String, String, String, String)
-  nameWithType: RunTableIdentifiers.RunTableIdentifiers(string, string, string, string)
-  nameWithType.vb: RunTableIdentifiers.New(String, String, String, String)
-- uid: Varig.EntityFrameworkCore.RunTableIdentifiers.#ctor*
-  name: RunTableIdentifiers
-  href: api/Varig.EntityFrameworkCore.RunTableIdentifiers.html#Varig_EntityFrameworkCore_RunTableIdentifiers__ctor_
-  commentId: Overload:Varig.EntityFrameworkCore.RunTableIdentifiers.#ctor
-  isSpec: "True"
-  name.vb: New
-  fullName: Varig.EntityFrameworkCore.RunTableIdentifiers.RunTableIdentifiers
-  fullName.vb: Varig.EntityFrameworkCore.RunTableIdentifiers.New
-  nameWithType: RunTableIdentifiers.RunTableIdentifiers
-  nameWithType.vb: RunTableIdentifiers.New
 - uid: Varig.EntityFrameworkCore.RunTableIdentifiers.CreatedAt
   name: CreatedAt
   href: api/Varig.EntityFrameworkCore.RunTableIdentifiers.html#Varig_EntityFrameworkCore_RunTableIdentifiers_CreatedAt
@@ -1240,25 +1221,6 @@ references:
   commentId: T:Varig.Messaging.OutgoingMessage
   fullName: Varig.Messaging.OutgoingMessage
   nameWithType: OutgoingMessage
-- uid: Varig.Messaging.OutgoingMessage.#ctor(System.String,System.String,System.String,System.Type,System.Object,System.String,System.DateTimeOffset)
-  name: OutgoingMessage(string, string, string, Type, object, string, DateTimeOffset)
-  href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage__ctor_System_String_System_String_System_String_System_Type_System_Object_System_String_System_DateTimeOffset_
-  commentId: M:Varig.Messaging.OutgoingMessage.#ctor(System.String,System.String,System.String,System.Type,System.Object,System.String,System.DateTimeOffset)
-  name.vb: New(String, String, String, Type, Object, String, DateTimeOffset)
-  fullName: Varig.Messaging.OutgoingMessage.OutgoingMessage(string, string, string, System.Type, object, string, System.DateTimeOffset)
-  fullName.vb: Varig.Messaging.OutgoingMessage.New(String, String, String, System.Type, Object, String, System.DateTimeOffset)
-  nameWithType: OutgoingMessage.OutgoingMessage(string, string, string, Type, object, string, DateTimeOffset)
-  nameWithType.vb: OutgoingMessage.New(String, String, String, Type, Object, String, DateTimeOffset)
-- uid: Varig.Messaging.OutgoingMessage.#ctor*
-  name: OutgoingMessage
-  href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage__ctor_
-  commentId: Overload:Varig.Messaging.OutgoingMessage.#ctor
-  isSpec: "True"
-  name.vb: New
-  fullName: Varig.Messaging.OutgoingMessage.OutgoingMessage
-  fullName.vb: Varig.Messaging.OutgoingMessage.New
-  nameWithType: OutgoingMessage.OutgoingMessage
-  nameWithType.vb: OutgoingMessage.New
 - uid: Varig.Messaging.OutgoingMessage.CreatedAt
   name: CreatedAt
   href: api/Varig.Messaging.OutgoingMessage.html#Varig_Messaging_OutgoingMessage_CreatedAt
@@ -1646,25 +1608,6 @@ references:
   commentId: T:Varig.StepContext
   fullName: Varig.StepContext
   nameWithType: StepContext
-- uid: Varig.StepContext.#ctor(System.String,System.String,System.Int32,System.Threading.CancellationToken)
-  name: StepContext(string, string, int, CancellationToken)
-  href: api/Varig.StepContext.html#Varig_StepContext__ctor_System_String_System_String_System_Int32_System_Threading_CancellationToken_
-  commentId: M:Varig.StepContext.#ctor(System.String,System.String,System.Int32,System.Threading.CancellationToken)
-  name.vb: New(String, String, Integer, CancellationToken)
-  fullName: Varig.StepContext.StepContext(string, string, int, System.Threading.CancellationToken)
-  fullName.vb: Varig.StepContext.New(String, String, Integer, System.Threading.CancellationToken)
-  nameWithType: StepContext.StepContext(string, string, int, CancellationToken)
-  nameWithType.vb: StepContext.New(String, String, Integer, CancellationToken)
-- uid: Varig.StepContext.#ctor*
-  name: StepContext
-  href: api/Varig.StepContext.html#Varig_StepContext__ctor_
-  commentId: Overload:Varig.StepContext.#ctor
-  isSpec: "True"
-  name.vb: New
-  fullName: Varig.StepContext.StepContext
-  fullName.vb: Varig.StepContext.New
-  nameWithType: StepContext.StepContext
-  nameWithType.vb: StepContext.New
 - uid: Varig.StepContext.Attempt
   name: Attempt
   href: api/Varig.StepContext.html#Varig_StepContext_Attempt
@@ -1833,25 +1776,6 @@ references:
   commentId: T:Varig.Storage.EventWait
   fullName: Varig.Storage.EventWait
   nameWithType: EventWait
-- uid: Varig.Storage.EventWait.#ctor(System.String,System.String,System.String)
-  name: EventWait(string, string, string)
-  href: api/Varig.Storage.EventWait.html#Varig_Storage_EventWait__ctor_System_String_System_String_System_String_
-  commentId: M:Varig.Storage.EventWait.#ctor(System.String,System.String,System.String)
-  name.vb: New(String, String, String)
-  fullName: Varig.Storage.EventWait.EventWait(string, string, string)
-  fullName.vb: Varig.Storage.EventWait.New(String, String, String)
-  nameWithType: EventWait.EventWait(string, string, string)
-  nameWithType.vb: EventWait.New(String, String, String)
-- uid: Varig.Storage.EventWait.#ctor*
-  name: EventWait
-  href: api/Varig.Storage.EventWait.html#Varig_Storage_EventWait__ctor_
-  commentId: Overload:Varig.Storage.EventWait.#ctor
-  isSpec: "True"
-  name.vb: New
-  fullName: Varig.Storage.EventWait.EventWait
-  fullName.vb: Varig.Storage.EventWait.New
-  nameWithType: EventWait.EventWait
-  nameWithType.vb: EventWait.New
 - uid: Varig.Storage.EventWait.CorrelationKey
   name: CorrelationKey
   href: api/Varig.Storage.EventWait.html#Varig_Storage_EventWait_CorrelationKey
@@ -1865,19 +1789,19 @@ references:
   isSpec: "True"
   fullName: Varig.Storage.EventWait.CorrelationKey
   nameWithType: EventWait.CorrelationKey
-- uid: Varig.Storage.EventWait.EventType
-  name: EventType
-  href: api/Varig.Storage.EventWait.html#Varig_Storage_EventWait_EventType
-  commentId: P:Varig.Storage.EventWait.EventType
-  fullName: Varig.Storage.EventWait.EventType
-  nameWithType: EventWait.EventType
-- uid: Varig.Storage.EventWait.EventType*
-  name: EventType
-  href: api/Varig.Storage.EventWait.html#Varig_Storage_EventWait_EventType_
-  commentId: Overload:Varig.Storage.EventWait.EventType
+- uid: Varig.Storage.EventWait.EventName
+  name: EventName
+  href: api/Varig.Storage.EventWait.html#Varig_Storage_EventWait_EventName
+  commentId: P:Varig.Storage.EventWait.EventName
+  fullName: Varig.Storage.EventWait.EventName
+  nameWithType: EventWait.EventName
+- uid: Varig.Storage.EventWait.EventName*
+  name: EventName
+  href: api/Varig.Storage.EventWait.html#Varig_Storage_EventWait_EventName_
+  commentId: Overload:Varig.Storage.EventWait.EventName
   isSpec: "True"
-  fullName: Varig.Storage.EventWait.EventType
-  nameWithType: EventWait.EventType
+  fullName: Varig.Storage.EventWait.EventName
+  nameWithType: EventWait.EventName
 - uid: Varig.Storage.EventWait.Name
   name: Name
   href: api/Varig.Storage.EventWait.html#Varig_Storage_EventWait_Name
@@ -2296,25 +2220,6 @@ references:
   commentId: T:Varig.Storage.MessageLease
   fullName: Varig.Storage.MessageLease
   nameWithType: MessageLease
-- uid: Varig.Storage.MessageLease.#ctor(System.String,System.Guid,System.String,System.DateTimeOffset)
-  name: MessageLease(string, Guid, string, DateTimeOffset)
-  href: api/Varig.Storage.MessageLease.html#Varig_Storage_MessageLease__ctor_System_String_System_Guid_System_String_System_DateTimeOffset_
-  commentId: M:Varig.Storage.MessageLease.#ctor(System.String,System.Guid,System.String,System.DateTimeOffset)
-  name.vb: New(String, Guid, String, DateTimeOffset)
-  fullName: Varig.Storage.MessageLease.MessageLease(string, System.Guid, string, System.DateTimeOffset)
-  fullName.vb: Varig.Storage.MessageLease.New(String, System.Guid, String, System.DateTimeOffset)
-  nameWithType: MessageLease.MessageLease(string, Guid, string, DateTimeOffset)
-  nameWithType.vb: MessageLease.New(String, Guid, String, DateTimeOffset)
-- uid: Varig.Storage.MessageLease.#ctor*
-  name: MessageLease
-  href: api/Varig.Storage.MessageLease.html#Varig_Storage_MessageLease__ctor_
-  commentId: Overload:Varig.Storage.MessageLease.#ctor
-  isSpec: "True"
-  name.vb: New
-  fullName: Varig.Storage.MessageLease.MessageLease
-  fullName.vb: Varig.Storage.MessageLease.New
-  nameWithType: MessageLease.MessageLease
-  nameWithType.vb: MessageLease.New
 - uid: Varig.Storage.MessageLease.ExpiresAt
   name: ExpiresAt
   href: api/Varig.Storage.MessageLease.html#Varig_Storage_MessageLease_ExpiresAt
@@ -2522,31 +2427,12 @@ references:
   commentId: T:Varig.Storage.WorkflowEvent
   fullName: Varig.Storage.WorkflowEvent
   nameWithType: WorkflowEvent
-- uid: Varig.Storage.WorkflowEvent.#ctor(System.Guid,System.String,System.String,System.String,System.DateTimeOffset)
-  name: WorkflowEvent(Guid, string, string, string, DateTimeOffset)
-  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent__ctor_System_Guid_System_String_System_String_System_String_System_DateTimeOffset_
-  commentId: M:Varig.Storage.WorkflowEvent.#ctor(System.Guid,System.String,System.String,System.String,System.DateTimeOffset)
-  name.vb: New(Guid, String, String, String, DateTimeOffset)
-  fullName: Varig.Storage.WorkflowEvent.WorkflowEvent(System.Guid, string, string, string, System.DateTimeOffset)
-  fullName.vb: Varig.Storage.WorkflowEvent.New(System.Guid, String, String, String, System.DateTimeOffset)
-  nameWithType: WorkflowEvent.WorkflowEvent(Guid, string, string, string, DateTimeOffset)
-  nameWithType.vb: WorkflowEvent.New(Guid, String, String, String, DateTimeOffset)
-- uid: Varig.Storage.WorkflowEvent.#ctor*
-  name: WorkflowEvent
-  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent__ctor_
-  commentId: Overload:Varig.Storage.WorkflowEvent.#ctor
-  isSpec: "True"
-  name.vb: New
-  fullName: Varig.Storage.WorkflowEvent.WorkflowEvent
-  fullName.vb: Varig.Storage.WorkflowEvent.New
-  nameWithType: WorkflowEvent.WorkflowEvent
-  nameWithType.vb: WorkflowEvent.New
-- uid: Varig.Storage.WorkflowEvent.ChildFinishedEventType
-  name: ChildFinishedEventType
-  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_ChildFinishedEventType
-  commentId: F:Varig.Storage.WorkflowEvent.ChildFinishedEventType
-  fullName: Varig.Storage.WorkflowEvent.ChildFinishedEventType
-  nameWithType: WorkflowEvent.ChildFinishedEventType
+- uid: Varig.Storage.WorkflowEvent.ChildFinishedEventName
+  name: ChildFinishedEventName
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_ChildFinishedEventName
+  commentId: F:Varig.Storage.WorkflowEvent.ChildFinishedEventName
+  fullName: Varig.Storage.WorkflowEvent.ChildFinishedEventName
+  nameWithType: WorkflowEvent.ChildFinishedEventName
 - uid: Varig.Storage.WorkflowEvent.CorrelationKey
   name: CorrelationKey
   href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_CorrelationKey
@@ -2560,19 +2446,19 @@ references:
   isSpec: "True"
   fullName: Varig.Storage.WorkflowEvent.CorrelationKey
   nameWithType: WorkflowEvent.CorrelationKey
-- uid: Varig.Storage.WorkflowEvent.EventType
-  name: EventType
-  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_EventType
-  commentId: P:Varig.Storage.WorkflowEvent.EventType
-  fullName: Varig.Storage.WorkflowEvent.EventType
-  nameWithType: WorkflowEvent.EventType
-- uid: Varig.Storage.WorkflowEvent.EventType*
-  name: EventType
-  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_EventType_
-  commentId: Overload:Varig.Storage.WorkflowEvent.EventType
+- uid: Varig.Storage.WorkflowEvent.EventName
+  name: EventName
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_EventName
+  commentId: P:Varig.Storage.WorkflowEvent.EventName
+  fullName: Varig.Storage.WorkflowEvent.EventName
+  nameWithType: WorkflowEvent.EventName
+- uid: Varig.Storage.WorkflowEvent.EventName*
+  name: EventName
+  href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_EventName_
+  commentId: Overload:Varig.Storage.WorkflowEvent.EventName
   isSpec: "True"
-  fullName: Varig.Storage.WorkflowEvent.EventType
-  nameWithType: WorkflowEvent.EventType
+  fullName: Varig.Storage.WorkflowEvent.EventName
+  nameWithType: WorkflowEvent.EventName
 - uid: Varig.Storage.WorkflowEvent.ForFinishedChild(System.String,System.DateTimeOffset)
   name: ForFinishedChild(string, DateTimeOffset)
   href: api/Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_ForFinishedChild_System_String_System_DateTimeOffset_
@@ -2660,25 +2546,6 @@ references:
   commentId: T:Varig.Storage.WorkflowLease
   fullName: Varig.Storage.WorkflowLease
   nameWithType: WorkflowLease
-- uid: Varig.Storage.WorkflowLease.#ctor(System.String,System.Guid,System.String,System.DateTimeOffset)
-  name: WorkflowLease(string, Guid, string, DateTimeOffset)
-  href: api/Varig.Storage.WorkflowLease.html#Varig_Storage_WorkflowLease__ctor_System_String_System_Guid_System_String_System_DateTimeOffset_
-  commentId: M:Varig.Storage.WorkflowLease.#ctor(System.String,System.Guid,System.String,System.DateTimeOffset)
-  name.vb: New(String, Guid, String, DateTimeOffset)
-  fullName: Varig.Storage.WorkflowLease.WorkflowLease(string, System.Guid, string, System.DateTimeOffset)
-  fullName.vb: Varig.Storage.WorkflowLease.New(String, System.Guid, String, System.DateTimeOffset)
-  nameWithType: WorkflowLease.WorkflowLease(string, Guid, string, DateTimeOffset)
-  nameWithType.vb: WorkflowLease.New(String, Guid, String, DateTimeOffset)
-- uid: Varig.Storage.WorkflowLease.#ctor*
-  name: WorkflowLease
-  href: api/Varig.Storage.WorkflowLease.html#Varig_Storage_WorkflowLease__ctor_
-  commentId: Overload:Varig.Storage.WorkflowLease.#ctor
-  isSpec: "True"
-  name.vb: New
-  fullName: Varig.Storage.WorkflowLease.WorkflowLease
-  fullName.vb: Varig.Storage.WorkflowLease.New
-  nameWithType: WorkflowLease.WorkflowLease
-  nameWithType.vb: WorkflowLease.New
 - uid: Varig.Storage.WorkflowLease.ExpiresAt
   name: ExpiresAt
   href: api/Varig.Storage.WorkflowLease.html#Varig_Storage_WorkflowLease_ExpiresAt
@@ -3603,25 +3470,6 @@ references:
   commentId: T:Varig.WorkflowError
   fullName: Varig.WorkflowError
   nameWithType: WorkflowError
-- uid: Varig.WorkflowError.#ctor(System.String,System.String)
-  name: WorkflowError(string, string)
-  href: api/Varig.WorkflowError.html#Varig_WorkflowError__ctor_System_String_System_String_
-  commentId: M:Varig.WorkflowError.#ctor(System.String,System.String)
-  name.vb: New(String, String)
-  fullName: Varig.WorkflowError.WorkflowError(string, string)
-  fullName.vb: Varig.WorkflowError.New(String, String)
-  nameWithType: WorkflowError.WorkflowError(string, string)
-  nameWithType.vb: WorkflowError.New(String, String)
-- uid: Varig.WorkflowError.#ctor*
-  name: WorkflowError
-  href: api/Varig.WorkflowError.html#Varig_WorkflowError__ctor_
-  commentId: Overload:Varig.WorkflowError.#ctor
-  isSpec: "True"
-  name.vb: New
-  fullName: Varig.WorkflowError.WorkflowError
-  fullName.vb: Varig.WorkflowError.New
-  nameWithType: WorkflowError.WorkflowError
-  nameWithType.vb: WorkflowError.New
 - uid: Varig.WorkflowError.FromException(System.Exception)
   name: FromException(Exception)
   href: api/Varig.WorkflowError.html#Varig_WorkflowError_FromException_System_Exception_
@@ -3648,6 +3496,19 @@ references:
   isSpec: "True"
   fullName: Varig.WorkflowError.Message
   nameWithType: WorkflowError.Message
+- uid: Varig.WorkflowError.StackTrace
+  name: StackTrace
+  href: api/Varig.WorkflowError.html#Varig_WorkflowError_StackTrace
+  commentId: P:Varig.WorkflowError.StackTrace
+  fullName: Varig.WorkflowError.StackTrace
+  nameWithType: WorkflowError.StackTrace
+- uid: Varig.WorkflowError.StackTrace*
+  name: StackTrace
+  href: api/Varig.WorkflowError.html#Varig_WorkflowError_StackTrace_
+  commentId: Overload:Varig.WorkflowError.StackTrace
+  isSpec: "True"
+  fullName: Varig.WorkflowError.StackTrace
+  nameWithType: WorkflowError.StackTrace
 - uid: Varig.WorkflowError.Type
   name: Type
   href: api/Varig.WorkflowError.html#Varig_WorkflowError_Type

@@ -96,7 +96,7 @@
 
   <h1 id="Varig_EntityFrameworkCore_RunTableIdentifiers" data-uid="Varig.EntityFrameworkCore.RunTableIdentifiers" class="text-break">
     <span dir="auto">Class RunTableIdentifiers</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/RunTableIdentifiers.cs/#L13"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/RunTableIdentifiers.cs/#L9"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -161,53 +161,6 @@ public sealed record RunTableIdentifiers : IEquatable&lt;RunTableIdentifiers&gt;
 
 
 
-  <h2 class="section" id="constructors">Constructors
-</h2>
-
-
-  <a id="Varig_EntityFrameworkCore_RunTableIdentifiers__ctor_" data-uid="Varig.EntityFrameworkCore.RunTableIdentifiers.#ctor*" data-overload></a>
-
-  <h3 id="Varig_EntityFrameworkCore_RunTableIdentifiers__ctor_System_String_System_String_System_String_System_String_" data-uid="Varig.EntityFrameworkCore.RunTableIdentifiers.#ctor(System.String,System.String,System.String,System.String)">
-    <span dir="auto">RunTableIdentifiers(string, string, string, string)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/RunTableIdentifiers.cs/#L13"><i class="bi bi-code-slash"></i></a>
-  </h3>
-
-  <div class="markdown level1 summary"><p>The names of the runs table and the columns that an <a class="xref" href="Varig.EntityFrameworkCore.IRunPickupQuery.html">IRunPickupQuery</a> needs, as the application's
-<code>DbContext</code> maps them. Each name is delimited for SQL, so the query can use it as it is.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public RunTableIdentifiers(string Table, string WakeAt, string LeaseExpiresAt, string CreatedAt)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>Table</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The runs table, with its schema when it has one.</p>
-</dd>
-    <dt><code>WakeAt</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The column with the time a run is due.</p>
-</dd>
-    <dt><code>LeaseExpiresAt</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The column with the time a run's lease ends.</p>
-</dd>
-    <dt><code>CreatedAt</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The column with the time a run was created.</p>
-</dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
-
   <h2 class="section" id="properties">Properties
 </h2>
 
@@ -216,15 +169,15 @@ public sealed record RunTableIdentifiers : IEquatable&lt;RunTableIdentifiers&gt;
 
   <h3 id="Varig_EntityFrameworkCore_RunTableIdentifiers_CreatedAt" data-uid="Varig.EntityFrameworkCore.RunTableIdentifiers.CreatedAt">
     <span dir="auto">CreatedAt</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/RunTableIdentifiers.cs/#L14"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/RunTableIdentifiers.cs/#L26"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The column with the time a run was created.</p>
+  <div class="markdown level1 summary"><p>Gets the column with the time a run was created.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string CreatedAt { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required string CreatedAt { get; init; }</code></pre>
   </div>
 
 
@@ -234,7 +187,8 @@ public sealed record RunTableIdentifiers : IEquatable&lt;RunTableIdentifiers&gt;
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
+    <dd><p>The delimited column name.</p>
+</dd>
   </dl>
 
 
@@ -248,15 +202,15 @@ public sealed record RunTableIdentifiers : IEquatable&lt;RunTableIdentifiers&gt;
 
   <h3 id="Varig_EntityFrameworkCore_RunTableIdentifiers_LeaseExpiresAt" data-uid="Varig.EntityFrameworkCore.RunTableIdentifiers.LeaseExpiresAt">
     <span dir="auto">LeaseExpiresAt</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/RunTableIdentifiers.cs/#L14"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/RunTableIdentifiers.cs/#L22"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The column with the time a run's lease ends.</p>
+  <div class="markdown level1 summary"><p>Gets the column with the time a run's lease ends.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string LeaseExpiresAt { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required string LeaseExpiresAt { get; init; }</code></pre>
   </div>
 
 
@@ -266,7 +220,8 @@ public sealed record RunTableIdentifiers : IEquatable&lt;RunTableIdentifiers&gt;
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
+    <dd><p>The delimited column name.</p>
+</dd>
   </dl>
 
 
@@ -283,12 +238,12 @@ public sealed record RunTableIdentifiers : IEquatable&lt;RunTableIdentifiers&gt;
   <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/RunTableIdentifiers.cs/#L14"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The runs table, with its schema when it has one.</p>
+  <div class="markdown level1 summary"><p>Gets the runs table.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string Table { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required string Table { get; init; }</code></pre>
   </div>
 
 
@@ -298,7 +253,8 @@ public sealed record RunTableIdentifiers : IEquatable&lt;RunTableIdentifiers&gt;
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
+    <dd><p>The delimited table name, with its schema when it has one.</p>
+</dd>
   </dl>
 
 
@@ -312,15 +268,15 @@ public sealed record RunTableIdentifiers : IEquatable&lt;RunTableIdentifiers&gt;
 
   <h3 id="Varig_EntityFrameworkCore_RunTableIdentifiers_WakeAt" data-uid="Varig.EntityFrameworkCore.RunTableIdentifiers.WakeAt">
     <span dir="auto">WakeAt</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/RunTableIdentifiers.cs/#L14"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/RunTableIdentifiers.cs/#L18"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The column with the time a run is due.</p>
+  <div class="markdown level1 summary"><p>Gets the column with the time a run is due.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string WakeAt { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required string WakeAt { get; init; }</code></pre>
   </div>
 
 
@@ -330,7 +286,8 @@ public sealed record RunTableIdentifiers : IEquatable&lt;RunTableIdentifiers&gt;
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
+    <dd><p>The delimited column name.</p>
+</dd>
   </dl>
 
 
@@ -344,7 +301,7 @@ public sealed record RunTableIdentifiers : IEquatable&lt;RunTableIdentifiers&gt;
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/RunTableIdentifiers.cs/#L13" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig.EntityFrameworkCore/RunTableIdentifiers.cs/#L9" class="edit-link">Edit this page</a>
         </div>
 
 

@@ -541,7 +541,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Varig.Storage.EventWait",
-      "Summary": "<p sourcefile=\"api/Varig.Storage.EventWait.yml\" sourcestartlinenumber=\"1\">An event a parked run waits for. A published event with the same type and correlation key wakes the run.</p>\n"
+      "Summary": "<p sourcefile=\"api/Varig.Storage.EventWait.yml\" sourcestartlinenumber=\"1\">An event a parked run waits for. A published event with the same name and correlation key wakes the run.</p>\n"
     },
     {
       "type": "ManagedReference",

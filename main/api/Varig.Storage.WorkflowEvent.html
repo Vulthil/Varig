@@ -96,7 +96,7 @@
 
   <h1 id="Varig_Storage_WorkflowEvent" data-uid="Varig.Storage.WorkflowEvent" class="text-break">
     <span dir="auto">Class WorkflowEvent</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L11"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L6"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -160,71 +160,22 @@ public sealed record WorkflowEvent : IEquatable&lt;WorkflowEvent&gt;</code></pre
 
 
 
-  <h2 class="section" id="constructors">Constructors
-</h2>
-
-
-  <a id="Varig_Storage_WorkflowEvent__ctor_" data-uid="Varig.Storage.WorkflowEvent.#ctor*" data-overload></a>
-
-  <h3 id="Varig_Storage_WorkflowEvent__ctor_System_Guid_System_String_System_String_System_String_System_DateTimeOffset_" data-uid="Varig.Storage.WorkflowEvent.#ctor(System.Guid,System.String,System.String,System.String,System.DateTimeOffset)">
-    <span dir="auto">WorkflowEvent(Guid, string, string, string, DateTimeOffset)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L11"><i class="bi bi-code-slash"></i></a>
-  </h3>
-
-  <div class="markdown level1 summary"><p>A published event as the store keeps it until the runs that wait for it have taken it.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public WorkflowEvent(Guid Id, string EventType, string CorrelationKey, string Payload, DateTimeOffset PublishedAt)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>Id</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.guid">Guid</a></dt>
-    <dd><p>The event's id. Publishing the same id again has no effect.</p>
-</dd>
-    <dt><code>EventType</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The stable name of the event type.</p>
-</dd>
-    <dt><code>CorrelationKey</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The key that matches the event to waits.</p>
-</dd>
-    <dt><code>Payload</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The serialized event, as JSON.</p>
-</dd>
-    <dt><code>PublishedAt</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.datetimeoffset">DateTimeOffset</a></dt>
-    <dd><p>When the event was published.</p>
-</dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
-
   <h2 class="section" id="fields">Fields
 </h2>
 
 
 
-  <h3 id="Varig_Storage_WorkflowEvent_ChildFinishedEventType" data-uid="Varig.Storage.WorkflowEvent.ChildFinishedEventType">
-    <span dir="auto">ChildFinishedEventType</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L18"><i class="bi bi-code-slash"></i></a>
+  <h3 id="Varig_Storage_WorkflowEvent_ChildFinishedEventName" data-uid="Varig.Storage.WorkflowEvent.ChildFinishedEventName">
+    <span dir="auto">ChildFinishedEventName</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L13"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The event type of the event that a finished child run publishes for its parent.</p>
+  <div class="markdown level1 summary"><p>The name of the event that a finished child run publishes for its parent.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public const string ChildFinishedEventType = &quot;Varig.ChildFinished&quot;</code></pre>
+    <pre><code class="lang-csharp hljs">public const string ChildFinishedEventName = &quot;Varig.ChildFinished&quot;</code></pre>
   </div>
 
 
@@ -240,8 +191,8 @@ public sealed record WorkflowEvent : IEquatable&lt;WorkflowEvent&gt;</code></pre
 
 
 
-  <h4 class="section" id="Varig_Storage_WorkflowEvent_ChildFinishedEventType_remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>Varig reserves event types that start with <code>Varig.</code>, so no application event can have this type.</p>
+  <h4 class="section" id="Varig_Storage_WorkflowEvent_ChildFinishedEventName_remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Varig reserves event names that start with <code>Varig.</code>, so no application event can have this name.</p>
 </div>
 
 
@@ -255,15 +206,15 @@ public sealed record WorkflowEvent : IEquatable&lt;WorkflowEvent&gt;</code></pre
 
   <h3 id="Varig_Storage_WorkflowEvent_CorrelationKey" data-uid="Varig.Storage.WorkflowEvent.CorrelationKey">
     <span dir="auto">CorrelationKey</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L12"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L25"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The key that matches the event to waits.</p>
+  <div class="markdown level1 summary"><p>Gets the key that matches the event to waits.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string CorrelationKey { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required string CorrelationKey { get; init; }</code></pre>
   </div>
 
 
@@ -273,7 +224,8 @@ public sealed record WorkflowEvent : IEquatable&lt;WorkflowEvent&gt;</code></pre
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
+    <dd><p>The correlation key.</p>
+</dd>
   </dl>
 
 
@@ -283,19 +235,19 @@ public sealed record WorkflowEvent : IEquatable&lt;WorkflowEvent&gt;</code></pre
 
 
 
-  <a id="Varig_Storage_WorkflowEvent_EventType_" data-uid="Varig.Storage.WorkflowEvent.EventType*" data-overload></a>
+  <a id="Varig_Storage_WorkflowEvent_EventName_" data-uid="Varig.Storage.WorkflowEvent.EventName*" data-overload></a>
 
-  <h3 id="Varig_Storage_WorkflowEvent_EventType" data-uid="Varig.Storage.WorkflowEvent.EventType">
-    <span dir="auto">EventType</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L12"><i class="bi bi-code-slash"></i></a>
+  <h3 id="Varig_Storage_WorkflowEvent_EventName" data-uid="Varig.Storage.WorkflowEvent.EventName">
+    <span dir="auto">EventName</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L21"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The stable name of the event type.</p>
+  <div class="markdown level1 summary"><p>Gets the name of the event.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string EventType { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required string EventName { get; init; }</code></pre>
   </div>
 
 
@@ -305,7 +257,8 @@ public sealed record WorkflowEvent : IEquatable&lt;WorkflowEvent&gt;</code></pre
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
+    <dd><p>The name the event type is registered under.</p>
+</dd>
   </dl>
 
 
@@ -319,15 +272,15 @@ public sealed record WorkflowEvent : IEquatable&lt;WorkflowEvent&gt;</code></pre
 
   <h3 id="Varig_Storage_WorkflowEvent_Id" data-uid="Varig.Storage.WorkflowEvent.Id">
     <span dir="auto">Id</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L12"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L17"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The event's id. Publishing the same id again has no effect.</p>
+  <div class="markdown level1 summary"><p>Gets the event's id.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public Guid Id { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required Guid Id { get; init; }</code></pre>
   </div>
 
 
@@ -337,7 +290,8 @@ public sealed record WorkflowEvent : IEquatable&lt;WorkflowEvent&gt;</code></pre
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.guid">Guid</a></dt>
-    <dd></dd>
+    <dd><p>A unique id. Publishing the same id again has no effect.</p>
+</dd>
   </dl>
 
 
@@ -351,15 +305,15 @@ public sealed record WorkflowEvent : IEquatable&lt;WorkflowEvent&gt;</code></pre
 
   <h3 id="Varig_Storage_WorkflowEvent_Payload" data-uid="Varig.Storage.WorkflowEvent.Payload">
     <span dir="auto">Payload</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L12"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L29"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The serialized event, as JSON.</p>
+  <div class="markdown level1 summary"><p>Gets the serialized event.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string Payload { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required string Payload { get; init; }</code></pre>
   </div>
 
 
@@ -369,7 +323,8 @@ public sealed record WorkflowEvent : IEquatable&lt;WorkflowEvent&gt;</code></pre
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
+    <dd><p>The event as JSON.</p>
+</dd>
   </dl>
 
 
@@ -383,15 +338,15 @@ public sealed record WorkflowEvent : IEquatable&lt;WorkflowEvent&gt;</code></pre
 
   <h3 id="Varig_Storage_WorkflowEvent_PublishedAt" data-uid="Varig.Storage.WorkflowEvent.PublishedAt">
     <span dir="auto">PublishedAt</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L12"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L33"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>When the event was published.</p>
+  <div class="markdown level1 summary"><p>Gets when the event was published.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public DateTimeOffset PublishedAt { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required DateTimeOffset PublishedAt { get; init; }</code></pre>
   </div>
 
 
@@ -401,7 +356,8 @@ public sealed record WorkflowEvent : IEquatable&lt;WorkflowEvent&gt;</code></pre
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.datetimeoffset">DateTimeOffset</a></dt>
-    <dd></dd>
+    <dd><p>The publish time, to the microsecond.</p>
+</dd>
   </dl>
 
 
@@ -415,7 +371,7 @@ public sealed record WorkflowEvent : IEquatable&lt;WorkflowEvent&gt;</code></pre
 
   <h3 id="Varig_Storage_WorkflowEvent_TraceParent" data-uid="Varig.Storage.WorkflowEvent.TraceParent">
     <span dir="auto">TraceParent</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L26"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L41"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the W3C <code>traceparent</code> of the code that published the event.</p>
@@ -450,7 +406,7 @@ links to this trace, so a tracing tool leads from the code that published the ev
 
   <h3 id="Varig_Storage_WorkflowEvent_TraceState" data-uid="Varig.Storage.WorkflowEvent.TraceState">
     <span dir="auto">TraceState</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L33"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L48"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the W3C <code>tracestate</code> of the code that published the event.</p>
@@ -488,7 +444,7 @@ the 512 characters that W3C asks every system to keep.</p>
 
   <h3 id="Varig_Storage_WorkflowEvent_ForFinishedChild_System_String_System_DateTimeOffset_" data-uid="Varig.Storage.WorkflowEvent.ForFinishedChild(System.String,System.DateTimeOffset)">
     <span dir="auto">ForFinishedChild(string, DateTimeOffset)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L45"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L60"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Creates the event that a child run publishes when it completes or fails.</p>
@@ -512,7 +468,7 @@ the 512 characters that W3C asks every system to keep.</p>
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="Varig.Storage.WorkflowEvent.html">WorkflowEvent</a></dt>
-    <dd><p>An event of type <a class="xref" href="Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_ChildFinishedEventType">ChildFinishedEventType</a>.</p>
+    <dd><p>An event named <a class="xref" href="Varig.Storage.WorkflowEvent.html#Varig_Storage_WorkflowEvent_ChildFinishedEventName">ChildFinishedEventName</a>.</p>
 </dd>
   </dl>
 
@@ -541,7 +497,7 @@ so the event carries no payload.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L11" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowEvent.cs/#L6" class="edit-link">Edit this page</a>
         </div>
 
 

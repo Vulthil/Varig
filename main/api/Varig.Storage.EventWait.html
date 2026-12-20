@@ -6,7 +6,7 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta name="title" content="Class EventWait | Varig ">
       
-      <meta name="description" content="An event a parked run waits for. A published event with the same type and correlation key wakes the run.">
+      <meta name="description" content="An event a parked run waits for. A published event with the same name and correlation key wakes the run.">
       <link rel="icon" href="../images/favicon.ico">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -96,7 +96,7 @@
 
   <h1 id="Varig_Storage_EventWait" data-uid="Varig.Storage.EventWait" class="text-break">
     <span dir="auto">Class EventWait</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L9"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L6"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -104,7 +104,7 @@
   <dl><dt>Assembly</dt><dd>Varig.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>An event a parked run waits for. A published event with the same type and correlation key wakes the run.</p>
+  <div class="markdown summary"><p>An event a parked run waits for. A published event with the same name and correlation key wakes the run.</p>
 </div>
   <div class="markdown conceptual"></div>
 
@@ -160,49 +160,6 @@ public sealed record EventWait : IEquatable&lt;EventWait&gt;</code></pre>
 
 
 
-  <h2 class="section" id="constructors">Constructors
-</h2>
-
-
-  <a id="Varig_Storage_EventWait__ctor_" data-uid="Varig.Storage.EventWait.#ctor*" data-overload></a>
-
-  <h3 id="Varig_Storage_EventWait__ctor_System_String_System_String_System_String_" data-uid="Varig.Storage.EventWait.#ctor(System.String,System.String,System.String)">
-    <span dir="auto">EventWait(string, string, string)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L9"><i class="bi bi-code-slash"></i></a>
-  </h3>
-
-  <div class="markdown level1 summary"><p>An event a parked run waits for. A published event with the same type and correlation key wakes the run.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public EventWait(string Name, string EventType, string CorrelationKey)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>Name</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The name of the wait in the run's journal.</p>
-</dd>
-    <dt><code>EventType</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The stable name of the event type.</p>
-</dd>
-    <dt><code>CorrelationKey</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The key that matches an event to the wait.</p>
-</dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
-
   <h2 class="section" id="properties">Properties
 </h2>
 
@@ -211,15 +168,15 @@ public sealed record EventWait : IEquatable&lt;EventWait&gt;</code></pre>
 
   <h3 id="Varig_Storage_EventWait_CorrelationKey" data-uid="Varig.Storage.EventWait.CorrelationKey">
     <span dir="auto">CorrelationKey</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L10"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L19"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The key that matches an event to the wait.</p>
+  <div class="markdown level1 summary"><p>Gets the key that matches an event to the wait.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string CorrelationKey { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required string CorrelationKey { get; init; }</code></pre>
   </div>
 
 
@@ -229,7 +186,8 @@ public sealed record EventWait : IEquatable&lt;EventWait&gt;</code></pre>
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
+    <dd><p>The correlation key.</p>
+</dd>
   </dl>
 
 
@@ -239,19 +197,19 @@ public sealed record EventWait : IEquatable&lt;EventWait&gt;</code></pre>
 
 
 
-  <a id="Varig_Storage_EventWait_EventType_" data-uid="Varig.Storage.EventWait.EventType*" data-overload></a>
+  <a id="Varig_Storage_EventWait_EventName_" data-uid="Varig.Storage.EventWait.EventName*" data-overload></a>
 
-  <h3 id="Varig_Storage_EventWait_EventType" data-uid="Varig.Storage.EventWait.EventType">
-    <span dir="auto">EventType</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L10"><i class="bi bi-code-slash"></i></a>
+  <h3 id="Varig_Storage_EventWait_EventName" data-uid="Varig.Storage.EventWait.EventName">
+    <span dir="auto">EventName</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L15"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The stable name of the event type.</p>
+  <div class="markdown level1 summary"><p>Gets the name of the event the run waits for.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string EventType { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required string EventName { get; init; }</code></pre>
   </div>
 
 
@@ -261,7 +219,8 @@ public sealed record EventWait : IEquatable&lt;EventWait&gt;</code></pre>
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
+    <dd><p>The name the event type is registered under.</p>
+</dd>
   </dl>
 
 
@@ -275,15 +234,15 @@ public sealed record EventWait : IEquatable&lt;EventWait&gt;</code></pre>
 
   <h3 id="Varig_Storage_EventWait_Name" data-uid="Varig.Storage.EventWait.Name">
     <span dir="auto">Name</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L10"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L11"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The name of the wait in the run's journal.</p>
+  <div class="markdown level1 summary"><p>Gets the name of the wait in the run's journal.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string Name { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required string Name { get; init; }</code></pre>
   </div>
 
 
@@ -293,7 +252,8 @@ public sealed record EventWait : IEquatable&lt;EventWait&gt;</code></pre>
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
+    <dd><p>The operation name the workflow gave the wait.</p>
+</dd>
   </dl>
 
 
@@ -307,7 +267,7 @@ public sealed record EventWait : IEquatable&lt;EventWait&gt;</code></pre>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L9" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L6" class="edit-link">Edit this page</a>
         </div>
 
 

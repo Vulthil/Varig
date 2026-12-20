@@ -96,7 +96,7 @@
 
   <h1 id="Varig_StepContext" data-uid="Varig.StepContext" class="text-break">
     <span dir="auto">Class StepContext</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L4"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -159,52 +159,6 @@
 
 
 
-  <h2 class="section" id="constructors">Constructors
-</h2>
-
-
-  <a id="Varig_StepContext__ctor_" data-uid="Varig.StepContext.#ctor*" data-overload></a>
-
-  <h3 id="Varig_StepContext__ctor_System_String_System_String_System_Int32_System_Threading_CancellationToken_" data-uid="Varig.StepContext.#ctor(System.String,System.String,System.Int32,System.Threading.CancellationToken)">
-    <span dir="auto">StepContext(string, string, int, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10"><i class="bi bi-code-slash"></i></a>
-  </h3>
-
-  <div class="markdown level1 summary"><p>What the engine gives a step's work when it runs it.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public StepContext(string WorkflowId, string StepName, int Attempt, CancellationToken CancellationToken)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>WorkflowId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The id of the run the step belongs to.</p>
-</dd>
-    <dt><code>StepName</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The step's name in the run's journal.</p>
-</dd>
-    <dt><code>Attempt</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
-    <dd><p>The attempt number, starting at 1. A retry after a failure or a crash raises it.</p>
-</dd>
-    <dt><code>CancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
-    <dd><p>Canceled when the engine stops running the step, such as when the host shuts down or the run's lease is lost.</p>
-</dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
-
   <h2 class="section" id="properties">Properties
 </h2>
 
@@ -213,15 +167,15 @@
 
   <h3 id="Varig_StepContext_Attempt" data-uid="Varig.StepContext.Attempt">
     <span dir="auto">Attempt</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L16"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The attempt number, starting at 1. A retry after a failure or a crash raises it.</p>
+  <div class="markdown level1 summary"><p>Gets the number of the attempt that runs now.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public int Attempt { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required int Attempt { get; init; }</code></pre>
   </div>
 
 
@@ -231,7 +185,8 @@
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
-    <dd></dd>
+    <dd><p>1 on the first attempt. A retry after a failure or a crash raises it.</p>
+</dd>
   </dl>
 
 
@@ -245,15 +200,15 @@
 
   <h3 id="Varig_StepContext_CancellationToken" data-uid="Varig.StepContext.CancellationToken">
     <span dir="auto">CancellationToken</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L22"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Canceled when the engine stops running the step, such as when the host shuts down or the run's lease is lost.</p>
+  <div class="markdown level1 summary"><p>Gets the token that tells the step to stop.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public CancellationToken CancellationToken { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required CancellationToken CancellationToken { get; init; }</code></pre>
   </div>
 
 
@@ -263,7 +218,8 @@
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
-    <dd></dd>
+    <dd><p>Canceled when the engine stops running the step, such as when the host shuts down or the run's lease is lost.</p>
+</dd>
   </dl>
 
 
@@ -277,7 +233,7 @@
 
   <h3 id="Varig_StepContext_IdempotencyKey" data-uid="Varig.StepContext.IdempotencyKey">
     <span dir="auto">IdempotencyKey</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L17"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L29"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the key to pass to the systems the step changes, so they can recognize a repeated call.</p>
@@ -311,15 +267,15 @@ carries the key of the first call. Step names never contain <code>':'</code>, so
 
   <h3 id="Varig_StepContext_StepName" data-uid="Varig.StepContext.StepName">
     <span dir="auto">StepName</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L12"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The step's name in the run's journal.</p>
+  <div class="markdown level1 summary"><p>Gets the step's name in the run's journal.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string StepName { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required string StepName { get; init; }</code></pre>
   </div>
 
 
@@ -329,7 +285,8 @@ carries the key of the first call. Step names never contain <code>':'</code>, so
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
+    <dd><p>The name the workflow gave the step.</p>
+</dd>
   </dl>
 
 
@@ -343,15 +300,15 @@ carries the key of the first call. Step names never contain <code>':'</code>, so
 
   <h3 id="Varig_StepContext_WorkflowId" data-uid="Varig.StepContext.WorkflowId">
     <span dir="auto">WorkflowId</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L8"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The id of the run the step belongs to.</p>
+  <div class="markdown level1 summary"><p>Gets the id of the run the step belongs to.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string WorkflowId { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required string WorkflowId { get; init; }</code></pre>
   </div>
 
 
@@ -361,7 +318,8 @@ carries the key of the first call. Step names never contain <code>':'</code>, so
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
+    <dd><p>The workflow id.</p>
+</dd>
   </dl>
 
 
@@ -375,7 +333,7 @@ carries the key of the first call. Step names never contain <code>':'</code>, so
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L10" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/StepContext.cs/#L4" class="edit-link">Edit this page</a>
         </div>
 
 

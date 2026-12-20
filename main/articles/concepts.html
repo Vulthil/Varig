@@ -202,6 +202,7 @@ await engine.ExecuteDueRunsAsync(maxCount: 10, cancellationToken);
 };
 </code></pre>
 <p>A failed attempt with a retry left parks the run until the delay has passed, so a long delay holds no instance. When the last attempt fails, the step throws <code>StepFailedException</code>. The exception gives the step name, the number of attempts and the stored <code>WorkflowError</code>. Catch it to complete the run with a failure result. An uncaught one fails the run.</p>
+<p>A <code>WorkflowError</code> keeps the exception's type, its message and its stack trace. The journal keeps it for each failed step, and a failed or canceled run keeps the error that ended it in <code>WorkflowRun.Error</code>. The stack trace is there to find the cause. A replay never reads it.</p>
 <h2 id="undo-completed-steps">Undo completed steps</h2>
 <p>When a step fails for good, the steps that already ran may need to be undone. After each step, add an <em>undo action</em> to a <code>Compensation</code>:</p>
 <pre><code class="lang-csharp">var compensation = new Compensation(context);
