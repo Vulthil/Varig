@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Varig.Storage;
 
 /// <summary>A published event as the store keeps it until the runs that wait for it have taken it.</summary>
@@ -6,6 +8,7 @@ namespace Varig.Storage;
 /// <param name="CorrelationKey">The key that matches the event to waits.</param>
 /// <param name="Payload">The serialized event, as JSON.</param>
 /// <param name="PublishedAt">When the event was published.</param>
+[Experimental(ExperimentalApi.StoreContract, UrlFormat = ExperimentalApi.StoreContractUrl)]
 public sealed record WorkflowEvent(Guid Id, string EventType, string CorrelationKey, string Payload, DateTimeOffset PublishedAt)
 {
     /// <summary>The event type of the event that a finished child run publishes for its parent.</summary>

@@ -36,7 +36,10 @@ internal sealed class Deployments : IAsyncDisposable
     }
 
     public async Task<WorkflowRun> GetRunAsync(string workflowId) =>
-        (await Store.GetRunAsync(workflowId, TestContext.Current.CancellationToken))!;
+        (await ((IWorkflowStore)Store).GetRunAsync(workflowId, TestContext.Current.CancellationToken))!;
+
+    public Task<IReadOnlyList<JournalEntry>> GetJournalAsync(string workflowId) =>
+        ((IWorkflowStore)Store).GetJournalAsync(workflowId, TestContext.Current.CancellationToken);
 
     public async ValueTask DisposeAsync()
     {

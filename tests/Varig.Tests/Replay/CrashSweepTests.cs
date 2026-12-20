@@ -1,4 +1,3 @@
-using Varig.Storage;
 using Varig.Testing;
 using Varig.Tests.Replay.Fixtures;
 

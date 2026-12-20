@@ -1,6 +1,13 @@
-namespace Varig.Storage;
+using Varig.Storage;
+
+namespace Varig;
 
 /// <summary>One run of a workflow as the store keeps it.</summary>
+/// <remarks>
+/// An application can serialize a new run with System.Text.Json and start it later with
+/// <see cref="IWorkflowClient.StartRunAsync"/>, so its JSON is stored data: a later version of Varig keeps the property
+/// names and adds no required property.
+/// </remarks>
 public sealed record WorkflowRun
 {
     /// <summary>Gets the id the caller chose when it started the run. It is unique in the store.</summary>

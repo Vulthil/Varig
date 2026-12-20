@@ -7,7 +7,7 @@ namespace Varig.Tests.Runtime.Fixtures;
 
 internal sealed class ObservedStore : IWorkflowStore
 {
-    private readonly InMemoryWorkflowStore _inner = new();
+    private readonly IWorkflowStore _inner = new InMemoryWorkflowStore();
     private readonly Channel<string> _completions = Channel.CreateUnbounded<string>();
     private readonly Channel<WorkflowLease?> _renewals = Channel.CreateUnbounded<WorkflowLease?>();
     private readonly Lock _gate = new();

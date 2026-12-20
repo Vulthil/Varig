@@ -1,4 +1,3 @@
-using Varig.Storage;
 using Varig.Testing;
 using Varig.Tests.Runtime.Fixtures;
 
@@ -97,7 +96,7 @@ public sealed class CancelRunTests
         run.Status.ShouldBe(WorkflowStatus.Canceled);
         run.Error.ShouldNotBeNull().Message.ShouldBe("Workflow run 'trip-1' was canceled.");
         host.SideEffects().Calls.ShouldBeEmpty();
-        (await host.Store.GetJournalAsync("trip-1", _cancellationToken)).ShouldBeEmpty();
+        (await host.GetJournalAsync("trip-1", _cancellationToken)).ShouldBeEmpty();
     }
 
     [Fact]

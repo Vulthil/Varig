@@ -30,6 +30,19 @@ internal sealed class WorkflowClient(
         }
     }
 
+    public Task<WorkflowRun> StartRunAsync(WorkflowRun run, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        if (run.Status != WorkflowStatus.Pending || run.Lease is not null || run.ParentWorkflowId is not null)
+        {
+            throw new ArgumentException(
+                $"Workflow run '{run.Id}' is not a new run. Start a run that IWorkflowRunFactory.CreateRun built.",
+                nameof(run));
+        }
+
+        return store.CreateRunAsync(run, cancellationToken);
+    }
+
     public async Task<int> PublishEventAsync<TEvent>(
         string correlationKey,
         TEvent workflowEvent,

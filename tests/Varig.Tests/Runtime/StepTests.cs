@@ -1,4 +1,3 @@
-using Varig.Storage;
 using Varig.Tests.Runtime.Fixtures;
 
 namespace Varig.Tests.Runtime;
@@ -44,7 +43,7 @@ public sealed class StepTests
         await host.StartAsync<OrderWorkflow>("order-1", new OrderInput("1"), _cancellationToken);
 
         // Assert
-        var journal = await host.Store.GetJournalAsync("order-1", _cancellationToken);
+        var journal = await host.GetJournalAsync("order-1", _cancellationToken);
         journal.Select(entry => (entry.Name, entry.Status)).ShouldBe(
             [("reserve", JournalEntryStatus.Completed), ("charge", JournalEntryStatus.Completed)]);
     }
@@ -96,7 +95,7 @@ public sealed class StepTests
 
         // Assert
         (await host.GetResultAsync<int>("flaky-1", _cancellationToken)).ShouldBe(-1);
-        var entry = (await host.Store.GetJournalAsync("flaky-1", _cancellationToken)).ShouldHaveSingleItem();
+        var entry = (await host.GetJournalAsync("flaky-1", _cancellationToken)).ShouldHaveSingleItem();
         entry.Status.ShouldBe(JournalEntryStatus.Failed);
         entry.Attempt.ShouldBe(3);
         entry.Error.ShouldBe(new WorkflowError("System.TimeoutException", "Attempt 3 timed out."));

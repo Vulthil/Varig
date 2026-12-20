@@ -137,7 +137,7 @@ public sealed class MessagingTests
         // Arrange
         await using var host = MessagingHost.Create();
         var now = host.TimeProvider.GetUtcNow();
-        await StoredMessages.SaveAsync(host.Store, now, "RetiredEmail", "{}");
+        await StoredMessages.SaveAsync(host.Store(), now, "RetiredEmail", "{}");
 
         // Act
         await host.RunUntilIdleAsync(_cancellationToken);
@@ -193,7 +193,7 @@ public sealed class MessagingTests
         await host.ReceiveEventAsync(new EmailDelivered("account-1", "delivered"), "delivery-1", _cancellationToken);
 
         // Assert
-        (await host.Store.FindEventAsync("signup-1", "EmailDelivered", "account-1", _cancellationToken)).ShouldBeNull();
+        (await host.Store().FindEventAsync("signup-1", "EmailDelivered", "account-1", _cancellationToken)).ShouldBeNull();
     }
 
     [Fact]
@@ -208,7 +208,7 @@ public sealed class MessagingTests
         await host.ReceiveEventAsync(new EmailDelivered("account-1", "delivered"), messageId: null, _cancellationToken);
 
         // Assert
-        (await host.Store.FindEventAsync("signup-1", "EmailDelivered", "account-1", _cancellationToken)).ShouldNotBeNull();
+        (await host.Store().FindEventAsync("signup-1", "EmailDelivered", "account-1", _cancellationToken)).ShouldNotBeNull();
     }
 
     [Fact]
@@ -272,5 +272,5 @@ public sealed class MessagingTests
     }
 
     private static Task<IReadOnlyList<OutboxMessage>> AcquireMessagesAsync(WorkflowTestHost host, DateTimeOffset now) =>
-        host.Store.AcquireDueMessagesAsync("probe", now, TimeSpan.FromMinutes(1), 10, TestContext.Current.CancellationToken);
+        host.Store().AcquireDueMessagesAsync("probe", now, TimeSpan.FromMinutes(1), 10, TestContext.Current.CancellationToken);
 }

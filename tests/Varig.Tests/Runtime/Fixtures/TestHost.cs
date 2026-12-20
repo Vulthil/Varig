@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Varig.Storage;
 using Varig.Testing;
 
 namespace Varig.Tests.Runtime.Fixtures;
@@ -38,4 +39,7 @@ internal static class TestHost
 
     public static SideEffects SideEffects(this WorkflowTestHost host) =>
         host.Services.GetRequiredService<SideEffects>();
+
+    public static IWorkflowStore Store(this WorkflowTestHost host) =>
+        host.Services.GetRequiredService<IWorkflowStore>();
 }

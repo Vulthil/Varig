@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using Varig.Storage;
 using Varig.Testing;
 using Varig.Tests.Runtime.Fixtures;
 

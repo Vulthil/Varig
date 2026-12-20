@@ -1,5 +1,4 @@
 using System.Threading.Channels;
-using Varig.Storage;
 using Varig.Shared;
 
 namespace Varig.RabbitMq.Tests.Fixtures;
@@ -58,6 +57,9 @@ internal sealed class RecordingClient(IWorkflowClient client) : IWorkflowClient
     public Task<WorkflowRun> StartAsync<TWorkflow>(string workflowId, object input, CancellationToken cancellationToken = default)
         where TWorkflow : class =>
         client.StartAsync<TWorkflow>(workflowId, input, cancellationToken);
+
+    public Task<WorkflowRun> StartRunAsync(WorkflowRun run, CancellationToken cancellationToken = default) =>
+        client.StartRunAsync(run, cancellationToken);
 
     public Task<int> PublishEventAsync<TEvent>(string correlationKey, TEvent workflowEvent, CancellationToken cancellationToken = default)
         where TEvent : class =>

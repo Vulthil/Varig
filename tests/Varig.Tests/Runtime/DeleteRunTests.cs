@@ -1,4 +1,3 @@
-using Varig.Storage;
 using Varig.Tests.Runtime.Fixtures;
 
 namespace Varig.Tests.Runtime;
@@ -69,7 +68,7 @@ public sealed class DeleteRunTests
         // Assert
         (await host.Client.GetRunAsync("parent-1", _cancellationToken)).ShouldBeNull();
         (await host.Client.GetRunAsync("parent-1:child", _cancellationToken)).ShouldBeNull();
-        (await host.Store.GetJournalAsync("parent-1:child", _cancellationToken)).ShouldBeEmpty();
+        (await host.GetJournalAsync("parent-1:child", _cancellationToken)).ShouldBeEmpty();
     }
 
     [Fact]

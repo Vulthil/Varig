@@ -1,4 +1,4 @@
-namespace Varig.Storage;
+namespace Varig;
 
 /// <summary>How far a journaled operation has come.</summary>
 public enum JournalEntryStatus

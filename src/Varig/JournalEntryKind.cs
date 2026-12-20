@@ -1,4 +1,4 @@
-namespace Varig.Storage;
+namespace Varig;
 
 /// <summary>The kind of durable operation a journal entry records.</summary>
 public enum JournalEntryKind

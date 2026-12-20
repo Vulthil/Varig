@@ -30,6 +30,10 @@ namespace Varig;
 /// The engine also relays the messages that runs send: <see cref="SendDueMessagesAsync"/> hands the due messages in the
 /// outbox to the registered <see cref="IMessageTransport"/>. The background worker calls it too.
 /// </para>
+/// <para>
+/// <see cref="DeleteExpiredRunsAsync"/> deletes the runs that finished before the retention period. The background
+/// worker calls it once an hour.
+/// </para>
 /// </remarks>
 public sealed class WorkflowEngine
 {
@@ -97,6 +101,26 @@ public sealed class WorkflowEngine
         cancellationToken.ThrowIfCancellationRequested();
         return runs.Count;
     }
+
+    /// <summary>
+    /// Deletes the runs that finished before the <see cref="VarigBuilder.FinishedRunRetention"/> period, with their
+    /// journals, and the events published before it that no unfinished run can take.
+    /// </summary>
+    /// <param name="cancellationToken">A token that stops the delete. The next call deletes what this one left.</param>
+    /// <returns>
+    /// The number of runs deleted; 0 when <see cref="VarigBuilder.FinishedRunRetention"/> is <see langword="null"/>.
+    /// </returns>
+    /// <remarks>
+    /// The background worker deletes once an hour. With <see cref="VarigBuilder.WorkerEnabled"/> turned off, call it on
+    /// your own schedule. It deletes in batches of 1,000 rows until no expired row is left. It keeps a finished child of
+    /// an unfinished parent, because the parent reads the child's result, and an event that an unfinished run can still
+    /// take.
+    /// </remarks>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    public Task<int> DeleteExpiredRunsAsync(CancellationToken cancellationToken) =>
+        _options.FinishedRunRetention is { } retention
+            ? RunRetention.DeleteExpiredAsync(_store, retention, _timeProvider, _logger, cancellationToken)
+            : Task.FromResult(0);
 
     /// <summary>
     /// Leases up to <paramref name="maxCount"/> due messages in the outbox and hands them to the registered

@@ -133,7 +133,7 @@ A version that the class does not support, such as one below its `MinimumVersion
 
 ## Look inside
 
-`host.Store` is the `InMemoryWorkflowStore`. `GetJournalAsync` gives the journal of a run, one entry per operation name, with its status, attempt number and result.
+`host.GetJournalAsync` gives the journal of a run, one entry per operation name, with its status, attempt number and result.
 
 ## What to test
 

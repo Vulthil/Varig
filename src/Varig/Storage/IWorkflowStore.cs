@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Varig.Storage;
 
 /// <summary>
@@ -5,6 +7,12 @@ namespace Varig.Storage;
 /// never uses it.
 /// </summary>
 /// <remarks>
+/// <para>
+/// The store contract is experimental (VARIG9001): a minor version of Varig can add or change a member when a feature
+/// needs the store. Application code needs none of it. A store of your own suppresses VARIG9001 and passes the contract
+/// tests of Varig's own stores, <c>tests/Shared/WorkflowStoreContractTests.cs</c> in the Varig repository, at every
+/// update.
+/// </para>
 /// <para>
 /// Every method is atomic. The engine passes the current time in, so a store never reads a clock and a test can
 /// control time completely.
@@ -29,6 +37,7 @@ namespace Varig.Storage;
 /// while a run parks either wakes the run or is found by the park.
 /// </para>
 /// </remarks>
+[Experimental(ExperimentalApi.StoreContract, UrlFormat = ExperimentalApi.StoreContractUrl)]
 public interface IWorkflowStore
 {
     /// <summary>Creates a run, unless a run with the same id exists.</summary>
