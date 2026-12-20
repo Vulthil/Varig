@@ -3,8 +3,14 @@ namespace Varig;
 
 /// <summary>Starts workflow runs, publishes the events they wait for, and reads their state.</summary>
 /// <remarks>
+/// <para>
 /// The client only writes to the store. A <see cref="WorkflowEngine"/> on any instance that shares the store executes
 /// the runs.
+/// </para>
+/// <para>
+/// Varig adds a member to this interface only with a default implementation, so a class of your own that implements it,
+/// such as a test double, still compiles after an update.
+/// </para>
 /// </remarks>
 public interface IWorkflowClient
 {
@@ -12,17 +18,22 @@ public interface IWorkflowClient
     /// <typeparam name="TWorkflow">The workflow to run. It must be registered with <see cref="VarigBuilder.AddWorkflow{TWorkflow}()"/>.</typeparam>
     /// <param name="workflowId">
     /// The run's id, chosen by the caller, such as an order id. Starting the same id again returns the existing run, so
-    /// a caller that retries never starts a second run.
+    /// a caller that retries never starts a second run. It contains no <c>':'</c>, which Varig keeps for the ids of child
+    /// workflows.
     /// </param>
     /// <param name="input">The run's input. Its type must be the workflow's <c>TInput</c>.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <returns>The stored run: the new one, or the existing one with the same id.</returns>
     /// <exception cref="ArgumentException">
-    /// <paramref name="workflowId"/> is empty, or <paramref name="input"/> is not the workflow's input type.
+    /// <paramref name="workflowId"/> is empty or contains <c>':'</c>, or <paramref name="input"/> is not the workflow's
+    /// input type.
     /// </exception>
-    /// <exception cref="InvalidOperationException"><typeparamref name="TWorkflow"/> is not registered.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// <typeparamref name="TWorkflow"/> is not registered, or the existing run with the same id is a run of another
+    /// workflow.
+    /// </exception>
     Task<WorkflowRun> StartAsync<TWorkflow>(string workflowId, object input, CancellationToken cancellationToken = default)
-        where TWorkflow : class;
+        where TWorkflow : Workflow;
 
     /// <summary>Starts a run that <see cref="IWorkflowRunFactory"/> built earlier, unless a run with the same id exists.</summary>
     /// <param name="run">
@@ -39,7 +50,9 @@ public interface IWorkflowClient
     /// <exception cref="ArgumentNullException"><paramref name="run"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
     /// <paramref name="run"/> is not a new run: it is not <see cref="WorkflowStatus.Pending"/>, has a lease, or has a parent.
+    /// Or its id contains <c>':'</c>.
     /// </exception>
+    /// <exception cref="InvalidOperationException">The existing run with the same id is a run of another workflow.</exception>
     Task<WorkflowRun> StartRunAsync(WorkflowRun run, CancellationToken cancellationToken = default);
 
     /// <summary>Publishes an event to the runs that wait for it.</summary>
@@ -133,4 +146,20 @@ public interface IWorkflowClient
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <returns>The run, or <see langword="null"/> when no run has the id.</returns>
     Task<WorkflowRun?> GetRunAsync(string workflowId, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the result of a completed run.</summary>
+    /// <typeparam name="TResult">The run's result type: the <c>TResult</c> of its workflow.</typeparam>
+    /// <param name="workflowId">The run's id.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>The run's result.</returns>
+    /// <remarks>
+    /// The store keeps the result as JSON, written with <see cref="VarigBuilder.JsonSerializerOptions"/>. This method reads
+    /// it with the same settings: JSON settings of your own, such as the defaults of <c>JsonSerializer</c>, can read it
+    /// wrong. Use <see cref="GetRunAsync"/> to see whether a run has completed.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="workflowId"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// No run has the id, or the run has not completed. For a failed or canceled run, the message includes its error.
+    /// </exception>
+    Task<TResult> GetResultAsync<TResult>(string workflowId, CancellationToken cancellationToken = default);
 }

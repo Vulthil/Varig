@@ -35,6 +35,13 @@ internal sealed class VarigOptions : IEventRegistry
     public void AddWorkflow(string name, Type workflowType)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        if (workflowType.IsAbstract)
+        {
+            throw new ArgumentException(
+                $"'{workflowType}' is abstract. Register a workflow class that the engine can create.",
+                nameof(workflowType));
+        }
+
         var typeArguments = FindWorkflowTypeArguments(workflowType) ?? throw new ArgumentException(
             $"'{workflowType}' does not derive from Workflow<TInput, TResult>.",
             nameof(workflowType));

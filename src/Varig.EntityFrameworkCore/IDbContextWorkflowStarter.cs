@@ -29,6 +29,10 @@ namespace Varig.EntityFrameworkCore;
 /// <para>
 /// <see cref="EntityFrameworkCoreVarigBuilderExtensions.UseEntityFrameworkCore{TDbContext}(VarigBuilder)"/> registers it.
 /// </para>
+/// <para>
+/// Varig adds a member to this interface only with a default implementation, so a class of your own that implements it,
+/// such as a test double, still compiles after an update.
+/// </para>
 /// </remarks>
 public interface IDbContextWorkflowStarter
 {
@@ -38,15 +42,19 @@ public interface IDbContextWorkflowStarter
     /// The application's <see cref="DbContext"/>, usually the instance that holds the changes the run belongs with. Its
     /// <see cref="DbContext.OnModelCreating"/> calls <see cref="VarigModelBuilderExtensions.ApplyVarig"/>.
     /// </param>
-    /// <param name="workflowId">The run's id, chosen by the caller, such as an order id. It must be unique in the store.</param>
+    /// <param name="workflowId">
+    /// The run's id, chosen by the caller, such as an order id. It must be unique in the store, and contains no
+    /// <c>':'</c>, which Varig keeps for the ids of child workflows.
+    /// </param>
     /// <param name="input">The run's input. Its type must be the workflow's <c>TInput</c>.</param>
     /// <exception cref="ArgumentException">
-    /// <paramref name="workflowId"/> is empty, or <paramref name="input"/> is not the workflow's input type.
+    /// <paramref name="workflowId"/> is empty or contains <c>':'</c>, or <paramref name="input"/> is not the workflow's
+    /// input type.
     /// </exception>
     /// <exception cref="InvalidOperationException">
     /// <typeparamref name="TWorkflow"/> is not registered, <paramref name="context"/> does not map Varig's tables, or
     /// <paramref name="context"/> already tracks a run with the same id.
     /// </exception>
     void AddRun<TWorkflow>(DbContext context, string workflowId, object input)
-        where TWorkflow : class;
+        where TWorkflow : Workflow;
 }

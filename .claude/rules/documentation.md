@@ -24,6 +24,7 @@ This project uses `Microsoft.CodeAnalysis.PublicApiAnalyzers` to track changes t
 *   **Requirement:** When you add a public entry point, change a public member's signature, or remove a public member, update the `PublicAPI.Unshipped.txt` file of that project; the PublicAPI analyzer reports every mismatch.
 *   **Formatting:** Ensure the fully qualified signature matches the analyzer's exact required format.
 *   **Shipped files:** Edit only the `Unshipped` files: `PublicAPI.Unshipped.txt`, and `AnalyzerReleases.Unshipped.md` for a new analyzer rule. The **Release** workflow moves their entries to the `Shipped` files (`eng/mark_api_shipped.py`).
+*   **Interfaces:** A member added to a public interface after 1.0 has a default implementation: applications implement the interfaces, as test doubles or as transports, and a member without one breaks their build. Each public interface says so in a `<para>` of its remarks, and a new one gets the same paragraph. The experimental store contract (`VARIG9001`) is the exception: a minor version can change it, so its interfaces carry no such promise.
 *   **Overloads:** The analyzer (RS0026) does not allow two public overloads with optional parameters. Give the full overload required parameters, with a nullable one where `null` means the default, and write each shorter overload as a plain overload; on an interface, as a default interface method (see `IWorkflowContext.StepAsync`).
 
 ## 3. Conceptual documentation and usage patterns

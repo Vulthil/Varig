@@ -38,6 +38,8 @@ public sealed class SubscriptionOnboarding(IProvisioning provisioning, IPayments
 
 After a crash, another instance runs `RunAsync` again from the top. This is a *replay*. A completed step returns its saved result and does not run again.
 
+`Workflow<TInput, TResult>` derives from the non-generic `Workflow`, and only it can. Each Varig method that takes a workflow type, such as `StartAsync<TWorkflow>`, has the constraint `where TWorkflow : Workflow`, so the compiler rejects a class that is not a workflow. A generic method of your own that passes a workflow type on to Varig needs the same constraint.
+
 ## Register and start workflows
 
 Register each workflow in `AddVarig`. A storage provider adds its store in the same call. [PostgreSQL](postgresql.md) and [SQL Server](sqlserver.md) show how to keep runs in your own database.
@@ -58,7 +60,7 @@ await client.StartAsync<SubscriptionOnboarding>("onboarding-42", new OnboardingI
 await client.PublishEventAsync("service-7", new ProvisionConfirmed());
 ```
 
-You choose the workflow id. If you start the same id again, you get the existing run, so a retry never starts a second run.
+You choose the workflow id. It contains no `:`, because Varig builds the id of a [child workflow](child-workflows.md) from the parent's id, a `:` and the child's name. If you start the same id again, you get the existing run, so a retry never starts a second run. If that run is a run of another workflow, `StartAsync` throws an `InvalidOperationException`.
 
 `StartAsync` stores the run in a transaction of its own. To store a run in the same `SaveChanges` as your own data, so both commit or neither does, add it to your `DbContext` with `IDbContextWorkflowStarter`: see [Start a run with your own data](postgresql.md#start-a-run-with-your-own-data).
 
@@ -71,6 +73,18 @@ await client.StartRunAsync(run);
 ```
 
 The run keeps the time and the trace of the moment you built it. You can serialize it with System.Text.Json in between: its JSON stays readable from one Varig version to the next.
+
+Read a run with `GetRunAsync`, and the result of a completed run with `GetResultAsync`:
+
+```csharp
+var run = await client.GetRunAsync("onboarding-42");
+if (run?.Status == WorkflowStatus.Completed)
+{
+    var result = await client.GetResultAsync<OnboardingResult>("onboarding-42");
+}
+```
+
+The store keeps the result as JSON, written with `VarigBuilder.JsonSerializerOptions`: the web defaults, with camelCase names. `GetResultAsync` reads it with the same settings. `JsonSerializer.Deserialize` with its own defaults leaves the properties of a record result empty.
 
 In a .NET host, such as an ASP.NET Core application or a worker service, `AddVarig` adds a background worker that executes the runs. The worker leases the runs that are due. It runs each one until the run completes, fails or parks. A store failure never fails a run: the engine stops, and the run resumes from its journal on its next lease.
 

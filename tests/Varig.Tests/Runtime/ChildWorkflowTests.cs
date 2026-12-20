@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Varig.Runtime;
 using Varig.Storage;
 using Varig.Testing;
@@ -199,11 +200,13 @@ public sealed class ChildWorkflowTests
     }
 
     [Fact]
-    public async Task ARunWithTheChildIdThatIsNotThisRunsChildFailsTheParent()
+    public async Task AStoredRunWithTheChildIdThatIsNotThisRunsChildFailsTheParent()
     {
         // Arrange
         await using var host = TestHost.Create();
-        await host.Client.StartAsync<ProvisionChildWorkflow>("parent-1:child", new ChildRequest("other"), _cancellationToken);
+        var stranger = host.Services.GetRequiredService<IWorkflowRunFactory>()
+            .CreateRun<ProvisionChildWorkflow>("stranger-1", new ChildRequest("other")) with { Id = "parent-1:child" };
+        await host.Services.GetRequiredService<IWorkflowStore>().CreateRunAsync(stranger, _cancellationToken);
 
         // Act
         var parent = await host.StartAsync<SingleChildWorkflow>("parent-1", new ChildRequest("router"), _cancellationToken);

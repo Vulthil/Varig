@@ -4,7 +4,13 @@ namespace Varig.Messaging;
 /// Reads how Varig names event types and finds their correlation keys, for a transport that receives events from a
 /// message broker and gives them to <see cref="IWorkflowClient.ReceiveEventAsync"/>.
 /// </summary>
-/// <remarks><see cref="VarigServiceCollectionExtensions.AddVarig"/> registers it as a singleton.</remarks>
+/// <remarks>
+/// <para><see cref="VarigServiceCollectionExtensions.AddVarig"/> registers it as a singleton.</para>
+/// <para>
+/// Varig adds a member to this interface only with a default implementation, so a class of your own that implements it,
+/// such as a test double, still compiles after an update.
+/// </para>
+/// </remarks>
 public interface IEventRegistry
 {
     /// <summary>Gets the name of an event type, which the store saves with its events and waits.</summary>

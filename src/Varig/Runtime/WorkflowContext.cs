@@ -18,7 +18,7 @@ internal sealed class WorkflowContext : IWorkflowContext
     private readonly HashSet<string> _usedNames = new(StringComparer.Ordinal);
     private readonly HashSet<string> _reservedNames = new(StringComparer.Ordinal);
     private readonly IWorkflowStore _store;
-    private readonly IWorkflowRunFactory _runFactory;
+    private readonly WorkflowRunFactory _runFactory;
     private readonly MessageSignal _messageSignal;
     private readonly TimeProvider _timeProvider;
     private readonly VarigOptions _options;
@@ -36,7 +36,7 @@ internal sealed class WorkflowContext : IWorkflowContext
         WorkflowLease lease,
         IReadOnlyList<JournalEntry> journal,
         IWorkflowStore store,
-        IWorkflowRunFactory runFactory,
+        WorkflowRunFactory runFactory,
         MessageSignal messageSignal,
         TimeProvider timeProvider,
         VarigOptions options,
@@ -116,7 +116,7 @@ internal sealed class WorkflowContext : IWorkflowContext
     }
 
     public Task<ChildWorkflow<TResult>> StartChildAsync<TWorkflow, TResult>(string name, object input)
-        where TWorkflow : class
+        where TWorkflow : Workflow
     {
         ArgumentNullException.ThrowIfNull(input);
         return RunOperationAsync(
@@ -460,7 +460,7 @@ internal sealed class WorkflowContext : IWorkflowContext
         string name,
         JournalEntry? entry,
         object input)
-        where TWorkflow : class
+        where TWorkflow : Workflow
     {
         var registration = _options.GetWorkflow(typeof(TWorkflow));
         if (registration.ResultType != typeof(TResult))
@@ -491,10 +491,10 @@ internal sealed class WorkflowContext : IWorkflowContext
 
     // The child run keeps the trace context of its start span, so its executions show under the parent's execution.
     private async Task CreateChildRunAsync<TWorkflow>(string name, string childWorkflowId, string workflowName, object input)
-        where TWorkflow : class
+        where TWorkflow : Workflow
     {
         using var activity = WorkflowTracing.StartRun(workflowName, childWorkflowId);
-        var child = _runFactory.CreateRun<TWorkflow>(childWorkflowId, input) with { ParentWorkflowId = WorkflowId };
+        var child = _runFactory.CreateChildRun<TWorkflow>(childWorkflowId, WorkflowId, input);
         var stored = await CreateRunAsync(child).ConfigureAwait(false);
         if (stored.ParentWorkflowId != WorkflowId || stored.WorkflowName != child.WorkflowName)
         {

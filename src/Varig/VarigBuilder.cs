@@ -136,22 +136,21 @@ public sealed class VarigBuilder
     /// <summary>Registers a workflow under its class name.</summary>
     /// <typeparam name="TWorkflow">The workflow, a class that derives from <see cref="Workflow{TInput, TResult}"/>.</typeparam>
     /// <returns>This builder, to chain registrations.</returns>
-    /// <exception cref="ArgumentException"><typeparamref name="TWorkflow"/> does not derive from <see cref="Workflow{TInput, TResult}"/>.</exception>
+    /// <exception cref="ArgumentException"><typeparamref name="TWorkflow"/> is abstract.</exception>
     /// <exception cref="InvalidOperationException">Another workflow is registered under the same name.</exception>
     public VarigBuilder AddWorkflow<TWorkflow>()
-        where TWorkflow : class => AddWorkflow<TWorkflow>(typeof(TWorkflow).Name);
+        where TWorkflow : Workflow => AddWorkflow<TWorkflow>(typeof(TWorkflow).Name);
 
     /// <summary>Registers a workflow under a name of your choice, for example to keep the name after a class rename.</summary>
     /// <typeparam name="TWorkflow">The workflow, a class that derives from <see cref="Workflow{TInput, TResult}"/>.</typeparam>
     /// <param name="name">The name the store saves with each run of the workflow.</param>
     /// <returns>This builder, to chain registrations.</returns>
     /// <exception cref="ArgumentException">
-    /// <paramref name="name"/> is empty, or <typeparamref name="TWorkflow"/> does not derive from
-    /// <see cref="Workflow{TInput, TResult}"/>.
+    /// <paramref name="name"/> is empty, or <typeparamref name="TWorkflow"/> is abstract.
     /// </exception>
     /// <exception cref="InvalidOperationException">Another workflow is registered under the same name.</exception>
     public VarigBuilder AddWorkflow<TWorkflow>(string name)
-        where TWorkflow : class
+        where TWorkflow : Workflow
     {
         _options.AddWorkflow(name, typeof(TWorkflow));
         Services.TryAddTransient<TWorkflow>();

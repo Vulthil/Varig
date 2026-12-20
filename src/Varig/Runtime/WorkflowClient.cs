@@ -14,14 +14,13 @@ internal sealed class WorkflowClient(
         string workflowId,
         object input,
         CancellationToken cancellationToken = default)
-        where TWorkflow : class
+        where TWorkflow : Workflow
     {
         using var activity = WorkflowTracing.StartRun(options.GetWorkflow(typeof(TWorkflow)).Name, workflowId);
         try
         {
-            return await store
-                .CreateRunAsync(runFactory.CreateRun<TWorkflow>(workflowId, input), cancellationToken)
-                .ConfigureAwait(false);
+            var run = runFactory.CreateRun<TWorkflow>(workflowId, input);
+            return EnsureSameWorkflow(run, await store.CreateRunAsync(run, cancellationToken).ConfigureAwait(false));
         }
         catch (Exception exception)
         {
@@ -30,7 +29,7 @@ internal sealed class WorkflowClient(
         }
     }
 
-    public Task<WorkflowRun> StartRunAsync(WorkflowRun run, CancellationToken cancellationToken = default)
+    public async Task<WorkflowRun> StartRunAsync(WorkflowRun run, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(run);
         if (run.Status != WorkflowStatus.Pending || run.Lease is not null || run.ParentWorkflowId is not null)
@@ -40,7 +39,12 @@ internal sealed class WorkflowClient(
                 nameof(run));
         }
 
-        return store.CreateRunAsync(run, cancellationToken);
+        if (!WorkflowRunFactory.IsTopLevelId(run.Id))
+        {
+            throw WorkflowRunFactory.IdOfAChild(run.Id, nameof(run));
+        }
+
+        return EnsureSameWorkflow(run, await store.CreateRunAsync(run, cancellationToken).ConfigureAwait(false));
     }
 
     public async Task<int> PublishEventAsync<TEvent>(
@@ -114,4 +118,26 @@ internal sealed class WorkflowClient(
         ArgumentNullException.ThrowIfNull(workflowId);
         return store.GetRunAsync(workflowId, cancellationToken);
     }
+
+    public async Task<TResult> GetResultAsync<TResult>(string workflowId, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(workflowId);
+        var run = await store.GetRunAsync(workflowId, cancellationToken).ConfigureAwait(false)
+            ?? throw new InvalidOperationException($"No workflow run has the id '{workflowId}'.");
+        if (run is not { Status: WorkflowStatus.Completed, Result: { } result })
+        {
+            var error = run.Error is { } failure ? $" {failure.Type}: {failure.Message}" : string.Empty;
+            throw new InvalidOperationException($"Workflow run '{workflowId}' is {run.Status}, not Completed.{error}");
+        }
+
+        return JsonSerializer.Deserialize<TResult>(result, options.JsonSerializerOptions)!;
+    }
+
+    // A retry gets the run it started. A run of another workflow under the same id is no retry: the caller would read a
+    // result of another type.
+    private static WorkflowRun EnsureSameWorkflow(WorkflowRun run, WorkflowRun stored) =>
+        stored.WorkflowName == run.WorkflowName
+            ? stored
+            : throw new InvalidOperationException(
+                $"Workflow run '{run.Id}' is a run of '{stored.WorkflowName}', not of '{run.WorkflowName}'.");
 }

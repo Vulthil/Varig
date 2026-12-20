@@ -132,7 +132,7 @@ public static class WorkflowContextExtensions
         this IWorkflowContext context,
         Enum name,
         object input)
-        where TWorkflow : class
+        where TWorkflow : Workflow
     {
         ArgumentNullException.ThrowIfNull(context);
         return context.StartChildAsync<TWorkflow, TResult>(GetName(name), input);
@@ -149,7 +149,7 @@ public static class WorkflowContextExtensions
     /// <exception cref="ArgumentException"><paramref name="name"/> is not a defined member of its enum.</exception>
     /// <seealso cref="IWorkflowContext.RunChildAsync{TWorkflow, TResult}(string, object)"/>
     public static Task<TResult> RunChildAsync<TWorkflow, TResult>(this IWorkflowContext context, Enum name, object input)
-        where TWorkflow : class
+        where TWorkflow : Workflow
     {
         ArgumentNullException.ThrowIfNull(context);
         return context.RunChildAsync<TWorkflow, TResult>(GetName(name), input);
