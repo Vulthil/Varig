@@ -8,7 +8,7 @@ internal sealed class EventWaitRow
 
     public required string Name { get; set; }
 
-    public required string EventType { get; set; }
+    public required string EventName { get; set; }
 
     public required string CorrelationKey { get; set; }
 
@@ -16,7 +16,7 @@ internal sealed class EventWaitRow
     {
         WorkflowId = workflowId,
         Name = wait.Name,
-        EventType = wait.EventType,
+        EventName = wait.EventName,
         CorrelationKey = wait.CorrelationKey,
     };
 }

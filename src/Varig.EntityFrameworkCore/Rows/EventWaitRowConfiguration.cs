@@ -9,7 +9,7 @@ internal sealed class EventWaitRowConfiguration : IEntityTypeConfiguration<Event
     {
         builder.ToTable("varig_event_waits");
         builder.HasKey(wait => new { wait.WorkflowId, wait.Name });
-        builder.HasIndex(wait => new { wait.EventType, wait.CorrelationKey });
+        builder.HasIndex(wait => new { wait.EventName, wait.CorrelationKey });
         builder.HasOne<WorkflowRunRow>().WithMany().HasForeignKey(wait => wait.WorkflowId).OnDelete(DeleteBehavior.Cascade);
     }
 }

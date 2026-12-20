@@ -42,6 +42,8 @@ internal sealed class WorkflowRunRow
 
     public string? ErrorMessage { get; set; }
 
+    public string? ErrorStackTrace { get; set; }
+
     public static WorkflowRunRow From(WorkflowRun run) => new()
     {
         Id = run.Id,
@@ -63,6 +65,7 @@ internal sealed class WorkflowRunRow
         Result = run.Result,
         ErrorType = run.Error?.Type,
         ErrorMessage = run.Error?.Message,
+        ErrorStackTrace = run.Error?.StackTrace,
     };
 
     public WorkflowRun ToRun() => new()
@@ -78,12 +81,25 @@ internal sealed class WorkflowRunRow
         CreatedAt = CreatedAt,
         WakeAt = WakeAt,
         Lease = LeaseId is { } leaseId
-            ? new WorkflowLease(Id, leaseId, LeaseOwner ?? string.Empty, LeaseExpiresAt ?? CreatedAt)
+            ? new WorkflowLease
+            {
+                WorkflowId = Id,
+                Id = leaseId,
+                Owner = LeaseOwner ?? string.Empty,
+                ExpiresAt = LeaseExpiresAt ?? CreatedAt,
+            }
             : null,
         FinishedAt = FinishedAt,
         CancelRequestedAt = CancelRequestedAt,
         CancelReason = CancelReason,
         Result = Result,
-        Error = ErrorType is { } errorType ? new WorkflowError(errorType, ErrorMessage ?? string.Empty) : null,
+        Error = ErrorType is { } errorType
+            ? new WorkflowError
+            {
+                Type = errorType,
+                Message = ErrorMessage ?? string.Empty,
+                StackTrace = ErrorStackTrace,
+            }
+            : null,
     };
 }

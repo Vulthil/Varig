@@ -71,7 +71,13 @@ public sealed class StartRunTests
         var run = change switch
         {
             "completed" => built with { Status = WorkflowStatus.Completed },
-            "leased" => built with { Lease = new WorkflowLease("order-1", Guid.NewGuid(), "owner", built.CreatedAt) },
+            "leased" => built with { Lease = new WorkflowLease
+            {
+                WorkflowId = "order-1",
+                Id = Guid.NewGuid(),
+                Owner = "owner",
+                ExpiresAt = built.CreatedAt,
+            } },
             _ => built with { ParentWorkflowId = "parent-1" },
         };
 

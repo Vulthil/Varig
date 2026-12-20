@@ -6,7 +6,7 @@ internal sealed class WorkflowEventRow
 {
     public Guid Id { get; set; }
 
-    public required string EventType { get; set; }
+    public required string EventName { get; set; }
 
     public required string CorrelationKey { get; set; }
 
@@ -21,7 +21,7 @@ internal sealed class WorkflowEventRow
     public static WorkflowEventRow From(WorkflowEvent workflowEvent) => new()
     {
         Id = workflowEvent.Id,
-        EventType = workflowEvent.EventType,
+        EventName = workflowEvent.EventName,
         CorrelationKey = workflowEvent.CorrelationKey,
         Payload = workflowEvent.Payload,
         PublishedAt = workflowEvent.PublishedAt.ToUniversalTime(),
@@ -29,8 +29,13 @@ internal sealed class WorkflowEventRow
         TraceState = workflowEvent.TraceState,
     };
 
-    public WorkflowEvent ToEvent() => new(Id, EventType, CorrelationKey, Payload, PublishedAt)
+    public WorkflowEvent ToEvent() => new()
     {
+        Id = Id,
+        EventName = EventName,
+        CorrelationKey = CorrelationKey,
+        Payload = Payload,
+        PublishedAt = PublishedAt,
         TraceParent = TraceParent,
         TraceState = TraceState,
     };

@@ -54,12 +54,14 @@ internal sealed class WorkflowClient(
         var eventName = options.GetEventName(typeof(TEvent));
         using var activity = WorkflowTracing.StartPublish(eventName, correlationKey);
         var now = timeProvider.GetUtcNowInMicroseconds();
-        var storedEvent = WorkflowTracing.WithCurrentTrace(new WorkflowEvent(
-            Guid.CreateVersion7(now),
-            eventName,
-            correlationKey,
-            JsonSerializer.Serialize(workflowEvent, options.JsonSerializerOptions),
-            now));
+        var storedEvent = WorkflowTracing.WithCurrentTrace(new WorkflowEvent
+        {
+            Id = Guid.CreateVersion7(now),
+            EventName = eventName,
+            CorrelationKey = correlationKey,
+            Payload = JsonSerializer.Serialize(workflowEvent, options.JsonSerializerOptions),
+            PublishedAt = now,
+        });
         try
         {
             return await store.PublishEventAsync(storedEvent, cancellationToken).ConfigureAwait(false);
@@ -84,12 +86,14 @@ internal sealed class WorkflowClient(
         var eventId = messageId is null
             ? Guid.CreateVersion7(now)
             : WorkflowContextExtensions.CreateReceivedEventId(eventName, messageId);
-        var storedEvent = WorkflowTracing.WithCurrentTrace(new WorkflowEvent(
-            eventId,
-            eventName,
-            correlationKey,
-            JsonSerializer.Serialize(workflowEvent, options.JsonSerializerOptions),
-            now));
+        var storedEvent = WorkflowTracing.WithCurrentTrace(new WorkflowEvent
+        {
+            Id = eventId,
+            EventName = eventName,
+            CorrelationKey = correlationKey,
+            Payload = JsonSerializer.Serialize(workflowEvent, options.JsonSerializerOptions),
+            PublishedAt = now,
+        });
         return store.PublishEventAsync(storedEvent, cancellationToken);
     }
 

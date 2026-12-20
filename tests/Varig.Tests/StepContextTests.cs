@@ -6,7 +6,13 @@ public sealed class StepContextTests
     public void IdempotencyKeyJoinsTheWorkflowIdAndTheStepName()
     {
         // Arrange
-        var stepContext = new StepContext("onboarding-42", "charge", Attempt: 1, CancellationToken.None);
+        var stepContext = new StepContext
+        {
+            WorkflowId = "onboarding-42",
+            StepName = "charge",
+            Attempt = 1,
+            CancellationToken = CancellationToken.None,
+        };
 
         // Act
         var key = stepContext.IdempotencyKey;
@@ -19,7 +25,13 @@ public sealed class StepContextTests
     public void IdempotencyKeyIsTheSameOnEveryAttempt()
     {
         // Arrange
-        var firstAttempt = new StepContext("onboarding-42", "charge", Attempt: 1, CancellationToken.None);
+        var firstAttempt = new StepContext
+        {
+            WorkflowId = "onboarding-42",
+            StepName = "charge",
+            Attempt = 1,
+            CancellationToken = CancellationToken.None,
+        };
 
         // Act
         var thirdAttempt = firstAttempt with { Attempt = 3 };

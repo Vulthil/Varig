@@ -16,7 +16,7 @@ namespace Onboarding.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    EventType = table.Column<string>(type: "text", nullable: false),
+                    EventName = table.Column<string>(type: "text", nullable: false),
                     CorrelationKey = table.Column<string>(type: "text", nullable: false),
                     Payload = table.Column<string>(type: "text", nullable: false),
                     PublishedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
@@ -73,7 +73,8 @@ namespace Onboarding.Migrations
                     CancelReason = table.Column<string>(type: "text", nullable: true),
                     Result = table.Column<string>(type: "text", nullable: true),
                     ErrorType = table.Column<string>(type: "text", nullable: true),
-                    ErrorMessage = table.Column<string>(type: "text", nullable: true)
+                    ErrorMessage = table.Column<string>(type: "text", nullable: true),
+                    ErrorStackTrace = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -86,7 +87,7 @@ namespace Onboarding.Migrations
                 {
                     WorkflowId = table.Column<string>(type: "text", nullable: false),
                     Name = table.Column<string>(type: "text", nullable: false),
-                    EventType = table.Column<string>(type: "text", nullable: false),
+                    EventName = table.Column<string>(type: "text", nullable: false),
                     CorrelationKey = table.Column<string>(type: "text", nullable: false)
                 },
                 constraints: table =>
@@ -115,7 +116,8 @@ namespace Onboarding.Migrations
                     Result = table.Column<string>(type: "text", nullable: true),
                     EventId = table.Column<Guid>(type: "uuid", nullable: true),
                     ErrorType = table.Column<string>(type: "text", nullable: true),
-                    ErrorMessage = table.Column<string>(type: "text", nullable: true)
+                    ErrorMessage = table.Column<string>(type: "text", nullable: true),
+                    ErrorStackTrace = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -129,14 +131,14 @@ namespace Onboarding.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_varig_event_waits_EventType_CorrelationKey",
+                name: "IX_varig_event_waits_EventName_CorrelationKey",
                 table: "varig_event_waits",
-                columns: new[] { "EventType", "CorrelationKey" });
+                columns: new[] { "EventName", "CorrelationKey" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_varig_events_EventType_CorrelationKey_PublishedAt",
+                name: "IX_varig_events_EventName_CorrelationKey_PublishedAt",
                 table: "varig_events",
-                columns: new[] { "EventType", "CorrelationKey", "PublishedAt" });
+                columns: new[] { "EventName", "CorrelationKey", "PublishedAt" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_varig_events_PublishedAt",

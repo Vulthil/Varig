@@ -6,7 +6,11 @@ namespace Varig.Runtime;
 
 internal sealed class WorkflowContext : IWorkflowContext
 {
-    private static readonly WorkflowError MissingError = new("Varig.MissingError", "The journal holds no error for this failure.");
+    private static readonly WorkflowError MissingError = new()
+    {
+        Type = "Varig.MissingError",
+        Message = "The journal holds no error for this failure.",
+    };
 
     private readonly WorkflowRun _run;
     private readonly WorkflowLease _lease;
@@ -102,7 +106,12 @@ internal sealed class WorkflowContext : IWorkflowContext
     {
         ArgumentNullException.ThrowIfNull(correlationKey);
         ArgumentOutOfRangeException.ThrowIfLessThan(timeout, TimeSpan.Zero);
-        var wait = new EventWait(name, _options.GetEventName(typeof(TEvent)), correlationKey);
+        var wait = new EventWait
+        {
+            Name = name,
+            EventName = _options.GetEventName(typeof(TEvent)),
+            CorrelationKey = correlationKey,
+        };
         return RunOperationAsync(name, JournalEntryKind.EventWait, entry => ExecuteWaitAsync<TEvent>(wait, entry, timeout));
     }
 
@@ -336,7 +345,13 @@ internal sealed class WorkflowContext : IWorkflowContext
         using var activity = WorkflowTracing.StartStep(_run, name, attempt);
         try
         {
-            var result = await action(new StepContext(WorkflowId, name, attempt, _cancellationToken)).ConfigureAwait(false);
+            var result = await action(new StepContext
+            {
+                WorkflowId = WorkflowId,
+                StepName = name,
+                Attempt = attempt,
+                CancellationToken = _cancellationToken,
+            }).ConfigureAwait(false);
             _telemetry.StepAttempted(_timeProvider.GetElapsedTime(startedAt), exception: null);
             return result;
         }
@@ -511,7 +526,12 @@ internal sealed class WorkflowContext : IWorkflowContext
             throw new ChildWorkflowFailedException(name, childWorkflowId, entry.Error ?? MissingError);
         }
 
-        var wait = new EventWait(name, WorkflowEvent.ChildFinishedEventType, childWorkflowId);
+        var wait = new EventWait
+        {
+            Name = name,
+            EventName = WorkflowEvent.ChildFinishedEventName,
+            CorrelationKey = childWorkflowId,
+        };
         var finished = await FindEventAsync(wait).ConfigureAwait(false);
         if (finished is null)
         {
@@ -605,7 +625,7 @@ internal sealed class WorkflowContext : IWorkflowContext
     {
         try
         {
-            return await _store.FindEventAsync(WorkflowId, wait.EventType, wait.CorrelationKey, _cancellationToken)
+            return await _store.FindEventAsync(WorkflowId, wait.EventName, wait.CorrelationKey, _cancellationToken)
                 .ConfigureAwait(false);
         }
         catch (Exception exception)

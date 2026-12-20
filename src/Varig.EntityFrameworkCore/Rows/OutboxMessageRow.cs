@@ -60,7 +60,13 @@ internal sealed class OutboxMessageRow
         Attempts = Attempts,
         LastError = LastError,
         Lease = LeaseId is { } leaseId
-            ? new MessageLease(Id, leaseId, LeaseOwner ?? string.Empty, LeaseExpiresAt ?? DueAt)
+            ? new MessageLease
+            {
+                MessageId = Id,
+                Id = leaseId,
+                Owner = LeaseOwner ?? string.Empty,
+                ExpiresAt = LeaseExpiresAt ?? DueAt,
+            }
             : null,
     };
 }

@@ -98,7 +98,10 @@ public sealed class StepTests
         var entry = (await host.GetJournalAsync("flaky-1", _cancellationToken)).ShouldHaveSingleItem();
         entry.Status.ShouldBe(JournalEntryStatus.Failed);
         entry.Attempt.ShouldBe(3);
-        entry.Error.ShouldBe(new WorkflowError("System.TimeoutException", "Attempt 3 timed out."));
+        var error = entry.Error.ShouldNotBeNull();
+        (error with { StackTrace = null }).ShouldBe(
+            new WorkflowError { Type = "System.TimeoutException", Message = "Attempt 3 timed out." });
+        error.StackTrace.ShouldNotBeNull().ShouldContain(nameof(FlakyWorkflow));
     }
 
     [Fact]
@@ -115,8 +118,11 @@ public sealed class StepTests
         // Assert
         var run = await host.GetRunAsync("flaky-1", _cancellationToken);
         run.Status.ShouldBe(WorkflowStatus.Failed);
-        run.Error.ShouldBe(new WorkflowError(
-            "Varig.StepFailedException",
-            "Step 'call' failed after 3 attempt(s): System.TimeoutException: Attempt 3 timed out."));
+        (run.Error.ShouldNotBeNull() with { StackTrace = null }).ShouldBe(new WorkflowError
+        {
+            Type = "Varig.StepFailedException",
+            Message = "Step 'call' failed after 3 attempt(s): System.TimeoutException: Attempt 3 timed out.",
+        });
+        run.Error.StackTrace.ShouldNotBeNull().ShouldContain(nameof(FlakyWorkflow));
     }
 }

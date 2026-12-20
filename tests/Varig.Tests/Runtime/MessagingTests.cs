@@ -24,14 +24,16 @@ public sealed class MessagingTests
         await host.StartAsync<SignupWorkflow>("signup-1", Signup, _cancellationToken);
 
         // Assert
-        host.SentMessages.ShouldHaveSingleItem().ShouldBe(new OutgoingMessage(
-            "signup-1:welcome",
-            "signup-1",
-            "WelcomeEmail",
-            typeof(WelcomeEmail),
-            new WelcomeEmail("account-1", "ada@example.com"),
-            """{"accountId":"account-1","email":"ada@example.com"}""",
-            startedAt));
+        host.SentMessages.ShouldHaveSingleItem().ShouldBe(new OutgoingMessage
+        {
+            MessageId = "signup-1:welcome",
+            WorkflowId = "signup-1",
+            MessageName = "WelcomeEmail",
+            MessageType = typeof(WelcomeEmail),
+            Message = new WelcomeEmail("account-1", "ada@example.com"),
+            Payload = """{"accountId":"account-1","email":"ada@example.com"}""",
+            CreatedAt = startedAt,
+        });
     }
 
     [Fact]

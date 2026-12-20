@@ -253,13 +253,13 @@ public sealed class ChildWorkflowTests
     }
 
     [Fact]
-    public void TheEventTypeOfAFinishedChildNeverChangesBetweenVersionsOfVarig()
+    public void TheEventNameOfAFinishedChildNeverChangesBetweenVersionsOfVarig()
     {
         // Act
         var finished = WorkflowEvent.ForFinishedChild("order-42:provision", new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
 
         // Assert
-        finished.EventType.ShouldBe("Varig.ChildFinished");
+        finished.EventName.ShouldBe("Varig.ChildFinished");
         finished.CorrelationKey.ShouldBe("order-42:provision");
     }
 }

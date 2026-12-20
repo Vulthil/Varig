@@ -103,14 +103,16 @@ public sealed class TransportTests(RabbitMqServer server)
         await using var instance = RabbitMqInstance.Create(connectionString: null);
         await Orders.PayAsync(instance, "order-1");
         var transport = instance.Services.GetRequiredService<Messaging.IMessageTransport>();
-        var message = new Messaging.OutgoingMessage(
-            "order-1:ship",
-            "order-1",
-            "ShipOrder",
-            typeof(ShipOrder),
-            new ShipOrder("order-1"),
-            """{"orderId":"order-1"}""",
-            DateTimeOffset.UnixEpoch);
+        var message = new Messaging.OutgoingMessage
+        {
+            MessageId = "order-1:ship",
+            WorkflowId = "order-1",
+            MessageName = "ShipOrder",
+            MessageType = typeof(ShipOrder),
+            Message = new ShipOrder("order-1"),
+            Payload = """{"orderId":"order-1"}""",
+            CreatedAt = DateTimeOffset.UnixEpoch,
+        };
 
         // Act
         var act = () => transport.SendAsync(message, _cancellationToken);

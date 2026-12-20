@@ -4,8 +4,16 @@ public sealed class CompensationFailedExceptionTests
 {
     private static readonly StepFailedException[] Failures =
     [
-        new("cancel-hotel", attempts: 2, new WorkflowError("System.TimeoutException", "The hotel did not answer.")),
-        new("cancel-flight", attempts: 1, new WorkflowError("System.InvalidOperationException", "The flight has left.")),
+        new("cancel-hotel", attempts: 2, new WorkflowError
+        {
+            Type = "System.TimeoutException",
+            Message = "The hotel did not answer.",
+        }),
+        new("cancel-flight", attempts: 1, new WorkflowError
+        {
+            Type = "System.InvalidOperationException",
+            Message = "The flight has left.",
+        }),
     ];
 
     [Fact]

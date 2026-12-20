@@ -12,7 +12,7 @@ internal sealed class WorkflowEventRowConfiguration : IEntityTypeConfiguration<W
         builder.Property(workflowEvent => workflowEvent.Id).ValueGeneratedNever();
         builder.Property(workflowEvent => workflowEvent.TraceParent).HasMaxLength(128);
         builder.Property(workflowEvent => workflowEvent.TraceState).HasMaxLength(512);
-        builder.HasIndex(workflowEvent => new { workflowEvent.EventType, workflowEvent.CorrelationKey, workflowEvent.PublishedAt });
+        builder.HasIndex(workflowEvent => new { workflowEvent.EventName, workflowEvent.CorrelationKey, workflowEvent.PublishedAt });
 
         // The retention deletes the events that were published first.
         builder.HasIndex(workflowEvent => workflowEvent.PublishedAt);

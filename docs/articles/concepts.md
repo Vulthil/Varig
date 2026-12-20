@@ -131,6 +131,8 @@ var policy = RetryPolicy.Exponential(maxAttempts: 5) with
 
 A failed attempt with a retry left parks the run until the delay has passed, so a long delay holds no instance. When the last attempt fails, the step throws `StepFailedException`. The exception gives the step name, the number of attempts and the stored `WorkflowError`. Catch it to complete the run with a failure result. An uncaught one fails the run.
 
+A `WorkflowError` keeps the exception's type, its message and its stack trace. The journal keeps it for each failed step, and a failed or canceled run keeps the error that ended it in `WorkflowRun.Error`. The stack trace is there to find the cause. A replay never reads it.
+
 ## Undo completed steps
 
 When a step fails for good, the steps that already ran may need to be undone. After each step, add an *undo action* to a `Compensation`:

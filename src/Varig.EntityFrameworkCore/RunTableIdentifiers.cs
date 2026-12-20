@@ -6,9 +6,22 @@ namespace Varig.EntityFrameworkCore;
 /// The names of the runs table and the columns that an <see cref="IRunPickupQuery"/> needs, as the application's
 /// <c>DbContext</c> maps them. Each name is delimited for SQL, so the query can use it as it is.
 /// </summary>
-/// <param name="Table">The runs table, with its schema when it has one.</param>
-/// <param name="WakeAt">The column with the time a run is due.</param>
-/// <param name="LeaseExpiresAt">The column with the time a run's lease ends.</param>
-/// <param name="CreatedAt">The column with the time a run was created.</param>
 [Experimental(ExperimentalApi.StoreContract, UrlFormat = ExperimentalApi.StoreContractUrl)]
-public sealed record RunTableIdentifiers(string Table, string WakeAt, string LeaseExpiresAt, string CreatedAt);
+public sealed record RunTableIdentifiers
+{
+    /// <summary>Gets the runs table.</summary>
+    /// <value>The delimited table name, with its schema when it has one.</value>
+    public required string Table { get; init; }
+
+    /// <summary>Gets the column with the time a run is due.</summary>
+    /// <value>The delimited column name.</value>
+    public required string WakeAt { get; init; }
+
+    /// <summary>Gets the column with the time a run's lease ends.</summary>
+    /// <value>The delimited column name.</value>
+    public required string LeaseExpiresAt { get; init; }
+
+    /// <summary>Gets the column with the time a run was created.</summary>
+    /// <value>The delimited column name.</value>
+    public required string CreatedAt { get; init; }
+}

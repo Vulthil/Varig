@@ -83,7 +83,13 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
                 .Take(maxCount);
             foreach (var stored in due)
             {
-                var lease = new WorkflowLease(stored.Run.Id, Guid.NewGuid(), owner, now + leaseDuration);
+                var lease = new WorkflowLease
+                {
+                    WorkflowId = stored.Run.Id,
+                    Id = Guid.NewGuid(),
+                    Owner = owner,
+                    ExpiresAt = now + leaseDuration,
+                };
                 stored.Run = stored.Run with { Lease = lease };
                 leased.Add(stored.Run);
             }
@@ -193,7 +199,14 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
             var leased = new List<OutboxMessage>(due.Count);
             foreach (var message in due)
             {
-                var withLease = message with { Lease = new MessageLease(message.Id, Guid.NewGuid(), owner, now + leaseDuration) };
+                var lease = new MessageLease
+                {
+                    MessageId = message.Id,
+                    Id = Guid.NewGuid(),
+                    Owner = owner,
+                    ExpiresAt = now + leaseDuration,
+                };
+                var withLease = message with { Lease = lease };
                 _messages[message.Id] = withLease;
                 leased.Add(withLease);
             }
@@ -253,7 +266,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
             var stored = GetCurrent(lease);
             foreach (var wait in waits)
             {
-                if (FindMatch(stored, wait.EventType, wait.CorrelationKey) is { } matchingEvent)
+                if (FindMatch(stored, wait.EventName, wait.CorrelationKey) is { } matchingEvent)
                 {
                     wakeAt = Earliest(wakeAt, matchingEvent.PublishedAt);
                 }
@@ -351,18 +364,18 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     /// <inheritdoc />
     Task<WorkflowEvent?> IWorkflowStore.FindEventAsync(
         string workflowId,
-        string eventType,
+        string eventName,
         string correlationKey,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(workflowId);
-        ArgumentNullException.ThrowIfNull(eventType);
+        ArgumentNullException.ThrowIfNull(eventName);
         ArgumentNullException.ThrowIfNull(correlationKey);
         cancellationToken.ThrowIfCancellationRequested();
         lock (_gate)
         {
             return Task.FromResult(
-                _runs.TryGetValue(workflowId, out var stored) ? FindMatch(stored, eventType, correlationKey) : null);
+                _runs.TryGetValue(workflowId, out var stored) ? FindMatch(stored, eventName, correlationKey) : null);
         }
     }
 
@@ -461,7 +474,7 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
         stored.Run.Status == WorkflowStatus.Parked
         && workflowEvent.PublishedAt >= stored.Run.CreatedAt
         && stored.Waits.Any(wait =>
-            wait.EventType == workflowEvent.EventType && wait.CorrelationKey == workflowEvent.CorrelationKey);
+            wait.EventName == workflowEvent.EventName && wait.CorrelationKey == workflowEvent.CorrelationKey);
 
     private static DateTimeOffset Earliest(DateTimeOffset? first, DateTimeOffset second) =>
         first is { } value && value < second ? value : second;
@@ -521,12 +534,12 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
         return woken;
     }
 
-    private WorkflowEvent? FindMatch(StoredRun stored, string eventType, string correlationKey)
+    private WorkflowEvent? FindMatch(StoredRun stored, string eventName, string correlationKey)
     {
         var taken = stored.Journal.Values.Select(entry => entry.EventId).OfType<Guid>().ToHashSet();
         return _events
             .Where(candidate =>
-                candidate.EventType == eventType
+                candidate.EventName == eventName
                 && candidate.CorrelationKey == correlationKey
                 && candidate.PublishedAt >= stored.Run.CreatedAt
                 && !taken.Contains(candidate.Id))

@@ -34,13 +34,13 @@ namespace Onboarding.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("EventType")
+                    b.Property<string>("EventName")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("WorkflowId", "Name");
 
-                    b.HasIndex("EventType", "CorrelationKey");
+                    b.HasIndex("EventName", "CorrelationKey");
 
                     b.ToTable("varig_event_waits", (string)null);
                 });
@@ -60,6 +60,9 @@ namespace Onboarding.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("ErrorMessage")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ErrorStackTrace")
                         .HasColumnType("text");
 
                     b.Property<string>("ErrorType")
@@ -155,7 +158,7 @@ namespace Onboarding.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("EventType")
+                    b.Property<string>("EventName")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -178,7 +181,7 @@ namespace Onboarding.Migrations
 
                     b.HasIndex("PublishedAt");
 
-                    b.HasIndex("EventType", "CorrelationKey", "PublishedAt");
+                    b.HasIndex("EventName", "CorrelationKey", "PublishedAt");
 
                     b.ToTable("varig_events", (string)null);
                 });
@@ -198,6 +201,9 @@ namespace Onboarding.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("ErrorMessage")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ErrorStackTrace")
                         .HasColumnType("text");
 
                     b.Property<string>("ErrorType")

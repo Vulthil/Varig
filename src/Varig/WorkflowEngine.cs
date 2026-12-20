@@ -203,14 +203,16 @@ public sealed class WorkflowEngine
         using var activity = WorkflowTracing.StartSend(message);
         try
         {
-            var outgoing = new OutgoingMessage(
-                message.Id,
-                message.WorkflowId,
-                message.MessageName,
-                messageType,
-                JsonSerializer.Deserialize(message.Payload, messageType, _options.JsonSerializerOptions)!,
-                message.Payload,
-                message.CreatedAt);
+            var outgoing = new OutgoingMessage
+            {
+                MessageId = message.Id,
+                WorkflowId = message.WorkflowId,
+                MessageName = message.MessageName,
+                MessageType = messageType,
+                Message = JsonSerializer.Deserialize(message.Payload, messageType, _options.JsonSerializerOptions)!,
+                Payload = message.Payload,
+                CreatedAt = message.CreatedAt,
+            };
             await transport.SendAsync(outgoing, cancellationToken).ConfigureAwait(false);
             _metrics.MessageSent(message.MessageName, exception: null);
         }

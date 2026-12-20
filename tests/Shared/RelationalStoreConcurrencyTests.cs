@@ -56,10 +56,22 @@ public abstract class RelationalStoreConcurrencyTests
                 .Single().Lease!;
             await Task.WhenAll(
                 Task.Run(
-                    () => store.ParkRunAsync(lease, wakeAt: null, [new EventWait("wait", "Confirmed", correlationKey)], wakeOnCancel: true, CancellationToken),
+                    () => store.ParkRunAsync(lease, wakeAt: null, [new EventWait
+                    {
+                        Name = "wait",
+                        EventName = "Confirmed",
+                        CorrelationKey = correlationKey,
+                    }], wakeOnCancel: true, CancellationToken),
                     CancellationToken),
                 Task.Run(
-                    () => store.PublishEventAsync(new WorkflowEvent(Guid.NewGuid(), "Confirmed", correlationKey, "{}", publishedAt), CancellationToken),
+                    () => store.PublishEventAsync(new WorkflowEvent
+                    {
+                        Id = Guid.NewGuid(),
+                        EventName = "Confirmed",
+                        CorrelationKey = correlationKey,
+                        Payload = "{}",
+                        PublishedAt = publishedAt,
+                    }, CancellationToken),
                     CancellationToken));
             wakeTimes.Add((await store.GetRunAsync($"run-{index}", CancellationToken))!.WakeAt);
         }

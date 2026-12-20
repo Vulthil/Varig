@@ -38,9 +38,10 @@ internal static class ScenarioRunner
         }
 
         var journal = await store.GetJournalAsync(WorkflowId, cancellationToken);
+        var run = await host.GetRunAsync(WorkflowId, cancellationToken);
         return new ScenarioRun(
-            await host.GetRunAsync(WorkflowId, cancellationToken),
-            [.. journal.Select(WithoutRandomEventId)],
+            run with { Error = WithoutStackTrace(run.Error) },
+            [.. journal.Select(entry => WithoutRandomEventId(entry) with { Error = WithoutStackTrace(entry.Error) })],
             new Dictionary<string, int>(host.Services.GetRequiredService<StepLog>().Runs, StringComparer.Ordinal),
             [.. host.SentMessages.Select(message => message.MessageId)],
             store.WriteCount,
@@ -58,4 +59,8 @@ internal static class ScenarioRunner
 
     private static JournalEntry WithoutRandomEventId(JournalEntry entry) =>
         entry.EventId is null ? entry : entry with { EventId = Guid.Empty };
+
+    // A replay rethrows a failure from the journal at another place in the engine than the first execution threw it,
+    // and no replay reads a stack trace, so the sweep compares only what the run decided.
+    private static WorkflowError? WithoutStackTrace(WorkflowError? error) => error is null ? null : error with { StackTrace = null };
 }

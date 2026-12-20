@@ -24,7 +24,11 @@ public sealed class CancelRunTests
         var run = await host.GetRunAsync("trip-1", _cancellationToken);
         run.Status.ShouldBe(WorkflowStatus.Canceled);
         run.FinishedAt.ShouldBe(host.TimeProvider.GetUtcNow());
-        run.Error.ShouldBe(new WorkflowError("Varig.WorkflowCanceledException", $"Workflow run 'trip-1' was canceled: {Reason}"));
+        (run.Error.ShouldNotBeNull() with { StackTrace = null }).ShouldBe(new WorkflowError
+        {
+            Type = "Varig.WorkflowCanceledException",
+            Message = $"Workflow run 'trip-1' was canceled: {Reason}",
+        });
         host.SideEffects().Calls.ShouldBe(
             ["trip-1:book-flight", "trip-1:book-hotel", "trip-1:cancel-hotel", "trip-1:cancel-flight"]);
     }

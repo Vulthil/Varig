@@ -27,7 +27,7 @@ namespace Varig.Storage;
 /// <see cref="WorkflowRun.WakeAt"/> has passed, and it has no lease or its lease has expired.
 /// </para>
 /// <para>
-/// An event matches a run's wait when it has the wait's event type and correlation key, was published at or after the
+/// An event matches a run's wait when it has the wait's event name and correlation key, was published at or after the
 /// time the run was created, and no journal entry of the run took it yet (<see cref="JournalEntry.EventId"/>).
 /// <see cref="ParkRunAsync"/> and <see cref="PublishEventAsync"/> never miss each other: an event published while a
 /// run parks either wakes the run or is found by the park.
@@ -202,13 +202,13 @@ public interface IWorkflowStore
 
     /// <summary>Finds the oldest stored event that matches a wait of a run.</summary>
     /// <param name="workflowId">The id of the waiting run.</param>
-    /// <param name="eventType">The stable name of the event type.</param>
+    /// <param name="eventName">The name the event type is registered under.</param>
     /// <param name="correlationKey">The wait's correlation key.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <returns>The event, or <see langword="null"/> when no stored event matches.</returns>
     Task<WorkflowEvent?> FindEventAsync(
         string workflowId,
-        string eventType,
+        string eventName,
         string correlationKey,
         CancellationToken cancellationToken);
 

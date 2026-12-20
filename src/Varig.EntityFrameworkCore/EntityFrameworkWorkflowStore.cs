@@ -285,6 +285,7 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
                 .SetProperty(run => run.Status, WorkflowStatus.Failed)
                 .SetProperty(run => run.ErrorType, error.Type)
                 .SetProperty(run => run.ErrorMessage, error.Message)
+                .SetProperty(run => run.ErrorStackTrace, error.StackTrace)
                 .SetProperty(run => run.FinishedAt, finished),
             cancelChildren: false,
             cancellationToken);
@@ -302,6 +303,7 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
                 .SetProperty(run => run.Status, WorkflowStatus.Canceled)
                 .SetProperty(run => run.ErrorType, error.Type)
                 .SetProperty(run => run.ErrorMessage, error.Message)
+                .SetProperty(run => run.ErrorStackTrace, error.StackTrace)
                 .SetProperty(run => run.FinishedAt, finished),
             cancelChildren: true,
             cancellationToken);
@@ -457,16 +459,16 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
 
     public Task<WorkflowEvent?> FindEventAsync(
         string workflowId,
-        string eventType,
+        string eventName,
         string correlationKey,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(workflowId);
-        ArgumentNullException.ThrowIfNull(eventType);
+        ArgumentNullException.ThrowIfNull(eventName);
         ArgumentNullException.ThrowIfNull(correlationKey);
         return ExecuteAsync(async context =>
         {
-            var row = await MatchingEvents(context, workflowId, eventType, correlationKey)
+            var row = await MatchingEvents(context, workflowId, eventName, correlationKey)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(cancellationToken)
                 .ConfigureAwait(false);
@@ -639,13 +641,13 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
     private static IQueryable<WorkflowEventRow> MatchingEvents(
         TDbContext context,
         string workflowId,
-        string eventType,
+        string eventName,
         string correlationKey)
     {
         var runs = context.Set<WorkflowRunRow>();
         var journal = context.Set<JournalEntryRow>();
         return context.Set<WorkflowEventRow>()
-            .Where(workflowEvent => workflowEvent.EventType == eventType
+            .Where(workflowEvent => workflowEvent.EventName == eventName
                 && workflowEvent.CorrelationKey == correlationKey
                 && runs.Any(run => run.Id == workflowId && run.CreatedAt <= workflowEvent.PublishedAt)
                 && !journal.Any(entry => entry.WorkflowId == workflowId && entry.EventId == workflowEvent.Id))
@@ -662,7 +664,7 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
         DateTimeOffset? earliest = null;
         foreach (var wait in waits)
         {
-            var publishedAt = await MatchingEvents(context, workflowId, wait.EventType, wait.CorrelationKey)
+            var publishedAt = await MatchingEvents(context, workflowId, wait.EventName, wait.CorrelationKey)
                 .Select(workflowEvent => (DateTimeOffset?)workflowEvent.PublishedAt)
                 .FirstOrDefaultAsync(cancellationToken)
                 .ConfigureAwait(false);
@@ -697,14 +699,14 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         var publishedAt = row.PublishedAt;
-        var eventType = row.EventType;
+        var eventName = row.EventName;
         var correlationKey = row.CorrelationKey;
         var waits = context.Set<EventWaitRow>();
         var woken = await context.Set<WorkflowRunRow>()
             .Where(run => run.Status == WorkflowStatus.Parked
                 && run.CreatedAt <= publishedAt
                 && waits.Any(wait => wait.WorkflowId == run.Id
-                    && wait.EventType == eventType
+                    && wait.EventName == eventName
                     && wait.CorrelationKey == correlationKey))
             .ExecuteUpdateAsync(
                 set => set.SetProperty(
@@ -776,11 +778,13 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
         string Column(string propertyName) =>
             sql.DelimitIdentifier(entityType.FindProperty(propertyName)!.GetColumnName(table)!);
 
-        return new RunTableIdentifiers(
-            sql.DelimitIdentifier(table.Name, table.Schema),
-            Column(nameof(WorkflowRunRow.WakeAt)),
-            Column(nameof(WorkflowRunRow.LeaseExpiresAt)),
-            Column(nameof(WorkflowRunRow.CreatedAt)));
+        return new RunTableIdentifiers
+        {
+            Table = sql.DelimitIdentifier(table.Name, table.Schema),
+            WakeAt = Column(nameof(WorkflowRunRow.WakeAt)),
+            LeaseExpiresAt = Column(nameof(WorkflowRunRow.LeaseExpiresAt)),
+            CreatedAt = Column(nameof(WorkflowRunRow.CreatedAt)),
+        };
     }
 
     // The journal entries and the waits of a run go with it, by the cascade of their foreign keys. A run that was deleted
