@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
@@ -24,17 +23,11 @@ public sealed class WorkflowTestHost : IAsyncDisposable
     private readonly ServiceProvider _services;
     private readonly WorkflowEngine _engine;
     private readonly InMemoryWorkflowStore _store;
-    private readonly JsonSerializerOptions _serializerOptions;
 
-    private WorkflowTestHost(
-        ServiceProvider services,
-        FakeTimeProvider timeProvider,
-        InMemoryWorkflowStore store,
-        JsonSerializerOptions serializerOptions)
+    private WorkflowTestHost(ServiceProvider services, FakeTimeProvider timeProvider, InMemoryWorkflowStore store)
     {
         _services = services;
         _engine = services.GetRequiredService<WorkflowEngine>();
-        _serializerOptions = serializerOptions;
         TimeProvider = timeProvider;
         _store = store;
         Client = services.GetRequiredService<IWorkflowClient>();
@@ -85,15 +78,10 @@ public sealed class WorkflowTestHost : IAsyncDisposable
         configureServices(services);
         services.TryAddSingleton<IMessageTransport, RecordingMessageTransport>();
 
-        JsonSerializerOptions? serializerOptions = null;
-        services.AddVarig(varig =>
-        {
-            configureVarig(varig);
-            serializerOptions = varig.JsonSerializerOptions;
-        });
+        services.AddVarig(configureVarig);
 
         var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
-        return new WorkflowTestHost(provider, timeProvider, store, serializerOptions!);
+        return new WorkflowTestHost(provider, timeProvider, store);
     }
 
     /// <summary>Starts a run, then executes due runs until no run is due.</summary>
@@ -106,7 +94,7 @@ public sealed class WorkflowTestHost : IAsyncDisposable
         string workflowId,
         object input,
         CancellationToken cancellationToken = default)
-        where TWorkflow : class
+        where TWorkflow : Workflow
     {
         await Client.StartAsync<TWorkflow>(workflowId, input, cancellationToken).ConfigureAwait(false);
         await RunUntilIdleAsync(cancellationToken).ConfigureAwait(false);
@@ -132,7 +120,7 @@ public sealed class WorkflowTestHost : IAsyncDisposable
         object input,
         int workflowVersion,
         CancellationToken cancellationToken = default)
-        where TWorkflow : class
+        where TWorkflow : Workflow
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(workflowVersion, 1);
         var run = Services.GetRequiredService<IWorkflowRunFactory>().CreateRun<TWorkflow>(workflowId, input)
@@ -256,17 +244,8 @@ public sealed class WorkflowTestHost : IAsyncDisposable
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <returns>The run's result.</returns>
     /// <exception cref="InvalidOperationException">No run has the id, or the run has not completed.</exception>
-    public async Task<TResult> GetResultAsync<TResult>(string workflowId, CancellationToken cancellationToken = default)
-    {
-        var run = await GetRunAsync(workflowId, cancellationToken).ConfigureAwait(false);
-        if (run is not { Status: WorkflowStatus.Completed, Result: { } result })
-        {
-            var error = run.Error is { } failure ? $" {failure.Type}: {failure.Message}" : string.Empty;
-            throw new InvalidOperationException($"Workflow run '{workflowId}' is {run.Status}, not Completed.{error}");
-        }
-
-        return JsonSerializer.Deserialize<TResult>(result, _serializerOptions)!;
-    }
+    public Task<TResult> GetResultAsync<TResult>(string workflowId, CancellationToken cancellationToken = default) =>
+        Client.GetResultAsync<TResult>(workflowId, cancellationToken);
 
     /// <summary>
     /// Makes the next save of an operation's journal entry crash, as if the instance that executes the run crashed. The

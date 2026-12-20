@@ -46,7 +46,7 @@ public sealed class WorkflowEngine
     private static readonly TimeSpan MaxSendRetryDelay = TimeSpan.FromMinutes(5);
 
     private readonly IWorkflowStore _store;
-    private readonly IWorkflowRunFactory _runFactory;
+    private readonly WorkflowRunFactory _runFactory;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IMessageTransport? _transport;
     private readonly MessageSignal _messageSignal;
@@ -57,7 +57,7 @@ public sealed class WorkflowEngine
 
     internal WorkflowEngine(
         IWorkflowStore store,
-        IWorkflowRunFactory runFactory,
+        WorkflowRunFactory runFactory,
         IServiceScopeFactory scopeFactory,
         IMessageTransport? transport,
         MessageSignal messageSignal,
@@ -370,7 +370,7 @@ public sealed class WorkflowEngine
     {
         try
         {
-            var workflow = (IWorkflowRunner)services.GetRequiredService(registration.WorkflowType);
+            var workflow = (Workflow)services.GetRequiredService(registration.WorkflowType);
             return RunWorkflowAsync(workflow, input, context, executionToken);
         }
         catch (Exception exception)
@@ -383,14 +383,14 @@ public sealed class WorkflowEngine
     // first. An exception thrown while the execution is canceled is an interruption: the run replays later, so nothing is
     // undone.
     private async Task<string> RunWorkflowAsync(
-        IWorkflowRunner workflow,
+        Workflow workflow,
         string input,
         WorkflowContext context,
         CancellationToken executionToken)
     {
         try
         {
-            return await workflow.RunAsync(input, context, _options.JsonSerializerOptions).ConfigureAwait(false);
+            return await workflow.RunSerializedAsync(input, context, _options.JsonSerializerOptions).ConfigureAwait(false);
         }
         catch (Exception exception) when (context.UndoActions.HasPending && !executionToken.IsCancellationRequested)
         {

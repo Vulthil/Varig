@@ -98,6 +98,7 @@ Varig.CompensationFailedException.Failures.get -> System.Collections.Generic.IRe
 Varig.IWorkflowClient
 Varig.IWorkflowClient.CancelAsync(string! workflowId, string? reason = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Varig.IWorkflowClient.DeleteRunAsync(string! workflowId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Varig.IWorkflowClient.GetResultAsync<TResult>(string! workflowId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TResult>!
 Varig.IWorkflowClient.GetRunAsync(string! workflowId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Varig.WorkflowRun?>!
 Varig.IWorkflowClient.PublishEventAsync<TEvent>(string! correlationKey, TEvent! workflowEvent, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
 Varig.IWorkflowClient.StartAsync<TWorkflow>(string! workflowId, object! input, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Varig.WorkflowRun!>!
@@ -267,6 +268,7 @@ Varig.VarigBuilder.WorkerEnabled.get -> bool
 Varig.VarigBuilder.WorkerEnabled.set -> void
 Varig.VarigServiceCollectionExtensions
 Varig.VarigTelemetry
+Varig.Workflow
 Varig.Workflow<TInput, TResult>
 Varig.Workflow<TInput, TResult>.Workflow() -> void
 Varig.WorkflowCanceledException

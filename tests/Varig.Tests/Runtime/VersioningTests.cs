@@ -277,7 +277,7 @@ public sealed class VersioningTests
     }
 
     private static WorkflowTestHost CreateHost<TWorkflow>()
-        where TWorkflow : class =>
+        where TWorkflow : Workflow =>
         WorkflowTestHost.Create(
             varig => varig.AddWorkflow<TWorkflow>(),
             services => services.AddSingleton<SideEffects>());

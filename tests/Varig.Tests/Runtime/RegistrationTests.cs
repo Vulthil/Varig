@@ -52,6 +52,35 @@ public sealed class RegistrationTests
     }
 
     [Fact]
+    public async Task StartingAnIdThatARunOfAnotherWorkflowHasIsRejected()
+    {
+        // Arrange
+        await using var host = TestHost.Create();
+        await host.Client.StartAsync<OrderWorkflow>("order-1", new OrderInput("1"), _cancellationToken);
+
+        // Act
+        var act = () => host.Client.StartAsync<TrialWorkflow>("order-1", "customer-1", _cancellationToken);
+
+        // Assert
+        (await act.ShouldThrowAsync<InvalidOperationException>()).Message
+            .ShouldBe("Workflow run 'order-1' is a run of 'OrderWorkflow', not of 'TrialWorkflow'.");
+    }
+
+    [Fact]
+    public async Task StartingAnIdWithAColonIsRejected()
+    {
+        // Arrange
+        await using var host = TestHost.Create();
+
+        // Act
+        var act = () => host.Client.StartAsync<OrderWorkflow>("parent-1:child", new OrderInput("1"), _cancellationToken);
+
+        // Assert
+        (await act.ShouldThrowAsync<ArgumentException>()).ParamName.ShouldBe("workflowId");
+        (await host.Client.GetRunAsync("parent-1:child", _cancellationToken)).ShouldBeNull();
+    }
+
+    [Fact]
     public async Task StartingWithInputOfAnotherTypeIsRejected()
     {
         // Arrange
@@ -106,13 +135,27 @@ public sealed class RegistrationTests
     }
 
     [Fact]
-    public void ATypeThatIsNoWorkflowIsRejected()
+    public async Task TheRunFactoryRejectsAnIdWithAColon()
+    {
+        // Arrange
+        await using var host = TestHost.Create();
+        var factory = host.Services.GetRequiredService<IWorkflowRunFactory>();
+
+        // Act
+        var act = () => factory.CreateRun<OrderWorkflow>("parent-1:child", new OrderInput("1"));
+
+        // Assert
+        act.ShouldThrow<ArgumentException>().ParamName.ShouldBe("workflowId");
+    }
+
+    [Fact]
+    public void AnAbstractWorkflowIsRejected()
     {
         // Arrange
         var services = new ServiceCollection();
 
         // Act
-        var act = () => services.AddVarig(varig => varig.AddWorkflow<SideEffects>());
+        var act = () => services.AddVarig(varig => varig.AddWorkflow<AbstractOrderWorkflow>());
 
         // Assert
         act.ShouldThrow<ArgumentException>();

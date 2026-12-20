@@ -7,7 +7,7 @@ internal sealed class DbContextWorkflowStarter(IWorkflowRunFactory runFactory, D
     : IDbContextWorkflowStarter
 {
     public void AddRun<TWorkflow>(DbContext context, string workflowId, object input)
-        where TWorkflow : class
+        where TWorkflow : Workflow
     {
         ArgumentNullException.ThrowIfNull(context);
         VarigMapping.EnsureMapped(context);

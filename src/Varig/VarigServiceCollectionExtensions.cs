@@ -50,9 +50,8 @@ public static class VarigServiceCollectionExtensions
         services.AddSingleton(options);
         services.AddSingleton<IEventRegistry>(options);
         services.TryAddSingleton(TimeProvider.System);
-        services.TryAddSingleton<IWorkflowRunFactory>(provider => new WorkflowRunFactory(
-            provider.GetRequiredService<TimeProvider>(),
-            options));
+        services.TryAddSingleton(provider => new WorkflowRunFactory(provider.GetRequiredService<TimeProvider>(), options));
+        services.TryAddSingleton<IWorkflowRunFactory>(provider => provider.GetRequiredService<WorkflowRunFactory>());
         services.TryAddSingleton<IWorkflowClient>(provider => new WorkflowClient(
             provider.GetRequiredService<IWorkflowStore>(),
             provider.GetRequiredService<IWorkflowRunFactory>(),
@@ -62,7 +61,7 @@ public static class VarigServiceCollectionExtensions
         services.TryAddSingleton(provider => new VarigMetrics(provider.GetService<IMeterFactory>()));
         services.TryAddSingleton(provider => new WorkflowEngine(
             provider.GetRequiredService<IWorkflowStore>(),
-            provider.GetRequiredService<IWorkflowRunFactory>(),
+            provider.GetRequiredService<WorkflowRunFactory>(),
             provider.GetRequiredService<IServiceScopeFactory>(),
             provider.GetService<IMessageTransport>(),
             provider.GetRequiredService<MessageSignal>(),

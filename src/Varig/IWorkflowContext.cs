@@ -12,6 +12,10 @@ namespace Varig;
 /// <para>
 /// <see cref="WorkflowContextExtensions"/> adds overloads that take an enum member as the name.
 /// </para>
+/// <para>
+/// Varig adds a member to this interface only with a default implementation, so a class of your own that implements it,
+/// such as a test double, still compiles after an update.
+/// </para>
 /// </remarks>
 public interface IWorkflowContext
 {
@@ -157,7 +161,7 @@ public interface IWorkflowContext
     /// the store holds a run with the child's id that is not a child of this run.
     /// </exception>
     Task<ChildWorkflow<TResult>> StartChildAsync<TWorkflow, TResult>(string name, object input)
-        where TWorkflow : class;
+        where TWorkflow : Workflow;
 
     /// <summary>
     /// Starts a child workflow run and parks until it finishes, or returns the child's journaled result on replay.
@@ -181,7 +185,7 @@ public interface IWorkflowContext
     /// the store holds a run with the child's id that is not a child of this run.
     /// </exception>
     async Task<TResult> RunChildAsync<TWorkflow, TResult>(string name, object input)
-        where TWorkflow : class
+        where TWorkflow : Workflow
     {
         var child = await StartChildAsync<TWorkflow, TResult>(name, input).ConfigureAwait(false);
         return await child.GetResultAsync().ConfigureAwait(false);

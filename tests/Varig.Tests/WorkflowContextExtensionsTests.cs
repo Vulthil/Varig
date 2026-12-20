@@ -63,7 +63,7 @@ public sealed class WorkflowContextExtensionsTests
     public async Task AChildStartedByAnEnumMemberIsJournaledUnderTheMemberName()
     {
         // Act
-        var child = await _context.StartChildAsync<object, string>(OnboardingStep.Provision, new object());
+        var child = await _context.StartChildAsync<OrderWorkflow, OrderResult>(OnboardingStep.Provision, new OrderInput("1"));
 
         // Assert
         _context.Operations.ShouldBe([new RecordedOperation("ChildWorkflow", "Provision")]);
@@ -74,7 +74,7 @@ public sealed class WorkflowContextExtensionsTests
     public async Task AChildRunByAnEnumMemberIsJournaledUnderTheMemberName()
     {
         // Act
-        await _context.RunChildAsync<object, string>(OnboardingStep.Provision, new object());
+        await _context.RunChildAsync<OrderWorkflow, OrderResult>(OnboardingStep.Provision, new OrderInput("1"));
 
         // Assert
         _context.Operations.ShouldBe([new RecordedOperation("ChildWorkflow", "Provision")]);

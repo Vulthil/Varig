@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Varig;
 
 namespace Onboarding;
@@ -16,10 +15,15 @@ public sealed record OnboardingStatus(
     OnboardingResult? Result,
     WorkflowError? Error)
 {
-    public static OnboardingStatus From(WorkflowRun run) => new(
-        run.Id,
-        run.Status,
-        run.WakeAt,
-        run.Result is { } result ? JsonSerializer.Deserialize<OnboardingResult>(result) : null,
-        run.Error);
+    public static async Task<OnboardingStatus> FromAsync(
+        WorkflowRun run,
+        IWorkflowClient client,
+        CancellationToken cancellationToken)
+    {
+        // Varig writes the result with its own JSON settings, which GetResultAsync reads with.
+        OnboardingResult? result = run.Status == WorkflowStatus.Completed
+            ? await client.GetResultAsync<OnboardingResult>(run.Id, cancellationToken)
+            : null;
+        return new OnboardingStatus(run.Id, run.Status, run.WakeAt, result, run.Error);
+    }
 }

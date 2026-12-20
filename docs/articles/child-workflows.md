@@ -45,7 +45,7 @@ The start and the wait are durable operations of the parent, so await each one b
 
 ## A child is a run of its own
 
-- The id of the child run is `{ParentId}:{ChildName}`, such as `order-42:shipping`. `IWorkflowClient.GetRunAsync` reads it like any other run, and its `ParentWorkflowId` names the parent.
+- The id of the child run is `{ParentId}:{ChildName}`, such as `order-42:shipping`. `IWorkflowClient.GetRunAsync` reads it like any other run, and its `ParentWorkflowId` names the parent. The id of a run that you start contains no `:`, so it never takes the id of a child.
 - A child starts on the current [version](concepts.md#workflow-versions) of its workflow, like a run from `StartAsync`.
 - Any instance can execute the child. Its steps, retries, timers and events work as in any run.
 - The child name is the name of a durable operation of the parent. It is unique within the parent's run, contains no `:`, and never changes after runs use it. An enum member can name a child.

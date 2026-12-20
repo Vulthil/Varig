@@ -55,7 +55,7 @@ internal sealed class RecordingClient(IWorkflowClient client) : IWorkflowClient
     }
 
     public Task<WorkflowRun> StartAsync<TWorkflow>(string workflowId, object input, CancellationToken cancellationToken = default)
-        where TWorkflow : class =>
+        where TWorkflow : Workflow =>
         client.StartAsync<TWorkflow>(workflowId, input, cancellationToken);
 
     public Task<WorkflowRun> StartRunAsync(WorkflowRun run, CancellationToken cancellationToken = default) =>
@@ -73,4 +73,7 @@ internal sealed class RecordingClient(IWorkflowClient client) : IWorkflowClient
 
     public Task<WorkflowRun?> GetRunAsync(string workflowId, CancellationToken cancellationToken = default) =>
         client.GetRunAsync(workflowId, cancellationToken);
+
+    public Task<TResult> GetResultAsync<TResult>(string workflowId, CancellationToken cancellationToken = default) =>
+        client.GetResultAsync<TResult>(workflowId, cancellationToken);
 }

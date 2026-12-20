@@ -26,13 +26,13 @@ public static class OnboardingEndpoints
 
         // The order id gives the workflow id, so a client that posts the same order again gets the same run.
         var run = await client.StartAsync<SubscriptionOnboarding>(WorkflowId(request.OrderId), input, cancellationToken);
-        return Results.Accepted($"/onboardings/{request.OrderId}", OnboardingStatus.From(run));
+        return Results.Accepted($"/onboardings/{request.OrderId}", await OnboardingStatus.FromAsync(run, client, cancellationToken));
     }
 
     private static async Task<IResult> GetAsync(string orderId, IWorkflowClient client, CancellationToken cancellationToken)
     {
         var run = await client.GetRunAsync(WorkflowId(orderId), cancellationToken);
-        return run is null ? Results.NotFound() : Results.Ok(OnboardingStatus.From(run));
+        return run is null ? Results.NotFound() : Results.Ok(await OnboardingStatus.FromAsync(run, client, cancellationToken));
     }
 
     private static async Task<IResult> ConfirmAsync(string serviceId, IWorkflowClient client, CancellationToken cancellationToken)

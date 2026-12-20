@@ -7,7 +7,7 @@ internal sealed class Deployment(IWorkflowClient client, WorkflowEngine engine)
     public IWorkflowClient Client { get; } = client;
 
     public async Task StartAsync<TWorkflow>(string workflowId)
-        where TWorkflow : class
+        where TWorkflow : Workflow
     {
         await Client.StartAsync<TWorkflow>(workflowId, "input", TestContext.Current.CancellationToken);
         await RunUntilIdleAsync();

@@ -5,9 +5,15 @@ namespace Varig.Messaging;
 /// Varig.RabbitMq, implements it; workflow code never uses it.
 /// </summary>
 /// <remarks>
+/// <para>
 /// The relay calls <see cref="SendAsync"/> for each message in the outbox, and removes the message when the call
 /// completes. A send can repeat: after a crash between the send and the removal, or when the relay's lease on the
 /// message ran out. Pass <see cref="OutgoingMessage.MessageId"/> on, so the consumer can drop a second delivery.
+/// </para>
+/// <para>
+/// Varig adds a member to this interface only with a default implementation, so a class of your own that implements it,
+/// such as a transport for another broker, still compiles after an update.
+/// </para>
 /// </remarks>
 public interface IMessageTransport
 {

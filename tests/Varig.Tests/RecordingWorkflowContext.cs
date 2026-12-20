@@ -43,7 +43,7 @@ internal sealed class RecordingWorkflowContext(string workflowId) : IWorkflowCon
     }
 
     public Task<ChildWorkflow<TResult>> StartChildAsync<TWorkflow, TResult>(string name, object input)
-        where TWorkflow : class
+        where TWorkflow : Workflow
     {
         Operations.Add(new RecordedOperation("ChildWorkflow", name));
         return Task.FromResult(new ChildWorkflow<TResult>(name, $"{WorkflowId}:{name}", () => Task.FromResult(default(TResult)!)));

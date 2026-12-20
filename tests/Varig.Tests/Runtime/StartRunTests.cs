@@ -89,6 +89,35 @@ public sealed class StartRunTests
         (await host.Client.GetRunAsync("order-1", _cancellationToken)).ShouldBeNull();
     }
 
+    [Fact]
+    public async Task StartingARunWhoseIdHasAColonIsRejected()
+    {
+        // Arrange
+        await using var host = TestHost.Create();
+        var run = CreateRun(host, "order-1") with { Id = "parent-1:child" };
+
+        // Act
+        var act = () => host.Client.StartRunAsync(run, _cancellationToken);
+
+        // Assert
+        (await act.ShouldThrowAsync<ArgumentException>()).ParamName.ShouldBe("run");
+        (await host.Client.GetRunAsync("parent-1:child", _cancellationToken)).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task StartingARunWithTheIdOfARunOfAnotherWorkflowIsRejected()
+    {
+        // Arrange
+        await using var host = TestHost.Create();
+        await host.Client.StartAsync<TrialWorkflow>("order-1", "customer-1", _cancellationToken);
+
+        // Act
+        var act = () => host.Client.StartRunAsync(CreateRun(host, "order-1"), _cancellationToken);
+
+        // Assert
+        await act.ShouldThrowAsync<InvalidOperationException>();
+    }
+
     private static WorkflowRun CreateRun(WorkflowTestHost host, string workflowId) =>
         host.Services.GetRequiredService<IWorkflowRunFactory>().CreateRun<OrderWorkflow>(workflowId, new OrderInput("1"));
 }
