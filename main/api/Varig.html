@@ -122,6 +122,11 @@ policies allow no more attempts.</p>
 </dd>
     </dl>
     <dl class="jumplist">
+      <dt><a class="xref" href="Varig.JournalEntry.html">JournalEntry</a></dt>
+      <dd><p>The journal's record of one durable operation of a run. A replay reads it instead of repeating the operation.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
       <dt><a class="xref" href="Varig.RetryPolicy.html">RetryPolicy</a></dt>
       <dd><p>How the engine retries a step that throws.</p>
 </dd>
@@ -181,6 +186,11 @@ failure on any instance and after any redeploy.</p>
 </dd>
     </dl>
     <dl class="jumplist">
+      <dt><a class="xref" href="Varig.WorkflowRun.html">WorkflowRun</a></dt>
+      <dd><p>One run of a workflow as the store keeps it.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
       <dt><a class="xref" href="Varig.WorkflowVersionAttribute.html">WorkflowVersionAttribute</a></dt>
       <dd><p>Sets the version of a workflow, so that a change to the workflow's code can keep the path of runs that started on
 an earlier version.</p>
@@ -197,6 +207,31 @@ Interfaces
     <dl class="jumplist">
       <dt><a class="xref" href="Varig.IWorkflowContext.html">IWorkflowContext</a></dt>
       <dd><p>The engine's handle to one workflow run. Every durable operation a workflow performs goes through it.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.IWorkflowRunFactory.html">IWorkflowRunFactory</a></dt>
+      <dd><p>Builds a new run the way <a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_StartAsync__1_System_String_System_Object_System_Threading_CancellationToken_">StartAsync&lt;TWorkflow&gt;(string, object, CancellationToken)</a> does, without storing it. An application
+uses it to decide on a run now and start it later with <a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_StartRunAsync_Varig_WorkflowRun_System_Threading_CancellationToken_">StartRunAsync(WorkflowRun, CancellationToken)</a>. A store package
+uses it to add a run to a write of its own, such as one in the application's own transaction.</p>
+</dd>
+    </dl>
+    <h3 id="enums">
+Enums
+</h3>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.JournalEntryKind.html">JournalEntryKind</a></dt>
+      <dd><p>The kind of durable operation a journal entry records.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.JournalEntryStatus.html">JournalEntryStatus</a></dt>
+      <dd><p>How far a journaled operation has come.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.WorkflowStatus.html">WorkflowStatus</a></dt>
+      <dd><p>Where a workflow run is in its life.</p>
 </dd>
     </dl>
 

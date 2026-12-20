@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Vulthil/Varig/new/main/docs/api/new?filename=Varig_Storage_WorkflowStatus.md&amp;value=---%0Auid%3A%20Varig.Storage.WorkflowStatus%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Vulthil/Varig/new/main/docs/api/new?filename=Varig_WorkflowStatus.md&amp;value=---%0Auid%3A%20Varig.WorkflowStatus%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -90,18 +90,18 @@
           <nav id="breadcrumb"></nav>
         </div>
 
-        <article data-uid="Varig.Storage.WorkflowStatus">
+        <article data-uid="Varig.WorkflowStatus">
 
 
 
 
-  <h1 id="Varig_Storage_WorkflowStatus" data-uid="Varig.Storage.WorkflowStatus" class="text-break">
+  <h1 id="Varig_WorkflowStatus" data-uid="Varig.WorkflowStatus" class="text-break">
     <span dir="auto">Enum WorkflowStatus</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowStatus.cs/#L4"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowStatus.cs/#L4"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
-    <dl><dt>Namespace</dt><dd><a class="xref" href="Varig.html">Varig</a>.<a class="xref" href="Varig.Storage.html">Storage</a></dd></dl>
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Varig.html">Varig</a></dd></dl>
   <dl><dt>Assembly</dt><dd>Varig.dll</dd></dl>
   </div>
 
@@ -124,27 +124,27 @@
   <h2 id="fields">Fields
 </h2>
   <dl class="parameters">
-    <dt id="Varig_Storage_WorkflowStatus_Canceled"><code>Canceled = 4</code></dt>
+    <dt id="Varig_WorkflowStatus_Canceled"><code>Canceled = 4</code></dt>
   
   <dd><p>A <a class="xref" href="Varig.WorkflowCanceledException.html">WorkflowCanceledException</a> left the workflow, most often because the run was canceled with
 <a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_CancelAsync_System_String_System_String_System_Threading_CancellationToken_">CancelAsync(string, string?, CancellationToken)</a>.</p>
 </dd>
-    <dt id="Varig_Storage_WorkflowStatus_Completed"><code>Completed = 2</code></dt>
+    <dt id="Varig_WorkflowStatus_Completed"><code>Completed = 2</code></dt>
   
   <dd><p>The workflow returned a result.</p>
 </dd>
-    <dt id="Varig_Storage_WorkflowStatus_Failed"><code>Failed = 3</code></dt>
+    <dt id="Varig_WorkflowStatus_Failed"><code>Failed = 3</code></dt>
   
   <dd><p>The workflow threw an exception it did not catch.</p>
 </dd>
-    <dt id="Varig_Storage_WorkflowStatus_Parked"><code>Parked = 1</code></dt>
+    <dt id="Varig_WorkflowStatus_Parked"><code>Parked = 1</code></dt>
   
-  <dd><p>The run waits for a timer or an event. It is due at <a class="xref" href="Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_WakeAt">WakeAt</a>, or earlier when a matching
+  <dd><p>The run waits for a timer or an event. It is due at <a class="xref" href="Varig.WorkflowRun.html#Varig_WorkflowRun_WakeAt">WakeAt</a>, or earlier when a matching
 event arrives.</p>
 </dd>
-    <dt id="Varig_Storage_WorkflowStatus_Pending"><code>Pending = 0</code></dt>
+    <dt id="Varig_WorkflowStatus_Pending"><code>Pending = 0</code></dt>
   
-  <dd><p>The run is new or ready to resume, and is due at <a class="xref" href="Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_WakeAt">WakeAt</a>.</p>
+  <dd><p>The run is new or ready to resume, and is due at <a class="xref" href="Varig.WorkflowRun.html#Varig_WorkflowRun_WakeAt">WakeAt</a>.</p>
 </dd>
   </dl>
 
@@ -153,7 +153,7 @@ event arrives.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowStatus.cs/#L4" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowStatus.cs/#L4" class="edit-link">Edit this page</a>
         </div>
 
 

@@ -96,7 +96,7 @@
 
   <h1 id="Varig_WorkflowEngine" data-uid="Varig.WorkflowEngine" class="text-break">
     <span dir="auto">Class WorkflowEngine</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowEngine.cs/#L34"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowEngine.cs/#L38"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -171,6 +171,10 @@ journal the next time an instance leases it.
 The engine also relays the messages that runs send: <a class="xref" href="Varig.WorkflowEngine.html#Varig_WorkflowEngine_SendDueMessagesAsync_System_Int32_System_Threading_CancellationToken_">SendDueMessagesAsync(int, CancellationToken)</a> hands the due messages in the
 outbox to the registered <a class="xref" href="Varig.Messaging.IMessageTransport.html">IMessageTransport</a>. The background worker calls it too.
 </p>
+<p>
+<a class="xref" href="Varig.WorkflowEngine.html#Varig_WorkflowEngine_DeleteExpiredRunsAsync_System_Threading_CancellationToken_">DeleteExpiredRunsAsync(CancellationToken)</a> deletes the runs that finished before the retention period. The background
+worker calls it once an hour.
+</p>
 </div>
 
 
@@ -178,11 +182,63 @@ outbox to the registered <a class="xref" href="Varig.Messaging.IMessageTransport
 </h2>
 
 
+  <a id="Varig_WorkflowEngine_DeleteExpiredRunsAsync_" data-uid="Varig.WorkflowEngine.DeleteExpiredRunsAsync*" data-overload></a>
+
+  <h3 id="Varig_WorkflowEngine_DeleteExpiredRunsAsync_System_Threading_CancellationToken_" data-uid="Varig.WorkflowEngine.DeleteExpiredRunsAsync(System.Threading.CancellationToken)">
+    <span dir="auto">DeleteExpiredRunsAsync(CancellationToken)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowEngine.cs/#L120"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Deletes the runs that finished before the <a class="xref" href="Varig.VarigBuilder.html#Varig_VarigBuilder_FinishedRunRetention">FinishedRunRetention</a> period, with their
+journals, and the events published before it that no unfinished run can take.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Task&lt;int&gt; DeleteExpiredRunsAsync(CancellationToken cancellationToken)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>A token that stops the delete. The next call deletes what this one left.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>&gt;</dt>
+    <dd><p>The number of runs deleted; 0 when <a class="xref" href="Varig.VarigBuilder.html#Varig_VarigBuilder_FinishedRunRetention">FinishedRunRetention</a> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Varig_WorkflowEngine_DeleteExpiredRunsAsync_System_Threading_CancellationToken__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The background worker deletes once an hour. With <a class="xref" href="Varig.VarigBuilder.html#Varig_VarigBuilder_WorkerEnabled">WorkerEnabled</a> turned off, call it on
+your own schedule. It deletes in batches of 1,000 rows until no expired row is left. It keeps a finished child of
+an unfinished parent, because the parent reads the child's result, and an event that an unfinished run can still
+take.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a></dt>
+    <dd><p><code class="paramref">cancellationToken</code> was canceled.</p>
+</dd>
+  </dl>
+
+
+
   <a id="Varig_WorkflowEngine_ExecuteDueRunsAsync_" data-uid="Varig.WorkflowEngine.ExecuteDueRunsAsync*" data-overload></a>
 
   <h3 id="Varig_WorkflowEngine_ExecuteDueRunsAsync_System_Int32_System_Threading_CancellationToken_" data-uid="Varig.WorkflowEngine.ExecuteDueRunsAsync(System.Int32,System.Threading.CancellationToken)">
     <span dir="auto">ExecuteDueRunsAsync(int, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowEngine.cs/#L88"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowEngine.cs/#L92"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Leases up to <code class="paramref">maxCount</code> due runs and executes them one after another, each until it completes,
@@ -235,7 +291,7 @@ it resumes on the next lease.</p>
 
   <h3 id="Varig_WorkflowEngine_SendDueMessagesAsync_System_Int32_System_Threading_CancellationToken_" data-uid="Varig.WorkflowEngine.SendDueMessagesAsync(System.Int32,System.Threading.CancellationToken)">
     <span dir="auto">SendDueMessagesAsync(int, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowEngine.cs/#L116"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowEngine.cs/#L140"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Leases up to <code class="paramref">maxCount</code> due messages in the outbox and hands them to the registered
@@ -295,7 +351,7 @@ not know waits a minute, because another instance may know it.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowEngine.cs/#L34" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowEngine.cs/#L38" class="edit-link">Edit this page</a>
         </div>
 
 

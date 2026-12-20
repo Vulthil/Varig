@@ -96,7 +96,7 @@
 
   <h1 id="Varig_Storage_EventWait" data-uid="Varig.Storage.EventWait" class="text-break">
     <span dir="auto">Class EventWait</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L7"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L9"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -109,7 +109,8 @@
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public sealed record EventWait : IEquatable&lt;EventWait&gt;</code></pre>
+    <pre><code class="lang-csharp hljs">[Experimental(&quot;VARIG9001&quot;, UrlFormat = &quot;https://vulthil.github.io/Varig/main/articles/analyzers.html#varig9001&quot;)]
+public sealed record EventWait : IEquatable&lt;EventWait&gt;</code></pre>
   </div>
 
 
@@ -167,7 +168,7 @@
 
   <h3 id="Varig_Storage_EventWait__ctor_System_String_System_String_System_String_" data-uid="Varig.Storage.EventWait.#ctor(System.String,System.String,System.String)">
     <span dir="auto">EventWait(string, string, string)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L7"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L9"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>An event a parked run waits for. A published event with the same type and correlation key wakes the run.</p>
@@ -210,7 +211,7 @@
 
   <h3 id="Varig_Storage_EventWait_CorrelationKey" data-uid="Varig.Storage.EventWait.CorrelationKey">
     <span dir="auto">CorrelationKey</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L7"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L10"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>The key that matches an event to the wait.</p>
@@ -242,7 +243,7 @@
 
   <h3 id="Varig_Storage_EventWait_EventType" data-uid="Varig.Storage.EventWait.EventType">
     <span dir="auto">EventType</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L7"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L10"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>The stable name of the event type.</p>
@@ -274,7 +275,7 @@
 
   <h3 id="Varig_Storage_EventWait_Name" data-uid="Varig.Storage.EventWait.Name">
     <span dir="auto">Name</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L7"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L10"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>The name of the wait in the run's journal.</p>
@@ -306,7 +307,7 @@
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L7" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L9" class="edit-link">Edit this page</a>
         </div>
 
 

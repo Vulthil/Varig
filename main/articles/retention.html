@@ -108,7 +108,9 @@
 <li>Every instance with a worker deletes. Two instances that delete at the same time do not disturb each other: a row that one deletes, the other skips.</li>
 <li>To keep finished runs forever, set <code>FinishedRunRetention = null</code>.</li>
 </ul>
-<p>With <code>WorkerEnabled = false</code>, Varig deletes nothing. To delete on your own schedule, call <code>IWorkflowStore.DeleteFinishedRunsAsync</code> and <code>IWorkflowStore.DeleteEventsAsync</code>.</p>
+<p>With <code>WorkerEnabled = false</code>, Varig deletes nothing by itself. To delete on your own schedule, call <code>WorkflowEngine.DeleteExpiredRunsAsync</code>. It deletes what the worker deletes, with the same <code>FinishedRunRetention</code>, and returns the number of runs it deleted:</p>
+<pre><code class="lang-csharp">var deleted = await engine.DeleteExpiredRunsAsync(cancellationToken);
+</code></pre>
 <h2 id="what-the-retention-keeps">What the retention keeps</h2>
 <ul>
 <li><strong>A finished child of an unfinished parent.</strong> The parent reads the child's result from the child run, so the child stays until its parent finishes.</li>

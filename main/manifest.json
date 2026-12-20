@@ -279,6 +279,62 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Varig.IWorkflowRunFactory.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.IWorkflowRunFactory.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.IWorkflowRunFactory",
+      "Summary": "<p sourcefile=\"api/Varig.IWorkflowRunFactory.yml\" sourcestartlinenumber=\"1\">Builds a new run the way <xref href=\"Varig.IWorkflowClient.StartAsync%60%601(System.String%2cSystem.Object%2cSystem.Threading.CancellationToken)\" data-throw-if-not-resolved=\"false\"></xref> does, without storing it. An application\nuses it to decide on a run now and start it later with <xref href=\"Varig.IWorkflowClient.StartRunAsync(Varig.WorkflowRun%2cSystem.Threading.CancellationToken)\" data-throw-if-not-resolved=\"false\"></xref>. A store package\nuses it to add a run to a write of its own, such as one in the application's own transaction.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.JournalEntry.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.JournalEntry.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.JournalEntry",
+      "Summary": "<p sourcefile=\"api/Varig.JournalEntry.yml\" sourcestartlinenumber=\"1\">The journal's record of one durable operation of a run. A replay reads it instead of repeating the operation.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.JournalEntryKind.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.JournalEntryKind.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.JournalEntryKind",
+      "Summary": "<p sourcefile=\"api/Varig.JournalEntryKind.yml\" sourcestartlinenumber=\"1\">The kind of durable operation a journal entry records.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.JournalEntryStatus.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.JournalEntryStatus.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.JournalEntryStatus",
+      "Summary": "<p sourcefile=\"api/Varig.JournalEntryStatus.yml\" sourcestartlinenumber=\"1\">How far a journaled operation has come.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Varig.Messaging.IEventRegistry.yml",
       "output": {
         ".html": {
@@ -503,20 +559,6 @@
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "api/Varig.Storage.IWorkflowRunFactory.yml",
-      "output": {
-        ".html": {
-          "relative_path": "api/Varig.Storage.IWorkflowRunFactory.html"
-        }
-      },
-      "version": "",
-      "Uid": null,
-      "IsMRef": true,
-      "Title": "Varig.Storage.IWorkflowRunFactory",
-      "Summary": "<p sourcefile=\"api/Varig.Storage.IWorkflowRunFactory.yml\" sourcestartlinenumber=\"1\">Builds a new run the way <xref href=\"Varig.IWorkflowClient.StartAsync%60%601(System.String%2cSystem.Object%2cSystem.Threading.CancellationToken)\" data-throw-if-not-resolved=\"false\"></xref> does, without storing it. A store package\nuses it to add a run to a write of its own, such as one in the application's own transaction.</p>\n"
-    },
-    {
-      "type": "ManagedReference",
       "source_relative_path": "api/Varig.Storage.IWorkflowStore.yml",
       "output": {
         ".html": {
@@ -528,48 +570,6 @@
       "IsMRef": true,
       "Title": "Varig.Storage.IWorkflowStore",
       "Summary": "<p sourcefile=\"api/Varig.Storage.IWorkflowStore.yml\" sourcestartlinenumber=\"1\">Persists workflow runs, their journals, and the events that wake them. Storage providers implement it; workflow code\nnever uses it.</p>\n"
-    },
-    {
-      "type": "ManagedReference",
-      "source_relative_path": "api/Varig.Storage.JournalEntry.yml",
-      "output": {
-        ".html": {
-          "relative_path": "api/Varig.Storage.JournalEntry.html"
-        }
-      },
-      "version": "",
-      "Uid": null,
-      "IsMRef": true,
-      "Title": "Varig.Storage.JournalEntry",
-      "Summary": "<p sourcefile=\"api/Varig.Storage.JournalEntry.yml\" sourcestartlinenumber=\"1\">The journal's record of one durable operation of a run. A replay reads it instead of repeating the operation.</p>\n"
-    },
-    {
-      "type": "ManagedReference",
-      "source_relative_path": "api/Varig.Storage.JournalEntryKind.yml",
-      "output": {
-        ".html": {
-          "relative_path": "api/Varig.Storage.JournalEntryKind.html"
-        }
-      },
-      "version": "",
-      "Uid": null,
-      "IsMRef": true,
-      "Title": "Varig.Storage.JournalEntryKind",
-      "Summary": "<p sourcefile=\"api/Varig.Storage.JournalEntryKind.yml\" sourcestartlinenumber=\"1\">The kind of durable operation a journal entry records.</p>\n"
-    },
-    {
-      "type": "ManagedReference",
-      "source_relative_path": "api/Varig.Storage.JournalEntryStatus.yml",
-      "output": {
-        ".html": {
-          "relative_path": "api/Varig.Storage.JournalEntryStatus.html"
-        }
-      },
-      "version": "",
-      "Uid": null,
-      "IsMRef": true,
-      "Title": "Varig.Storage.JournalEntryStatus",
-      "Summary": "<p sourcefile=\"api/Varig.Storage.JournalEntryStatus.yml\" sourcestartlinenumber=\"1\">How far a journaled operation has come.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -640,34 +640,6 @@
       "IsMRef": true,
       "Title": "Varig.Storage.WorkflowLease",
       "Summary": "<p sourcefile=\"api/Varig.Storage.WorkflowLease.yml\" sourcestartlinenumber=\"1\">An engine instance's exclusive, time-limited right to execute a workflow run.</p>\n"
-    },
-    {
-      "type": "ManagedReference",
-      "source_relative_path": "api/Varig.Storage.WorkflowRun.yml",
-      "output": {
-        ".html": {
-          "relative_path": "api/Varig.Storage.WorkflowRun.html"
-        }
-      },
-      "version": "",
-      "Uid": null,
-      "IsMRef": true,
-      "Title": "Varig.Storage.WorkflowRun",
-      "Summary": "<p sourcefile=\"api/Varig.Storage.WorkflowRun.yml\" sourcestartlinenumber=\"1\">One run of a workflow as the store keeps it.</p>\n"
-    },
-    {
-      "type": "ManagedReference",
-      "source_relative_path": "api/Varig.Storage.WorkflowStatus.yml",
-      "output": {
-        ".html": {
-          "relative_path": "api/Varig.Storage.WorkflowStatus.html"
-        }
-      },
-      "version": "",
-      "Uid": null,
-      "IsMRef": true,
-      "Title": "Varig.Storage.WorkflowStatus",
-      "Summary": "<p sourcefile=\"api/Varig.Storage.WorkflowStatus.yml\" sourcestartlinenumber=\"1\">Where a workflow run is in its life.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -864,6 +836,34 @@
       "IsMRef": true,
       "Title": "Varig.WorkflowError",
       "Summary": "<p sourcefile=\"api/Varig.WorkflowError.yml\" sourcestartlinenumber=\"1\">An exception as the journal keeps it. The exception object itself is not stored, so a replay can rebuild the same\nfailure on any instance and after any redeploy.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.WorkflowRun.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.WorkflowRun.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.WorkflowRun",
+      "Summary": "<p sourcefile=\"api/Varig.WorkflowRun.yml\" sourcestartlinenumber=\"1\">One run of a workflow as the store keeps it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.WorkflowStatus.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.WorkflowStatus.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.WorkflowStatus",
+      "Summary": "<p sourcefile=\"api/Varig.WorkflowStatus.yml\" sourcestartlinenumber=\"1\">Where a workflow run is in its life.</p>\n"
     },
     {
       "type": "ManagedReference",

@@ -96,7 +96,7 @@
 
   <h1 id="Varig_IWorkflowClient" data-uid="Varig.IWorkflowClient" class="text-break">
     <span dir="auto">Interface IWorkflowClient</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L10"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L9"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -136,7 +136,7 @@ the runs.</p>
 
   <h3 id="Varig_IWorkflowClient_CancelAsync_System_String_System_String_System_Threading_CancellationToken_" data-uid="Varig.IWorkflowClient.CancelAsync(System.String,System.String,System.Threading.CancellationToken)">
     <span dir="auto">CancelAsync(string, string?, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L95"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L112"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Cancels an unfinished run and its unfinished child workflows.</p>
@@ -180,7 +180,7 @@ has the id or the run has finished.</p>
 The store keeps the request with the run and makes a waiting run due at once. The workflow gets a
 <a class="xref" href="Varig.WorkflowCanceledException.html">WorkflowCanceledException</a> at its next durable operation that would do new work. When the exception
 leaves the workflow, the undo actions of its <a class="xref" href="Varig.Compensation.html">Compensation</a> run newest first, and the run ends as
-<a class="xref" href="Varig.Storage.WorkflowStatus.html#Varig_Storage_WorkflowStatus_Canceled">Canceled</a>.
+<a class="xref" href="Varig.WorkflowStatus.html#Varig_WorkflowStatus_Canceled">Canceled</a>.
 </p>
 <p>
 A run that executes when the cancel comes sees it when the engine renews its lease, every third of
@@ -205,7 +205,7 @@ same run changes nothing: the first reason stays.
 
   <h3 id="Varig_IWorkflowClient_DeleteRunAsync_System_String_System_Threading_CancellationToken_" data-uid="Varig.IWorkflowClient.DeleteRunAsync(System.String,System.Threading.CancellationToken)">
     <span dir="auto">DeleteRunAsync(string, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L112"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L129"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Deletes a finished run at once, with its child runs and their journals.</p>
@@ -263,7 +263,7 @@ sent and then removed. Events stay until the retention deletes them. After the d
 
   <h3 id="Varig_IWorkflowClient_GetRunAsync_System_String_System_Threading_CancellationToken_" data-uid="Varig.IWorkflowClient.GetRunAsync(System.String,System.Threading.CancellationToken)">
     <span dir="auto">GetRunAsync(string, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L118"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L135"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets a run's current state.</p>
@@ -286,7 +286,7 @@ sent and then removed. Events stay until the retention deletes them. After the d
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Varig.Storage.WorkflowRun.html">WorkflowRun</a>&gt;</dt>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Varig.WorkflowRun.html">WorkflowRun</a>&gt;</dt>
     <dd><p>The run, or <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> when no run has the id.</p>
 </dd>
   </dl>
@@ -305,7 +305,7 @@ sent and then removed. Events stay until the retention deletes them. After the d
 
   <h3 id="Varig_IWorkflowClient_PublishEventAsync__1_System_String___0_System_Threading_CancellationToken_" data-uid="Varig.IWorkflowClient.PublishEventAsync``1(System.String,``0,System.Threading.CancellationToken)">
     <span dir="auto">PublishEventAsync&lt;TEvent&gt;(string, TEvent, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L40"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L57"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Publishes an event to the runs that wait for it.</p>
@@ -358,7 +358,7 @@ does, so 0 does not mean the event is lost.</p>
 
   <h3 id="Varig_IWorkflowClient_ReceiveEventAsync__1___0_System_String_System_Threading_CancellationToken_" data-uid="Varig.IWorkflowClient.ReceiveEventAsync``1(``0,System.String,System.Threading.CancellationToken)">
     <span dir="auto">ReceiveEventAsync&lt;TEvent&gt;(TEvent, string?, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L64"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L81"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Publishes an event that arrived from outside, such as a broker message, to the runs that wait for it. The
@@ -425,7 +425,7 @@ threw, which the inner exception holds.</p>
 
   <h3 id="Varig_IWorkflowClient_StartAsync__1_System_String_System_Object_System_Threading_CancellationToken_" data-uid="Varig.IWorkflowClient.StartAsync``1(System.String,System.Object,System.Threading.CancellationToken)">
     <span dir="auto">StartAsync&lt;TWorkflow&gt;(string, object, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L25"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L24"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Starts a run of a registered workflow, unless a run with the same id exists.</p>
@@ -452,7 +452,7 @@ a caller that retries never starts a second run.</p>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Varig.Storage.WorkflowRun.html">WorkflowRun</a>&gt;</dt>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Varig.WorkflowRun.html">WorkflowRun</a>&gt;</dt>
     <dd><p>The stored run: the new one, or the existing one with the same id.</p>
 </dd>
   </dl>
@@ -482,11 +482,68 @@ a caller that retries never starts a second run.</p>
 
 
 
+  <a id="Varig_IWorkflowClient_StartRunAsync_" data-uid="Varig.IWorkflowClient.StartRunAsync*" data-overload></a>
+
+  <h3 id="Varig_IWorkflowClient_StartRunAsync_Varig_WorkflowRun_System_Threading_CancellationToken_" data-uid="Varig.IWorkflowClient.StartRunAsync(Varig.WorkflowRun,System.Threading.CancellationToken)">
+    <span dir="auto">StartRunAsync(WorkflowRun, CancellationToken)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L43"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Starts a run that <a class="xref" href="Varig.IWorkflowRunFactory.html">IWorkflowRunFactory</a> built earlier, unless a run with the same id exists.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">Task&lt;WorkflowRun&gt; StartRunAsync(WorkflowRun run, CancellationToken cancellationToken = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>run</code> <a class="xref" href="Varig.WorkflowRun.html">WorkflowRun</a></dt>
+    <dd><p>The new run, as <a class="xref" href="Varig.IWorkflowRunFactory.html#Varig_IWorkflowRunFactory_CreateRun__1_System_String_System_Object_">CreateRun&lt;TWorkflow&gt;(string, object)</a> built it. It can come from another instance,
+or from a message that the application serialized with System.Text.Json.</p>
+</dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>A token that cancels the operation.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Varig.WorkflowRun.html">WorkflowRun</a>&gt;</dt>
+    <dd><p>The stored run: the new one, or the existing one with the same id.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Varig_IWorkflowClient_StartRunAsync_Varig_WorkflowRun_System_Threading_CancellationToken__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Use it to decide on a run now and start it later, for example from the application's own outbox. The run keeps
+the time and the trace context of the moment it was built. This instance does not need to know the run's
+workflow: an instance that knows it executes the run.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">run</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">run</code> is not a new run: it is not <a class="xref" href="Varig.WorkflowStatus.html#Varig_WorkflowStatus_Pending">Pending</a>, has a lease, or has a parent.</p>
+</dd>
+  </dl>
+
+
+
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L10" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L9" class="edit-link">Edit this page</a>
         </div>
 
 

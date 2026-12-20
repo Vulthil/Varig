@@ -165,7 +165,7 @@ application's OpenTelemetry setup:
     .WithTracing(tracing =&gt; tracing.AddSource(VarigTelemetry.ActivitySourceName))
     .WithMetrics(metrics =&gt; metrics.AddMeter(VarigTelemetry.MeterName));</code></pre>
 <p>
-A run keeps the trace context that was current when it was created, in <a class="xref" href="Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_TraceParent">TraceParent</a>,
+A run keeps the trace context that was current when it was created, in <a class="xref" href="Varig.WorkflowRun.html#Varig_WorkflowRun_TraceParent">TraceParent</a>,
 so every execution of the run is a span in the trace of the request that started it, also days later.
 </p>
 </div>

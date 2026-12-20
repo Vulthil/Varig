@@ -185,7 +185,7 @@ Assert.Empty(fraudCheck.Checks);
 </code></pre>
 <p>A version that the class does not support, such as one below its <code>MinimumVersion</code>, parks the run as it does in production.</p>
 <h2 id="look-inside">Look inside</h2>
-<p><code>host.Store</code> is the <code>InMemoryWorkflowStore</code>. <code>GetJournalAsync</code> gives the journal of a run, one entry per operation name, with its status, attempt number and result.</p>
+<p><code>host.GetJournalAsync</code> gives the journal of a run, one entry per operation name, with its status, attempt number and result.</p>
 <h2 id="what-to-test">What to test</h2>
 <ul>
 <li>Every path through the workflow: each outcome and each timeout.</li>

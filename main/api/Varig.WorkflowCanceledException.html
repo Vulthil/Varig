@@ -196,7 +196,7 @@ the cancel comes at the next operation.
 The engine throws it once per execution. After it, durable operations run as usual, so a <code>catch</code> can run
 cleanup steps, and the undo actions of a <a class="xref" href="Varig.Compensation.html">Compensation</a> run. When it leaves the workflow, the undo
 actions that have not run yet run newest first, and the run ends as
-<a class="xref" href="Varig.Storage.WorkflowStatus.html#Varig_Storage_WorkflowStatus_Canceled">Canceled</a>. A workflow that catches it and returns a result completes.
+<a class="xref" href="Varig.WorkflowStatus.html#Varig_WorkflowStatus_Canceled">Canceled</a>. A workflow that catches it and returns a result completes.
 </p>
 </div>
 

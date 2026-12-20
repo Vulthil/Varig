@@ -96,7 +96,7 @@
 
   <h1 id="Varig_Storage_IDueRunSignal" data-uid="Varig.Storage.IDueRunSignal" class="text-break">
     <span dir="auto">Interface IDueRunSignal</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IDueRunSignal.cs/#L14"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IDueRunSignal.cs/#L16"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -110,7 +110,8 @@ interval. A storage provider registers it, such as Varig.Npgsql with PostgreSQL'
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public interface IDueRunSignal</code></pre>
+    <pre><code class="lang-csharp hljs">[Experimental(&quot;VARIG9001&quot;, UrlFormat = &quot;https://vulthil.github.io/Varig/main/articles/analyzers.html#varig9001&quot;)]
+public interface IDueRunSignal</code></pre>
   </div>
 
 
@@ -140,7 +141,7 @@ signal announces, such as a run whose timer came due, and the runs of a signal t
 
   <h3 id="Varig_Storage_IDueRunSignal_WaitAsync_System_Threading_CancellationToken_" data-uid="Varig.Storage.IDueRunSignal.WaitAsync(System.Threading.CancellationToken)">
     <span dir="auto">WaitAsync(CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IDueRunSignal.cs/#L24"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IDueRunSignal.cs/#L27"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Waits until runs may have become due.</p>
@@ -180,7 +181,7 @@ while no wait is in progress completes the next wait at once, so the worker miss
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IDueRunSignal.cs/#L14" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/IDueRunSignal.cs/#L16" class="edit-link">Edit this page</a>
         </div>
 
 

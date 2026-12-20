@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Vulthil/Varig/new/main/docs/api/new?filename=Varig_Storage_WorkflowRun.md&amp;value=---%0Auid%3A%20Varig.Storage.WorkflowRun%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Vulthil/Varig/new/main/docs/api/new?filename=Varig_WorkflowRun.md&amp;value=---%0Auid%3A%20Varig.WorkflowRun%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -90,17 +90,17 @@
           <nav id="breadcrumb"></nav>
         </div>
 
-        <article data-uid="Varig.Storage.WorkflowRun">
+        <article data-uid="Varig.WorkflowRun">
 
 
 
-  <h1 id="Varig_Storage_WorkflowRun" data-uid="Varig.Storage.WorkflowRun" class="text-break">
+  <h1 id="Varig_WorkflowRun" data-uid="Varig.WorkflowRun" class="text-break">
     <span dir="auto">Class WorkflowRun</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L4"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowRun.cs/#L11"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
-    <dl><dt>Namespace</dt><dd><a class="xref" href="Varig.html">Varig</a>.<a class="xref" href="Varig.Storage.html">Storage</a></dd></dl>
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Varig.html">Varig</a></dd></dl>
   <dl><dt>Assembly</dt><dd>Varig.dll</dd></dl>
   </div>
 
@@ -126,7 +126,7 @@
   <dl class="typelist implements">
     <dt>Implements</dt>
     <dd>
-      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable</a>&lt;<a class="xref" href="Varig.Storage.WorkflowRun.html">WorkflowRun</a>&gt;</div>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable</a>&lt;<a class="xref" href="Varig.WorkflowRun.html">WorkflowRun</a>&gt;</div>
     </dd>
   </dl>
 
@@ -157,17 +157,22 @@
 
 
 
+  <h2 id="Varig_WorkflowRun_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>An application can serialize a new run with System.Text.Json and start it later with
+<a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_StartRunAsync_Varig_WorkflowRun_System_Threading_CancellationToken_">StartRunAsync(WorkflowRun, CancellationToken)</a>, so its JSON is stored data: a later version of Varig keeps the property
+names and adds no required property.</p>
+</div>
 
 
   <h2 class="section" id="properties">Properties
 </h2>
 
 
-  <a id="Varig_Storage_WorkflowRun_CancelReason_" data-uid="Varig.Storage.WorkflowRun.CancelReason*" data-overload></a>
+  <a id="Varig_WorkflowRun_CancelReason_" data-uid="Varig.WorkflowRun.CancelReason*" data-overload></a>
 
-  <h3 id="Varig_Storage_WorkflowRun_CancelReason" data-uid="Varig.Storage.WorkflowRun.CancelReason">
+  <h3 id="Varig_WorkflowRun_CancelReason" data-uid="Varig.WorkflowRun.CancelReason">
     <span dir="auto">CancelReason</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L78"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowRun.cs/#L85"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the reason that the first cancel request for the run gave.</p>
@@ -197,11 +202,11 @@ changes it, so every replay delivers the same <a class="xref" href="Varig.Workfl
 
 
 
-  <a id="Varig_Storage_WorkflowRun_CancelRequestedAt_" data-uid="Varig.Storage.WorkflowRun.CancelRequestedAt*" data-overload></a>
+  <a id="Varig_WorkflowRun_CancelRequestedAt_" data-uid="Varig.WorkflowRun.CancelRequestedAt*" data-overload></a>
 
-  <h3 id="Varig_Storage_WorkflowRun_CancelRequestedAt" data-uid="Varig.Storage.WorkflowRun.CancelRequestedAt">
+  <h3 id="Varig_WorkflowRun_CancelRequestedAt" data-uid="Varig.WorkflowRun.CancelRequestedAt">
     <span dir="auto">CancelRequestedAt</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L71"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowRun.cs/#L78"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets when the store took the first cancel request for the run.</p>
@@ -231,11 +236,11 @@ changes it, so every replay delivers the same <a class="xref" href="Varig.Workfl
 
 
 
-  <a id="Varig_Storage_WorkflowRun_CreatedAt_" data-uid="Varig.Storage.WorkflowRun.CreatedAt*" data-overload></a>
+  <a id="Varig_WorkflowRun_CreatedAt_" data-uid="Varig.WorkflowRun.CreatedAt*" data-overload></a>
 
-  <h3 id="Varig_Storage_WorkflowRun_CreatedAt" data-uid="Varig.Storage.WorkflowRun.CreatedAt">
+  <h3 id="Varig_WorkflowRun_CreatedAt" data-uid="Varig.WorkflowRun.CreatedAt">
     <span dir="auto">CreatedAt</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L52"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowRun.cs/#L59"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets when the run was created.</p>
@@ -264,11 +269,11 @@ changes it, so every replay delivers the same <a class="xref" href="Varig.Workfl
 
 
 
-  <a id="Varig_Storage_WorkflowRun_Error_" data-uid="Varig.Storage.WorkflowRun.Error*" data-overload></a>
+  <a id="Varig_WorkflowRun_Error_" data-uid="Varig.WorkflowRun.Error*" data-overload></a>
 
-  <h3 id="Varig_Storage_WorkflowRun_Error" data-uid="Varig.Storage.WorkflowRun.Error">
+  <h3 id="Varig_WorkflowRun_Error" data-uid="Varig.WorkflowRun.Error">
     <span dir="auto">Error</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L86"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowRun.cs/#L93"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the error of a failed or canceled run.</p>
@@ -297,11 +302,11 @@ changes it, so every replay delivers the same <a class="xref" href="Varig.Workfl
 
 
 
-  <a id="Varig_Storage_WorkflowRun_FinishedAt_" data-uid="Varig.Storage.WorkflowRun.FinishedAt*" data-overload></a>
+  <a id="Varig_WorkflowRun_FinishedAt_" data-uid="Varig.WorkflowRun.FinishedAt*" data-overload></a>
 
-  <h3 id="Varig_Storage_WorkflowRun_FinishedAt" data-uid="Varig.Storage.WorkflowRun.FinishedAt">
+  <h3 id="Varig_WorkflowRun_FinishedAt" data-uid="Varig.WorkflowRun.FinishedAt">
     <span dir="auto">FinishedAt</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L64"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowRun.cs/#L71"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets when the run completed, failed or was canceled.</p>
@@ -330,11 +335,11 @@ changes it, so every replay delivers the same <a class="xref" href="Varig.Workfl
 
 
 
-  <a id="Varig_Storage_WorkflowRun_Id_" data-uid="Varig.Storage.WorkflowRun.Id*" data-overload></a>
+  <a id="Varig_WorkflowRun_Id_" data-uid="Varig.WorkflowRun.Id*" data-overload></a>
 
-  <h3 id="Varig_Storage_WorkflowRun_Id" data-uid="Varig.Storage.WorkflowRun.Id">
+  <h3 id="Varig_WorkflowRun_Id" data-uid="Varig.WorkflowRun.Id">
     <span dir="auto">Id</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L8"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowRun.cs/#L15"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the id the caller chose when it started the run. It is unique in the store.</p>
@@ -363,11 +368,11 @@ changes it, so every replay delivers the same <a class="xref" href="Varig.Workfl
 
 
 
-  <a id="Varig_Storage_WorkflowRun_Input_" data-uid="Varig.Storage.WorkflowRun.Input*" data-overload></a>
+  <a id="Varig_WorkflowRun_Input_" data-uid="Varig.WorkflowRun.Input*" data-overload></a>
 
-  <h3 id="Varig_Storage_WorkflowRun_Input" data-uid="Varig.Storage.WorkflowRun.Input">
+  <h3 id="Varig_WorkflowRun_Input" data-uid="Varig.WorkflowRun.Input">
     <span dir="auto">Input</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L44"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowRun.cs/#L51"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the run's serialized input.</p>
@@ -396,11 +401,11 @@ changes it, so every replay delivers the same <a class="xref" href="Varig.Workfl
 
 
 
-  <a id="Varig_Storage_WorkflowRun_Lease_" data-uid="Varig.Storage.WorkflowRun.Lease*" data-overload></a>
+  <a id="Varig_WorkflowRun_Lease_" data-uid="Varig.WorkflowRun.Lease*" data-overload></a>
 
-  <h3 id="Varig_Storage_WorkflowRun_Lease" data-uid="Varig.Storage.WorkflowRun.Lease">
+  <h3 id="Varig_WorkflowRun_Lease" data-uid="Varig.WorkflowRun.Lease">
     <span dir="auto">Lease</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L60"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowRun.cs/#L67"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the lease of the engine instance that executes the run.</p>
@@ -429,11 +434,11 @@ changes it, so every replay delivers the same <a class="xref" href="Varig.Workfl
 
 
 
-  <a id="Varig_Storage_WorkflowRun_ParentWorkflowId_" data-uid="Varig.Storage.WorkflowRun.ParentWorkflowId*" data-overload></a>
+  <a id="Varig_WorkflowRun_ParentWorkflowId_" data-uid="Varig.WorkflowRun.ParentWorkflowId*" data-overload></a>
 
-  <h3 id="Varig_Storage_WorkflowRun_ParentWorkflowId" data-uid="Varig.Storage.WorkflowRun.ParentWorkflowId">
+  <h3 id="Varig_WorkflowRun_ParentWorkflowId" data-uid="Varig.WorkflowRun.ParentWorkflowId">
     <span dir="auto">ParentWorkflowId</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L25"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowRun.cs/#L32"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the id of the run that started this run as a child workflow.</p>
@@ -463,11 +468,11 @@ store publishes <a class="xref" href="Varig.Storage.WorkflowEvent.html#Varig_Sto
 
 
 
-  <a id="Varig_Storage_WorkflowRun_Result_" data-uid="Varig.Storage.WorkflowRun.Result*" data-overload></a>
+  <a id="Varig_WorkflowRun_Result_" data-uid="Varig.WorkflowRun.Result*" data-overload></a>
 
-  <h3 id="Varig_Storage_WorkflowRun_Result" data-uid="Varig.Storage.WorkflowRun.Result">
+  <h3 id="Varig_WorkflowRun_Result" data-uid="Varig.WorkflowRun.Result">
     <span dir="auto">Result</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L82"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowRun.cs/#L89"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the serialized result of a completed run.</p>
@@ -496,11 +501,11 @@ store publishes <a class="xref" href="Varig.Storage.WorkflowEvent.html#Varig_Sto
 
 
 
-  <a id="Varig_Storage_WorkflowRun_Status_" data-uid="Varig.Storage.WorkflowRun.Status*" data-overload></a>
+  <a id="Varig_WorkflowRun_Status_" data-uid="Varig.WorkflowRun.Status*" data-overload></a>
 
-  <h3 id="Varig_Storage_WorkflowRun_Status" data-uid="Varig.Storage.WorkflowRun.Status">
+  <h3 id="Varig_WorkflowRun_Status" data-uid="Varig.WorkflowRun.Status">
     <span dir="auto">Status</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L48"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowRun.cs/#L55"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets where the run is in its life.</p>
@@ -517,7 +522,7 @@ store publishes <a class="xref" href="Varig.Storage.WorkflowEvent.html#Varig_Sto
 
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="Varig.Storage.WorkflowStatus.html">WorkflowStatus</a></dt>
+    <dt><a class="xref" href="Varig.WorkflowStatus.html">WorkflowStatus</a></dt>
     <dd><p>The run's status.</p>
 </dd>
   </dl>
@@ -529,11 +534,11 @@ store publishes <a class="xref" href="Varig.Storage.WorkflowEvent.html#Varig_Sto
 
 
 
-  <a id="Varig_Storage_WorkflowRun_TraceParent_" data-uid="Varig.Storage.WorkflowRun.TraceParent*" data-overload></a>
+  <a id="Varig_WorkflowRun_TraceParent_" data-uid="Varig.WorkflowRun.TraceParent*" data-overload></a>
 
-  <h3 id="Varig_Storage_WorkflowRun_TraceParent" data-uid="Varig.Storage.WorkflowRun.TraceParent">
+  <h3 id="Varig_WorkflowRun_TraceParent" data-uid="Varig.WorkflowRun.TraceParent">
     <span dir="auto">TraceParent</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L33"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowRun.cs/#L40"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the W3C <code>traceparent</code> of the trace that started the run.</p>
@@ -564,11 +569,11 @@ days later still shows in the trace of the request that started it. See <a class
 
 
 
-  <a id="Varig_Storage_WorkflowRun_TraceState_" data-uid="Varig.Storage.WorkflowRun.TraceState*" data-overload></a>
+  <a id="Varig_WorkflowRun_TraceState_" data-uid="Varig.WorkflowRun.TraceState*" data-overload></a>
 
-  <h3 id="Varig_Storage_WorkflowRun_TraceState" data-uid="Varig.Storage.WorkflowRun.TraceState">
+  <h3 id="Varig_WorkflowRun_TraceState" data-uid="Varig.WorkflowRun.TraceState">
     <span dir="auto">TraceState</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L40"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowRun.cs/#L47"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the W3C <code>tracestate</code> of the trace that started the run.</p>
@@ -586,7 +591,7 @@ days later still shows in the trace of the request that started it. See <a class
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The vendor data of the trace in <a class="xref" href="Varig.Storage.WorkflowRun.html#Varig_Storage_WorkflowRun_TraceParent">TraceParent</a>; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> when it had none, or more than
+    <dd><p>The vendor data of the trace in <a class="xref" href="Varig.WorkflowRun.html#Varig_WorkflowRun_TraceParent">TraceParent</a>; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> when it had none, or more than
 the 512 characters that W3C asks every system to keep.</p>
 </dd>
   </dl>
@@ -598,11 +603,11 @@ the 512 characters that W3C asks every system to keep.</p>
 
 
 
-  <a id="Varig_Storage_WorkflowRun_WakeAt_" data-uid="Varig.Storage.WorkflowRun.WakeAt*" data-overload></a>
+  <a id="Varig_WorkflowRun_WakeAt_" data-uid="Varig.WorkflowRun.WakeAt*" data-overload></a>
 
-  <h3 id="Varig_Storage_WorkflowRun_WakeAt" data-uid="Varig.Storage.WorkflowRun.WakeAt">
+  <h3 id="Varig_WorkflowRun_WakeAt" data-uid="Varig.WorkflowRun.WakeAt">
     <span dir="auto">WakeAt</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L56"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowRun.cs/#L63"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets when a pending or parked run is due to execute.</p>
@@ -631,11 +636,11 @@ the 512 characters that W3C asks every system to keep.</p>
 
 
 
-  <a id="Varig_Storage_WorkflowRun_WorkflowName_" data-uid="Varig.Storage.WorkflowRun.WorkflowName*" data-overload></a>
+  <a id="Varig_WorkflowRun_WorkflowName_" data-uid="Varig.WorkflowRun.WorkflowName*" data-overload></a>
 
-  <h3 id="Varig_Storage_WorkflowRun_WorkflowName" data-uid="Varig.Storage.WorkflowRun.WorkflowName">
+  <h3 id="Varig_WorkflowRun_WorkflowName" data-uid="Varig.WorkflowRun.WorkflowName">
     <span dir="auto">WorkflowName</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L12"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowRun.cs/#L19"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the stable name of the workflow the run executes.</p>
@@ -664,11 +669,11 @@ the 512 characters that W3C asks every system to keep.</p>
 
 
 
-  <a id="Varig_Storage_WorkflowRun_WorkflowVersion_" data-uid="Varig.Storage.WorkflowRun.WorkflowVersion*" data-overload></a>
+  <a id="Varig_WorkflowRun_WorkflowVersion_" data-uid="Varig.WorkflowRun.WorkflowVersion*" data-overload></a>
 
-  <h3 id="Varig_Storage_WorkflowRun_WorkflowVersion" data-uid="Varig.Storage.WorkflowRun.WorkflowVersion">
+  <h3 id="Varig_WorkflowRun_WorkflowVersion" data-uid="Varig.WorkflowRun.WorkflowVersion">
     <span dir="auto">WorkflowVersion</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L18"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowRun.cs/#L25"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the version of the workflow that the run started on. It never changes.</p>
@@ -701,7 +706,7 @@ the 512 characters that W3C asks every system to keep.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/WorkflowRun.cs/#L4" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Vulthil/Varig/blob/main/src/Varig/WorkflowRun.cs/#L11" class="edit-link">Edit this page</a>
         </div>
 
 
