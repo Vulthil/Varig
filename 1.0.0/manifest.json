@@ -1,0 +1,1145 @@
+{
+  "docfx_version": "2.82.0+313077c44426d596596696a799f0d672bf347920",
+  "source_base_path": "/home/runner/work/Varig/Varig/docs",
+  "xrefmap": "xrefmap.yml",
+  "files": [
+    {
+      "type": "Resource",
+      "output": {
+        "resource": {
+          "relative_path": "index.json"
+        }
+      }
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Analyzers.ClockReadAnalyzer.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Analyzers.ClockReadAnalyzer.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Analyzers.ClockReadAnalyzer",
+      "Summary": "<p sourcefile=\"api/Varig.Analyzers.ClockReadAnalyzer.yml\" sourcestartlinenumber=\"1\">Reports workflow code that reads the clock outside a step (VARIG001), such as <code>DateTime.UtcNow</code> in\n<code>RunAsync</code>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Analyzers.DirectIoAnalyzer.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Analyzers.DirectIoAnalyzer.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Analyzers.DirectIoAnalyzer",
+      "Summary": "<p sourcefile=\"api/Varig.Analyzers.DirectIoAnalyzer.yml\" sourcestartlinenumber=\"1\">Reports workflow code that does I/O outside a step (VARIG004), such as an <code>HttpClient</code> call or a\n<code>DbContext</code> query in <code>RunAsync</code>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Analyzers.NewGuidAnalyzer.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Analyzers.NewGuidAnalyzer.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Analyzers.NewGuidAnalyzer",
+      "Summary": "<p sourcefile=\"api/Varig.Analyzers.NewGuidAnalyzer.yml\" sourcestartlinenumber=\"1\">Reports workflow code that makes a new id outside a step (VARIG002), such as <code>Guid.NewGuid()</code> in\n<code>RunAsync</code>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Analyzers.RandomnessAnalyzer.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Analyzers.RandomnessAnalyzer.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Analyzers.RandomnessAnalyzer",
+      "Summary": "<p sourcefile=\"api/Varig.Analyzers.RandomnessAnalyzer.yml\" sourcestartlinenumber=\"1\">Reports workflow code that makes a random number outside a step (VARIG003), such as <code>Random.Shared.Next()</code> in\n<code>RunAsync</code>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Analyzers.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Analyzers.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Analyzers",
+      "Summary": null
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.ChildWorkflow-1.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.ChildWorkflow-1.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.ChildWorkflow<TResult>",
+      "Summary": "<p sourcefile=\"api/Varig.ChildWorkflow-1.yml\" sourcestartlinenumber=\"1\">A child workflow run that a workflow started with <xref href=\"Varig.IWorkflowContext.StartChildAsync%60%602(System.String%2cSystem.Object)\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.ChildWorkflowFailedException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.ChildWorkflowFailedException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.ChildWorkflowFailedException",
+      "Summary": "<p sourcefile=\"api/Varig.ChildWorkflowFailedException.yml\" sourcestartlinenumber=\"1\">Thrown into workflow code when a child workflow run that the workflow waits for has failed or was canceled.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Compensation.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Compensation.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Compensation",
+      "Summary": "<p sourcefile=\"api/Varig.Compensation.yml\" sourcestartlinenumber=\"1\">The undo actions of a run's completed steps, which undo those steps when a later step fails for good.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.CompensationFailedException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.CompensationFailedException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.CompensationFailedException",
+      "Summary": "<p sourcefile=\"api/Varig.CompensationFailedException.yml\" sourcestartlinenumber=\"1\">Thrown when one or more undo actions of a <xref href=\"Varig.Compensation\" data-throw-if-not-resolved=\"false\"></xref> fail for good: they threw, and their retry\npolicies allow no more attempts.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions",
+      "Summary": "<p sourcefile=\"api/Varig.EntityFrameworkCore.EntityFrameworkCoreVarigBuilderExtensions.yml\" sourcestartlinenumber=\"1\">Keeps Varig's runs in an application's own database, through EF Core.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.EntityFrameworkCore.IDbContextWorkflowStarter.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.EntityFrameworkCore.IDbContextWorkflowStarter.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.EntityFrameworkCore.IDbContextWorkflowStarter",
+      "Summary": "<p sourcefile=\"api/Varig.EntityFrameworkCore.IDbContextWorkflowStarter.yml\" sourcestartlinenumber=\"1\">Adds a new workflow run to the application's own <xref href=\"Microsoft.EntityFrameworkCore.DbContext\" data-throw-if-not-resolved=\"false\"></xref>, so the run commits in the same\n<xref href=\"Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(System.Threading.CancellationToken)\" data-throw-if-not-resolved=\"false\"></xref>, and the same transaction, as the application's data, or\nnot at all.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.EntityFrameworkCore.IDueRunNotification.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.EntityFrameworkCore.IDueRunNotification.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.EntityFrameworkCore.IDueRunNotification",
+      "Summary": "<p sourcefile=\"api/Varig.EntityFrameworkCore.IDueRunNotification.yml\" sourcestartlinenumber=\"1\">Writes the SQL that tells every instance that runs became due, in one database's dialect, so their workers look for\nthe runs at once instead of at the end of the polling interval. A provider package, such as Varig.Npgsql, registers\nit together with the <xref href=\"Varig.Storage.IDueRunSignal\" data-throw-if-not-resolved=\"false\"></xref> that receives the notification.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.EntityFrameworkCore.IRunPickupQuery.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.EntityFrameworkCore.IRunPickupQuery.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.EntityFrameworkCore.IRunPickupQuery",
+      "Summary": "<p sourcefile=\"api/Varig.EntityFrameworkCore.IRunPickupQuery.yml\" sourcestartlinenumber=\"1\">Writes the SQL that picks up due runs with row locks in one database's dialect, so instances that share the database\nlease different runs at the same time instead of trying the same ones. A provider package, such as Varig.Npgsql,\nregisters it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.EntityFrameworkCore.ITransactionRollbackDetector.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.EntityFrameworkCore.ITransactionRollbackDetector.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.EntityFrameworkCore.ITransactionRollbackDetector",
+      "Summary": "<p sourcefile=\"api/Varig.EntityFrameworkCore.ITransactionRollbackDetector.yml\" sourcestartlinenumber=\"1\">Recognizes the errors with which one database reports that it rolled a transaction back because the transaction\nconflicted with another one, such as a deadlock, so the store runs the transaction again. A provider package, such as\nVarig.SqlServer, registers it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.EntityFrameworkCore.RunTableIdentifiers.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.EntityFrameworkCore.RunTableIdentifiers.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.EntityFrameworkCore.RunTableIdentifiers",
+      "Summary": "<p sourcefile=\"api/Varig.EntityFrameworkCore.RunTableIdentifiers.yml\" sourcestartlinenumber=\"1\">The names of the runs table and the columns that an <xref href=\"Varig.EntityFrameworkCore.IRunPickupQuery\" data-throw-if-not-resolved=\"false\"></xref> needs, as the application's\n<code>DbContext</code> maps them. Each name is delimited for SQL, so the query can use it as it is.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.EntityFrameworkCore.VarigModelBuilderExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.EntityFrameworkCore.VarigModelBuilderExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.EntityFrameworkCore.VarigModelBuilderExtensions",
+      "Summary": "<p sourcefile=\"api/Varig.EntityFrameworkCore.VarigModelBuilderExtensions.yml\" sourcestartlinenumber=\"1\">Maps Varig's tables in an application's <xref href=\"Microsoft.EntityFrameworkCore.DbContext\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.EntityFrameworkCore.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.EntityFrameworkCore.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.EntityFrameworkCore",
+      "Summary": null
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.IWorkflowClient.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.IWorkflowClient.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.IWorkflowClient",
+      "Summary": "<p sourcefile=\"api/Varig.IWorkflowClient.yml\" sourcestartlinenumber=\"1\">Starts workflow runs, publishes the events they wait for, and reads their state.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.IWorkflowContext.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.IWorkflowContext.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.IWorkflowContext",
+      "Summary": "<p sourcefile=\"api/Varig.IWorkflowContext.yml\" sourcestartlinenumber=\"1\">The engine's handle to one workflow run. Every durable operation a workflow performs goes through it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.IWorkflowRunFactory.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.IWorkflowRunFactory.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.IWorkflowRunFactory",
+      "Summary": "<p sourcefile=\"api/Varig.IWorkflowRunFactory.yml\" sourcestartlinenumber=\"1\">Builds a new run the way <xref href=\"Varig.IWorkflowClient.StartAsync%60%601(System.String%2cSystem.Object%2cSystem.Threading.CancellationToken)\" data-throw-if-not-resolved=\"false\"></xref> does, without storing it. An application\nuses it to decide on a run now and start it later with <xref href=\"Varig.IWorkflowClient.StartRunAsync(Varig.WorkflowRun%2cSystem.Threading.CancellationToken)\" data-throw-if-not-resolved=\"false\"></xref>. A store package\nuses it to add a run to a write of its own, such as one in the application's own transaction.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.JournalEntry.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.JournalEntry.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.JournalEntry",
+      "Summary": "<p sourcefile=\"api/Varig.JournalEntry.yml\" sourcestartlinenumber=\"1\">The journal's record of one durable operation of a run. A replay reads it instead of repeating the operation.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.JournalEntryKind.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.JournalEntryKind.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.JournalEntryKind",
+      "Summary": "<p sourcefile=\"api/Varig.JournalEntryKind.yml\" sourcestartlinenumber=\"1\">The kind of durable operation a journal entry records.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.JournalEntryStatus.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.JournalEntryStatus.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.JournalEntryStatus",
+      "Summary": "<p sourcefile=\"api/Varig.JournalEntryStatus.yml\" sourcestartlinenumber=\"1\">How far a journaled operation has come.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Messaging.IEventRegistry.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Messaging.IEventRegistry.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Messaging.IEventRegistry",
+      "Summary": "<p sourcefile=\"api/Varig.Messaging.IEventRegistry.yml\" sourcestartlinenumber=\"1\">Reads how Varig names event types and finds their correlation keys, for a transport that receives events from a\nmessage broker and gives them to <xref href=\"Varig.IWorkflowClient.ReceiveEventAsync%60%601(%60%600%2cSystem.String%2cSystem.Threading.CancellationToken)\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Messaging.IMessageTransport.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Messaging.IMessageTransport.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Messaging.IMessageTransport",
+      "Summary": "<p sourcefile=\"api/Varig.Messaging.IMessageTransport.yml\" sourcestartlinenumber=\"1\">Hands the messages that runs send to a message broker or another system. A transport package, such as\nVarig.RabbitMq, implements it; workflow code never uses it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Messaging.OutgoingMessage.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Messaging.OutgoingMessage.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Messaging.OutgoingMessage",
+      "Summary": "<p sourcefile=\"api/Varig.Messaging.OutgoingMessage.yml\" sourcestartlinenumber=\"1\">A message from the outbox, ready for a transport to send.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Messaging.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Messaging.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Messaging",
+      "Summary": null
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Npgsql.NpgsqlVarigBuilderExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Npgsql.NpgsqlVarigBuilderExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Npgsql.NpgsqlVarigBuilderExtensions",
+      "Summary": "<p sourcefile=\"api/Varig.Npgsql.NpgsqlVarigBuilderExtensions.yml\" sourcestartlinenumber=\"1\">Keeps Varig's runs in an application's PostgreSQL database.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Npgsql.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Npgsql.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Npgsql",
+      "Summary": null
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.RabbitMq.RabbitMqBuilder.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.RabbitMq.RabbitMqBuilder.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.RabbitMq.RabbitMqBuilder",
+      "Summary": "<p sourcefile=\"api/Varig.RabbitMq.RabbitMqBuilder.yml\" sourcestartlinenumber=\"1\">Configures how Varig connects to RabbitMQ, and which events this application receives from it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.RabbitMq.RabbitMqVarigBuilderExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.RabbitMq.RabbitMqVarigBuilderExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.RabbitMq.RabbitMqVarigBuilderExtensions",
+      "Summary": "<p sourcefile=\"api/Varig.RabbitMq.RabbitMqVarigBuilderExtensions.yml\" sourcestartlinenumber=\"1\">Registers RabbitMQ as Varig's message transport.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.RabbitMq.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.RabbitMq.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.RabbitMq",
+      "Summary": null
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.RetryPolicy.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.RetryPolicy.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.RetryPolicy",
+      "Summary": "<p sourcefile=\"api/Varig.RetryPolicy.yml\" sourcestartlinenumber=\"1\">How the engine retries a step that throws.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.SqlServer.SqlServerVarigBuilderExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.SqlServer.SqlServerVarigBuilderExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.SqlServer.SqlServerVarigBuilderExtensions",
+      "Summary": "<p sourcefile=\"api/Varig.SqlServer.SqlServerVarigBuilderExtensions.yml\" sourcestartlinenumber=\"1\">Keeps Varig's runs in an application's SQL Server or Azure SQL database.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.SqlServer.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.SqlServer.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.SqlServer",
+      "Summary": null
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.StepContext.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.StepContext.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.StepContext",
+      "Summary": "<p sourcefile=\"api/Varig.StepContext.yml\" sourcestartlinenumber=\"1\">What the engine gives a step's work when it runs it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.StepFailedException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.StepFailedException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.StepFailedException",
+      "Summary": "<p sourcefile=\"api/Varig.StepFailedException.yml\" sourcestartlinenumber=\"1\">Thrown into workflow code when a step fails for good: it threw, and its retry policy allows no more attempts.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.EventWait.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.EventWait.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.EventWait",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.EventWait.yml\" sourcestartlinenumber=\"1\">An event a parked run waits for. A published event with the same name and correlation key wakes the run.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.IDueRunSignal.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.IDueRunSignal.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.IDueRunSignal",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.IDueRunSignal.yml\" sourcestartlinenumber=\"1\">Tells the worker that runs may have become due, so it looks for them at once instead of at the end of the polling\ninterval. A storage provider registers it, such as Varig.Npgsql with PostgreSQL's <code>LISTEN</code> and <code>NOTIFY</code>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.IWorkflowStore.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.IWorkflowStore.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.IWorkflowStore",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.IWorkflowStore.yml\" sourcestartlinenumber=\"1\">Persists workflow runs, their journals, and the events that wake them. Storage providers implement it; workflow code\nnever uses it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.LeaseLostException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.LeaseLostException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.LeaseLostException",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.LeaseLostException.yml\" sourcestartlinenumber=\"1\">Thrown by an <xref href=\"Varig.Storage.IWorkflowStore\" data-throw-if-not-resolved=\"false\"></xref> when a write carries a lease that is no longer the run's current lease:\nthe lease expired and another instance acquired the run. The execution that holds the old lease must stop.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.MessageLease.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.MessageLease.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.MessageLease",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.MessageLease.yml\" sourcestartlinenumber=\"1\">A relay's claim on an outbox message while it hands the message to the transport.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.OutboxMessage.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.OutboxMessage.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.OutboxMessage",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.OutboxMessage.yml\" sourcestartlinenumber=\"1\">A message that a run sent with <xref href=\"Varig.IWorkflowContext.SendAsync%60%601(System.String%2c%60%600)\" data-throw-if-not-resolved=\"false\"></xref>, kept in the outbox until a relay\nhas handed it to the message transport.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.WorkflowEvent.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.WorkflowEvent.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.WorkflowEvent",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.WorkflowEvent.yml\" sourcestartlinenumber=\"1\">A published event as the store keeps it until the runs that wait for it have taken it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.WorkflowLease.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.WorkflowLease.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage.WorkflowLease",
+      "Summary": "<p sourcefile=\"api/Varig.Storage.WorkflowLease.yml\" sourcestartlinenumber=\"1\">An engine instance's exclusive, time-limited right to execute a workflow run.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Storage.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Storage.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Storage",
+      "Summary": null
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Testing.CrashPoint.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Testing.CrashPoint.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Testing.CrashPoint",
+      "Summary": "<p sourcefile=\"api/Varig.Testing.CrashPoint.yml\" sourcestartlinenumber=\"1\">When a simulated crash happens, relative to the save of an operation's journal entry.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Testing.InMemoryWorkflowStore.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Testing.InMemoryWorkflowStore.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Testing.InMemoryWorkflowStore",
+      "Summary": "<p sourcefile=\"api/Varig.Testing.InMemoryWorkflowStore.yml\" sourcestartlinenumber=\"1\">An <xref href=\"Varig.Storage.IWorkflowStore\" data-throw-if-not-resolved=\"false\"></xref> that keeps everything in memory, for tests. It keeps every promise of the store\ncontract, and it can simulate a crash around the save of a journal entry.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Testing.SimulatedCrashException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Testing.SimulatedCrashException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Testing.SimulatedCrashException",
+      "Summary": "<p sourcefile=\"api/Varig.Testing.SimulatedCrashException.yml\" sourcestartlinenumber=\"1\">Thrown by <xref href=\"Varig.Testing.InMemoryWorkflowStore\" data-throw-if-not-resolved=\"false\"></xref> at a crash point that <xref href=\"Varig.Testing.InMemoryWorkflowStore.SimulateCrash(System.String%2cVarig.Testing.CrashPoint)\" data-throw-if-not-resolved=\"false\"></xref>\nset. The engine treats it like any store failure: it stops the execution, and the run resumes from its journal.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Testing.WorkflowTestHost.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Testing.WorkflowTestHost.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Testing.WorkflowTestHost",
+      "Summary": "<p sourcefile=\"api/Varig.Testing.WorkflowTestHost.yml\" sourcestartlinenumber=\"1\">Runs workflows in memory for a test: an <xref href=\"Varig.Testing.InMemoryWorkflowStore\" data-throw-if-not-resolved=\"false\"></xref>, a <xref href=\"Microsoft.Extensions.Time.Testing.FakeTimeProvider\" data-throw-if-not-resolved=\"false\"></xref> that\nmoves only when the test moves it, and an engine that executes runs only when the test asks.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Testing.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Testing.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Testing",
+      "Summary": null
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.VarigBuilder.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.VarigBuilder.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.VarigBuilder",
+      "Summary": "<p sourcefile=\"api/Varig.VarigBuilder.yml\" sourcestartlinenumber=\"1\">Registers workflows, events and messages, and configures the engine, inside <xref href=\"Varig.VarigServiceCollectionExtensions.AddVarig(Microsoft.Extensions.DependencyInjection.IServiceCollection%2cSystem.Action%7bVarig.VarigBuilder%7d)\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.VarigServiceCollectionExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.VarigServiceCollectionExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.VarigServiceCollectionExtensions",
+      "Summary": "<p sourcefile=\"api/Varig.VarigServiceCollectionExtensions.yml\" sourcestartlinenumber=\"1\">Adds Varig to a service collection.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.VarigTelemetry.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.VarigTelemetry.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.VarigTelemetry",
+      "Summary": "<p sourcefile=\"api/Varig.VarigTelemetry.yml\" sourcestartlinenumber=\"1\">Gives the names under which Varig reports its traces and metrics, so that an application turns them on without a\nstring of its own.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Workflow-2.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Workflow-2.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Workflow<TInput, TResult>",
+      "Summary": "<p sourcefile=\"api/Varig.Workflow-2.yml\" sourcestartlinenumber=\"1\">A durable workflow: a multi-step process written as one method that resumes where it stopped after a crash,\nrestart, or redeploy.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.Workflow.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.Workflow.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.Workflow",
+      "Summary": "<p sourcefile=\"api/Varig.Workflow.yml\" sourcestartlinenumber=\"1\">The base of every workflow. A workflow derives from <xref href=\"Varig.Workflow%602\" data-throw-if-not-resolved=\"false\"></xref>, the only class that can\nderive from this one.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.WorkflowCanceledException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.WorkflowCanceledException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.WorkflowCanceledException",
+      "Summary": "<p sourcefile=\"api/Varig.WorkflowCanceledException.yml\" sourcestartlinenumber=\"1\">Thrown into workflow code when the run was canceled with <xref href=\"Varig.IWorkflowClient.CancelAsync(System.String%2cSystem.String%2cSystem.Threading.CancellationToken)\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.WorkflowContextExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.WorkflowContextExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.WorkflowContextExtensions",
+      "Summary": "<p sourcefile=\"api/Varig.WorkflowContextExtensions.yml\" sourcestartlinenumber=\"1\">Durable operations named by an enum member, and deterministic identifiers, for an <xref href=\"Varig.IWorkflowContext\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.WorkflowEngine.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.WorkflowEngine.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.WorkflowEngine",
+      "Summary": "<p sourcefile=\"api/Varig.WorkflowEngine.yml\" sourcestartlinenumber=\"1\">Executes workflow runs that are due: it leases them from the <xref href=\"Varig.Storage.IWorkflowStore\" data-throw-if-not-resolved=\"false\"></xref>, replays each one, and\nstores where it ends: completed, failed, or parked until a timer or an event wakes it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.WorkflowError.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.WorkflowError.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.WorkflowError",
+      "Summary": "<p sourcefile=\"api/Varig.WorkflowError.yml\" sourcestartlinenumber=\"1\">An exception as the journal keeps it. The exception object itself is not stored, so a replay can rebuild the same\nfailure on any instance and after any redeploy.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.WorkflowRun.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.WorkflowRun.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.WorkflowRun",
+      "Summary": "<p sourcefile=\"api/Varig.WorkflowRun.yml\" sourcestartlinenumber=\"1\">One run of a workflow as the store keeps it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.WorkflowStatus.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.WorkflowStatus.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.WorkflowStatus",
+      "Summary": "<p sourcefile=\"api/Varig.WorkflowStatus.yml\" sourcestartlinenumber=\"1\">Where a workflow run is in its life.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.WorkflowVersionAttribute.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.WorkflowVersionAttribute.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.WorkflowVersionAttribute",
+      "Summary": "<p sourcefile=\"api/Varig.WorkflowVersionAttribute.yml\" sourcestartlinenumber=\"1\">Sets the version of a workflow, so that a change to the workflow's code can keep the path of runs that started on\nan earlier version.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Varig.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig",
+      "Summary": null
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "api/index.md",
+      "output": {
+        ".html": {
+          "relative_path": "api/index.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Toc",
+      "source_relative_path": "api/toc.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/toc.html"
+        },
+        ".json": {
+          "relative_path": "api/toc.json"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/analyzers.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/analyzers.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/cancellation.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/cancellation.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/child-workflows.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/child-workflows.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/compensation.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/compensation.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/concepts.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/concepts.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/determinism.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/determinism.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/getting-started.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/getting-started.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/index.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/index.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/messaging.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/messaging.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/monitoring.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/monitoring.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/postgresql.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/postgresql.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/rabbitmq.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/rabbitmq.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/retention.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/retention.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/sqlserver.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/sqlserver.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/testing.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/testing.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Toc",
+      "source_relative_path": "articles/toc.yml",
+      "output": {
+        ".html": {
+          "relative_path": "articles/toc.html"
+        },
+        ".json": {
+          "relative_path": "articles/toc.json"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/favicon.ico",
+      "output": {
+        "resource": {
+          "relative_path": "images/favicon.ico"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/logo.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/logo.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "index.md",
+      "output": {
+        ".html": {
+          "relative_path": "index.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Toc",
+      "source_relative_path": "toc.yml",
+      "output": {
+        ".html": {
+          "relative_path": "toc.html"
+        },
+        ".json": {
+          "relative_path": "toc.json"
+        }
+      },
+      "version": ""
+    }
+  ],
+  "groups": [
+    {
+      "xrefmap": "xrefmap.yml"
+    }
+  ]
+}

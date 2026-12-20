@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>PostgreSQL | Varig </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="PostgreSQL | Varig ">
+      
+      
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Vulthil/Varig/blob/main/docs/articles/postgresql.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/logo.png" alt="Varig">
+            Varig
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="postgresql">PostgreSQL</h1>
+
+<p>Varig keeps its runs in your own database, next to your own tables. Your <code>DbContext</code> maps Varig's tables, and your migrations create them.</p>
+<h2 id="map-the-tables">Map the tables</h2>
+<p>Call <code>ApplyVarig</code> in <code>OnModelCreating</code>:</p>
+<pre><code class="lang-csharp">public sealed class AppDbContext(DbContextOptions&lt;AppDbContext&gt; options) : DbContext(options)
+{
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyVarig();
+    }
+}
+</code></pre>
+<p>Then add a migration as usual, for example <code>dotnet ef migrations add AddVarig</code>. It creates five tables:</p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>What it keeps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>varig_workflow_runs</code></td>
+<td>One row per run: its workflow and <a href="determinism.html#keep-the-old-path-with-a-workflow-version">version</a>, input, status, wake time, lease, result or error, and the <a href="monitoring.html#traces">trace</a> that started it</td>
+</tr>
+<tr>
+<td><code>varig_journal_entries</code></td>
+<td>The journal: one row per durable operation of a run</td>
+</tr>
+<tr>
+<td><code>varig_event_waits</code></td>
+<td>The events that each parked run waits for</td>
+</tr>
+<tr>
+<td><code>varig_events</code></td>
+<td>The published events, each with the <a href="monitoring.html#traces">trace</a> that published it</td>
+</tr>
+<tr>
+<td><code>varig_outbox</code></td>
+<td>The <a href="messaging.html">messages</a> that runs sent and the relay did not send yet, each with the trace of the execution that sent it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="register-the-store">Register the store</h2>
+<p>Register your <code>DbContext</code> with the Npgsql provider, then tell Varig to use it:</p>
+<pre><code class="lang-csharp">builder.Services.AddDbContext&lt;AppDbContext&gt;(options =&gt; options.UseNpgsql(connectionString));
+builder.Services.AddVarig(varig =&gt; varig
+    .AddWorkflow&lt;SubscriptionOnboarding&gt;()
+    .UseNpgsql&lt;AppDbContext&gt;());
+</code></pre>
+<p>Every store call resolves its own <code>AppDbContext</code> in a new service scope. Varig's writes therefore never save changes that your code has pending in its own instance. The one exception is your choice: a run that you <a href="#start-a-run-with-your-own-data">start with your own data</a>.</p>
+<h2 id="start-a-run-with-your-own-data">Start a run with your own data</h2>
+<p><code>IWorkflowClient.StartAsync</code> stores a run in a transaction of its own. When your code saves an order and then starts its workflow, a crash between the two leaves an order without a workflow. To make the two one write, add the run to your own <code>AppDbContext</code> with <code>IDbContextWorkflowStarter</code>. Your next save stores the run together with your data:</p>
+<pre><code class="lang-csharp">app.MapPost(&quot;/orders&quot;, async (PlaceOrder request, AppDbContext db, IDbContextWorkflowStarter workflows) =&gt;
+{
+    var order = new Order(request.OrderId, request.CustomerId);
+    db.Orders.Add(order);
+    workflows.AddRun&lt;OrderFulfillment&gt;(db, $&quot;order-{order.Id}&quot;, new FulfillmentInput(order.Id));
+    await db.SaveChangesAsync();
+    return Results.Accepted();
+});
+</code></pre>
+<ul>
+<li>The run and your data commit together, or not at all. When the save fails, no run exists.</li>
+<li>It works in a transaction of your own too. Call <code>BeginTransactionAsync</code>, save, and commit: the run exists from the commit. When you roll back, no run exists.</li>
+<li>The workflow id must be unique. When a run with the same id is already stored, the save fails with a <code>DbUpdateException</code>, and nothing in it commits, your data included. This differs from <code>StartAsync</code>, which returns the existing run.</li>
+<li>After the save, the worker of every instance starts the run at once. <code>UseNpgsql</code> adds a save interceptor to your <code>AppDbContext</code> that sends a <code>NOTIFY</code> (see <a href="#wake-ups">Wake-ups</a>). The interceptor is in every instance that the services create: with <code>AddDbContext</code>, <code>AddDbContextPool</code>, or <code>AddDbContextFactory</code>. In an instance that you create with <code>new</code>, the run starts when the worker next polls.</li>
+</ul>
+<h2 id="ef-core-versions">EF Core versions</h2>
+<p>Varig uses the EF Core version of your target framework:</p>
+<table>
+<thead>
+<tr>
+<th>Target framework</th>
+<th>EF Core</th>
+<th><code>Npgsql.EntityFrameworkCore.PostgreSQL</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>net10.0</code></td>
+<td>10</td>
+<td>10</td>
+</tr>
+<tr>
+<td><code>net11.0</code></td>
+<td>11</td>
+<td>11</td>
+</tr>
+</tbody>
+</table>
+<p>Every EF Core package that your application references itself, such as <code>Microsoft.EntityFrameworkCore.Design</code> or another provider, must have the same major version. An application on .NET 11 cannot stay on EF Core 10: the restore fails with <code>NU1107</code>.</p>
+<h2 id="many-instances-one-database">Many instances, one database</h2>
+<p>Instances of your application can share the database and execute runs at the same time:</p>
+<ul>
+<li>A run is leased to one instance at a time. The instance renews the lease while it executes the run. When an instance stops, its lease expires, and another instance takes the run over. Every write for the run carries the lease, so the old instance's writes then fail, and it can never overwrite the newer execution.</li>
+<li><code>UseNpgsql</code> picks up due runs with <code>SELECT ... FOR UPDATE SKIP LOCKED</code>. Instances that look for work at the same time do not wait for each other: each one skips the runs that another one is leasing.</li>
+<li>A park and a publish run as serializable transactions. When a run parks while a matching event arrives, the database aborts one of the two, and Varig runs it again. The run therefore never misses the event.</li>
+</ul>
+<h2 id="wake-ups">Wake-ups</h2>
+<p><code>UseNpgsql</code> wakes the worker with PostgreSQL's <code>LISTEN</code> and <code>NOTIFY</code>. A run therefore starts as soon as it is due, not at the end of the polling interval.</p>
+<ul>
+<li>A write that makes a run due at once sends a <code>NOTIFY</code> in its own transaction: a new run, an event that wakes a parked run, a park that finds a stored event, and a released lease. PostgreSQL delivers the notification when the transaction commits, to every instance that shares the database.</li>
+<li>A save of your own that adds a run through <code>IDbContextWorkflowStarter</code> sends a <code>NOTIFY</code> too. In a transaction of your own, it goes out when you commit, and never when you roll back. Without one, it goes out just after the save commits. When that <code>NOTIFY</code> fails, the save still succeeds: Varig logs a warning, and the worker finds the run when it next polls.</li>
+<li>The worker of each instance listens on one connection of its own. The worker opens it when it first waits, with the settings and credentials of your <code>DbContext</code>. A process with <code>WorkerEnabled = false</code> does not listen.</li>
+<li>The worker still looks for due runs every <code>PollingInterval</code>. Polling finds a run whose timer came due, because no write announces it. It also finds a run whose notification was lost while the listener was not connected.</li>
+<li>When the connection breaks, the listener connects again after five seconds. Then the worker looks for due runs once, because notifications may have been lost. While the connection is quiet, the listener sends a query every 30 seconds, so it finds a dead connection.</li>
+</ul>
+<p><code>LISTEN</code> needs a session of its own. Through a connection pooler in transaction mode, such as PgBouncer with <code>pool_mode = transaction</code>, the notifications do not reach the listener reliably. Runs then start at the end of the polling interval.</p>
+<h2 id="other-databases">Other databases</h2>
+<p><code>UseEntityFrameworkCore&lt;AppDbContext&gt;()</code> keeps runs through any relational EF Core provider. It leases each run to one instance at a time too, but without row locking: instances that look for work at the same time try the same runs, and all but one of them find nothing. It has no wake-ups either: the worker finds due runs by polling, also the runs that you <a href="#start-a-run-with-your-own-data">start with your own data</a>. Varig tests it on PostgreSQL and SQL Server. For SQL Server, use <a href="sqlserver.html"><code>UseSqlServer</code></a> instead.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/Vulthil/Varig/blob/main/docs/articles/postgresql.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Namespace Varig | Varig </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Namespace Varig | Varig ">
+      
+      
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/logo.png" alt="Varig">
+            Varig
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Varig">
+
+  <h1 id="Varig" data-uid="Varig" class="text-break">Namespace Varig</h1>
+  <div class="markdown level0 summary"></div>
+  <div class="markdown level0 conceptual"></div>
+  <div class="markdown level0 remarks"></div>
+
+    <h3 id="classes">
+Classes
+</h3>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.ChildWorkflow-1.html">ChildWorkflow&lt;TResult&gt;</a></dt>
+      <dd><p>A child workflow run that a workflow started with <a class="xref" href="Varig.IWorkflowContext.html#Varig_IWorkflowContext_StartChildAsync__2_System_String_System_Object_">StartChildAsync&lt;TWorkflow, TResult&gt;(string, object)</a>.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.ChildWorkflowFailedException.html">ChildWorkflowFailedException</a></dt>
+      <dd><p>Thrown into workflow code when a child workflow run that the workflow waits for has failed or was canceled.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.Compensation.html">Compensation</a></dt>
+      <dd><p>The undo actions of a run's completed steps, which undo those steps when a later step fails for good.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.CompensationFailedException.html">CompensationFailedException</a></dt>
+      <dd><p>Thrown when one or more undo actions of a <a class="xref" href="Varig.Compensation.html">Compensation</a> fail for good: they threw, and their retry
+policies allow no more attempts.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.JournalEntry.html">JournalEntry</a></dt>
+      <dd><p>The journal's record of one durable operation of a run. A replay reads it instead of repeating the operation.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.RetryPolicy.html">RetryPolicy</a></dt>
+      <dd><p>How the engine retries a step that throws.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.StepContext.html">StepContext</a></dt>
+      <dd><p>What the engine gives a step's work when it runs it.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.StepFailedException.html">StepFailedException</a></dt>
+      <dd><p>Thrown into workflow code when a step fails for good: it threw, and its retry policy allows no more attempts.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.VarigBuilder.html">VarigBuilder</a></dt>
+      <dd><p>Registers workflows, events and messages, and configures the engine, inside <a class="xref" href="Varig.VarigServiceCollectionExtensions.html#Varig_VarigServiceCollectionExtensions_AddVarig_Microsoft_Extensions_DependencyInjection_IServiceCollection_System_Action_Varig_VarigBuilder__">AddVarig(IServiceCollection, Action&lt;VarigBuilder&gt;)</a>.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.VarigServiceCollectionExtensions.html">VarigServiceCollectionExtensions</a></dt>
+      <dd><p>Adds Varig to a service collection.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.VarigTelemetry.html">VarigTelemetry</a></dt>
+      <dd><p>Gives the names under which Varig reports its traces and metrics, so that an application turns them on without a
+string of its own.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.Workflow.html">Workflow</a></dt>
+      <dd><p>The base of every workflow. A workflow derives from <a class="xref" href="Varig.Workflow-2.html">Workflow&lt;TInput, TResult&gt;</a>, the only class that can
+derive from this one.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.Workflow-2.html">Workflow&lt;TInput, TResult&gt;</a></dt>
+      <dd><p>A durable workflow: a multi-step process written as one method that resumes where it stopped after a crash,
+restart, or redeploy.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.WorkflowCanceledException.html">WorkflowCanceledException</a></dt>
+      <dd><p>Thrown into workflow code when the run was canceled with <a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_CancelAsync_System_String_System_String_System_Threading_CancellationToken_">CancelAsync(string, string?, CancellationToken)</a>.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.WorkflowContextExtensions.html">WorkflowContextExtensions</a></dt>
+      <dd><p>Durable operations named by an enum member, and deterministic identifiers, for an <a class="xref" href="Varig.IWorkflowContext.html">IWorkflowContext</a>.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.WorkflowEngine.html">WorkflowEngine</a></dt>
+      <dd><p>Executes workflow runs that are due: it leases them from the <a class="xref" href="Varig.Storage.IWorkflowStore.html">IWorkflowStore</a>, replays each one, and
+stores where it ends: completed, failed, or parked until a timer or an event wakes it.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.WorkflowError.html">WorkflowError</a></dt>
+      <dd><p>An exception as the journal keeps it. The exception object itself is not stored, so a replay can rebuild the same
+failure on any instance and after any redeploy.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.WorkflowRun.html">WorkflowRun</a></dt>
+      <dd><p>One run of a workflow as the store keeps it.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.WorkflowVersionAttribute.html">WorkflowVersionAttribute</a></dt>
+      <dd><p>Sets the version of a workflow, so that a change to the workflow's code can keep the path of runs that started on
+an earlier version.</p>
+</dd>
+    </dl>
+    <h3 id="interfaces">
+Interfaces
+</h3>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.IWorkflowClient.html">IWorkflowClient</a></dt>
+      <dd><p>Starts workflow runs, publishes the events they wait for, and reads their state.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.IWorkflowContext.html">IWorkflowContext</a></dt>
+      <dd><p>The engine's handle to one workflow run. Every durable operation a workflow performs goes through it.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.IWorkflowRunFactory.html">IWorkflowRunFactory</a></dt>
+      <dd><p>Builds a new run the way <a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_StartAsync__1_System_String_System_Object_System_Threading_CancellationToken_">StartAsync&lt;TWorkflow&gt;(string, object, CancellationToken)</a> does, without storing it. An application
+uses it to decide on a run now and start it later with <a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_StartRunAsync_Varig_WorkflowRun_System_Threading_CancellationToken_">StartRunAsync(WorkflowRun, CancellationToken)</a>. A store package
+uses it to add a run to a write of its own, such as one in the application's own transaction.</p>
+</dd>
+    </dl>
+    <h3 id="enums">
+Enums
+</h3>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.JournalEntryKind.html">JournalEntryKind</a></dt>
+      <dd><p>The kind of durable operation a journal entry records.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.JournalEntryStatus.html">JournalEntryStatus</a></dt>
+      <dd><p>How far a journaled operation has come.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.WorkflowStatus.html">WorkflowStatus</a></dt>
+      <dd><p>Where a workflow run is in its life.</p>
+</dd>
+    </dl>
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
