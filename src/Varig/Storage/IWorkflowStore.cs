@@ -33,6 +33,11 @@ namespace Varig.Storage;
 /// run parks either wakes the run or is found by the park.
 /// </para>
 /// <para>
+/// Each instance stamps the times with its own clock, so an event can have an earlier time than a run that exists
+/// already. The store moves the time of such an event up to the run's creation time in two cases, so the run finds the
+/// event: a parked run waits for the event, or the event tells a parent that its child finished.
+/// </para>
+/// <para>
 /// <see cref="ParkRunAsync"/> and <see cref="RequestCancelAsync"/> never miss each other either: a cancel requested
 /// while a run parks either wakes the run or is found by the park.
 /// </para>
@@ -198,6 +203,11 @@ public interface IWorkflowStore
     /// <param name="workflowEvent">The event. An event whose id is already stored is ignored.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <returns>The number of runs the event woke.</returns>
+    /// <remarks>
+    /// A parked run that waits for the event wakes also when the event's <see cref="WorkflowEvent.PublishedAt"/> is
+    /// before the run's <see cref="WorkflowRun.CreatedAt"/>. The store then keeps the event with the creation time of the
+    /// newest such run.
+    /// </remarks>
     Task<int> PublishEventAsync(WorkflowEvent workflowEvent, CancellationToken cancellationToken);
 
     /// <summary>Finds the oldest stored event that matches a wait of a run.</summary>

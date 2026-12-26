@@ -196,6 +196,8 @@ Varig reports traces and metrics to OpenTelemetry. Add `VarigTelemetry.ActivityS
 
 `WaitForEventAsync<TEvent>` parks the run until an event of that type with the same *correlation key* arrives. A correlation key is a string that both sides know, such as an order id. It returns `null` when the timeout passes first. An event that arrives after the run starts, but before the run waits, is kept, so the wait still finds it.
 
+Keep the clocks of your servers in sync, for example with NTP. A run takes only events that were published after it was created, and each server stamps those times with its own clock. A run that already waits gets its event whatever the clocks say. But when a server whose clock is behind publishes an event in the first moments of a run, before the run reaches its wait, the wait can miss the event.
+
 ## Send messages
 
 `SendAsync` sends a message to another service. The store saves it in an outbox, in the same transaction as the journal entry, and the relay of the worker sends it to the broker. A replay never sends it again:

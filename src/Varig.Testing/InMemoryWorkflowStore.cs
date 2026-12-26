@@ -472,20 +472,24 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
 
     private static bool IsWaitingFor(StoredRun stored, WorkflowEvent workflowEvent) =>
         stored.Run.Status == WorkflowStatus.Parked
-        && workflowEvent.PublishedAt >= stored.Run.CreatedAt
         && stored.Waits.Any(wait =>
             wait.EventName == workflowEvent.EventName && wait.CorrelationKey == workflowEvent.CorrelationKey);
 
     private static DateTimeOffset Earliest(DateTimeOffset? first, DateTimeOffset second) =>
         first is { } value && value < second ? value : second;
 
+    private static DateTimeOffset Latest(DateTimeOffset first, DateTimeOffset second) => first > second ? first : second;
+
     private void Finish(StoredRun stored, Func<WorkflowRun, WorkflowRun> finish)
     {
         stored.Run = finish(stored.Run with { WakeAt = null, Lease = null });
         stored.Waits = [];
-        if (stored.Run is { ParentWorkflowId: not null, FinishedAt: { } finishedAt })
+        if (stored.Run is { ParentWorkflowId: { } parentId, FinishedAt: { } finishedAt })
         {
-            StoreAndWake(WorkflowEvent.ForFinishedChild(stored.Run.Id, finishedAt));
+            // The clock of the instance that finished the child can be behind the clock of the one that created the
+            // parent, and an event with an earlier time than its run never matches.
+            var publishedAt = _runs.TryGetValue(parentId, out var parent) ? Latest(finishedAt, parent.Run.CreatedAt) : finishedAt;
+            StoreAndWake(WorkflowEvent.ForFinishedChild(stored.Run.Id, publishedAt));
         }
     }
 
@@ -523,15 +527,19 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
             return 0;
         }
 
-        _events.Add(workflowEvent);
-        var woken = 0;
-        foreach (var stored in _runs.Values.Where(stored => IsWaitingFor(stored, workflowEvent)))
+        // A run that waits exists already, so an event with an earlier time than the run comes from a slower clock. The
+        // event gets the run's time, because the run finds only events that are not older than itself.
+        var waiting = _runs.Values.Where(stored => IsWaitingFor(stored, workflowEvent)).ToList();
+        var publishedAt = waiting.Aggregate(
+            workflowEvent.PublishedAt,
+            static (latest, stored) => Latest(latest, stored.Run.CreatedAt));
+        _events.Add(workflowEvent with { PublishedAt = publishedAt });
+        foreach (var stored in waiting)
         {
             stored.Run = stored.Run with { WakeAt = Earliest(stored.Run.WakeAt, workflowEvent.PublishedAt) };
-            woken++;
         }
 
-        return woken;
+        return waiting.Count;
     }
 
     private WorkflowEvent? FindMatch(StoredRun stored, string eventName, string correlationKey)

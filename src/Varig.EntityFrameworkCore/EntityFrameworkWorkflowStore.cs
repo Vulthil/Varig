@@ -684,6 +684,8 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
         return second < first ? second : first;
     }
 
+    private static DateTimeOffset Latest(DateTimeOffset first, DateTimeOffset second) => first > second ? first : second;
+
     private static Task<bool> EventExistsAsync(TDbContext context, Guid eventId, CancellationToken cancellationToken) =>
         context.Set<WorkflowEventRow>().AnyAsync(workflowEvent => workflowEvent.Id == eventId, cancellationToken);
 
@@ -702,12 +704,12 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
         var eventName = row.EventName;
         var correlationKey = row.CorrelationKey;
         var waits = context.Set<EventWaitRow>();
-        var woken = await context.Set<WorkflowRunRow>()
+        var waiting = context.Set<WorkflowRunRow>()
             .Where(run => run.Status == WorkflowStatus.Parked
-                && run.CreatedAt <= publishedAt
                 && waits.Any(wait => wait.WorkflowId == run.Id
                     && wait.EventName == eventName
-                    && wait.CorrelationKey == correlationKey))
+                    && wait.CorrelationKey == correlationKey));
+        var woken = await waiting
             .ExecuteUpdateAsync(
                 set => set.SetProperty(
                     run => run.WakeAt,
@@ -716,6 +718,11 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
             .ConfigureAwait(false);
         if (woken > 0)
         {
+            // A run that waits exists already, so an event with an earlier time than the run comes from a slower clock.
+            // The event gets the run's time, because the run finds only events that are not older than itself.
+            var newestRun = await waiting.MaxAsync(run => run.CreatedAt, cancellationToken).ConfigureAwait(false);
+            row.PublishedAt = Latest(publishedAt, newestRun);
+            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             await NotifyAsync(context, cancellationToken).ConfigureAwait(false);
         }
 
@@ -894,17 +901,28 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
         bool cancelChildren,
         CancellationToken cancellationToken)
     {
-        // A run's parent never changes, so it can be read before the transaction, whose isolation level depends on it.
+        // A run's parent and creation time never change, so they can be read before the transaction, whose isolation
+        // level depends on the parent.
         var workflowId = lease.WorkflowId;
-        var parentWorkflowId = await ExecuteAsync(context => context.Set<WorkflowRunRow>()
-                .Where(run => run.Id == workflowId)
-                .Select(run => run.ParentWorkflowId)
-                .FirstOrDefaultAsync(cancellationToken))
+        var parent = await ExecuteAsync(context =>
+            {
+                var runs = context.Set<WorkflowRunRow>();
+                return runs
+                    .Where(run => run.Id == workflowId && run.ParentWorkflowId != null)
+                    .Select(run => new
+                    {
+                        CreatedAt = runs
+                            .Where(candidate => candidate.Id == run.ParentWorkflowId)
+                            .Select(candidate => (DateTimeOffset?)candidate.CreatedAt)
+                            .FirstOrDefault(),
+                    })
+                    .FirstOrDefaultAsync(cancellationToken);
+            })
             .ConfigureAwait(false);
 
         // A child's finish publishes the event that its parent's park reads, and a cancel requests the cancel of the
         // children that their parks read, so those finishes run serializable like any other publish or cancel request.
-        var isolationLevel = parentWorkflowId is null && !cancelChildren ? IsolationLevel.ReadCommitted : IsolationLevel.Serializable;
+        var isolationLevel = parent is null && !cancelChildren ? IsolationLevel.ReadCommitted : IsolationLevel.Serializable;
         return await InTransactionAsync(
                 isolationLevel,
                 async context =>
@@ -915,9 +933,12 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
                         await CancelChildrenAsync(context, workflowId, finishedAt, cancellationToken).ConfigureAwait(false);
                     }
 
-                    if (parentWorkflowId is not null)
+                    if (parent is not null)
                     {
-                        await StoreAndWakeAsync(context, WorkflowEvent.ForFinishedChild(workflowId, finishedAt), cancellationToken)
+                        // The clock of the instance that finished the child can be behind the clock of the one that
+                        // created the parent, and an event with an earlier time than its run never matches.
+                        var publishedAt = Latest(finishedAt, parent.CreatedAt ?? finishedAt);
+                        await StoreAndWakeAsync(context, WorkflowEvent.ForFinishedChild(workflowId, publishedAt), cancellationToken)
                             .ConfigureAwait(false);
                     }
 
