@@ -356,6 +356,24 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AnEventFromASlowerClockReachesARunThatAlreadyWaitsForIt()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        await Store.ParkRunAsync(lease, wakeAt: null, [Wait("key-1")], wakeOnCancel: true, CancellationToken);
+        var workflowEvent = NewEvent("key-1", Start.AddSeconds(-1));
+
+        // Act
+        var woken = await Store.PublishEventAsync(workflowEvent, CancellationToken);
+
+        // Assert
+        woken.ShouldBe(1);
+        (await AcquireAsync("instance-1", Start)).ShouldHaveSingleItem();
+        var found = await Store.FindEventAsync("run-1", "Confirmed", "key-1", CancellationToken);
+        found.ShouldNotBeNull().Id.ShouldBe(workflowEvent.Id);
+    }
+
+    [Fact]
     public async Task ParkingFindsAnEventThatArrivedWhileTheRunExecuted()
     {
         // Arrange
@@ -480,6 +498,37 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         (await Store.GetRunAsync("parent-1", CancellationToken)).ShouldNotBeNull().WakeAt.ShouldBe(Start.AddMinutes(1));
         var finished = await Store.FindEventAsync("parent-1", WorkflowEvent.ChildFinishedEventName, "parent-1:child", CancellationToken);
         finished.ShouldNotBeNull().PublishedAt.ShouldBe(Start.AddMinutes(1));
+    }
+
+    [Fact]
+    public async Task AChildThatFinishesOnASlowerClockWakesItsParentThatWaitsForIt()
+    {
+        // Arrange
+        var parentLease = await CreateLeasedRunAsync("parent-1");
+        await Store.ParkRunAsync(parentLease, wakeAt: null, [ChildWait("parent-1:child")], wakeOnCancel: true, CancellationToken);
+        var childLease = await CreateLeasedChildRunAsync("parent-1:child", "parent-1");
+
+        // Act
+        await Store.CompleteRunAsync(childLease, "1", Start.AddSeconds(-1), CancellationToken);
+
+        // Assert
+        (await AcquireAsync("instance-1", Start)).ShouldHaveSingleItem().Id.ShouldBe("parent-1");
+        (await Store.FindEventAsync("parent-1", WorkflowEvent.ChildFinishedEventName, "parent-1:child", CancellationToken)).ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task ParkingFindsAChildThatFinishedOnASlowerClockWhileItsParentExecuted()
+    {
+        // Arrange
+        var parentLease = await CreateLeasedRunAsync("parent-1");
+        var childLease = await CreateLeasedChildRunAsync("parent-1:child", "parent-1");
+        await Store.CompleteRunAsync(childLease, "1", Start.AddSeconds(-1), CancellationToken);
+
+        // Act
+        await Store.ParkRunAsync(parentLease, wakeAt: null, [ChildWait("parent-1:child")], wakeOnCancel: true, CancellationToken);
+
+        // Assert
+        (await AcquireAsync("instance-1", Start)).ShouldHaveSingleItem().Id.ShouldBe("parent-1");
     }
 
     [Fact]
