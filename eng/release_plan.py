@@ -7,10 +7,10 @@ plan (before the build):
     Computes the public release version with nbgv and the notes of the unreleased commits with git-cliff. The
     release goes ahead when the version has no tag yet AND the notes list at least one commit; the notes skip
     release-automation commits (cliff.toml), so the commit that marks a release's public API as shipped does not
-    cause another release on its own. Writes the full notes to --notes (the GitHub Release body) and a copy capped
-    to nuget.org's release notes limit to src/RELEASE_NOTES.md, which src/Directory.Build.props packs as the
-    packages' release notes. Writes the GITHUB_OUTPUT keys "version", "tag", "title", "prerelease" and "notes".
-    Fails when there is nothing to release.
+    cause another release on its own, and eng/keep_version.py keeps that commit from moving the version. Writes the
+    full notes to --notes (the GitHub Release body) and a copy capped to nuget.org's release notes limit to
+    src/RELEASE_NOTES.md, which src/Directory.Build.props packs as the packages' release notes. Writes the
+    GITHUB_OUTPUT keys "version", "tag", "title", "prerelease" and "notes". Fails when there is nothing to release.
 
 verify (after the pack):
     Checks that every package in --artifacts was packed at the planned version, so a release never publishes a

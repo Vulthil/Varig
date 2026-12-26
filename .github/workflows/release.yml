@@ -146,7 +146,9 @@ jobs:
   # release, and packages must keep validating against the latest stable
   # baseline, never a preview.
   # The PR's commit does not cause another release on its own: cliff.toml
-  # skips its subject, so eng/release_plan.py finds no unreleased change in it.
+  # skips its subject, so eng/release_plan.py finds no unreleased change in it,
+  # and eng/keep_version.py keeps the version, so the next fix gets the next
+  # patch number.
   mark-api-shipped:
     needs: release
     if: needs.release.outputs.prerelease != 'true'
@@ -216,6 +218,11 @@ jobs:
       - name: Refresh compatibility suppressions for the new baseline
         run: python3 eng/refresh_compat_suppressions.py --root src
 
+      # Runs after every other change of this PR, because it lowers
+      # versionHeightOffset only when those changes count for the version.
+      - name: Keep the version
+        run: python3 eng/keep_version.py
+
       # create-pull-request passes add-paths to git add, which stops at a
       # pathspec that matches no file, and the repository can hold no
       # CompatibilitySuppressions.xml at all. So only the paths that match a
@@ -225,7 +232,7 @@ jobs:
         run: |
           {
             echo "add<<EOF"
-            for path in 'src/**/PublicAPI.*.txt' 'src/**/AnalyzerReleases.*.md' 'src/**/CompatibilitySuppressions.xml' 'src/Directory.Build.props'; do
+            for path in 'src/**/PublicAPI.*.txt' 'src/**/AnalyzerReleases.*.md' 'src/**/CompatibilitySuppressions.xml' 'src/Directory.Build.props' 'src/version.json'; do
               if [ -n "$(git ls-files --cached --others --exclude-standard -- "$path")" ]; then
                 echo "$path"
               fi
@@ -253,6 +260,8 @@ jobs:
             Each `PublicAPI.Unshipped.txt` was folded into its sibling `PublicAPI.Shipped.txt` and reset to the `#nullable enable` header. Each `AnalyzerReleases.Unshipped.md` moved its rules into its sibling `AnalyzerReleases.Shipped.md` under this release's heading. Merge this so the next development cycle starts from a clean unshipped surface and package validation compares against the release that just shipped.
 
             Any `CompatibilitySuppressions.xml` entry the new baseline no longer needs was pruned (or the file removed, if none remain) in the same commit.
+
+            `versionHeightOffset` in `src/version.json` is one lower, so this commit keeps the version. Merge it with a squash merge.
 
       # Hands-off promotion, mirroring the dependabot auto-approve-and-merge flow.
       # Approve with GITHUB_TOKEN (the github-actions[bot] identity) so the review
@@ -351,6 +360,11 @@ jobs:
         if: steps.propagate.outputs.bumped == 'true'
         run: python3 eng/refresh_compat_suppressions.py --root src
 
+      # See mark-api-shipped's identically-named step.
+      - name: Keep the version
+        if: steps.propagate.outputs.bumped == 'true'
+        run: python3 eng/keep_version.py
+
       # Same git add pathspec rule as mark-api-shipped's path list.
       - name: List the paths of the propagation PR
         id: paths
@@ -358,7 +372,7 @@ jobs:
         run: |
           {
             echo "add<<EOF"
-            for path in 'src/Directory.Build.props' 'src/**/CompatibilitySuppressions.xml'; do
+            for path in 'src/Directory.Build.props' 'src/**/CompatibilitySuppressions.xml' 'src/version.json'; do
               if [ -n "$(git ls-files --cached --others --exclude-standard -- "$path")" ]; then
                 echo "$path"
               fi
@@ -384,6 +398,8 @@ jobs:
             **${{ github.ref_name }}** released **${{ needs.release.outputs.tag }}**. This raises main's `PackageValidationBaselineVersion` to match, so main keeps validating the packages against the newest release they must stay compatible with.
 
             Any `CompatibilitySuppressions.xml` entry the new baseline no longer needs was pruned (or the file removed, if none remain) in the same commit.
+
+            `versionHeightOffset` in `src/version.json` is one lower, so this commit keeps the version on main. Merge it with a squash merge.
 
       - name: Approve the propagation PR
         if: steps.cpr.outputs.pull-request-number

@@ -63,7 +63,7 @@ Varig is a durable execution library for .NET. The vision, scope, and the open d
 
 ## Versioning
 - Every package under `src/` shares one version, from `src/version.json`, and every release ships all of them under one tag `vX.Y.Z`.
-- Never edit a patch number: Nerdbank.GitVersioning computes it from the commits that touch `src/` or the shared build files (the `pathFilters` in `src/version.json`).
+- Never edit a patch number: Nerdbank.GitVersioning computes it from the commits that touch `src/` or the shared build files (the `pathFilters` in `src/version.json`). The release-automation PRs lower `versionHeightOffset` by one (`eng/keep_version.py`), so their commit keeps the version.
 - Put a `PackageVersion` in `src/Packages.props` when a src project uses it, and in `eng/Packages.props` when only tests, samples, or build tools use it. The root `Directory.Packages.props` keeps the shared version properties and imports both. `eng/CheckPackageVersionFiles.targets` stops the build when a src project uses a version from `eng/Packages.props`.
 - Change the major or minor version only through the **Manual Version Bump** workflow (`eng/bump_version.py`): minor for new backward-compatible API, major for a breaking change.
 - Never create release tags by hand. The **Release** workflow tags each release.
