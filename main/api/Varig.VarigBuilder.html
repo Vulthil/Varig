@@ -657,7 +657,7 @@ wake the runs that wait for it.</p>
 
   <h3 id="Varig_VarigBuilder_AddMessage__1" data-uid="Varig.VarigBuilder.AddMessage``1">
     <span dir="auto">AddMessage&lt;TMessage&gt;()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L215"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L255"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers a message type that workflows send, under its class name.</p>
@@ -702,7 +702,7 @@ wake the runs that wait for it.</p>
 
   <h3 id="Varig_VarigBuilder_AddMessage__1_System_String_" data-uid="Varig.VarigBuilder.AddMessage``1(System.String)">
     <span dir="auto">AddMessage&lt;TMessage&gt;(string)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L229"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L269"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers a message type that workflows send, under a name of your choice.</p>
@@ -850,6 +850,80 @@ keep it after a class rename.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
     <dd><p>Another workflow is registered under the same name.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Varig_VarigBuilder_StartOnEvent_" data-uid="Varig.VarigBuilder.StartOnEvent*" data-overload></a>
+
+  <h3 id="Varig_VarigBuilder_StartOnEvent__2_System_Func___0_System_String__System_Func___0_System_Object__" data-uid="Varig.VarigBuilder.StartOnEvent``2(System.Func{``0,System.String},System.Func{``0,System.Object})">
+    <span dir="auto">StartOnEvent&lt;TEvent, TWorkflow&gt;(Func&lt;TEvent, string&gt;, Func&lt;TEvent, object&gt;)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/VarigBuilder.cs/#L241"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Makes an event start a run of a workflow, when no run has the id yet. The run finds the event at its first wait
+for it, as it finds an event that arrives later.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public VarigBuilder StartOnEvent&lt;TEvent, TWorkflow&gt;(Func&lt;TEvent, string&gt; workflowId, Func&lt;TEvent, object&gt; input) where TEvent : class where TWorkflow : Workflow</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>workflowId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-2">Func</a>&lt;TEvent, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>&gt;</dt>
+    <dd><p>Reads the run's id from an event, such as <code>placed =&gt; placed.OrderId</code>. Events that belong to the same run
+give the same id.</p>
+</dd>
+    <dt><code>input</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-2">Func</a>&lt;TEvent, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>&gt;</dt>
+    <dd><p>Makes the run's input from an event. Only the event that starts the run gives the input, so make it from what
+every event that can start the run has.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Varig.VarigBuilder.html">VarigBuilder</a></dt>
+    <dd><p>This builder, to chain registrations.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TEvent</code></dt>
+    <dd><p>The event type.</p>
+</dd>
+    <dt><code>TWorkflow</code></dt>
+    <dd><p>The workflow to start. Register it with <a class="xref" href="Varig.VarigBuilder.html#Varig_VarigBuilder_AddWorkflow__1">AddWorkflow&lt;TWorkflow&gt;()</a> too.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+  <h4 class="section" id="Varig_VarigBuilder_StartOnEvent__2_System_Func___0_System_String__System_Func___0_System_Object___remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>
+<a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_ReceiveEventAsync__1___0_System_String_System_Threading_CancellationToken_">ReceiveEventAsync&lt;TEvent&gt;(TEvent, string?, CancellationToken)</a> and <a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_PublishEventAsync__1_System_String___0_System_Threading_CancellationToken_">PublishEventAsync&lt;TEvent&gt;(string, TEvent, CancellationToken)</a> store the run
+first, and then the event. Register each event type that can come first, and the events can come in any order.
+</p>
+<p>
+An event for a finished run starts nothing. After the finished run is deleted (<a class="xref" href="Varig.VarigBuilder.html#Varig_VarigBuilder_FinishedRunRetention">FinishedRunRetention</a>),
+an event with its id starts a new run.
+</p>
+<p>
+An event can start runs of several workflows: call this once for each of them, with ids that differ, such as
+<code>order-42</code> and <code>invoice-42</code>.
+</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">workflowId</code> or <code class="paramref">input</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
 </dd>
   </dl>
 

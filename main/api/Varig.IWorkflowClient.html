@@ -142,7 +142,7 @@ such as a test double, still compiles after an update.
 
   <h3 id="Varig_IWorkflowClient_CancelAsync_System_String_System_String_System_Threading_CancellationToken_" data-uid="Varig.IWorkflowClient.CancelAsync(System.String,System.String,System.Threading.CancellationToken)">
     <span dir="auto">CancelAsync(string, string?, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L125"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L143"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Cancels an unfinished run and its unfinished child workflows.</p>
@@ -211,7 +211,7 @@ same run changes nothing: the first reason stays.
 
   <h3 id="Varig_IWorkflowClient_DeleteRunAsync_System_String_System_Threading_CancellationToken_" data-uid="Varig.IWorkflowClient.DeleteRunAsync(System.String,System.Threading.CancellationToken)">
     <span dir="auto">DeleteRunAsync(string, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L142"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L160"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Deletes a finished run at once, with its child runs and their journals.</p>
@@ -269,7 +269,7 @@ sent and then removed. Events stay until the retention deletes them. After the d
 
   <h3 id="Varig_IWorkflowClient_GetResultAsync__1_System_String_System_Threading_CancellationToken_" data-uid="Varig.IWorkflowClient.GetResultAsync``1(System.String,System.Threading.CancellationToken)">
     <span dir="auto">GetResultAsync&lt;TResult&gt;(string, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L164"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L182"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the result of a completed run.</p>
@@ -331,7 +331,7 @@ wrong. Use <a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClien
 
   <h3 id="Varig_IWorkflowClient_GetRunAsync_System_String_System_Threading_CancellationToken_" data-uid="Varig.IWorkflowClient.GetRunAsync(System.String,System.Threading.CancellationToken)">
     <span dir="auto">GetRunAsync(string, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L148"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L166"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets a run's current state.</p>
@@ -373,7 +373,7 @@ wrong. Use <a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClien
 
   <h3 id="Varig_IWorkflowClient_PublishEventAsync__1_System_String___0_System_Threading_CancellationToken_" data-uid="Varig.IWorkflowClient.PublishEventAsync``1(System.String,``0,System.Threading.CancellationToken)">
     <span dir="auto">PublishEventAsync&lt;TEvent&gt;(string, TEvent, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L70"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L80"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Publishes an event to the runs that wait for it.</p>
@@ -400,8 +400,8 @@ wrong. Use <a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClien
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>&gt;</dt>
-    <dd><p>The number of parked runs the event woke. A run that has not reached its wait yet finds the stored event when it
-does, so 0 does not mean the event is lost.</p>
+    <dd><p>The number of parked runs the event woke. A run that has not reached its wait yet, such as one that the event
+started, finds the stored event when it does, so 0 does not mean the event is lost.</p>
 </dd>
   </dl>
 
@@ -419,6 +419,19 @@ does, so 0 does not mean the event is lost.</p>
 
 
 
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">correlationKey</code> or <code class="paramref">workflowEvent</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><a class="xref" href="Varig.VarigBuilder.html#Varig_VarigBuilder_StartOnEvent__2_System_Func___0_System_String__System_Func___0_System_Object__">StartOnEvent&lt;TEvent, TWorkflow&gt;(Func&lt;TEvent, string&gt;, Func&lt;TEvent, object&gt;)</a> cannot start a run from <code class="paramref">workflowEvent</code>, as in
+<a class="xref" href="Varig.IWorkflowClient.html#Varig_IWorkflowClient_ReceiveEventAsync__1___0_System_String_System_Threading_CancellationToken_">ReceiveEventAsync&lt;TEvent&gt;(TEvent, string?, CancellationToken)</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>The workflow that <a class="xref" href="Varig.VarigBuilder.html#Varig_VarigBuilder_StartOnEvent__2_System_Func___0_System_String__System_Func___0_System_Object__">StartOnEvent&lt;TEvent, TWorkflow&gt;(Func&lt;TEvent, string&gt;, Func&lt;TEvent, object&gt;)</a> starts on the event is not registered.</p>
+</dd>
+  </dl>
 
 
 
@@ -426,7 +439,7 @@ does, so 0 does not mean the event is lost.</p>
 
   <h3 id="Varig_IWorkflowClient_ReceiveEventAsync__1___0_System_String_System_Threading_CancellationToken_" data-uid="Varig.IWorkflowClient.ReceiveEventAsync``1(``0,System.String,System.Threading.CancellationToken)">
     <span dir="auto">ReceiveEventAsync&lt;TEvent&gt;(TEvent, string?, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L94"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowClient.cs/#L112"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Publishes an event that arrived from outside, such as a broker message, to the runs that wait for it. The
@@ -455,7 +468,8 @@ same event type stores one event, so a broker that delivers a message twice wake
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>&gt;</dt>
-    <dd><p>The number of parked runs the event woke. 0 also when the message id was received before.</p>
+    <dd><p>The number of parked runs the event woke. 0 also when the message id was received before, or the event started the
+run that takes it.</p>
 </dd>
   </dl>
 
@@ -480,10 +494,13 @@ same event type stores one event, so a broker that delivers a message twice wake
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
     <dd><p>The registered correlation key of <code class="paramref">workflowEvent</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>, or the key's selector
-threw, which the inner exception holds.</p>
+threw, which the inner exception holds. Or <a class="xref" href="Varig.VarigBuilder.html#Varig_VarigBuilder_StartOnEvent__2_System_Func___0_System_String__System_Func___0_System_Object__">StartOnEvent&lt;TEvent, TWorkflow&gt;(Func&lt;TEvent, string&gt;, Func&lt;TEvent, object&gt;)</a> cannot start a run from the
+event: a selector threw or returned <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>, the id is empty or contains <code>':'</code>, the input is
+not the workflow's input, or a run of another workflow has the id.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
-    <dd><p>No correlation key is registered for <code class="typeparamref">TEvent</code>.</p>
+    <dd><p>No correlation key is registered for <code class="typeparamref">TEvent</code>, or the workflow that
+<a class="xref" href="Varig.VarigBuilder.html#Varig_VarigBuilder_StartOnEvent__2_System_Func___0_System_String__System_Func___0_System_Object__">StartOnEvent&lt;TEvent, TWorkflow&gt;(Func&lt;TEvent, string&gt;, Func&lt;TEvent, object&gt;)</a> starts on the event is not registered.</p>
 </dd>
   </dl>
 

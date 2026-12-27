@@ -3214,6 +3214,22 @@ references:
   isSpec: "True"
   fullName: Varig.VarigBuilder.Services
   nameWithType: VarigBuilder.Services
+- uid: Varig.VarigBuilder.StartOnEvent*
+  name: StartOnEvent
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_StartOnEvent_
+  commentId: Overload:Varig.VarigBuilder.StartOnEvent
+  isSpec: "True"
+  fullName: Varig.VarigBuilder.StartOnEvent
+  nameWithType: VarigBuilder.StartOnEvent
+- uid: Varig.VarigBuilder.StartOnEvent``2(System.Func{``0,System.String},System.Func{``0,System.Object})
+  name: StartOnEvent<TEvent, TWorkflow>(Func<TEvent, string>, Func<TEvent, object>)
+  href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_StartOnEvent__2_System_Func___0_System_String__System_Func___0_System_Object__
+  commentId: M:Varig.VarigBuilder.StartOnEvent``2(System.Func{``0,System.String},System.Func{``0,System.Object})
+  name.vb: StartOnEvent(Of TEvent, TWorkflow)(Func(Of TEvent, String), Func(Of TEvent, Object))
+  fullName: Varig.VarigBuilder.StartOnEvent<TEvent, TWorkflow>(System.Func<TEvent, string>, System.Func<TEvent, object>)
+  fullName.vb: Varig.VarigBuilder.StartOnEvent(Of TEvent, TWorkflow)(System.Func(Of TEvent, String), System.Func(Of TEvent, Object))
+  nameWithType: VarigBuilder.StartOnEvent<TEvent, TWorkflow>(Func<TEvent, string>, Func<TEvent, object>)
+  nameWithType.vb: VarigBuilder.StartOnEvent(Of TEvent, TWorkflow)(Func(Of TEvent, String), Func(Of TEvent, Object))
 - uid: Varig.VarigBuilder.WorkerEnabled
   name: WorkerEnabled
   href: api/Varig.VarigBuilder.html#Varig_VarigBuilder_WorkerEnabled

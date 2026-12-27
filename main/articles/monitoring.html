@@ -107,7 +107,7 @@
 <h2 id="traces">Traces</h2>
 <p>A run can execute many times over days: once for each lease, until it completes, fails or parks. Varig keeps every execution in the trace that started the run:</p>
 <ul>
-<li><strong>The start.</strong> <code>StartAsync</code> creates a span <code>start {workflow}</code> of kind <code>Producer</code>. The run stores its trace context: <code>WorkflowRun.TraceParent</code> and <code>TraceState</code>. A start in an HTTP request is therefore a child of the request's span.</li>
+<li><strong>The start.</strong> <code>StartAsync</code> creates a span <code>start {workflow}</code> of kind <code>Producer</code>. The run stores its trace context: <code>WorkflowRun.TraceParent</code> and <code>TraceState</code>. A start in an HTTP request is therefore a child of the request's span. When an event <a href="messaging.html#start-a-run-with-an-event">starts the run</a>, the start is a child of the span that published or received the event.</li>
 <li><strong>Each execution.</strong> The worker creates a span <code>execute {workflow}</code> of kind <code>Consumer</code> for each execution, with the start as its parent. So the executions of a run show under the request that started it, also when they run days later on another instance.</li>
 <li><strong>Each step attempt.</strong> A step creates a span <code>step {name}</code> for each attempt, as a child of its execution. A failed attempt has the status <code>Error</code> and the exception. The calls that the step makes, such as HTTP calls, show under it.</li>
 <li><strong>A child run.</strong> Its start is a span <code>start {workflow}</code> in its parent's execution, so the child's executions show in the parent's trace.</li>
