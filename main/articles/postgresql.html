@@ -135,6 +135,13 @@
 </tr>
 </tbody>
 </table>
+<h3 id="update-varig">Update Varig</h3>
+<p>A minor version of Varig can change its tables. After you update the packages, add a migration, for example <code>dotnet ef migrations add UpdateVarig</code>. Apply it before the new version of your application starts.</p>
+<p>Version 1.1 adds two columns and an index: each run gets a number, and each event keeps the number of the newest run at the time it arrived.</p>
+<ul>
+<li>The migration writes every row of <code>varig_workflow_runs</code> again, and it locks the table until it is done. One million runs took 25 seconds in a test. EF Core stops a command after 30 seconds by default. For a big table, make a script with <code>dotnet ef migrations script</code> and run it with a tool of your database, at a quiet moment.</li>
+<li>Instances with version 1.0 keep working on the new tables, so you can deploy one instance after the other.</li>
+</ul>
 <h2 id="register-the-store">Register the store</h2>
 <p>Register your <code>DbContext</code> with the Npgsql provider, then tell Varig to use it:</p>
 <pre><code class="lang-csharp">builder.Services.AddDbContext&lt;AppDbContext&gt;(options =&gt; options.UseNpgsql(connectionString));

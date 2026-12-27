@@ -104,7 +104,7 @@
     }
 }
 </code></pre>
-<p>Then add a migration as usual, for example <code>dotnet ef migrations add AddVarig</code>. It creates the same four tables as on <a href="postgresql.html#map-the-tables">PostgreSQL</a>.</p>
+<p>Then add a migration as usual, for example <code>dotnet ef migrations add AddVarig</code>. It creates the same five tables as on <a href="postgresql.html#map-the-tables">PostgreSQL</a>. After an update of Varig, add another one: see <a href="postgresql.html#update-varig">Update Varig</a>.</p>
 <h2 id="register-the-store">Register the store</h2>
 <p>Install <code>Varig.SqlServer</code>, register your <code>DbContext</code> with the SQL Server provider, then tell Varig to use it:</p>
 <pre><code class="lang-csharp">using Varig;
@@ -147,6 +147,7 @@ builder.Services.AddVarig(varig =&gt; varig
 <li>A run is leased to one instance at a time, as on <a href="postgresql.html#many-instances-one-database">PostgreSQL</a>.</li>
 <li><code>UseSqlServer</code> picks up due runs with <code>SELECT TOP (n) ... WITH (UPDLOCK, READPAST, ROWLOCK)</code>. Instances that look for work at the same time do not wait for each other: each one skips the runs that another one is leasing. The pickup also works when <code>READ_COMMITTED_SNAPSHOT</code> is on, which is the default in Azure SQL Database.</li>
 <li>A park and a publish run as serializable transactions. When two transactions wait for each other, SQL Server ends one of them as the deadlock victim, with error 1205. <code>UseSqlServer</code> makes Varig run that transaction again, so a run never misses an event, and a publish does not fail because of a deadlock.</li>
+<li>A publish reads the number of the newest run with <code>NOLOCK</code>. When a transaction of your application added a run and is still open, events of other runs do not wait for it.</li>
 </ul>
 <h2 id="wake-ups">Wake-ups</h2>
 <p>SQL Server has no notifications that the worker can listen for. The worker therefore finds due runs by polling, every <code>PollingInterval</code>: one second by default. A new run, or a run that an event wakes, starts at the latest one interval later. A shorter interval starts runs sooner, but each instance then queries the database more often.</p>
@@ -158,7 +159,7 @@ builder.Services.AddVarig(varig =&gt; varig
 </ul>
 <p>A longer value fails its write. When your migration creates the tables, SQL Server shows a warning about these keys. The warning is expected.</p>
 <h2 id="other-databases">Other databases</h2>
-<p><code>UseEntityFrameworkCore&lt;AppDbContext&gt;()</code> keeps runs through any relational EF Core provider, as described for <a href="postgresql.html#other-databases">PostgreSQL</a>. On SQL Server, prefer <code>UseSqlServer</code>: without it, instances that look for work at the same time try the same runs, and a deadlock fails the call instead of running it again.</p>
+<p><code>UseEntityFrameworkCore&lt;AppDbContext&gt;()</code> keeps runs through any relational EF Core provider, as described for <a href="postgresql.html#other-databases">PostgreSQL</a>. On SQL Server, prefer <code>UseSqlServer</code>: without it, instances that look for work at the same time try the same runs, a deadlock fails the call instead of running it again, and a publish waits for each open transaction that added a run.</p>
 
 </article>
 

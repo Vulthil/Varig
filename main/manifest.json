@@ -181,6 +181,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Varig.EntityFrameworkCore.INewestRunNumberQuery.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.EntityFrameworkCore.INewestRunNumberQuery.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.EntityFrameworkCore.INewestRunNumberQuery",
+      "Summary": "<p sourcefile=\"api/Varig.EntityFrameworkCore.INewestRunNumberQuery.yml\" sourcestartlinenumber=\"1\">Writes the SQL that reads the highest number of a stored run in one database's dialect, without waiting for a\ntransaction that stores a run. A provider package, such as Varig.SqlServer, registers it for a database whose reads\nwait for the locks of open transactions.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Varig.EntityFrameworkCore.IRunPickupQuery.yml",
       "output": {
         ".html": {
@@ -219,7 +233,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Varig.EntityFrameworkCore.RunTableIdentifiers",
-      "Summary": "<p sourcefile=\"api/Varig.EntityFrameworkCore.RunTableIdentifiers.yml\" sourcestartlinenumber=\"1\">The names of the runs table and the columns that an <xref href=\"Varig.EntityFrameworkCore.IRunPickupQuery\" data-throw-if-not-resolved=\"false\"></xref> needs, as the application's\n<code>DbContext</code> maps them. Each name is delimited for SQL, so the query can use it as it is.</p>\n"
+      "Summary": "<p sourcefile=\"api/Varig.EntityFrameworkCore.RunTableIdentifiers.yml\" sourcestartlinenumber=\"1\">The names of the runs table and the columns that an <xref href=\"Varig.EntityFrameworkCore.IRunPickupQuery\" data-throw-if-not-resolved=\"false\"></xref> or an\n<xref href=\"Varig.EntityFrameworkCore.INewestRunNumberQuery\" data-throw-if-not-resolved=\"false\"></xref> needs, as the application's <code>DbContext</code> maps them. Each name is delimited for\nSQL, so the query can use it as it is.</p>\n"
     },
     {
       "type": "ManagedReference",

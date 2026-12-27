@@ -539,6 +539,25 @@ references:
   isSpec: "True"
   fullName: Varig.EntityFrameworkCore.IDueRunNotification.CreateCommand
   nameWithType: IDueRunNotification.CreateCommand
+- uid: Varig.EntityFrameworkCore.INewestRunNumberQuery
+  name: INewestRunNumberQuery
+  href: api/Varig.EntityFrameworkCore.INewestRunNumberQuery.html
+  commentId: T:Varig.EntityFrameworkCore.INewestRunNumberQuery
+  fullName: Varig.EntityFrameworkCore.INewestRunNumberQuery
+  nameWithType: INewestRunNumberQuery
+- uid: Varig.EntityFrameworkCore.INewestRunNumberQuery.CreateQuery(Varig.EntityFrameworkCore.RunTableIdentifiers)
+  name: CreateQuery(RunTableIdentifiers)
+  href: api/Varig.EntityFrameworkCore.INewestRunNumberQuery.html#Varig_EntityFrameworkCore_INewestRunNumberQuery_CreateQuery_Varig_EntityFrameworkCore_RunTableIdentifiers_
+  commentId: M:Varig.EntityFrameworkCore.INewestRunNumberQuery.CreateQuery(Varig.EntityFrameworkCore.RunTableIdentifiers)
+  fullName: Varig.EntityFrameworkCore.INewestRunNumberQuery.CreateQuery(Varig.EntityFrameworkCore.RunTableIdentifiers)
+  nameWithType: INewestRunNumberQuery.CreateQuery(RunTableIdentifiers)
+- uid: Varig.EntityFrameworkCore.INewestRunNumberQuery.CreateQuery*
+  name: CreateQuery
+  href: api/Varig.EntityFrameworkCore.INewestRunNumberQuery.html#Varig_EntityFrameworkCore_INewestRunNumberQuery_CreateQuery_
+  commentId: Overload:Varig.EntityFrameworkCore.INewestRunNumberQuery.CreateQuery
+  isSpec: "True"
+  fullName: Varig.EntityFrameworkCore.INewestRunNumberQuery.CreateQuery
+  nameWithType: INewestRunNumberQuery.CreateQuery
 - uid: Varig.EntityFrameworkCore.IRunPickupQuery
   name: IRunPickupQuery
   href: api/Varig.EntityFrameworkCore.IRunPickupQuery.html
@@ -612,6 +631,19 @@ references:
   isSpec: "True"
   fullName: Varig.EntityFrameworkCore.RunTableIdentifiers.LeaseExpiresAt
   nameWithType: RunTableIdentifiers.LeaseExpiresAt
+- uid: Varig.EntityFrameworkCore.RunTableIdentifiers.Number
+  name: Number
+  href: api/Varig.EntityFrameworkCore.RunTableIdentifiers.html#Varig_EntityFrameworkCore_RunTableIdentifiers_Number
+  commentId: P:Varig.EntityFrameworkCore.RunTableIdentifiers.Number
+  fullName: Varig.EntityFrameworkCore.RunTableIdentifiers.Number
+  nameWithType: RunTableIdentifiers.Number
+- uid: Varig.EntityFrameworkCore.RunTableIdentifiers.Number*
+  name: Number
+  href: api/Varig.EntityFrameworkCore.RunTableIdentifiers.html#Varig_EntityFrameworkCore_RunTableIdentifiers_Number_
+  commentId: Overload:Varig.EntityFrameworkCore.RunTableIdentifiers.Number
+  isSpec: "True"
+  fullName: Varig.EntityFrameworkCore.RunTableIdentifiers.Number
+  nameWithType: RunTableIdentifiers.Number
 - uid: Varig.EntityFrameworkCore.RunTableIdentifiers.Table
   name: Table
   href: api/Varig.EntityFrameworkCore.RunTableIdentifiers.html#Varig_EntityFrameworkCore_RunTableIdentifiers_Table

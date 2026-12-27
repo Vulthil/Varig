@@ -107,8 +107,9 @@ Classes
     </dl>
     <dl class="jumplist">
       <dt><a class="xref" href="Varig.EntityFrameworkCore.RunTableIdentifiers.html">RunTableIdentifiers</a></dt>
-      <dd><p>The names of the runs table and the columns that an <a class="xref" href="Varig.EntityFrameworkCore.IRunPickupQuery.html">IRunPickupQuery</a> needs, as the application's
-<code>DbContext</code> maps them. Each name is delimited for SQL, so the query can use it as it is.</p>
+      <dd><p>The names of the runs table and the columns that an <a class="xref" href="Varig.EntityFrameworkCore.IRunPickupQuery.html">IRunPickupQuery</a> or an
+<a class="xref" href="Varig.EntityFrameworkCore.INewestRunNumberQuery.html">INewestRunNumberQuery</a> needs, as the application's <code>DbContext</code> maps them. Each name is delimited for
+SQL, so the query can use it as it is.</p>
 </dd>
     </dl>
     <dl class="jumplist">
@@ -131,6 +132,13 @@ not at all.</p>
       <dd><p>Writes the SQL that tells every instance that runs became due, in one database's dialect, so their workers look for
 the runs at once instead of at the end of the polling interval. A provider package, such as Varig.Npgsql, registers
 it together with the <a class="xref" href="Varig.Storage.IDueRunSignal.html">IDueRunSignal</a> that receives the notification.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Varig.EntityFrameworkCore.INewestRunNumberQuery.html">INewestRunNumberQuery</a></dt>
+      <dd><p>Writes the SQL that reads the highest number of a stored run in one database's dialect, without waiting for a
+transaction that stores a run. A provider package, such as Varig.SqlServer, registers it for a database whose reads
+wait for the locks of open transactions.</p>
 </dd>
     </dl>
     <dl class="jumplist">
