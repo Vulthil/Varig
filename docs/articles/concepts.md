@@ -194,9 +194,9 @@ Varig reports traces and metrics to OpenTelemetry. Add `VarigTelemetry.ActivityS
 
 `SleepAsync` parks the run in the database until the duration has passed. Nothing stays in memory, so a wait of days is safe.
 
-`WaitForEventAsync<TEvent>` parks the run until an event of that type with the same *correlation key* arrives. A correlation key is a string that both sides know, such as an order id. It returns `null` when the timeout passes first. An event that arrives after the run starts, but before the run waits, is kept, so the wait still finds it.
+`WaitForEventAsync<TEvent>` parks the run until an event of that type with the same *correlation key* arrives. A correlation key is a string that both sides know, such as an order id. It returns `null` when the timeout passes first. An event that arrives after the run starts, but before the run waits, is kept, so the wait still finds it. To let the event itself start the run, register it with [`StartOnEvent`](messaging.md#start-a-run-with-an-event).
 
-Keep the clocks of your servers in sync, for example with NTP. A run takes only events that were published after it was created, and each server stamps those times with its own clock. A run that already waits gets its event whatever the clocks say. But when a server whose clock is behind publishes an event in the first moments of a run, before the run reaches its wait, the wait can miss the event.
+Keep the clocks of your servers in sync, for example with NTP. A run takes only events that were published after it was created, and each server stamps those times with its own clock. A run that already waits gets its event whatever the clocks say. But when a server whose clock is behind publishes an event in the first moments of a run, before the run reaches its wait, the wait can miss the event. An event that `StartOnEvent` registers for the run's workflow is never missed this way.
 
 ## Wait for any of several events
 
@@ -245,7 +245,7 @@ while (order is null || payment is null)
 }
 ```
 
-Each wait adds an entry to the journal, and a replay reads the whole journal. So use such a loop for tens of events in one run, not for thousands.
+Each wait adds an entry to the journal, and a replay reads the whole journal. So use such a loop for tens of events in one run, not for thousands. [Sagas](sagas.md) shows a complete example.
 
 The journal keeps the name of the event with the event, because a replay needs the name to find the type. This gives two rules for a change while runs are parked:
 

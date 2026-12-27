@@ -39,7 +39,7 @@ Varig's gap is durable workflows as plain code with zero new infrastructure. Com
 | Wolverine sagas | Message-handler sagas | Wolverine messaging stack | Works with any or no bus |
 | DBOS | Code-first, Postgres-backed | None | Proves the model; .NET support unclear |
 
-Varig is an alternative to sagas, not a drop-in replacement: migrating means rewriting each state machine as a method. A migration guide or adapter can come later.
+Varig is an alternative to a saga library, not a drop-in replacement: migrating means rewriting each state machine as a method (`docs/articles/sagas.md` shows one). A migration guide or adapter can come later.
 
 ## Microservice fit
 

@@ -12,3 +12,4 @@ Varig.ExpectedEvent.CorrelationKey.get -> string!
 Varig.ExpectedEvent.Equals(Varig.ExpectedEvent? other) -> bool
 Varig.ExpectedEvent.EventType.get -> System.Type!
 Varig.IWorkflowContext.WaitForAnyEventAsync(string! name, System.Collections.Generic.IReadOnlyList<Varig.ExpectedEvent!>! events, System.TimeSpan timeout) -> System.Threading.Tasks.Task<object?>!
+Varig.VarigBuilder.StartOnEvent<TEvent, TWorkflow>(System.Func<TEvent!, string!>! workflowId, System.Func<TEvent!, object!>! input) -> Varig.VarigBuilder!

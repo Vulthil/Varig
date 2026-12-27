@@ -159,8 +159,9 @@ public sealed class WorkflowTestHost : IAsyncDisposable
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <returns>The number of parked runs the event woke.</returns>
     /// <exception cref="ArgumentException">
-    /// The event's correlation key is <see langword="null"/>, or the key's selector threw, as a transport's consumer sees
-    /// for a malformed event.
+    /// The event's correlation key is <see langword="null"/>, or the key's selector threw, or
+    /// <see cref="VarigBuilder.StartOnEvent"/> cannot start a run from the event, as a transport's consumer sees for a
+    /// malformed event.
     /// </exception>
     /// <exception cref="InvalidOperationException">No correlation key is registered for <typeparamref name="TEvent"/>.</exception>
     public async Task<int> ReceiveEventAsync<TEvent>(

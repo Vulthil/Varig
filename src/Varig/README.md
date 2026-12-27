@@ -53,7 +53,7 @@ public sealed class SubscriptionOnboarding(IProvisioning provisioning, IPayments
 - To see runs in OpenTelemetry, add `VarigTelemetry.ActivitySourceName` and `VarigTelemetry.MeterName` to your tracing and metrics. Every execution of a run shows in the trace that started it.
 - The worker deletes a finished run 30 days after it ends (`FinishedRunRetention`). To delete one finished run at once, for example to erase personal data, call `IWorkflowClient.DeleteRunAsync`.
 - To start another workflow as a child, call `RunChildAsync`. To run children at the same time, start each one with `StartChildAsync` and await their results later.
-- To send a message to another service, call `SendAsync`. The message saves in an outbox in your database, and the worker sends it through your `IMessageTransport`. `IWorkflowClient.ReceiveEventAsync` wakes runs with events from a broker.
+- To send a message to another service, call `SendAsync`. The message saves in an outbox in your database, and the worker sends it through your `IMessageTransport`. `IWorkflowClient.ReceiveEventAsync` wakes runs with events from a broker, and `StartOnEvent` in `AddVarig` lets an event start a run.
 
 ## Register and start
 

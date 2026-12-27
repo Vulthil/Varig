@@ -68,7 +68,7 @@ internal sealed class WorkflowClient(
         });
         try
         {
-            return await store.PublishEventAsync(storedEvent, cancellationToken).ConfigureAwait(false);
+            return await StartRunsAndPublishAsync(workflowEvent, storedEvent, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception exception)
         {
@@ -98,7 +98,7 @@ internal sealed class WorkflowClient(
             Payload = JsonSerializer.Serialize(workflowEvent, options.JsonSerializerOptions),
             PublishedAt = now,
         });
-        return store.PublishEventAsync(storedEvent, cancellationToken);
+        return StartRunsAndPublishAsync(workflowEvent, storedEvent, cancellationToken);
     }
 
     public Task<bool> CancelAsync(string workflowId, string? reason = null, CancellationToken cancellationToken = default)
@@ -131,6 +131,55 @@ internal sealed class WorkflowClient(
         }
 
         return JsonSerializer.Deserialize<TResult>(result, options.JsonSerializerOptions)!;
+    }
+
+    // The runs are stored before the event, each in a transaction of its own. After a crash in between, the broker
+    // delivers the event again: the runs exist then, and the event is stored.
+    private async Task<int> StartRunsAndPublishAsync<TEvent>(
+        TEvent workflowEvent,
+        WorkflowEvent storedEvent,
+        CancellationToken cancellationToken)
+        where TEvent : class
+    {
+        // This builds every run before the first one is stored, so a malformed event starts no run.
+        var runs = options.CreateRunsToStart(typeof(TEvent), workflowEvent, runFactory);
+        foreach (var run in runs)
+        {
+            var stored = await GetOrCreateRunAsync(run, cancellationToken).ConfigureAwait(false);
+            if (stored.WorkflowName != run.WorkflowName)
+            {
+                throw new ArgumentException(
+                    $"The '{storedEvent.EventName}' event starts '{run.WorkflowName}' with the id '{run.Id}', but the run with that id is a run of '{stored.WorkflowName}'.",
+                    nameof(workflowEvent));
+            }
+
+            // A run takes no event from before its creation, and the clock of the instance that created it can be ahead.
+            if (stored.CreatedAt > storedEvent.PublishedAt)
+            {
+                storedEvent = storedEvent with { PublishedAt = stored.CreatedAt };
+            }
+        }
+
+        return await store.PublishEventAsync(storedEvent, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<WorkflowRun> GetOrCreateRunAsync(WorkflowRun run, CancellationToken cancellationToken)
+    {
+        if (await store.GetRunAsync(run.Id, cancellationToken).ConfigureAwait(false) is { } existing)
+        {
+            return existing;
+        }
+
+        using var activity = WorkflowTracing.StartRun(run.WorkflowName, run.Id);
+        try
+        {
+            return await store.CreateRunAsync(WorkflowTracing.WithCurrentTrace(run), cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            WorkflowTracing.RecordException(activity, exception);
+            throw;
+        }
     }
 
     // A retry gets the run it started. A run of another workflow under the same id is no retry: the caller would read a

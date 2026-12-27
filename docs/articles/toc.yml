@@ -16,6 +16,8 @@
   href: monitoring.md
 - name: Messaging
   href: messaging.md
+- name: Sagas
+  href: sagas.md
 - name: Determinism rules
   href: determinism.md
 - name: PostgreSQL

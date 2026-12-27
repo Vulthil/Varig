@@ -21,7 +21,7 @@ Without these lines, Varig creates no spans and records no metrics.
 
 A run can execute many times over days: once for each lease, until it completes, fails or parks. Varig keeps every execution in the trace that started the run:
 
-- **The start.** `StartAsync` creates a span `start {workflow}` of kind `Producer`. The run stores its trace context: `WorkflowRun.TraceParent` and `TraceState`. A start in an HTTP request is therefore a child of the request's span.
+- **The start.** `StartAsync` creates a span `start {workflow}` of kind `Producer`. The run stores its trace context: `WorkflowRun.TraceParent` and `TraceState`. A start in an HTTP request is therefore a child of the request's span. When an event [starts the run](messaging.md#start-a-run-with-an-event), the start is a child of the span that published or received the event.
 - **Each execution.** The worker creates a span `execute {workflow}` of kind `Consumer` for each execution, with the start as its parent. So the executions of a run show under the request that started it, also when they run days later on another instance.
 - **Each step attempt.** A step creates a span `step {name}` for each attempt, as a child of its execution. A failed attempt has the status `Error` and the exception. The calls that the step makes, such as HTTP calls, show under it.
 - **A child run.** Its start is a span `start {workflow}` in its parent's execution, so the child's executions show in the parent's trace.
