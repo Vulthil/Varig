@@ -30,6 +30,44 @@ public sealed class ConsumerTests(RabbitMqServer server)
     }
 
     [Fact]
+    public async Task AnEventFromTheQueueStartsTheRunThatTakesIt()
+    {
+        // Arrange
+        var connectionString = await server.CreateVirtualHostAsync();
+        await using var broker = await Broker.ConnectAsync(connectionString);
+        await using var instance = RabbitMqInstance.Create(connectionString, configureVarig: StartOrdersOnPayment);
+        await instance.StartConsumerAsync();
+
+        // Act
+        await broker.PublishAsync("PaymentReceived", Payment);
+        await instance.Client.ReadReceivedAsync();
+
+        // Assert
+        var run = await instance.RunUntilIdleAsync("order-1");
+        run.Status.ShouldBe(WorkflowStatus.Completed);
+        run.Result.ShouldBe("12.5");
+    }
+
+    [Fact]
+    public async Task AnEventThatCannotStartItsRunMovesToTheErrorQueue()
+    {
+        // Arrange
+        var connectionString = await server.CreateVirtualHostAsync();
+        await using var broker = await Broker.ConnectAsync(connectionString);
+        await using var instance = RabbitMqInstance.Create(connectionString, configureVarig: StartOrdersOnPayment);
+        await instance.StartConsumerAsync();
+        var errors = await broker.ConsumeAsync("orders.error");
+        const string body = """{"orderId":"order:1","amount":12.5}""";
+
+        // Act
+        await broker.PublishAsync("PaymentReceived", body);
+
+        // Assert
+        var error = await errors.ReadOneAsync();
+        error.Body.ShouldBe(body);
+    }
+
+    [Fact]
     public async Task AnEventKeepsTheMessageIdOfItsDelivery()
     {
         // Arrange
@@ -240,5 +278,11 @@ public sealed class ConsumerTests(RabbitMqServer server)
         await running.StartConsumerAsync();
         var received = await running.Client.ReadReceivedAsync();
         received.Event.ShouldBe(new PaymentReceived("order-1", 12.5m));
+    }
+
+    private static void StartOrdersOnPayment(VarigBuilder varig)
+    {
+        RabbitMqInstance.AddOrders(varig);
+        varig.StartOnEvent<PaymentReceived, OrderWorkflow>(payment => payment.OrderId, payment => payment.OrderId);
     }
 }

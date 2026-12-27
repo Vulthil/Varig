@@ -64,9 +64,19 @@ public interface IWorkflowClient
     /// <param name="workflowEvent">The event. It is serialized and stored.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <returns>
-    /// The number of parked runs the event woke. A run that has not reached its wait yet finds the stored event when it
-    /// does, so 0 does not mean the event is lost.
+    /// The number of parked runs the event woke. A run that has not reached its wait yet, such as one that the event
+    /// started, finds the stored event when it does, so 0 does not mean the event is lost.
     /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="correlationKey"/> or <paramref name="workflowEvent"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    /// <see cref="VarigBuilder.StartOnEvent"/> cannot start a run from <paramref name="workflowEvent"/>, as in
+    /// <see cref="ReceiveEventAsync"/>.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// The workflow that <see cref="VarigBuilder.StartOnEvent"/> starts on the event is not registered.
+    /// </exception>
     Task<int> PublishEventAsync<TEvent>(string correlationKey, TEvent workflowEvent, CancellationToken cancellationToken = default)
         where TEvent : class;
 
@@ -84,13 +94,21 @@ public interface IWorkflowClient
     /// same event type stores one event, so a broker that delivers a message twice wakes no run twice.
     /// </param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
-    /// <returns>The number of parked runs the event woke. 0 also when the message id was received before.</returns>
+    /// <returns>
+    /// The number of parked runs the event woke. 0 also when the message id was received before, or the event started the
+    /// run that takes it.
+    /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="workflowEvent"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
     /// The registered correlation key of <paramref name="workflowEvent"/> is <see langword="null"/>, or the key's selector
-    /// threw, which the inner exception holds.
+    /// threw, which the inner exception holds. Or <see cref="VarigBuilder.StartOnEvent"/> cannot start a run from the
+    /// event: a selector threw or returned <see langword="null"/>, the id is empty or contains <c>':'</c>, the input is
+    /// not the workflow's input, or a run of another workflow has the id.
     /// </exception>
-    /// <exception cref="InvalidOperationException">No correlation key is registered for <typeparamref name="TEvent"/>.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// No correlation key is registered for <typeparamref name="TEvent"/>, or the workflow that
+    /// <see cref="VarigBuilder.StartOnEvent"/> starts on the event is not registered.
+    /// </exception>
     Task<int> ReceiveEventAsync<TEvent>(TEvent workflowEvent, string? messageId, CancellationToken cancellationToken = default)
         where TEvent : class;
 

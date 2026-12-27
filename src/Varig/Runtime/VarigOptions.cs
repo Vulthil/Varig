@@ -13,6 +13,7 @@ internal sealed class VarigOptions : IEventRegistry
     private readonly Dictionary<Type, WorkflowRegistration> _workflowsByType = [];
     private readonly Dictionary<Type, string> _eventNames = [];
     private readonly Dictionary<Type, Func<object, string>> _correlationKeys = [];
+    private readonly Dictionary<Type, List<EventStart>> _eventStarts = [];
     private readonly Dictionary<string, Type> _messageTypesByName = new(StringComparer.Ordinal);
     private readonly Dictionary<Type, string> _messageNamesByType = [];
 
@@ -144,23 +145,34 @@ internal sealed class VarigOptions : IEventRegistry
                 $"'{eventType}' has no correlation key. Register one with AddEvent<{eventType.Name}>(workflowEvent => ...) in AddVarig.");
         }
 
-        string? key;
-        try
+        return ReadEvent("correlation key", eventType, workflowEvent, correlationKey);
+    }
+
+    public void AddEventStart<TEvent, TWorkflow>(Func<TEvent, string> workflowId, Func<TEvent, object> input)
+        where TEvent : class
+        where TWorkflow : Workflow
+    {
+        ArgumentNullException.ThrowIfNull(workflowId);
+        ArgumentNullException.ThrowIfNull(input);
+        if (!_eventStarts.TryGetValue(typeof(TEvent), out var starts))
         {
-            key = correlationKey(workflowEvent);
-        }
-        catch (Exception exception) when (exception is not OutOfMemoryException)
-        {
-            // The selector is application code that reads the event, so its failure means the event is malformed, as a
-            // null key does; a transport then sets the message aside instead of trying it again.
-            throw new ArgumentException(
-                $"The correlation key of the '{eventType}' event could not be read: {exception.Message}",
-                nameof(workflowEvent),
-                exception);
+            starts = [];
+            _eventStarts[typeof(TEvent)] = starts;
         }
 
-        return key ?? throw new ArgumentException($"The correlation key of the '{eventType}' event is null.", nameof(workflowEvent));
+        starts.Add(new EventStart(
+            workflowEvent => workflowId((TEvent)workflowEvent),
+            workflowEvent => input((TEvent)workflowEvent),
+            static (runFactory, id, runInput) => runFactory.CreateRun<TWorkflow>(id, runInput)));
     }
+
+    public IReadOnlyList<WorkflowRun> CreateRunsToStart(Type eventType, object workflowEvent, IWorkflowRunFactory runFactory) =>
+        _eventStarts.TryGetValue(eventType, out var starts)
+            ? [.. starts.Select(start => start.CreateRun(
+                runFactory,
+                ReadEvent("workflow id", eventType, workflowEvent, start.ReadWorkflowId),
+                ReadEvent("workflow input", eventType, workflowEvent, start.ReadInput)))]
+            : [];
 
     public void AddMessage(string name, Type messageType)
     {
@@ -187,6 +199,27 @@ internal sealed class VarigOptions : IEventRegistry
 
     public bool TryGetMessageType(string name, [NotNullWhen(true)] out Type? messageType) =>
         _messageTypesByName.TryGetValue(name, out messageType);
+
+    private static TValue ReadEvent<TValue>(string valueName, Type eventType, object workflowEvent, Func<object, TValue?> selector)
+        where TValue : class
+    {
+        TValue? value;
+        try
+        {
+            value = selector(workflowEvent);
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            // The selector is application code that reads the event, so its failure means the event is malformed, as a
+            // null value does; a transport then sets the message aside instead of trying it again.
+            throw new ArgumentException(
+                $"The {valueName} of the '{eventType}' event could not be read: {exception.Message}",
+                nameof(workflowEvent),
+                exception);
+        }
+
+        return value ?? throw new ArgumentException($"The {valueName} of the '{eventType}' event is null.", nameof(workflowEvent));
+    }
 
     private static Type[]? FindWorkflowTypeArguments(Type workflowType)
     {

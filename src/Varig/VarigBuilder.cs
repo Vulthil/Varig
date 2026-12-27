@@ -206,6 +206,46 @@ public sealed class VarigBuilder
         return this;
     }
 
+    /// <summary>
+    /// Makes an event start a run of a workflow, when no run has the id yet. The run finds the event at its first wait
+    /// for it, as it finds an event that arrives later.
+    /// </summary>
+    /// <typeparam name="TEvent">The event type.</typeparam>
+    /// <typeparam name="TWorkflow">The workflow to start. Register it with <see cref="AddWorkflow{TWorkflow}()"/> too.</typeparam>
+    /// <param name="workflowId">
+    /// Reads the run's id from an event, such as <c>placed =&gt; placed.OrderId</c>. Events that belong to the same run
+    /// give the same id.
+    /// </param>
+    /// <param name="input">
+    /// Makes the run's input from an event. Only the event that starts the run gives the input, so make it from what
+    /// every event that can start the run has.
+    /// </param>
+    /// <returns>This builder, to chain registrations.</returns>
+    /// <remarks>
+    /// <para>
+    /// <see cref="IWorkflowClient.ReceiveEventAsync"/> and <see cref="IWorkflowClient.PublishEventAsync"/> store the run
+    /// first, and then the event. Register each event type that can come first, and the events can come in any order.
+    /// </para>
+    /// <para>
+    /// An event for a finished run starts nothing. After the finished run is deleted (<see cref="FinishedRunRetention"/>),
+    /// an event with its id starts a new run.
+    /// </para>
+    /// <para>
+    /// An event can start runs of several workflows: call this once for each of them, with ids that differ, such as
+    /// <c>order-42</c> and <c>invoice-42</c>.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="workflowId"/> or <paramref name="input"/> is <see langword="null"/>.
+    /// </exception>
+    public VarigBuilder StartOnEvent<TEvent, TWorkflow>(Func<TEvent, string> workflowId, Func<TEvent, object> input)
+        where TEvent : class
+        where TWorkflow : Workflow
+    {
+        _options.AddEventStart<TEvent, TWorkflow>(workflowId, input);
+        return this;
+    }
+
     /// <summary>Registers a message type that workflows send, under its class name.</summary>
     /// <typeparam name="TMessage">The message type.</typeparam>
     /// <returns>This builder, to chain registrations.</returns>

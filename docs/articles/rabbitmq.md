@@ -74,6 +74,7 @@ Each queue has an error queue, `{QueueName}.error`, such as `onboarding.error`. 
 | --- | --- |
 | The body is not JSON, is the JSON `null`, or does not fit the event type | Moves it to the error queue |
 | The correlation key is `null`, or its selector throws | Moves it to the error queue |
+| The event [starts a run](messaging.md#start-a-run-with-an-event), but gives no valid id or input | Moves it to the error queue |
 | The message came from an exchange of no event that the application receives | Moves it to the error queue |
 | The store failed | Waits, then returns the message to the queue |
 | The instance stopped while it handled the message | Leaves it to RabbitMQ, which gives it to another instance |

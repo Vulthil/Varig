@@ -114,6 +114,30 @@ The store keeps one event for each message id, so a second delivery of the same 
 
 `PublishEventAsync` still takes the key as an argument, for events from your own code.
 
+## Start a run with an event
+
+`StartOnEvent` makes an event start a run, when no run has the id yet. The first selector reads the run's id from the event, and the second one makes the run's input:
+
+```csharp
+services.AddVarig(varig => varig
+    .AddWorkflow<OrderSaga>()
+    .AddEvent<OrderConfirmed>(confirmed => confirmed.OrderId)
+    .AddEvent<OrderPaid>(paid => paid.OrderId)
+    .StartOnEvent<OrderConfirmed, OrderSaga>(confirmed => confirmed.OrderId, confirmed => confirmed.OrderId)
+    .StartOnEvent<OrderPaid, OrderSaga>(paid => paid.OrderId, paid => paid.OrderId)
+    .UseNpgsql<AppDbContext>());
+```
+
+It works for `ReceiveEventAsync`, and so for each transport, and for `PublishEventAsync`. [Sagas](sagas.md) shows a workflow that takes such events in any order.
+
+- **The workflow still waits for the event.** Varig stores the run first, and then the event. The run takes the event at its wait, as it takes every other event.
+- **Only the first event gives the input.** Make the input from data that each of the events has, such as the order id.
+- **An event for a finished run starts nothing.** After [retention](retention.md) deletes the run, an event with its id starts a new run.
+- **A failure loses no event.** When the store fails between the run and the event, `ReceiveEventAsync` throws and the broker delivers the event again. The run exists then, and gets its event. After an exception from `PublishEventAsync`, call it again.
+- **A bad event throws `ArgumentException`, and Varig does not store it.** An event is bad when a selector throws or returns `null`, when the id is empty or contains `:`, when the input is not the workflow's input, or when a run of another workflow has the id. RabbitMQ moves such an event to the [error queue](rabbitmq.md#messages-that-fail).
+- **One event can start several workflows.** Call `StartOnEvent` for each workflow, with ids that differ, such as `order-42` and `invoice-42`.
+- **Add `StartOnEvent` before the events come.** During a rolling deploy, an instance of the old version stores the event but starts no run, and a run that starts later does not take that event.
+
 ## Test messages
 
 `WorkflowTestHost` records the messages that runs send in `SentMessages`, and its `ReceiveEventAsync` receives an event as a consumer does. See [Testing](testing.md#test-messages).

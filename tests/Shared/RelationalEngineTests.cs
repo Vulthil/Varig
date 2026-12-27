@@ -52,6 +52,32 @@ public abstract class RelationalEngineTests
     }
 
     [Fact]
+    public async Task TwoFirstEventsThatArriveOnTwoInstancesAtTheSameTimeStartOneRun()
+    {
+        // Arrange
+        var connectionString = await CreateDatabaseAsync();
+        await using var first = CreateFulfilmentHost(connectionString);
+        await using var second = CreateFulfilmentHost(connectionString);
+        string[] orderIds = [.. Enumerable.Range(1, 20).Select(number => $"order-{number}")];
+
+        // Act
+        foreach (var orderId in orderIds)
+        {
+            await Task.WhenAll(
+                first.Client.ReceiveEventAsync(new OrderConfirmed(orderId), $"confirmed-{orderId}", _cancellationToken),
+                second.Client.ReceiveEventAsync(new OrderPaid(orderId, 25), $"paid-{orderId}", _cancellationToken));
+        }
+
+        await first.RunUntilIdleAsync(_cancellationToken);
+
+        // Assert
+        foreach (var orderId in orderIds)
+        {
+            (await first.GetResultAsync<string>(orderId, _cancellationToken)).ShouldBe($"{orderId} paid 25 after 2 events");
+        }
+    }
+
+    [Fact]
     public async Task AContextThatDoesNotMapVarigsTablesIsRejectedWithAHint()
     {
         // Arrange
@@ -74,4 +100,8 @@ public abstract class RelationalEngineTests
 
     protected abstract void UseStore<TDbContext>(VarigBuilder varig)
         where TDbContext : DbContext;
+
+    private WorkflowTestHost CreateFulfilmentHost(string connectionString) => WorkflowTestHost.Create(
+        varig => UseStore<TestDbContext>(FulfilmentWorkflow.Register(varig)),
+        services => services.AddDbContext<TestDbContext>(options => UseDatabase(options, connectionString)));
 }

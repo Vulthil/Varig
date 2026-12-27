@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Varig.Messaging;
+using Varig.Shared;
 using Varig.Testing;
 using Varig.Tests.Runtime.Fixtures;
 
@@ -145,6 +146,24 @@ public sealed class TracingTests
         var link = spans.Named("execute SignupWorkflow")[1].Links.ShouldHaveSingleItem();
         link.Context.SpanId.ShouldBe(spans.Root.SpanId);
         link.Context.TraceState.ShouldBe("vendor=value");
+    }
+
+    [Fact]
+    public async Task ARunThatAnEventStartsBelongsToTheTraceOfTheEvent()
+    {
+        // Arrange
+        using var spans = new ActivityRecorder();
+        await using var host = WorkflowTestHost.Create(varig => FulfilmentWorkflow.Register(varig));
+
+        // Act
+        await host.PublishEventAsync("order-1", new OrderPaid("order-1", 25), _cancellationToken);
+        await host.PublishEventAsync("order-1", new OrderConfirmed("order-1"), _cancellationToken);
+
+        // Assert
+        var start = spans.Single("start FulfilmentWorkflow");
+        start.ParentSpanId.ShouldBe(spans.Single("publish OrderPaid").SpanId);
+        start.GetTagItem("varig.workflow.id").ShouldBe("order-1");
+        spans.Named("execute FulfilmentWorkflow").ShouldAllBe(execution => execution.ParentSpanId == start.SpanId);
     }
 
     [Fact]

@@ -8,6 +8,7 @@ Varig is in early development. Start with [Getting started](getting-started.md),
 - [Compensation](compensation.md) shows how to undo completed steps when a later step fails.
 - [Child workflows](child-workflows.md) shows how a workflow starts other workflows and uses their results.
 - [Messaging](messaging.md) shows how a workflow sends messages through an outbox, and how events from a broker wake it.
+- [Sagas](sagas.md) shows a workflow that an event starts, and that takes its events in any order.
 - [Determinism rules](determinism.md) shows what workflow code may do outside a step, and how to change a workflow while runs are parked.
 - [PostgreSQL](postgresql.md) shows how to keep runs in your database.
 - [SQL Server](sqlserver.md) shows the same for SQL Server and Azure SQL.
