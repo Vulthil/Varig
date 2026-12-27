@@ -60,6 +60,19 @@ public sealed class WorkflowContextExtensionsTests
     }
 
     [Fact]
+    public async Task AWaitForAnyEventNamedByAnEnumMemberIsJournaledUnderTheMemberName()
+    {
+        // Act
+        await _context.WaitForAnyEventAsync(
+            OnboardingStep.ProvisionConfirmed,
+            [ExpectedEvent.Of<string>("service-7")],
+            TimeSpan.FromHours(2));
+
+        // Assert
+        _context.Operations.ShouldBe([new RecordedOperation("AnyEventWait", "ProvisionConfirmed")]);
+    }
+
+    [Fact]
     public async Task AChildStartedByAnEnumMemberIsJournaledUnderTheMemberName()
     {
         // Act

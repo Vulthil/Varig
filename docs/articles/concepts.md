@@ -198,6 +198,60 @@ Varig reports traces and metrics to OpenTelemetry. Add `VarigTelemetry.ActivityS
 
 Keep the clocks of your servers in sync, for example with NTP. A run takes only events that were published after it was created, and each server stamps those times with its own clock. A run that already waits gets its event whatever the clocks say. But when a server whose clock is behind publishes an event in the first moments of a run, before the run reaches its wait, the wait can miss the event.
 
+## Wait for any of several events
+
+`WaitForAnyEventAsync` parks the run until one of the events that you list arrives. Each event has its own type and correlation key. The result is the event itself, so a `switch` on the type tells which one came. It is `null` when the timeout passes first:
+
+```csharp
+var outcome = await context.WaitForAnyEventAsync(
+    "payment-outcome",
+    [
+        ExpectedEvent.Of<PaymentReceived>(input.OrderId),
+        ExpectedEvent.Of<PaymentRefused>(input.OrderId),
+    ],
+    timeout: TimeSpan.FromDays(3));
+
+return outcome switch
+{
+    PaymentReceived received => $"paid {received.Amount}",
+    PaymentRefused refused => $"refused: {refused.Reason}",
+    _ => "timed out",
+};
+```
+
+The run takes one event. When several of them arrived before the wait, it takes the one that was published first. The others stay stored, so a later wait of the run can take them. A loop can thus take events that come in any order. Give each wait of the loop its own name:
+
+```csharp
+OrderPlaced? order = null;
+PaymentReceived? payment = null;
+var number = 0;
+while (order is null || payment is null)
+{
+    number++;
+    switch (await context.WaitForAnyEventAsync(
+        $"event-{number}",
+        [ExpectedEvent.Of<OrderPlaced>(input.OrderId), ExpectedEvent.Of<PaymentReceived>(input.OrderId)],
+        timeout: TimeSpan.FromDays(3)))
+    {
+        case OrderPlaced placed:
+            order = placed;
+            break;
+        case PaymentReceived received:
+            payment = received;
+            break;
+        default:
+            return "timed out";
+    }
+}
+```
+
+Each wait adds an entry to the journal, and a replay reads the whole journal. So use such a loop for tens of events in one run, not for thousands.
+
+The journal keeps the name of the event with the event, because a replay needs the name to find the type. This gives two rules for a change while runs are parked:
+
+- When you rename an event class, register its old name with `AddEvent<PaymentReceived>("OldName")` in `AddVarig`.
+- When you change a wait from `WaitForEventAsync` to `WaitForAnyEventAsync` or back, or remove an event type from the list, a run that took its event there already fails on its next replay. So give the workflow a [new version](#workflow-versions): keep the old wait for the older runs, and give the new wait a new name.
+
 ## Send messages
 
 `SendAsync` sends a message to another service. The store saves it in an outbox, in the same transaction as the journal entry, and the relay of the worker sends it to the broker. A replay never sends it again:

@@ -1,1 +1,14 @@
 #nullable enable
+override Varig.ExpectedEvent.Equals(object? obj) -> bool
+override Varig.ExpectedEvent.GetHashCode() -> int
+override Varig.ExpectedEvent.ToString() -> string!
+static Varig.ExpectedEvent.Of<TEvent>(string! correlationKey) -> Varig.ExpectedEvent!
+static Varig.ExpectedEvent.operator !=(Varig.ExpectedEvent? left, Varig.ExpectedEvent? right) -> bool
+static Varig.ExpectedEvent.operator ==(Varig.ExpectedEvent? left, Varig.ExpectedEvent? right) -> bool
+static Varig.WorkflowContextExtensions.WaitForAnyEventAsync(this Varig.IWorkflowContext! context, System.Enum! name, System.Collections.Generic.IReadOnlyList<Varig.ExpectedEvent!>! events, System.TimeSpan timeout) -> System.Threading.Tasks.Task<object?>!
+Varig.ExpectedEvent
+Varig.ExpectedEvent.<Clone>$() -> Varig.ExpectedEvent!
+Varig.ExpectedEvent.CorrelationKey.get -> string!
+Varig.ExpectedEvent.Equals(Varig.ExpectedEvent? other) -> bool
+Varig.ExpectedEvent.EventType.get -> System.Type!
+Varig.IWorkflowContext.WaitForAnyEventAsync(string! name, System.Collections.Generic.IReadOnlyList<Varig.ExpectedEvent!>! events, System.TimeSpan timeout) -> System.Threading.Tasks.Task<object?>!

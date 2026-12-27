@@ -405,6 +405,55 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         wokenByNewKey.ShouldBe(1);
     }
 
+    [Theory]
+    [InlineData("Received")]
+    [InlineData("Refused")]
+    public async Task AnyOfItsEventsWakesARunThatWaitsForSeveral(string eventName)
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        await Store.ParkRunAsync(lease, wakeAt: null, ReceivedOrRefused("key-1"), wakeOnCancel: true, CancellationToken);
+
+        // Act
+        var woken = await Store.PublishEventAsync(NewEvent("key-1", Start) with { EventName = eventName }, CancellationToken);
+
+        // Assert
+        woken.ShouldBe(1);
+        (await AcquireAsync("instance-1", Start)).ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public async Task ARunWhoseWaitsAllMatchOneEventIsWokenOnce()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        EventWait[] waits = [Wait("key-1") with { Name = "wait:0" }, Wait("key-1") with { Name = "wait:1" }];
+        await Store.ParkRunAsync(lease, wakeAt: null, waits, wakeOnCancel: true, CancellationToken);
+
+        // Act
+        var woken = await Store.PublishEventAsync(NewEvent("key-1", Start), CancellationToken);
+
+        // Assert
+        woken.ShouldBe(1);
+    }
+
+    [Theory]
+    [InlineData("Received", "Refused")]
+    [InlineData("Refused", "Received")]
+    public async Task ParkingWithSeveralWaitsIsDueAtTheTimeOfTheOldestStoredEvent(string oldest, string newest)
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        await Store.PublishEventAsync(NewEvent("key-1", Start.AddSeconds(2)) with { EventName = newest }, CancellationToken);
+        await Store.PublishEventAsync(NewEvent("key-1", Start.AddSeconds(1)) with { EventName = oldest }, CancellationToken);
+
+        // Act
+        await Store.ParkRunAsync(lease, Start.AddHours(2), ReceivedOrRefused("key-1"), wakeOnCancel: true, CancellationToken);
+
+        // Assert
+        (await Store.GetRunAsync("run-1", CancellationToken)).ShouldNotBeNull().WakeAt.ShouldBe(Start.AddSeconds(1));
+    }
+
     [Fact]
     public async Task AFinishedRunIsNotWokenByAnEvent()
     {
@@ -1302,6 +1351,12 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
 
     protected static EventWait Wait(string correlationKey) =>
         new() { Name = "wait-1", EventName = "Confirmed", CorrelationKey = correlationKey };
+
+    protected static EventWait[] ReceivedOrRefused(string correlationKey) =>
+    [
+        new() { Name = "wait:0", EventName = "Received", CorrelationKey = correlationKey },
+        new() { Name = "wait:1", EventName = "Refused", CorrelationKey = correlationKey },
+    ];
 
     protected static EventWait ChildWait(string childWorkflowId) =>
         new() { Name = "child", EventName = WorkflowEvent.ChildFinishedEventName, CorrelationKey = childWorkflowId };

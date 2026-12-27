@@ -35,6 +35,12 @@ internal sealed class RecordingWorkflowContext(string workflowId) : IWorkflowCon
         return Task.FromResult<TEvent?>(null);
     }
 
+    public Task<object?> WaitForAnyEventAsync(string name, IReadOnlyList<ExpectedEvent> events, TimeSpan timeout)
+    {
+        Operations.Add(new RecordedOperation("AnyEventWait", name));
+        return Task.FromResult<object?>(null);
+    }
+
     public Task SendAsync<TMessage>(string name, TMessage message)
         where TMessage : class
     {

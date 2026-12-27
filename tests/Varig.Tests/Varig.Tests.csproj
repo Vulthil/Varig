@@ -10,6 +10,9 @@
 	<ItemGroup>
 		<Compile Include="..\Shared\HangGuard.cs" Link="Shared\HangGuard.cs" />
 		<Compile Include="..\Shared\ObservableTimeProvider.cs" Link="Shared\ObservableTimeProvider.cs" />
+		<Compile Include="..\Shared\PaymentReceived.cs" Link="Shared\PaymentReceived.cs" />
+		<Compile Include="..\Shared\PaymentRefused.cs" Link="Shared\PaymentRefused.cs" />
+		<Compile Include="..\Shared\PaymentWorkflow.cs" Link="Shared\PaymentWorkflow.cs" />
 	</ItemGroup>
 
 </Project>

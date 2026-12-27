@@ -45,7 +45,7 @@ public sealed class SubscriptionOnboarding(IProvisioning provisioning, IPayments
 
 - The journal saves the result of each step. After a crash, the workflow runs again from the top, and a completed step returns its saved result.
 - A step can run more than once, so give `step.IdempotencyKey` to the services it calls.
-- `SleepAsync` and `WaitForEventAsync` park the run in the database, so a wait of days is safe.
+- `SleepAsync` and `WaitForEventAsync` park the run in the database, so a wait of days is safe. `WaitForAnyEventAsync` waits for the first of several events.
 - Code outside a step must make the same decisions on every run: read the time from `context.Now`, and do I/O only inside a step.
 - To change a workflow while runs of it are parked, give it a new version with `[WorkflowVersion(2)]` and branch on `context.WorkflowVersion`. Each run keeps the version that it started on.
 - To undo completed steps when a later step fails, add an undo action to a `Compensation` after each step. Varig runs them newest first, each as a step.
