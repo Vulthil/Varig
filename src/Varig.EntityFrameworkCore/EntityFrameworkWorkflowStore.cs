@@ -17,14 +17,15 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
     IRunPickupQuery? pickupQuery,
     IDueRunNotification? dueRunNotification,
     ITransactionRollbackDetector? transactionRollbackDetector)
-    : IWorkflowStore
+    : IWorkflowStore, IDisposable
     where TDbContext : DbContext
 {
     // The database aborts one of two transactions that conflict, such as a park and a publish that each read what the
     // other writes. The aborted one runs again and then sees the other one's write. The limit only stops a loop that a
     // database which always aborts would cause.
-    private const int MaxTransactionAttempts = 10;
+    private const int MaxTransactionAttempts = 100;
 
+    private readonly TransactionRetryTurn _retryTurn = new();
     private RunTableIdentifiers? _runTable;
 
     public async Task<WorkflowRun> CreateRunAsync(WorkflowRun run, CancellationToken cancellationToken)
@@ -437,6 +438,15 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
     public async Task<int> PublishEventAsync(WorkflowEvent workflowEvent, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(workflowEvent);
+
+        // A serializable transaction that looks for the id conflicts with every other publish, because new ids are next
+        // to each other in the index. The check runs before the transaction, and the primary key stops a publish of the
+        // same id that comes in between.
+        if (await ExecuteAsync(context => EventExistsAsync(context, workflowEvent.Id, cancellationToken)).ConfigureAwait(false))
+        {
+            return 0;
+        }
+
         try
         {
             return await InTransactionAsync(
@@ -475,6 +485,8 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
             return row?.ToEvent();
         });
     }
+
+    public void Dispose() => _retryTurn.Dispose();
 
     private static Expression<Func<WorkflowRunRow, bool>> IsDue(DateTimeOffset now) =>
         run => (run.Status == WorkflowStatus.Pending || run.Status == WorkflowStatus.Parked)
@@ -691,11 +703,6 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
 
     private async Task<int> StoreAndWakeAsync(TDbContext context, WorkflowEvent workflowEvent, CancellationToken cancellationToken)
     {
-        if (await EventExistsAsync(context, workflowEvent.Id, cancellationToken).ConfigureAwait(false))
-        {
-            return 0;
-        }
-
         var row = WorkflowEventRow.From(workflowEvent);
         context.Add(row);
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -703,12 +710,21 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
         var publishedAt = row.PublishedAt;
         var eventName = row.EventName;
         var correlationKey = row.CorrelationKey;
-        var waits = context.Set<EventWaitRow>();
+
+        // In one query with the waits, the database may read every run, and the publish then conflicts with every park.
+        var waitingIds = await context.Set<EventWaitRow>()
+            .Where(wait => wait.EventName == eventName && wait.CorrelationKey == correlationKey)
+            .Select(wait => wait.WorkflowId)
+            .Distinct()
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        if (waitingIds.Count == 0)
+        {
+            return 0;
+        }
+
         var waiting = context.Set<WorkflowRunRow>()
-            .Where(run => run.Status == WorkflowStatus.Parked
-                && waits.Any(wait => wait.WorkflowId == run.Id
-                    && wait.EventName == eventName
-                    && wait.CorrelationKey == correlationKey));
+            .Where(run => waitingIds.Contains(run.Id) && run.Status == WorkflowStatus.Parked);
         var woken = await waiting
             .ExecuteUpdateAsync(
                 set => set.SetProperty(
@@ -762,18 +778,34 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
             attempt++;
             try
             {
-                var transaction = await context.Database.BeginTransactionAsync(isolationLevel, cancellationToken).ConfigureAwait(false);
-                await using (transaction.ConfigureAwait(false))
-                {
-                    var result = await operation(context).ConfigureAwait(false);
-                    await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-                    return result;
-                }
+                return attempt == 1
+                    ? await RunAttemptAsync(context, isolationLevel, operation, cancellationToken).ConfigureAwait(false)
+                    : await _retryTurn
+                        .RunAsync(
+                            attempt - 1,
+                            () => RunAttemptAsync(context, isolationLevel, operation, cancellationToken),
+                            cancellationToken)
+                        .ConfigureAwait(false);
             }
             catch (Exception exception) when (attempt < MaxTransactionAttempts && IsTransactionRollback(exception))
             {
                 context.ChangeTracker.Clear();
             }
+        }
+    }
+
+    private static async Task<T> RunAttemptAsync<T>(
+        TDbContext context,
+        IsolationLevel isolationLevel,
+        Func<TDbContext, Task<T>> operation,
+        CancellationToken cancellationToken)
+    {
+        var transaction = await context.Database.BeginTransactionAsync(isolationLevel, cancellationToken).ConfigureAwait(false);
+        await using (transaction.ConfigureAwait(false))
+        {
+            var result = await operation(context).ConfigureAwait(false);
+            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+            return result;
         }
     }
 
