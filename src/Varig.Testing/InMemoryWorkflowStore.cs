@@ -15,9 +15,10 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
 {
     private readonly Lock _gate = new();
     private readonly Dictionary<string, StoredRun> _runs = new(StringComparer.Ordinal);
-    private readonly List<WorkflowEvent> _events = [];
+    private readonly List<StoredEvent> _events = [];
     private readonly Dictionary<string, OutboxMessage> _messages = new(StringComparer.Ordinal);
     private readonly List<CrashTrigger> _crashTriggers = [];
+    private long _newestRunNumber;
 
     /// <summary>
     /// Makes the next save of an operation's journal entry throw a <see cref="SimulatedCrashException"/>, as if the
@@ -47,7 +48,8 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
                 return Task.FromResult(existing.Run);
             }
 
-            _runs.Add(run.Id, new StoredRun(run));
+            _newestRunNumber++;
+            _runs.Add(run.Id, new StoredRun(run, _newestRunNumber));
             return Task.FromResult(run);
         }
     }
@@ -408,14 +410,10 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
         cancellationToken.ThrowIfCancellationRequested();
         lock (_gate)
         {
-            var before = _runs.Values
-                .Where(stored => stored.Run.FinishedAt is null)
-                .Select(stored => stored.Run.CreatedAt)
-                .Append(publishedBefore)
-                .Min();
+            var unfinished = _runs.Values.Where(stored => stored.Run.FinishedAt is null).ToList();
             var expired = _events
-                .Where(workflowEvent => workflowEvent.PublishedAt < before)
-                .OrderBy(workflowEvent => workflowEvent.PublishedAt)
+                .Where(stored => stored.Event.PublishedAt < publishedBefore && !unfinished.Exists(run => IsNotOlderThan(stored, run)))
+                .OrderBy(stored => stored.Event.PublishedAt)
                 .Take(maxCount)
                 .ToHashSet();
             _events.RemoveAll(expired.Contains);
@@ -478,18 +476,13 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
     private static DateTimeOffset Earliest(DateTimeOffset? first, DateTimeOffset second) =>
         first is { } value && value < second ? value : second;
 
-    private static DateTimeOffset Latest(DateTimeOffset first, DateTimeOffset second) => first > second ? first : second;
-
     private void Finish(StoredRun stored, Func<WorkflowRun, WorkflowRun> finish)
     {
         stored.Run = finish(stored.Run with { WakeAt = null, Lease = null });
         stored.Waits = [];
-        if (stored.Run is { ParentWorkflowId: { } parentId, FinishedAt: { } finishedAt })
+        if (stored.Run is { ParentWorkflowId: not null, FinishedAt: { } finishedAt })
         {
-            // The clock of the instance that finished the child can be behind the clock of the one that created the
-            // parent, and an event with an earlier time than its run never matches.
-            var publishedAt = _runs.TryGetValue(parentId, out var parent) ? Latest(finishedAt, parent.Run.CreatedAt) : finishedAt;
-            StoreAndWake(WorkflowEvent.ForFinishedChild(stored.Run.Id, publishedAt));
+            StoreAndWake(WorkflowEvent.ForFinishedChild(stored.Run.Id, finishedAt));
         }
     }
 
@@ -522,18 +515,13 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
 
     private int StoreAndWake(WorkflowEvent workflowEvent)
     {
-        if (_events.Exists(stored => stored.Id == workflowEvent.Id))
+        if (_events.Exists(stored => stored.Event.Id == workflowEvent.Id))
         {
             return 0;
         }
 
-        // A run that waits exists already, so an event with an earlier time than the run comes from a slower clock. The
-        // event gets the run's time, because the run finds only events that are not older than itself.
         var waiting = _runs.Values.Where(stored => IsWaitingFor(stored, workflowEvent)).ToList();
-        var publishedAt = waiting.Aggregate(
-            workflowEvent.PublishedAt,
-            static (latest, stored) => Latest(latest, stored.Run.CreatedAt));
-        _events.Add(workflowEvent with { PublishedAt = publishedAt });
+        _events.Add(new StoredEvent(workflowEvent, _newestRunNumber));
         foreach (var stored in waiting)
         {
             stored.Run = stored.Run with { WakeAt = Earliest(stored.Run.WakeAt, workflowEvent.PublishedAt) };
@@ -547,13 +535,19 @@ public sealed class InMemoryWorkflowStore : IWorkflowStore
         var taken = stored.Journal.Values.Select(entry => entry.EventId).OfType<Guid>().ToHashSet();
         return _events
             .Where(candidate =>
-                candidate.EventName == eventName
-                && candidate.CorrelationKey == correlationKey
-                && candidate.PublishedAt >= stored.Run.CreatedAt
-                && !taken.Contains(candidate.Id))
-            .OrderBy(candidate => candidate.PublishedAt)
+                candidate.Event.EventName == eventName
+                && candidate.Event.CorrelationKey == correlationKey
+                && IsNotOlderThan(candidate, stored)
+                && !taken.Contains(candidate.Event.Id))
+            .Select(candidate => candidate.Event)
+            .OrderBy(workflowEvent => workflowEvent.PublishedAt)
             .FirstOrDefault();
     }
+
+    // The number tells that the run existed when the event was published, also when the event comes from a slower clock.
+    // The times find an event from between the creation of a run and its save, such as a run that a test starts later.
+    private static bool IsNotOlderThan(StoredEvent stored, StoredRun run) =>
+        run.Number <= stored.NewestRunNumber || run.Run.CreatedAt <= stored.Event.PublishedAt;
 
     private static InvalidOperationException Unfinished(string workflowId, WorkflowRun run) => new(
         run.Id == workflowId

@@ -42,7 +42,8 @@ public static class EntityFrameworkCoreVarigBuilderExtensions
                 provider.GetRequiredService<IServiceScopeFactory>(),
                 provider.GetService<IRunPickupQuery>(),
                 provider.GetService<IDueRunNotification>(),
-                provider.GetService<ITransactionRollbackDetector>())));
+                provider.GetService<ITransactionRollbackDetector>(),
+                provider.GetService<INewestRunNumberQuery>())));
         varig.Services.TryAddSingleton(provider => new DueRunSaveChangesInterceptor(
             provider.GetService<IDueRunNotification>(),
             (provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance).CreateLogger<DueRunSaveChangesInterceptor>()));

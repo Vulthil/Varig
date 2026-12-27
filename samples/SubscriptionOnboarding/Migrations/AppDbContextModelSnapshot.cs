@@ -162,6 +162,9 @@ namespace Onboarding.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<long?>("NewestRunNumber")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Payload")
                         .IsRequired()
                         .HasColumnType("text");
@@ -226,6 +229,12 @@ namespace Onboarding.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<long>("Number")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Number"));
+
                     b.Property<string>("ParentWorkflowId")
                         .HasColumnType("text");
 
@@ -260,6 +269,9 @@ namespace Onboarding.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("FinishedAt");
+
+                    b.HasIndex("Number")
+                        .IsUnique();
 
                     b.HasIndex("ParentWorkflowId");
 

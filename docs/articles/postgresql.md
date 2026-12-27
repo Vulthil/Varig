@@ -26,6 +26,15 @@ Then add a migration as usual, for example `dotnet ef migrations add AddVarig`. 
 | `varig_events` | The published events, each with the [trace](monitoring.md#traces) that published it |
 | `varig_outbox` | The [messages](messaging.md) that runs sent and the relay did not send yet, each with the trace of the execution that sent it |
 
+### Update Varig
+
+A minor version of Varig can change its tables. After you update the packages, add a migration, for example `dotnet ef migrations add UpdateVarig`. Apply it before the new version of your application starts.
+
+Version 1.1 adds two columns and an index: each run gets a number, and each event keeps the number of the newest run at the time it arrived.
+
+- The migration writes every row of `varig_workflow_runs` again, and it locks the table until it is done. One million runs took 25 seconds in a test. EF Core stops a command after 30 seconds by default. For a big table, make a script with `dotnet ef migrations script` and run it with a tool of your database, at a quiet moment.
+- Instances with version 1.0 keep working on the new tables, so you can deploy one instance after the other.
+
 ## Register the store
 
 Register your `DbContext` with the Npgsql provider, then tell Varig to use it:
