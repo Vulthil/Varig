@@ -190,6 +190,7 @@ builder.Services.AddVarig(varig =&gt; varig
 <li>A run is leased to one instance at a time. The instance renews the lease while it executes the run. When an instance stops, its lease expires, and another instance takes the run over. Every write for the run carries the lease, so the old instance's writes then fail, and it can never overwrite the newer execution.</li>
 <li><code>UseNpgsql</code> picks up due runs with <code>SELECT ... FOR UPDATE SKIP LOCKED</code>. Instances that look for work at the same time do not wait for each other: each one skips the runs that another one is leasing.</li>
 <li>A park and a publish run as serializable transactions. When a run parks while a matching event arrives, the database aborts one of the two, and Varig runs it again. The run therefore never misses the event.</li>
+<li>PostgreSQL can also abort transactions of different runs, because it looks for conflicts per page of an index. The transactions that an instance runs again take turns, so they do not abort each other. Many events that arrive at the same moment therefore take a little longer instead of failing.</li>
 </ul>
 <h2 id="wake-ups">Wake-ups</h2>
 <p><code>UseNpgsql</code> wakes the worker with PostgreSQL's <code>LISTEN</code> and <code>NOTIFY</code>. A run therefore starts as soon as it is due, not at the end of the polling interval.</p>
