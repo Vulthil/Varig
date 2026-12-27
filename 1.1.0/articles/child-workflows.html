@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Child workflows | Varig </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Child workflows | Varig ">
+      
+      
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Vulthil/Varig/blob/main/docs/articles/child-workflows.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/logo.png" alt="Varig">
+            Varig
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="child-workflows">Child workflows</h1>
+
+<p>A workflow can start another workflow as its <em>child</em>, and use the child's result. A child is a run of its own, with its own journal, retries, timers, events and compensation. Use children to split a large process into parts, or to run parts at the same time.</p>
+<h2 id="run-a-child-and-wait-for-its-result">Run a child and wait for its result</h2>
+<p><code>RunChildAsync&lt;TWorkflow, TResult&gt;</code> starts the child and parks the parent until the child completes or fails. <code>TResult</code> is the result type of the child workflow.</p>
+<pre><code class="lang-csharp">public sealed class OrderFulfillment : Workflow&lt;OrderInput, OrderResult&gt;
+{
+    public override async Task&lt;OrderResult&gt; RunAsync(OrderInput input, IWorkflowContext context)
+    {
+        var shipmentId = await context.RunChildAsync&lt;Shipping, string&gt;(
+            &quot;shipping&quot;,
+            new ShippingInput(input.OrderId, input.Address));
+
+        return new OrderResult(shipmentId);
+    }
+}
+</code></pre>
+<p>Register the child workflow in <code>AddVarig</code>, like every other workflow:</p>
+<pre><code class="lang-csharp">services.AddVarig(varig =&gt; varig
+    .AddWorkflow&lt;OrderFulfillment&gt;()
+    .AddWorkflow&lt;Shipping&gt;()
+    .UseNpgsql&lt;AppDbContext&gt;());
+</code></pre>
+<h2 id="run-children-at-the-same-time">Run children at the same time</h2>
+<p><code>StartChildAsync</code> starts the child and returns a <code>ChildWorkflow&lt;TResult&gt;</code> at once. Await its <code>GetResultAsync</code> later. Start each child before you wait for the first one, and the children run at the same time:</p>
+<pre><code class="lang-csharp">var invoicing = await context.StartChildAsync&lt;Invoicing, string&gt;(&quot;invoicing&quot;, new InvoiceInput(input.OrderId));
+var shipping = await context.StartChildAsync&lt;Shipping, string&gt;(&quot;shipping&quot;, new ShippingInput(input.OrderId, input.Address));
+
+var invoiceId = await invoicing.GetResultAsync();
+var shipmentId = await shipping.GetResultAsync();
+</code></pre>
+<p>The start and the wait are durable operations of the parent, so await each one before the next one starts. <code>Task.WhenAll</code> over two waits fails the run. Await the results one at a time: the parent still waits only as long as the slowest child. A child that finishes before the parent waits for it is not lost. The wait finds its result at once.</p>
+<h2 id="a-child-is-a-run-of-its-own">A child is a run of its own</h2>
+<ul>
+<li>The id of the child run is <code>{ParentId}:{ChildName}</code>, such as <code>order-42:shipping</code>. <code>IWorkflowClient.GetRunAsync</code> reads it like any other run, and its <code>ParentWorkflowId</code> names the parent. The id of a run that you start contains no <code>:</code>, so it never takes the id of a child.</li>
+<li>A child starts on the current <a href="concepts.html#workflow-versions">version</a> of its workflow, like a run from <code>StartAsync</code>.</li>
+<li>Any instance can execute the child. Its steps, retries, timers and events work as in any run.</li>
+<li>The child name is the name of a durable operation of the parent. It is unique within the parent's run, contains no <code>:</code>, and never changes after runs use it. An enum member can name a child.</li>
+<li>A replay never starts a second child. The parent creates the child before its journal saves the start, so after a crash the replay finds the same child by its id.</li>
+</ul>
+<h2 id="when-the-child-fails">When the child fails</h2>
+<p>When the child run fails, <code>GetResultAsync</code> and <code>RunChildAsync</code> throw <code>ChildWorkflowFailedException</code>. Its <code>Error</code> gives the stored <code>WorkflowError</code> of the child, and <code>ChildWorkflowId</code> gives the id of the child run. Catch it to handle the failure. An uncaught one fails the parent run.</p>
+<pre><code class="lang-csharp">try
+{
+    await context.RunChildAsync&lt;Shipping, string&gt;(&quot;shipping&quot;, shippingInput);
+}
+catch (ChildWorkflowFailedException)
+{
+    await compensation.CompensateAsync();
+    return OrderResult.NotShipped;
+}
+</code></pre>
+<p>The parent does not undo the steps of a failed child. To undo them, give the child workflow its own <a href="compensation.html">compensation</a>.</p>
+<p>A canceled child throws the same exception, and its <code>Error</code> has the type <code>Varig.WorkflowCanceledException</code>. A cancel of the parent also cancels its unfinished children. See <a href="cancellation.html#children">Cancellation</a>.</p>
+<h2 id="rules">Rules</h2>
+<ul>
+<li><code>TResult</code> must be the result type of the child workflow. Another type fails the parent run.</li>
+<li>If the store has a run with the id of the child, but that run is not this parent's child of that workflow, the start fails the parent run.</li>
+<li>Varig reserves the event names that start with <code>Varig.</code>. When a child finishes, Varig publishes a <code>Varig.ChildFinished</code> event that wakes the parent. <code>AddEvent</code> rejects such a name.</li>
+<li>Each level of children adds a <code>:</code> and a child name to the id. On SQL Server, a workflow id and an operation name are at most 450 characters together, so keep the names short when children start children. See the <a href="sqlserver.html#limits">SQL Server limits</a>.</li>
+</ul>
+<h2 id="test-a-parent-and-its-children">Test a parent and its children</h2>
+<p><code>WorkflowTestHost</code> executes a parent and its children. Register both workflows in the host. <code>StartAsync</code> returns when the parent and its children have completed or parked.</p>
+<pre><code class="lang-csharp">await using var host = WorkflowTestHost.Create(varig =&gt; varig
+    .AddWorkflow&lt;OrderFulfillment&gt;()
+    .AddWorkflow&lt;Shipping&gt;());
+
+await host.StartAsync&lt;OrderFulfillment&gt;(&quot;order-42&quot;, input);
+
+var shipping = await host.GetRunAsync(&quot;order-42:shipping&quot;);
+</code></pre>
+<p><code>host.SimulateCrash(&quot;shipping&quot;, CrashPoint.BeforeSave)</code> crashes the parent when its journal saves the start of the child <code>shipping</code>. See <a href="testing.html">Testing</a>.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/Vulthil/Varig/blob/main/docs/articles/child-workflows.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

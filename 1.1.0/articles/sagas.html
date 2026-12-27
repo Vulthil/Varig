@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Sagas | Varig </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Sagas | Varig ">
+      
+      
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Vulthil/Varig/blob/main/docs/articles/sagas.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/logo.png" alt="Varig">
+            Varig
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="sagas">Sagas</h1>
+
+<p>A <em>saga</em> is a business process that runs for a long time, reacts to events from several services, and undoes its work when a later part fails. In Varig, a saga is a normal workflow. You write no state class and no table of transitions:</p>
+<table>
+<thead>
+<tr>
+<th>A saga needs</th>
+<th>In Varig</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>State that survives a crash</td>
+<td>Local variables. A replay fills them again from the journal.</td>
+</tr>
+<tr>
+<td>An event that starts it</td>
+<td><a href="messaging.html#start-a-run-with-an-event"><code>StartOnEvent</code></a></td>
+</tr>
+<tr>
+<td>A reaction to the event that comes next</td>
+<td><a href="concepts.html#wait-for-any-of-several-events"><code>WaitForAnyEventAsync</code></a>, or <code>WaitForEventAsync</code> when only one can come</td>
+</tr>
+<tr>
+<td>A way to match an event to its saga</td>
+<td>The run's id, and the correlation key of each wait</td>
+</tr>
+<tr>
+<td>A timeout</td>
+<td>The timeout of each wait</td>
+</tr>
+<tr>
+<td>Commands to other services</td>
+<td><a href="messaging.html#send-a-message"><code>SendAsync</code></a></td>
+</tr>
+<tr>
+<td>Undo actions</td>
+<td><a href="compensation.html"><code>Compensation</code></a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="take-events-in-any-order">Take events in any order</h2>
+<p>An order ships when the customer confirmed it and paid for it. The two events come from two services, so either one can come first. The customer can also cancel:</p>
+<pre><code class="lang-csharp">public sealed class OrderSaga(IPayments payments) : Workflow&lt;string, OrderOutcome&gt;
+{
+    public override async Task&lt;OrderOutcome&gt; RunAsync(string orderId, IWorkflowContext context)
+    {
+        var compensation = new Compensation(context);
+        OrderConfirmed? order = null;
+        OrderPaid? payment = null;
+        var number = 0;
+        while (order is null || payment is null)
+        {
+            List&lt;ExpectedEvent&gt; expected = [ExpectedEvent.Of&lt;OrderCanceled&gt;(orderId)];
+            if (order is null)
+            {
+                expected.Add(ExpectedEvent.Of&lt;OrderConfirmed&gt;(orderId));
+            }
+
+            if (payment is null)
+            {
+                expected.Add(ExpectedEvent.Of&lt;OrderPaid&gt;(orderId));
+            }
+
+            number++;
+            switch (await context.WaitForAnyEventAsync($&quot;event-{number}&quot;, expected, timeout: TimeSpan.FromDays(3)))
+            {
+                case OrderConfirmed confirmed:
+                    order = confirmed;
+                    break;
+                case OrderPaid paid:
+                    payment = paid;
+                    compensation.Add(
+                        &quot;refund&quot;,
+                        step =&gt; payments.RefundAsync(paid.PaymentId, step.IdempotencyKey, step.CancellationToken));
+                    break;
+                default:
+                    await compensation.CompensateAsync();
+                    return OrderOutcome.Canceled;
+            }
+        }
+
+        await context.SendAsync(&quot;ship&quot;, new ShipOrder(orderId, order.Address));
+        return OrderOutcome.Shipped;
+    }
+}
+</code></pre>
+<ul>
+<li><strong>The variables are the state.</strong> The list of expected events says which events fit the state. After the payment, the saga no longer expects <code>OrderPaid</code>, so a second one cannot disturb it.</li>
+<li><strong>Each wait has its own name.</strong> The loop puts a number in the name. The journal gets one entry for each event, so this fits tens of events for one saga, not thousands.</li>
+<li><strong>The <code>default</code> branch is the end without a shipment.</strong> The customer canceled, or no event came for three days. <code>CompensateAsync</code> refunds the payment, if there was one. When an exception ends the saga, Varig runs the undo actions by itself.</li>
+</ul>
+<h2 id="let-each-event-start-the-saga">Let each event start the saga</h2>
+<p>Register every event that can come first with <code>StartOnEvent</code>. The first one starts the run, and the others go to the run that exists:</p>
+<pre><code class="lang-csharp">services.AddVarig(varig =&gt; varig
+    .AddWorkflow&lt;OrderSaga&gt;()
+    .AddMessage&lt;ShipOrder&gt;()
+    .AddEvent&lt;OrderConfirmed&gt;(confirmed =&gt; confirmed.OrderId)
+    .AddEvent&lt;OrderPaid&gt;(paid =&gt; paid.OrderId)
+    .AddEvent&lt;OrderCanceled&gt;(canceled =&gt; canceled.OrderId)
+    .StartOnEvent&lt;OrderConfirmed, OrderSaga&gt;(confirmed =&gt; confirmed.OrderId, confirmed =&gt; confirmed.OrderId)
+    .StartOnEvent&lt;OrderPaid, OrderSaga&gt;(paid =&gt; paid.OrderId, paid =&gt; paid.OrderId)
+    .StartOnEvent&lt;OrderCanceled, OrderSaga&gt;(canceled =&gt; canceled.OrderId, canceled =&gt; canceled.OrderId)
+    .UseNpgsql&lt;AppDbContext&gt;());
+</code></pre>
+<p>A run takes only events that arrive after it was created. So an event that can come first, but does not start the run, is lost for the saga when it does come first. That is why <code>OrderCanceled</code> starts the saga too.</p>
+<p>The <a href="messaging.html#start-a-run-with-an-event">rules of <code>StartOnEvent</code></a> say what happens to an event for a finished run, and to an event without a valid id.</p>
+<h2 id="give-the-whole-saga-one-deadline">Give the whole saga one deadline</h2>
+<p>The timeout of a wait starts again at each wait. For one deadline, read the time once at the start, and give each wait the time that is left:</p>
+<pre><code class="lang-csharp">var deadline = context.Now + TimeSpan.FromDays(3);
+
+// In the loop:
+var left = deadline - context.Now;
+var received = await context.WaitForAnyEventAsync(
+    $&quot;event-{number}&quot;, expected, timeout: left &gt; TimeSpan.Zero ? left : TimeSpan.Zero);
+</code></pre>
+<p><code>context.Now</code> gives the same time on each replay, so the deadline never moves.</p>
+<h2 id="test-the-order-of-the-events">Test the order of the events</h2>
+<p><code>WorkflowTestHost</code> starts the run from an event, as in production. Test each order:</p>
+<pre><code class="lang-csharp">await using var host = WorkflowTestHost.Create(
+    varig =&gt; varig
+        .AddWorkflow&lt;OrderSaga&gt;()
+        .AddMessage&lt;ShipOrder&gt;()
+        .AddEvent&lt;OrderConfirmed&gt;(confirmed =&gt; confirmed.OrderId)
+        .AddEvent&lt;OrderPaid&gt;(paid =&gt; paid.OrderId)
+        .StartOnEvent&lt;OrderConfirmed, OrderSaga&gt;(confirmed =&gt; confirmed.OrderId, confirmed =&gt; confirmed.OrderId)
+        .StartOnEvent&lt;OrderPaid, OrderSaga&gt;(paid =&gt; paid.OrderId, paid =&gt; paid.OrderId),
+    services =&gt; services.AddSingleton&lt;IPayments, FakePayments&gt;());
+
+await host.ReceiveEventAsync(new OrderPaid(&quot;order-42&quot;, &quot;payment-7&quot;), messageId: &quot;message-1&quot;);
+await host.ReceiveEventAsync(new OrderConfirmed(&quot;order-42&quot;, &quot;Main Street 1&quot;), messageId: &quot;message-2&quot;);
+
+Assert.Equal(OrderOutcome.Shipped, await host.GetResultAsync&lt;OrderOutcome&gt;(&quot;order-42&quot;));
+</code></pre>
+<h2 id="change-a-saga-while-runs-are-parked">Change a saga while runs are parked</h2>
+<p>A saga runs for days, so a deploy often finds parked runs. The rules for every workflow apply: give the workflow a new <a href="concepts.html#workflow-versions">version</a>, and keep the old path for the older runs. For the waits, see <a href="concepts.html#wait-for-any-of-several-events">the rules for a change</a>.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/Vulthil/Varig/blob/main/docs/articles/sagas.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
