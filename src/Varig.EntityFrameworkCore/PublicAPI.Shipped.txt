@@ -28,3 +28,7 @@ Varig.EntityFrameworkCore.IDbContextWorkflowStarter.AddRun<TWorkflow>(Microsoft.
 [VARIG9001]Varig.EntityFrameworkCore.RunTableIdentifiers.WakeAt.get -> string!
 [VARIG9001]Varig.EntityFrameworkCore.RunTableIdentifiers.WakeAt.init -> void
 Varig.EntityFrameworkCore.VarigModelBuilderExtensions
+[VARIG9001]Varig.EntityFrameworkCore.INewestRunNumberQuery
+[VARIG9001]Varig.EntityFrameworkCore.INewestRunNumberQuery.CreateQuery(Varig.EntityFrameworkCore.RunTableIdentifiers! table) -> System.FormattableString!
+[VARIG9001]Varig.EntityFrameworkCore.RunTableIdentifiers.Number.get -> string!
+[VARIG9001]Varig.EntityFrameworkCore.RunTableIdentifiers.Number.init -> void
