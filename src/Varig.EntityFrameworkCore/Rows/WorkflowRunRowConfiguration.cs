@@ -18,6 +18,10 @@ internal sealed class WorkflowRunRowConfiguration : IEntityTypeConfiguration<Wor
         builder.Property(run => run.TraceState).HasMaxLength(512);
         builder.HasIndex(run => run.WakeAt);
 
+        // The database counts the runs, so an event can tell which runs existed when it was published.
+        builder.Property(run => run.Number).ValueGeneratedOnAdd();
+        builder.HasIndex(run => run.Number).IsUnique();
+
         // A cancel request reaches a run's children, which the store finds by their parent.
         builder.HasIndex(run => run.ParentWorkflowId);
 

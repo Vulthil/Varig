@@ -14,17 +14,20 @@ internal sealed class WorkflowEventRow
 
     public DateTimeOffset PublishedAt { get; set; }
 
+    public long? NewestRunNumber { get; set; }
+
     public string? TraceParent { get; set; }
 
     public string? TraceState { get; set; }
 
-    public static WorkflowEventRow From(WorkflowEvent workflowEvent) => new()
+    public static WorkflowEventRow From(WorkflowEvent workflowEvent, long? newestRunNumber) => new()
     {
         Id = workflowEvent.Id,
         EventName = workflowEvent.EventName,
         CorrelationKey = workflowEvent.CorrelationKey,
         Payload = workflowEvent.Payload,
         PublishedAt = workflowEvent.PublishedAt.ToUniversalTime(),
+        NewestRunNumber = newestRunNumber,
         TraceParent = workflowEvent.TraceParent,
         TraceState = workflowEvent.TraceState,
     };

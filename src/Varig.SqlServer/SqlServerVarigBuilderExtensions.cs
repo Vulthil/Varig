@@ -37,6 +37,7 @@ public static class SqlServerVarigBuilderExtensions
         varig.UseEntityFrameworkCore<TDbContext>();
         varig.Services.Replace(ServiceDescriptor.Singleton<IRunPickupQuery, SqlServerRunPickupQuery>());
         varig.Services.Replace(ServiceDescriptor.Singleton<ITransactionRollbackDetector, SqlServerDeadlockDetector>());
+        varig.Services.Replace(ServiceDescriptor.Singleton<INewestRunNumberQuery, SqlServerNewestRunNumberQuery>());
         return varig;
     }
 }

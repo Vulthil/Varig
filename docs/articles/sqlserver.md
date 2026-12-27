@@ -16,7 +16,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 }
 ```
 
-Then add a migration as usual, for example `dotnet ef migrations add AddVarig`. It creates the same four tables as on [PostgreSQL](postgresql.md#map-the-tables).
+Then add a migration as usual, for example `dotnet ef migrations add AddVarig`. It creates the same five tables as on [PostgreSQL](postgresql.md#map-the-tables). After an update of Varig, add another one: see [Update Varig](postgresql.md#update-varig).
 
 ## Register the store
 
@@ -54,6 +54,7 @@ Instances of your application can share the database and execute runs at the sam
 - A run is leased to one instance at a time, as on [PostgreSQL](postgresql.md#many-instances-one-database).
 - `UseSqlServer` picks up due runs with `SELECT TOP (n) ... WITH (UPDLOCK, READPAST, ROWLOCK)`. Instances that look for work at the same time do not wait for each other: each one skips the runs that another one is leasing. The pickup also works when `READ_COMMITTED_SNAPSHOT` is on, which is the default in Azure SQL Database.
 - A park and a publish run as serializable transactions. When two transactions wait for each other, SQL Server ends one of them as the deadlock victim, with error 1205. `UseSqlServer` makes Varig run that transaction again, so a run never misses an event, and a publish does not fail because of a deadlock.
+- A publish reads the number of the newest run with `NOLOCK`. When a transaction of your application added a run and is still open, events of other runs do not wait for it.
 
 ## Wake-ups
 
@@ -70,4 +71,4 @@ A longer value fails its write. When your migration creates the tables, SQL Serv
 
 ## Other databases
 
-`UseEntityFrameworkCore<AppDbContext>()` keeps runs through any relational EF Core provider, as described for [PostgreSQL](postgresql.md#other-databases). On SQL Server, prefer `UseSqlServer`: without it, instances that look for work at the same time try the same runs, and a deadlock fails the call instead of running it again.
+`UseEntityFrameworkCore<AppDbContext>()` keeps runs through any relational EF Core provider, as described for [PostgreSQL](postgresql.md#other-databases). On SQL Server, prefer `UseSqlServer`: without it, instances that look for work at the same time try the same runs, a deadlock fails the call instead of running it again, and a publish waits for each open transaction that added a run.

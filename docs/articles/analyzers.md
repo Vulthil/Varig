@@ -176,7 +176,7 @@ dotnet_diagnostic.VARIG004.severity = none
 The store contract is experimental. Code that uses it gets error VARIG9001 from the compiler. The contract is:
 
 - `IWorkflowStore`, and the types in `Varig.Storage` that only a store uses, such as `WorkflowLease`, `EventWait` and `OutboxMessage`.
-- The provider hooks in `Varig.EntityFrameworkCore`: `IRunPickupQuery`, `RunTableIdentifiers`, `IDueRunNotification` and `ITransactionRollbackDetector`.
+- The provider hooks in `Varig.EntityFrameworkCore`: `IRunPickupQuery`, `RunTableIdentifiers`, `IDueRunNotification`, `ITransactionRollbackDetector` and `INewestRunNumberQuery`.
 
 ### Why
 

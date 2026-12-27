@@ -356,6 +356,50 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ParkingFindsAnEventFromASlowerClockThatArrivedWhileTheRunExecuted()
+    {
+        // Arrange
+        var lease = await CreateLeasedRunAsync("run-1");
+        var workflowEvent = NewEvent("key-1", Start.AddSeconds(-1));
+        await Store.PublishEventAsync(workflowEvent, CancellationToken);
+
+        // Act
+        await Store.ParkRunAsync(lease, wakeAt: null, [Wait("key-1")], wakeOnCancel: true, CancellationToken);
+
+        // Assert
+        (await Store.GetRunAsync("run-1", CancellationToken)).ShouldNotBeNull().WakeAt.ShouldBe(workflowEvent.PublishedAt);
+        (await Store.FindEventAsync("run-1", "Confirmed", "key-1", CancellationToken)).ShouldBe(workflowEvent);
+    }
+
+    [Fact]
+    public async Task ARunThatIsStoredLaterThanItWasCreatedFindsAnEventFromInBetween()
+    {
+        // Arrange
+        var workflowEvent = NewEvent("key-1", Start.AddSeconds(1));
+        await Store.PublishEventAsync(workflowEvent, CancellationToken);
+
+        // Act
+        await Store.CreateRunAsync(NewRun("run-1"), CancellationToken);
+
+        // Assert
+        (await Store.FindEventAsync("run-1", "Confirmed", "key-1", CancellationToken)).ShouldBe(workflowEvent);
+    }
+
+    [Fact]
+    public async Task ARunDoesNotFindAnOlderEventFromBeforeItWasStored()
+    {
+        // Arrange
+        await Store.CreateRunAsync(NewRun("run-1"), CancellationToken);
+        await Store.PublishEventAsync(NewEvent("key-1", Start.AddSeconds(-1)), CancellationToken);
+
+        // Act
+        await Store.CreateRunAsync(NewRun("run-2"), CancellationToken);
+
+        // Assert
+        (await Store.FindEventAsync("run-2", "Confirmed", "key-1", CancellationToken)).ShouldBeNull();
+    }
+
+    [Fact]
     public async Task AnEventFromASlowerClockReachesARunThatAlreadyWaitsForIt()
     {
         // Arrange
@@ -1164,8 +1208,8 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
     public async Task DeletingEventsKeepsTheEventsThatAnUnfinishedRunCanStillMatch()
     {
         // Arrange
-        await Store.CreateRunAsync(NewRun("run-1") with { CreatedAt = Start.AddMinutes(2), WakeAt = Start.AddDays(1) }, CancellationToken);
         await Store.PublishEventAsync(NewEvent("key-1", Start.AddMinutes(1)), CancellationToken);
+        await Store.CreateRunAsync(NewRun("run-1") with { CreatedAt = Start.AddMinutes(2), WakeAt = Start.AddDays(1) }, CancellationToken);
         var matching = NewEvent("key-1", Start.AddMinutes(3));
         await Store.PublishEventAsync(matching, CancellationToken);
 
@@ -1175,6 +1219,22 @@ public abstract class WorkflowStoreContractTests : IAsyncLifetime
         // Assert
         deleted.ShouldBe(1);
         (await Store.FindEventAsync("run-1", "Confirmed", "key-1", CancellationToken)).ShouldNotBeNull().Id.ShouldBe(matching.Id);
+    }
+
+    [Fact]
+    public async Task DeletingEventsKeepsAnEventFromASlowerClockThatAnUnfinishedRunCanStillMatch()
+    {
+        // Arrange
+        await Store.CreateRunAsync(NewRun("run-1") with { CreatedAt = Start.AddMinutes(2), WakeAt = Start.AddDays(1) }, CancellationToken);
+        var matching = NewEvent("key-1", Start.AddMinutes(1));
+        await Store.PublishEventAsync(matching, CancellationToken);
+
+        // Act
+        var deleted = await Store.DeleteEventsAsync(Start.AddMinutes(10), maxCount: 10, CancellationToken);
+
+        // Assert
+        deleted.ShouldBe(0);
+        (await Store.FindEventAsync("run-1", "Confirmed", "key-1", CancellationToken)).ShouldBe(matching);
     }
 
     [Fact]

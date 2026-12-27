@@ -6,6 +6,8 @@ internal sealed class WorkflowRunRow
 {
     public required string Id { get; set; }
 
+    public long Number { get; set; }
+
     public required string WorkflowName { get; set; }
 
     public int WorkflowVersion { get; set; }

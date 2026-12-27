@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Varig.EntityFrameworkCore;
 using Varig.Storage;
 
 namespace Varig.Shared;
@@ -166,6 +168,33 @@ public abstract class RelationalStoreConcurrencyTests
                 CancellationToken);
             finished.ShouldNotBeNull().PublishedAt.ShouldBe(PublishedAt);
         }
+    }
+
+    [Fact]
+    public async Task APublishDoesNotWaitForAnOpenTransactionThatAddedARun()
+    {
+        // Arrange
+        await using var services = CreateInstance(
+            await CreateDatabaseAsync(),
+            StorePickup.RowLocking,
+            new StepCounter(),
+            new FakeTimeProvider(Start));
+        await using var scope = services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<TestDbContext>();
+        await using var transaction = await context.Database.BeginTransactionAsync(CancellationToken);
+        services.GetRequiredService<IDbContextWorkflowStarter>().AddRun<CountingWorkflow>(context, "run-1", "input");
+        await context.SaveChangesAsync(CancellationToken);
+
+        // Act
+        await services.GetRequiredService<IWorkflowStore>()
+            .PublishEventAsync(NewEvent("key-1"), CancellationToken)
+            .WithinHangGuard();
+        await transaction.CommitAsync(CancellationToken);
+
+        // Assert
+        var found = await services.GetRequiredService<IWorkflowStore>()
+            .FindEventAsync("run-1", "Confirmed", "key-1", CancellationToken);
+        found.ShouldNotBeNull();
     }
 
     [Theory]

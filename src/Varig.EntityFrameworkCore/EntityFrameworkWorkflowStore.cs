@@ -16,7 +16,8 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
     IServiceScopeFactory scopeFactory,
     IRunPickupQuery? pickupQuery,
     IDueRunNotification? dueRunNotification,
-    ITransactionRollbackDetector? transactionRollbackDetector)
+    ITransactionRollbackDetector? transactionRollbackDetector,
+    INewestRunNumberQuery? newestRunNumberQuery)
     : IWorkflowStore, IDisposable
     where TDbContext : DbContext
 {
@@ -338,12 +339,20 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
         {
             var oldestUnfinished = await context.Set<WorkflowRunRow>()
                 .Where(run => run.FinishedAt == null)
-                .MinAsync(run => (DateTimeOffset?)run.CreatedAt, cancellationToken)
+                .GroupBy(_ => 1)
+                .Select(unfinished => new
+                {
+                    CreatedAt = unfinished.Min(run => run.CreatedAt),
+                    Number = unfinished.Min(run => run.Number),
+                })
+                .SingleOrDefaultAsync(cancellationToken)
                 .ConfigureAwait(false);
-            var before = Earliest(oldestUnfinished, latest);
+            var before = Earliest(oldestUnfinished?.CreatedAt, latest);
+            var oldestNumber = oldestUnfinished?.Number ?? long.MaxValue;
             var events = context.Set<WorkflowEventRow>();
             var expired = await events
-                .Where(workflowEvent => workflowEvent.PublishedAt < before)
+                .Where(workflowEvent => workflowEvent.PublishedAt < before
+                    && (workflowEvent.NewestRunNumber == null || workflowEvent.NewestRunNumber < oldestNumber))
                 .OrderBy(workflowEvent => workflowEvent.PublishedAt)
                 .Take(maxCount)
                 .Select(workflowEvent => workflowEvent.Id)
@@ -447,11 +456,14 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
             return 0;
         }
 
+        // Every run that is stored before this publish starts has a number up to the newest one, whatever the clocks of
+        // the instances say.
+        var newestRunNumber = await ExecuteAsync(context => ReadNewestRunNumberAsync(context, cancellationToken)).ConfigureAwait(false);
         try
         {
             return await InTransactionAsync(
                     IsolationLevel.Serializable,
-                    context => StoreAndWakeAsync(context, workflowEvent, cancellationToken),
+                    context => StoreAndWakeAsync(context, workflowEvent, newestRunNumber, cancellationToken),
                     cancellationToken)
                 .ConfigureAwait(false);
         }
@@ -650,6 +662,9 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
         .SetProperty(run => run.LeaseOwner, (string?)null)
         .SetProperty(run => run.LeaseExpiresAt, (DateTimeOffset?)null);
 
+    // The number tells that the run existed when the event was published, also when the event comes from a slower clock.
+    // The times find an event from between the creation of a run and its save, such as a run that the application
+    // starts later, and an event without a number: an older Varig published it, or a child that finished.
     private static IQueryable<WorkflowEventRow> MatchingEvents(
         TDbContext context,
         string workflowId,
@@ -661,7 +676,8 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
         return context.Set<WorkflowEventRow>()
             .Where(workflowEvent => workflowEvent.EventName == eventName
                 && workflowEvent.CorrelationKey == correlationKey
-                && runs.Any(run => run.Id == workflowId && run.CreatedAt <= workflowEvent.PublishedAt)
+                && runs.Any(run => run.Id == workflowId
+                    && (run.Number <= workflowEvent.NewestRunNumber || run.CreatedAt <= workflowEvent.PublishedAt))
                 && !journal.Any(entry => entry.WorkflowId == workflowId && entry.EventId == workflowEvent.Id))
             .OrderBy(workflowEvent => workflowEvent.PublishedAt)
             .ThenBy(workflowEvent => workflowEvent.Id);
@@ -701,9 +717,27 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
     private static Task<bool> EventExistsAsync(TDbContext context, Guid eventId, CancellationToken cancellationToken) =>
         context.Set<WorkflowEventRow>().AnyAsync(workflowEvent => workflowEvent.Id == eventId, cancellationToken);
 
-    private async Task<int> StoreAndWakeAsync(TDbContext context, WorkflowEvent workflowEvent, CancellationToken cancellationToken)
+    private async Task<long?> ReadNewestRunNumberAsync(TDbContext context, CancellationToken cancellationToken)
     {
-        var row = WorkflowEventRow.From(workflowEvent);
+        if (newestRunNumberQuery is null)
+        {
+            return await context.Set<WorkflowRunRow>().MaxAsync(run => (long?)run.Number, cancellationToken).ConfigureAwait(false);
+        }
+
+        _runTable ??= ResolveRunTable(context);
+        return await context.Database
+            .SqlQuery<long?>(newestRunNumberQuery.CreateQuery(_runTable))
+            .SingleAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private async Task<int> StoreAndWakeAsync(
+        TDbContext context,
+        WorkflowEvent workflowEvent,
+        long? newestRunNumber,
+        CancellationToken cancellationToken)
+    {
+        var row = WorkflowEventRow.From(workflowEvent, newestRunNumber);
         context.Add(row);
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
@@ -734,8 +768,9 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
             .ConfigureAwait(false);
         if (woken > 0)
         {
-            // A run that waits exists already, so an event with an earlier time than the run comes from a slower clock.
-            // The event gets the run's time, because the run finds only events that are not older than itself.
+            // The event's number was read before this transaction, so it can be lower than the number of a run that was
+            // stored since. An instance with an older Varig looks only at the times. The event therefore gets the time
+            // of the newest run that waits, so that every run that it wakes also finds it.
             var newestRun = await waiting.MaxAsync(run => run.CreatedAt, cancellationToken).ConfigureAwait(false);
             row.PublishedAt = Latest(publishedAt, newestRun);
             await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -823,6 +858,7 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
             WakeAt = Column(nameof(WorkflowRunRow.WakeAt)),
             LeaseExpiresAt = Column(nameof(WorkflowRunRow.LeaseExpiresAt)),
             CreatedAt = Column(nameof(WorkflowRunRow.CreatedAt)),
+            Number = Column(nameof(WorkflowRunRow.Number)),
         };
     }
 
@@ -970,7 +1006,11 @@ internal sealed class EntityFrameworkWorkflowStore<TDbContext>(
                         // The clock of the instance that finished the child can be behind the clock of the one that
                         // created the parent, and an event with an earlier time than its run never matches.
                         var publishedAt = Latest(finishedAt, parent.CreatedAt ?? finishedAt);
-                        await StoreAndWakeAsync(context, WorkflowEvent.ForFinishedChild(workflowId, publishedAt), cancellationToken)
+                        await StoreAndWakeAsync(
+                                context,
+                                WorkflowEvent.ForFinishedChild(workflowId, publishedAt),
+                                newestRunNumber: null,
+                                cancellationToken)
                             .ConfigureAwait(false);
                     }
 

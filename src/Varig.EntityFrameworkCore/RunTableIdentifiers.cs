@@ -3,8 +3,9 @@ using System.Diagnostics.CodeAnalysis;
 namespace Varig.EntityFrameworkCore;
 
 /// <summary>
-/// The names of the runs table and the columns that an <see cref="IRunPickupQuery"/> needs, as the application's
-/// <c>DbContext</c> maps them. Each name is delimited for SQL, so the query can use it as it is.
+/// The names of the runs table and the columns that an <see cref="IRunPickupQuery"/> or an
+/// <see cref="INewestRunNumberQuery"/> needs, as the application's <c>DbContext</c> maps them. Each name is delimited for
+/// SQL, so the query can use it as it is.
 /// </summary>
 [Experimental(ExperimentalApi.StoreContract, UrlFormat = ExperimentalApi.StoreContractUrl)]
 public sealed record RunTableIdentifiers
@@ -24,4 +25,8 @@ public sealed record RunTableIdentifiers
     /// <summary>Gets the column with the time a run was created.</summary>
     /// <value>The delimited column name.</value>
     public required string CreatedAt { get; init; }
+
+    /// <summary>Gets the column with the number that the database gave a run.</summary>
+    /// <value>The delimited column name.</value>
+    public required string Number { get; init; }
 }
