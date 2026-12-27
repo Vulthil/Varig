@@ -32,7 +32,10 @@ public sealed record JournalEntry
     public DateTimeOffset? FinishedAt { get; init; }
 
     /// <summary>Gets the serialized result: a step's return value, or the event a wait received.</summary>
-    /// <value>JSON; <see langword="null"/> for a step without a result, a timer, or a wait that timed out.</value>
+    /// <value>
+    /// JSON; <see langword="null"/> for a step without a result, a timer, or a wait that timed out. A wait for any of
+    /// several events keeps the event's name with the event: <c>{"$varig.event":"PaymentReceived","payload":{...}}</c>.
+    /// </value>
     public string? Result { get; init; }
 
     /// <summary>Gets the id of the event that completed a wait.</summary>

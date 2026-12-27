@@ -112,7 +112,44 @@ internal sealed class WorkflowContext : IWorkflowContext
             EventName = _options.GetEventName(typeof(TEvent)),
             CorrelationKey = correlationKey,
         };
-        return RunOperationAsync(name, JournalEntryKind.EventWait, entry => ExecuteWaitAsync<TEvent>(wait, entry, timeout));
+        return RunOperationAsync(
+            name,
+            JournalEntryKind.EventWait,
+            async entry =>
+            {
+                var result = await ExecuteWaitAsync(name, [wait], static taken => taken.Payload, entry, timeout).ConfigureAwait(false);
+                return ReadEvent<TEvent>(name, result);
+            });
+    }
+
+    public Task<object?> WaitForAnyEventAsync(string name, IReadOnlyList<ExpectedEvent> events, TimeSpan timeout)
+    {
+        ArgumentNullException.ThrowIfNull(events);
+        ArgumentOutOfRangeException.ThrowIfLessThan(timeout, TimeSpan.Zero);
+        var eventTypes = GetEventTypesByName(events);
+        var waits = events
+            .Select((expected, index) => new EventWait
+            {
+                // A store keeps the waits of a run by name, so each one needs its own. An operation name has no ':', so
+                // no other wait of the run has these names.
+                Name = $"{name}:{index}",
+                EventName = _options.GetEventName(expected.EventType),
+                CorrelationKey = expected.CorrelationKey,
+            })
+            .ToList();
+        return RunOperationAsync(
+            name,
+            JournalEntryKind.EventWait,
+            async entry =>
+            {
+                var result = await ExecuteWaitAsync(
+                    name,
+                    waits,
+                    static taken => NamedEventJson.Write(taken.EventName, taken.Payload),
+                    entry,
+                    timeout).ConfigureAwait(false);
+                return ReadNamedEvent(name, result, eventTypes);
+            });
     }
 
     public Task<ChildWorkflow<TResult>> StartChildAsync<TWorkflow, TResult>(string name, object input)
@@ -262,7 +299,7 @@ internal sealed class WorkflowContext : IWorkflowContext
         {
             if (entry.DueAt > startedAt)
             {
-                return await ParkAsync<TResult>(entry.DueAt, wait: null).ConfigureAwait(false);
+                return await ParkAsync<TResult>(entry.DueAt, waits: []).ConfigureAwait(false);
             }
 
             startedAt = entry.StartedAt;
@@ -316,7 +353,7 @@ internal sealed class WorkflowContext : IWorkflowContext
                 }).ConfigureAwait(false);
                 if (retryAt > failedAt)
                 {
-                    return await ParkAsync<TResult>(retryAt, wait: null).ConfigureAwait(false);
+                    return await ParkAsync<TResult>(retryAt, waits: []).ConfigureAwait(false);
                 }
 
                 attempt++;
@@ -388,7 +425,7 @@ internal sealed class WorkflowContext : IWorkflowContext
                 }).ConfigureAwait(false);
             }
 
-            return await ParkAsync<object?>(dueAt, wait: null).ConfigureAwait(false);
+            return await ParkAsync<object?>(dueAt, waits: []).ConfigureAwait(false);
         }
 
         await SaveAsync(new JournalEntry
@@ -404,18 +441,44 @@ internal sealed class WorkflowContext : IWorkflowContext
         return null;
     }
 
-    private async Task<TEvent?> ExecuteWaitAsync<TEvent>(EventWait wait, JournalEntry? entry, TimeSpan timeout)
-        where TEvent : class
+    private Dictionary<string, Type> GetEventTypesByName(IReadOnlyList<ExpectedEvent> events)
+    {
+        if (events.Count == 0)
+        {
+            throw new ArgumentException("The wait expects no event. Give it at least one.", nameof(events));
+        }
+
+        var eventTypes = new Dictionary<string, Type>(StringComparer.Ordinal);
+        foreach (var eventType in events.Select(expected => expected.EventType))
+        {
+            var eventName = _options.GetEventName(eventType);
+            if (!eventTypes.TryAdd(eventName, eventType) && eventTypes[eventName] != eventType)
+            {
+                throw new ArgumentException(
+                    $"'{eventTypes[eventName]}' and '{eventType}' have the same event name, '{eventName}'. Register another name for one of them with AddEvent in AddVarig.",
+                    nameof(events));
+            }
+        }
+
+        return eventTypes;
+    }
+
+    private async Task<string?> ExecuteWaitAsync(
+        string name,
+        IReadOnlyList<EventWait> waits,
+        Func<WorkflowEvent, string> writeResult,
+        JournalEntry? entry,
+        TimeSpan timeout)
     {
         if (entry is { Status: JournalEntryStatus.Completed })
         {
             Now = entry.FinishedAt ?? Now;
-            return Deserialize<TEvent?>(entry.Result);
+            return entry.Result;
         }
 
         var startedAt = entry?.StartedAt ?? GetUtcNow();
         var dueAt = entry?.DueAt ?? startedAt + timeout;
-        var workflowEvent = await FindEventAsync(wait).ConfigureAwait(false);
+        var workflowEvent = await FindFirstEventAsync(waits).ConfigureAwait(false);
         var now = GetUtcNow();
         if (workflowEvent is null && dueAt > now)
         {
@@ -423,7 +486,7 @@ internal sealed class WorkflowContext : IWorkflowContext
             {
                 await SaveAsync(new JournalEntry
                 {
-                    Name = wait.Name,
+                    Name = name,
                     Kind = JournalEntryKind.EventWait,
                     Status = JournalEntryStatus.Started,
                     StartedAt = startedAt,
@@ -431,19 +494,20 @@ internal sealed class WorkflowContext : IWorkflowContext
                 }).ConfigureAwait(false);
             }
 
-            return await ParkAsync<TEvent?>(dueAt, wait).ConfigureAwait(false);
+            return await ParkAsync<string?>(dueAt, waits).ConfigureAwait(false);
         }
 
+        var result = workflowEvent is null ? null : writeResult(workflowEvent);
         await SaveAsync(new JournalEntry
         {
-            Name = wait.Name,
+            Name = name,
             Kind = JournalEntryKind.EventWait,
             Status = JournalEntryStatus.Completed,
             StartedAt = startedAt,
             DueAt = dueAt,
             FinishedAt = now,
             EventId = workflowEvent?.Id,
-            Result = workflowEvent?.Payload,
+            Result = result,
         }).ConfigureAwait(false);
         if (workflowEvent is not null)
         {
@@ -451,7 +515,34 @@ internal sealed class WorkflowContext : IWorkflowContext
         }
 
         Now = now;
-        return Deserialize<TEvent?>(workflowEvent?.Payload);
+        return result;
+    }
+
+    private TEvent? ReadEvent<TEvent>(string name, string? result)
+        where TEvent : class =>
+        result is not null && NamedEventJson.IsNamedEvent(result)
+            ? throw new InvalidOperationException(
+                $"The wait '{name}' waited for any of several events when it took its event, but the workflow now waits for one event with that name. Give the new wait a new name, and keep the old one for older runs with a workflow version.")
+            : Deserialize<TEvent?>(result);
+
+    private object? ReadNamedEvent(string name, string? result, Dictionary<string, Type> eventTypes)
+    {
+        if (result is null)
+        {
+            return null;
+        }
+
+        if (!NamedEventJson.IsNamedEvent(result))
+        {
+            throw new InvalidOperationException(
+                $"The wait '{name}' waited for one event when it took its event, but the workflow now waits for any of several events with that name. Give the new wait a new name, and keep the old one for older runs with a workflow version.");
+        }
+
+        var (eventName, payload) = NamedEventJson.Read(result);
+        return eventTypes.TryGetValue(eventName, out var eventType)
+            ? JsonSerializer.Deserialize(payload, eventType, _options.JsonSerializerOptions)
+            : throw new InvalidOperationException(
+                $"The wait '{name}' took an event named '{eventName}', but the workflow no longer expects one there. Keep its type in the wait for older runs, or register the type's old name with AddEvent in AddVarig.");
     }
 
     // The child is created before its journal entry, so a crash between the two leaves a child that the replay finds by
@@ -535,7 +626,7 @@ internal sealed class WorkflowContext : IWorkflowContext
         var finished = await FindEventAsync(wait).ConfigureAwait(false);
         if (finished is null)
         {
-            return await ParkAsync<TResult>(wakeAt: null, wait).ConfigureAwait(false);
+            return await ParkAsync<TResult>(wakeAt: null, [wait]).ConfigureAwait(false);
         }
 
         var child = await GetRunAsync(childWorkflowId).ConfigureAwait(false);
@@ -621,6 +712,21 @@ internal sealed class WorkflowContext : IWorkflowContext
         _journal[entry.Name] = entry;
     }
 
+    private async Task<WorkflowEvent?> FindFirstEventAsync(IReadOnlyList<EventWait> waits)
+    {
+        WorkflowEvent? first = null;
+        foreach (var wait in waits)
+        {
+            var found = await FindEventAsync(wait).ConfigureAwait(false);
+            if (first is null || found?.PublishedAt < first.PublishedAt)
+            {
+                first = found;
+            }
+        }
+
+        return first;
+    }
+
     private async Task<WorkflowEvent?> FindEventAsync(EventWait wait)
     {
         try
@@ -658,13 +764,13 @@ internal sealed class WorkflowContext : IWorkflowContext
         }
     }
 
-    private Task<T> ParkAsync<T>(DateTimeOffset? wakeAt, EventWait? wait)
+    private Task<T> ParkAsync<T>(DateTimeOffset? wakeAt, IReadOnlyList<EventWait> waits)
     {
         // A run that parks before it took a cancel request that came during the execution must not wait out the park
         // to take it. A park at an operation that never takes the cancel (an undo action) must not wake for it: the
         // next execution would park there again without taking it, and wake again at once.
         var wakeOnCancel = _operationTakesCancel && !_cancellation.IsDelivered;
-        Halt(new ParkRequest(wakeAt, wait is null ? [] : [wait], wakeOnCancel), interruption: null);
+        Halt(new ParkRequest(wakeAt, waits, wakeOnCancel), interruption: null);
         return Never<T>();
     }
 

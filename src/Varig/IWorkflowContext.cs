@@ -111,6 +111,38 @@ public interface IWorkflowContext
     Task<TEvent?> WaitForEventAsync<TEvent>(string name, string correlationKey, TimeSpan timeout)
         where TEvent : class;
 
+    /// <summary>Parks the run until any one of the expected events arrives.</summary>
+    /// <param name="name">The wait's name in the journal.</param>
+    /// <param name="events">
+    /// The events to wait for, each made with <see cref="ExpectedEvent.Of{TEvent}(string)"/>. Two of them can have the
+    /// same type with another correlation key.
+    /// </param>
+    /// <param name="timeout">How long to wait, counted from the first time the run reaches the wait.</param>
+    /// <returns>
+    /// The event, as an instance of its own type, or <see langword="null"/> when the timeout passed first. A
+    /// <see langword="switch"/> on the type tells the events apart.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="events"/> is empty, or two event types in it have the same event name.
+    /// </exception>
+    /// <remarks>
+    /// <para>
+    /// The run takes one event: the one that was published first, when more than one arrived before the wait. The others
+    /// stay stored, so a later wait of the run can take them. An event matches as in
+    /// <see cref="WaitForEventAsync{TEvent}(string, string, TimeSpan)"/>.
+    /// </para>
+    /// <para>
+    /// The journal keeps the event's name with the event, so a replay finds its type. Register the old name with
+    /// <see cref="VarigBuilder.AddEvent{TEvent}(string)"/> when you rename an event class. To change a wait from or to
+    /// <see cref="WaitForEventAsync{TEvent}(string, string, TimeSpan)"/>, or to remove an event from it, give the
+    /// workflow a new version (<see cref="WorkflowVersionAttribute"/>): keep the old wait for the older runs, and give
+    /// the new wait a new name.
+    /// </para>
+    /// <para>The default implementation throws <see cref="NotSupportedException"/>.</para>
+    /// </remarks>
+    Task<object?> WaitForAnyEventAsync(string name, IReadOnlyList<ExpectedEvent> events, TimeSpan timeout) =>
+        throw new NotSupportedException($"'{GetType()}' does not implement {nameof(WaitForAnyEventAsync)}.");
+
     /// <summary>Sends a message through the outbox, or does nothing on replay because the message was sent.</summary>
     /// <typeparam name="TMessage">
     /// The message type, registered with <see cref="VarigBuilder.AddMessage{TMessage}()"/>. The outbox stores the type's

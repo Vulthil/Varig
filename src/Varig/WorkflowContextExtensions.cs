@@ -118,6 +118,25 @@ public static class WorkflowContextExtensions
         return context.WaitForEventAsync<TEvent>(GetName(name), correlationKey, timeout);
     }
 
+    /// <summary>Parks the run until any one of the expected events arrives, on a wait named by an enum member.</summary>
+    /// <param name="context">The run's context.</param>
+    /// <param name="name">The enum member that names the wait.</param>
+    /// <param name="events">The events to wait for, each made with <see cref="ExpectedEvent.Of{TEvent}(string)"/>.</param>
+    /// <param name="timeout">How long to wait, counted from the first time the run reaches the wait.</param>
+    /// <returns>The event, as an instance of its own type, or <see langword="null"/> when the timeout passed first.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="name"/> is not a defined member of its enum.</exception>
+    /// <seealso cref="IWorkflowContext.WaitForAnyEventAsync(string, IReadOnlyList{ExpectedEvent}, TimeSpan)"/>
+    public static Task<object?> WaitForAnyEventAsync(
+        this IWorkflowContext context,
+        Enum name,
+        IReadOnlyList<ExpectedEvent> events,
+        TimeSpan timeout)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return context.WaitForAnyEventAsync(GetName(name), events, timeout);
+    }
+
     /// <summary>Starts a child workflow run named by an enum member, without waiting for its result.</summary>
     /// <typeparam name="TWorkflow">The child's workflow class.</typeparam>
     /// <typeparam name="TResult">The child workflow's result type.</typeparam>

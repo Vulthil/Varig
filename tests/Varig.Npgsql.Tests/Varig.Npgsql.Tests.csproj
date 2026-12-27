@@ -19,6 +19,9 @@
 		<Compile Include="..\Shared\NowLog.cs" Link="Shared\NowLog.cs" />
 		<Compile Include="..\Shared\ObservableTimeProvider.cs" Link="Shared\ObservableTimeProvider.cs" />
 		<Compile Include="..\Shared\Order.cs" Link="Shared\Order.cs" />
+		<Compile Include="..\Shared\PaymentReceived.cs" Link="Shared\PaymentReceived.cs" />
+		<Compile Include="..\Shared\PaymentRefused.cs" Link="Shared\PaymentRefused.cs" />
+		<Compile Include="..\Shared\PaymentWorkflow.cs" Link="Shared\PaymentWorkflow.cs" />
 		<Compile Include="..\Shared\PlainDbContext.cs" Link="Shared\PlainDbContext.cs" />
 		<Compile Include="..\Shared\RelationalEngineTests.cs" Link="Shared\RelationalEngineTests.cs" />
 		<Compile Include="..\Shared\RelationalStoreConcurrencyTests.cs" Link="Shared\RelationalStoreConcurrencyTests.cs" />

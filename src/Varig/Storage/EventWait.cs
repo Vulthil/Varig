@@ -7,7 +7,10 @@ namespace Varig.Storage;
 public sealed record EventWait
 {
     /// <summary>Gets the name of the wait in the run's journal.</summary>
-    /// <value>The operation name the workflow gave the wait.</value>
+    /// <value>
+    /// The operation name the workflow gave the wait. A wait for any of several events is one <see cref="EventWait"/> per
+    /// event, and each has its own name: the operation name, <c>':'</c> and a number.
+    /// </value>
     public required string Name { get; init; }
 
     /// <summary>Gets the name of the event the run waits for.</summary>

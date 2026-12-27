@@ -34,6 +34,24 @@ public abstract class RelationalEngineTests
     }
 
     [Fact]
+    public async Task ARunThatWaitsForAnyOfSeveralEventsTakesTheOneThatArrives()
+    {
+        // Arrange
+        var connectionString = await CreateDatabaseAsync();
+        await using var host = WorkflowTestHost.Create(
+            varig => UseStore<TestDbContext>(varig.AddWorkflow<PaymentWorkflow>()),
+            services => services.AddDbContext<TestDbContext>(options => UseDatabase(options, connectionString)));
+        await host.StartAsync<PaymentWorkflow>("payment-1", "order-1", _cancellationToken);
+
+        // Act
+        await host.PublishEventAsync("order-1", new PaymentRefused("no money"), _cancellationToken);
+        await host.AdvanceTimeAsync(PaymentWorkflow.SettleTime, _cancellationToken);
+
+        // Assert
+        (await host.GetResultAsync<string>("payment-1", _cancellationToken)).ShouldBe("refused: no money");
+    }
+
+    [Fact]
     public async Task AContextThatDoesNotMapVarigsTablesIsRejectedWithAHint()
     {
         // Arrange
