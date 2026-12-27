@@ -39,7 +39,7 @@ public sealed class PostgresServer(IMessageSink messageSink)
     // Every test database keeps its own pool of idle connections for the rest of the run, so the tests together hold
     // more than PostgreSQL's default of 100 connections.
     protected override PostgreSqlBuilder Configure() =>
-        new PostgreSqlBuilder("postgres:18.1").WithCommand("-c", "max_connections=500");
+        new PostgreSqlBuilder("postgres:18.1").WithCommand("-c", "max_connections=1000");
 
     protected override async ValueTask InitializeAsync()
     {
