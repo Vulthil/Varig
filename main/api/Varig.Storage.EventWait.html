@@ -168,7 +168,7 @@ public sealed record EventWait : IEquatable&lt;EventWait&gt;</code></pre>
 
   <h3 id="Varig_Storage_EventWait_CorrelationKey" data-uid="Varig.Storage.EventWait.CorrelationKey">
     <span dir="auto">CorrelationKey</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L19"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L22"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the key that matches an event to the wait.</p>
@@ -201,7 +201,7 @@ public sealed record EventWait : IEquatable&lt;EventWait&gt;</code></pre>
 
   <h3 id="Varig_Storage_EventWait_EventName" data-uid="Varig.Storage.EventWait.EventName">
     <span dir="auto">EventName</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L15"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L18"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the name of the event the run waits for.</p>
@@ -234,7 +234,7 @@ public sealed record EventWait : IEquatable&lt;EventWait&gt;</code></pre>
 
   <h3 id="Varig_Storage_EventWait_Name" data-uid="Varig.Storage.EventWait.Name">
     <span dir="auto">Name</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L11"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/Storage/EventWait.cs/#L14"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the name of the wait in the run's journal.</p>
@@ -252,7 +252,8 @@ public sealed record EventWait : IEquatable&lt;EventWait&gt;</code></pre>
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The operation name the workflow gave the wait.</p>
+    <dd><p>The operation name the workflow gave the wait. A wait for any of several events is one <a class="xref" href="Varig.Storage.EventWait.html">EventWait</a> per
+event, and each has its own name: the operation name, <code>':'</code> and a number.</p>
 </dd>
   </dl>
 

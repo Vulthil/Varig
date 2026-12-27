@@ -657,6 +657,54 @@ references:
   isSpec: "True"
   fullName: Varig.EntityFrameworkCore.VarigModelBuilderExtensions.ApplyVarig
   nameWithType: VarigModelBuilderExtensions.ApplyVarig
+- uid: Varig.ExpectedEvent
+  name: ExpectedEvent
+  href: api/Varig.ExpectedEvent.html
+  commentId: T:Varig.ExpectedEvent
+  fullName: Varig.ExpectedEvent
+  nameWithType: ExpectedEvent
+- uid: Varig.ExpectedEvent.CorrelationKey
+  name: CorrelationKey
+  href: api/Varig.ExpectedEvent.html#Varig_ExpectedEvent_CorrelationKey
+  commentId: P:Varig.ExpectedEvent.CorrelationKey
+  fullName: Varig.ExpectedEvent.CorrelationKey
+  nameWithType: ExpectedEvent.CorrelationKey
+- uid: Varig.ExpectedEvent.CorrelationKey*
+  name: CorrelationKey
+  href: api/Varig.ExpectedEvent.html#Varig_ExpectedEvent_CorrelationKey_
+  commentId: Overload:Varig.ExpectedEvent.CorrelationKey
+  isSpec: "True"
+  fullName: Varig.ExpectedEvent.CorrelationKey
+  nameWithType: ExpectedEvent.CorrelationKey
+- uid: Varig.ExpectedEvent.EventType
+  name: EventType
+  href: api/Varig.ExpectedEvent.html#Varig_ExpectedEvent_EventType
+  commentId: P:Varig.ExpectedEvent.EventType
+  fullName: Varig.ExpectedEvent.EventType
+  nameWithType: ExpectedEvent.EventType
+- uid: Varig.ExpectedEvent.EventType*
+  name: EventType
+  href: api/Varig.ExpectedEvent.html#Varig_ExpectedEvent_EventType_
+  commentId: Overload:Varig.ExpectedEvent.EventType
+  isSpec: "True"
+  fullName: Varig.ExpectedEvent.EventType
+  nameWithType: ExpectedEvent.EventType
+- uid: Varig.ExpectedEvent.Of*
+  name: Of
+  href: api/Varig.ExpectedEvent.html#Varig_ExpectedEvent_Of_
+  commentId: Overload:Varig.ExpectedEvent.Of
+  isSpec: "True"
+  fullName: Varig.ExpectedEvent.Of
+  nameWithType: ExpectedEvent.Of
+- uid: Varig.ExpectedEvent.Of``1(System.String)
+  name: Of<TEvent>(string)
+  href: api/Varig.ExpectedEvent.html#Varig_ExpectedEvent_Of__1_System_String_
+  commentId: M:Varig.ExpectedEvent.Of``1(System.String)
+  name.vb: Of(Of TEvent)(String)
+  fullName: Varig.ExpectedEvent.Of<TEvent>(string)
+  fullName.vb: Varig.ExpectedEvent.Of(Of TEvent)(String)
+  nameWithType: ExpectedEvent.Of<TEvent>(string)
+  nameWithType.vb: ExpectedEvent.Of(Of TEvent)(String)
 - uid: Varig.IWorkflowClient
   name: IWorkflowClient
   href: api/Varig.IWorkflowClient.html
@@ -914,6 +962,22 @@ references:
   fullName.vb: Varig.IWorkflowContext.StepAsync(Of TResult)(String, System.Func(Of Varig.StepContext, System.Threading.Tasks.Task(Of TResult)), Varig.RetryPolicy)
   nameWithType: IWorkflowContext.StepAsync<TResult>(string, Func<StepContext, Task<TResult>>, RetryPolicy?)
   nameWithType.vb: IWorkflowContext.StepAsync(Of TResult)(String, Func(Of StepContext, Task(Of TResult)), RetryPolicy)
+- uid: Varig.IWorkflowContext.WaitForAnyEventAsync(System.String,System.Collections.Generic.IReadOnlyList{Varig.ExpectedEvent},System.TimeSpan)
+  name: WaitForAnyEventAsync(string, IReadOnlyList<ExpectedEvent>, TimeSpan)
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_WaitForAnyEventAsync_System_String_System_Collections_Generic_IReadOnlyList_Varig_ExpectedEvent__System_TimeSpan_
+  commentId: M:Varig.IWorkflowContext.WaitForAnyEventAsync(System.String,System.Collections.Generic.IReadOnlyList{Varig.ExpectedEvent},System.TimeSpan)
+  name.vb: WaitForAnyEventAsync(String, IReadOnlyList(Of ExpectedEvent), TimeSpan)
+  fullName: Varig.IWorkflowContext.WaitForAnyEventAsync(string, System.Collections.Generic.IReadOnlyList<Varig.ExpectedEvent>, System.TimeSpan)
+  fullName.vb: Varig.IWorkflowContext.WaitForAnyEventAsync(String, System.Collections.Generic.IReadOnlyList(Of Varig.ExpectedEvent), System.TimeSpan)
+  nameWithType: IWorkflowContext.WaitForAnyEventAsync(string, IReadOnlyList<ExpectedEvent>, TimeSpan)
+  nameWithType.vb: IWorkflowContext.WaitForAnyEventAsync(String, IReadOnlyList(Of ExpectedEvent), TimeSpan)
+- uid: Varig.IWorkflowContext.WaitForAnyEventAsync*
+  name: WaitForAnyEventAsync
+  href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_WaitForAnyEventAsync_
+  commentId: Overload:Varig.IWorkflowContext.WaitForAnyEventAsync
+  isSpec: "True"
+  fullName: Varig.IWorkflowContext.WaitForAnyEventAsync
+  nameWithType: IWorkflowContext.WaitForAnyEventAsync
 - uid: Varig.IWorkflowContext.WaitForEventAsync*
   name: WaitForEventAsync
   href: api/Varig.IWorkflowContext.html#Varig_IWorkflowContext_WaitForEventAsync_
@@ -3419,6 +3483,22 @@ references:
   fullName.vb: Varig.WorkflowContextExtensions.StepAsync(Of TResult)(Varig.IWorkflowContext, System.Enum, System.Func(Of Varig.StepContext, System.Threading.Tasks.Task(Of TResult)), Varig.RetryPolicy)
   nameWithType: WorkflowContextExtensions.StepAsync<TResult>(IWorkflowContext, Enum, Func<StepContext, Task<TResult>>, RetryPolicy?)
   nameWithType.vb: WorkflowContextExtensions.StepAsync(Of TResult)(IWorkflowContext, Enum, Func(Of StepContext, Task(Of TResult)), RetryPolicy)
+- uid: Varig.WorkflowContextExtensions.WaitForAnyEventAsync(Varig.IWorkflowContext,System.Enum,System.Collections.Generic.IReadOnlyList{Varig.ExpectedEvent},System.TimeSpan)
+  name: WaitForAnyEventAsync(IWorkflowContext, Enum, IReadOnlyList<ExpectedEvent>, TimeSpan)
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_WaitForAnyEventAsync_Varig_IWorkflowContext_System_Enum_System_Collections_Generic_IReadOnlyList_Varig_ExpectedEvent__System_TimeSpan_
+  commentId: M:Varig.WorkflowContextExtensions.WaitForAnyEventAsync(Varig.IWorkflowContext,System.Enum,System.Collections.Generic.IReadOnlyList{Varig.ExpectedEvent},System.TimeSpan)
+  name.vb: WaitForAnyEventAsync(IWorkflowContext, Enum, IReadOnlyList(Of ExpectedEvent), TimeSpan)
+  fullName: Varig.WorkflowContextExtensions.WaitForAnyEventAsync(Varig.IWorkflowContext, System.Enum, System.Collections.Generic.IReadOnlyList<Varig.ExpectedEvent>, System.TimeSpan)
+  fullName.vb: Varig.WorkflowContextExtensions.WaitForAnyEventAsync(Varig.IWorkflowContext, System.Enum, System.Collections.Generic.IReadOnlyList(Of Varig.ExpectedEvent), System.TimeSpan)
+  nameWithType: WorkflowContextExtensions.WaitForAnyEventAsync(IWorkflowContext, Enum, IReadOnlyList<ExpectedEvent>, TimeSpan)
+  nameWithType.vb: WorkflowContextExtensions.WaitForAnyEventAsync(IWorkflowContext, Enum, IReadOnlyList(Of ExpectedEvent), TimeSpan)
+- uid: Varig.WorkflowContextExtensions.WaitForAnyEventAsync*
+  name: WaitForAnyEventAsync
+  href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_WaitForAnyEventAsync_
+  commentId: Overload:Varig.WorkflowContextExtensions.WaitForAnyEventAsync
+  isSpec: "True"
+  fullName: Varig.WorkflowContextExtensions.WaitForAnyEventAsync
+  nameWithType: WorkflowContextExtensions.WaitForAnyEventAsync
 - uid: Varig.WorkflowContextExtensions.WaitForEventAsync*
   name: WaitForEventAsync
   href: api/Varig.WorkflowContextExtensions.html#Varig_WorkflowContextExtensions_WaitForEventAsync_

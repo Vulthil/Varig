@@ -251,6 +251,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Varig.ExpectedEvent.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Varig.ExpectedEvent.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Varig.ExpectedEvent",
+      "Summary": "<p sourcefile=\"api/Varig.ExpectedEvent.yml\" sourcestartlinenumber=\"1\">One of the events that <xref href=\"Varig.IWorkflowContext.WaitForAnyEventAsync(System.String%2cSystem.Collections.Generic.IReadOnlyList%7bVarig.ExpectedEvent%7d%2cSystem.TimeSpan)\" data-throw-if-not-resolved=\"false\"></xref>\nwaits for: an event type and the correlation key that matches the event to the wait.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Varig.IWorkflowClient.yml",
       "output": {
         ".html": {

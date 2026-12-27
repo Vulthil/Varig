@@ -233,7 +233,7 @@
 
   <h3 id="Varig_JournalEntry_Error" data-uid="Varig.JournalEntry.Error">
     <span dir="auto">Error</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/JournalEntry.cs/#L44"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/JournalEntry.cs/#L47"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the error of the step's last failed attempt.</p>
@@ -266,7 +266,7 @@
 
   <h3 id="Varig_JournalEntry_EventId" data-uid="Varig.JournalEntry.EventId">
     <span dir="auto">EventId</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/JournalEntry.cs/#L40"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/JournalEntry.cs/#L43"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the id of the event that completed a wait.</p>
@@ -398,7 +398,7 @@
 
   <h3 id="Varig_JournalEntry_Result" data-uid="Varig.JournalEntry.Result">
     <span dir="auto">Result</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/JournalEntry.cs/#L36"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/JournalEntry.cs/#L39"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the serialized result: a step's return value, or the event a wait received.</p>
@@ -416,7 +416,8 @@
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>JSON; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> for a step without a result, a timer, or a wait that timed out.</p>
+    <dd><p>JSON; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> for a step without a result, a timer, or a wait that timed out. A wait for any of
+several events keeps the event's name with the event: <code>{&quot;$varig.event&quot;:&quot;PaymentReceived&quot;,&quot;payload&quot;:{...}}</code>.</p>
 </dd>
   </dl>
 
