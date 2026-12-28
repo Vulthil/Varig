@@ -203,15 +203,43 @@
 <p>The store keeps one event for each message id, so a second delivery of the same message wakes nothing and stores nothing. Pass <code>null</code> when the message has no id: then each call stores a new event. The event stores the trace of <code>Activity.Current</code>, so call <code>ReceiveEventAsync</code> while the span of the delivery is current: the run that takes the event links to it. An event type without a correlation key in <code>AddVarig</code> throws <code>InvalidOperationException</code>.</p>
 <p><code>PublishEventAsync</code> still takes the key as an argument, for events from your own code.</p>
 <h2 id="start-a-run-with-an-event">Start a run with an event</h2>
-<p><code>StartOnEvent</code> makes an event start a run, when no run has the id yet. The first selector reads the run's id from the event, and the second one makes the run's input:</p>
+<p><code>StartOnEvent</code> makes an event start a run, when no run has the id yet. The correlation key of the event becomes the run's id and its input:</p>
 <pre><code class="lang-csharp">services.AddVarig(varig =&gt; varig
     .AddWorkflow&lt;OrderSaga&gt;()
     .AddEvent&lt;OrderConfirmed&gt;(confirmed =&gt; confirmed.OrderId)
     .AddEvent&lt;OrderPaid&gt;(paid =&gt; paid.OrderId)
-    .StartOnEvent&lt;OrderConfirmed, OrderSaga&gt;(confirmed =&gt; confirmed.OrderId, confirmed =&gt; confirmed.OrderId)
-    .StartOnEvent&lt;OrderPaid, OrderSaga&gt;(paid =&gt; paid.OrderId, paid =&gt; paid.OrderId)
+    .StartOnEvent&lt;OrderConfirmed, OrderSaga&gt;()
+    .StartOnEvent&lt;OrderPaid, OrderSaga&gt;()
     .UseNpgsql&lt;AppDbContext&gt;());
 </code></pre>
+<p>Choose the form that fits your workflow:</p>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>The run's id</th>
+<th>The run's input</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>StartOnEvent&lt;OrderPaid, OrderSaga&gt;()</code></td>
+<td>The correlation key</td>
+<td>The correlation key. The workflow's input is a <code>string</code>, or <code>AddVarig</code> throws.</td>
+</tr>
+<tr>
+<td><code>StartOnEvent&lt;OrderPaid, OrderSaga&gt;(paid =&gt; new OrderInput(paid.OrderId))</code></td>
+<td>The correlation key</td>
+<td>What the selector makes from the event</td>
+</tr>
+<tr>
+<td><code>StartOnEvent&lt;OrderPaid, OrderSaga&gt;(paid =&gt; $&quot;order-{paid.OrderId}&quot;, paid =&gt; new OrderInput(paid.OrderId))</code></td>
+<td>What the first selector reads</td>
+<td>What the second selector makes</td>
+</tr>
+</tbody>
+</table>
+<p>The correlation key is the one that the selector in <code>AddEvent</code> reads. For <code>PublishEventAsync</code>, it is the key that you pass.</p>
 <p>It works for <code>ReceiveEventAsync</code>, and so for each transport, and for <code>PublishEventAsync</code>. <a href="sagas.html">Sagas</a> shows a workflow that takes such events in any order.</p>
 <ul>
 <li><strong>The workflow still waits for the event.</strong> Varig stores the run first, and then the event. The run takes the event at its wait, as it takes every other event.</li>
@@ -219,7 +247,7 @@
 <li><strong>An event for a finished run starts nothing, and no run takes it.</strong> When such an event still needs an action, such as the refund of a late payment, let the run <a href="sagas.html#wait-for-an-event-that-comes-too-late">wait for it before it ends</a>. After <a href="retention.html">retention</a> deletes the run, an event with its id starts a new run.</li>
 <li><strong>A failure loses no event.</strong> When the store fails between the run and the event, <code>ReceiveEventAsync</code> throws and the broker delivers the event again. The run exists then, and gets its event. After an exception from <code>PublishEventAsync</code>, call it again.</li>
 <li><strong>A bad event throws <code>ArgumentException</code>, and Varig does not store it.</strong> An event is bad when a selector throws or returns <code>null</code>, when the id is empty or contains <code>:</code>, when the input is not the workflow's input, or when a run of another workflow has the id. RabbitMQ moves such an event to the <a href="rabbitmq.html#messages-that-fail">error queue</a>.</li>
-<li><strong>One event can start several workflows.</strong> Call <code>StartOnEvent</code> for each workflow, with ids that differ, such as <code>order-42</code> and <code>invoice-42</code>.</li>
+<li><strong>One event can start several workflows.</strong> Call <code>StartOnEvent</code> for each workflow, with ids that differ, such as <code>order-42</code> and <code>invoice-42</code>. Only one of them can use the correlation key as its id.</li>
 <li><strong>Add <code>StartOnEvent</code> before the events come.</strong> During a rolling deploy, an instance of the old version stores the event but starts no run, and a run that starts later does not take that event.</li>
 </ul>
 <h2 id="test-messages">Test messages</h2>

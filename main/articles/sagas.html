@@ -227,11 +227,12 @@ public enum OrderOutcome
         .AddEvent&lt;OrderConfirmed&gt;(confirmed =&gt; confirmed.OrderId)
         .AddEvent&lt;OrderPaid&gt;(paid =&gt; paid.OrderId)
         .AddEvent&lt;OrderCanceled&gt;(canceled =&gt; canceled.OrderId)
-        .StartOnEvent&lt;OrderConfirmed, OrderSaga&gt;(confirmed =&gt; confirmed.OrderId, confirmed =&gt; confirmed.OrderId)
-        .StartOnEvent&lt;OrderPaid, OrderSaga&gt;(paid =&gt; paid.OrderId, paid =&gt; paid.OrderId)
-        .StartOnEvent&lt;OrderCanceled, OrderSaga&gt;(canceled =&gt; canceled.OrderId, canceled =&gt; canceled.OrderId);
+        .StartOnEvent&lt;OrderConfirmed, OrderSaga&gt;()
+        .StartOnEvent&lt;OrderPaid, OrderSaga&gt;()
+        .StartOnEvent&lt;OrderCanceled, OrderSaga&gt;();
 }
 </code></pre>
+<p>The correlation key of the event, here the order id, becomes the run's id and its input. When your saga needs another id or input, use <a href="messaging.html#start-a-run-with-an-event">another form of <code>StartOnEvent</code></a>.</p>
 <p>A run takes only events that arrive after it was created. So an event that can come first, but does not start the run, is lost for the saga when it does come first. That is why <code>OrderCanceled</code> starts the saga too.</p>
 <p>The <a href="messaging.html#start-a-run-with-an-event">rules of <code>StartOnEvent</code></a> say what happens to an event for a finished run, and to an event without a valid id.</p>
 <h2 id="connect-the-saga-to-the-broker">Connect the saga to the broker</h2>
