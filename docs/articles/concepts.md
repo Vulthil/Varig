@@ -102,6 +102,35 @@ await engine.ExecuteDueRunsAsync(maxCount: 10, cancellationToken);
 
 Varig keeps every time to the microsecond, which is the precision PostgreSQL and most other databases store. A replay therefore reads the same `context.Now` from the store as the first execution saw.
 
+## How long services live
+
+Varig makes one dependency injection scope for each *execution* of a run. An execution goes from the moment a worker takes the run until the run parks or finishes. The workflow and its scoped services, such as your `DbContext`, come from that scope:
+
+- The steps of one execution share the same scoped services.
+- When the run parks, the scope ends. A timer, a wait for an event, and the delay before a retry all park the run. The next execution makes a new workflow object and new scoped services, perhaps on another instance.
+- So keep no state in a field of the workflow or in a scoped service. A replay does not have it. Return it from the step, and the journal keeps it.
+
+A `DbContext` that steps share also shares its tracked changes. When one step fails before it saves, its changes are still there, and `SaveChangesAsync` in the next step of the same execution saves them too. To give each step a `DbContext` of its own, register it with `AddDbContextFactory`, and make one inside the step:
+
+```csharp
+public sealed class CloseAccount(IDbContextFactory<AppDbContext> databases) : Workflow<string, bool>
+{
+    public override async Task<bool> RunAsync(string accountId, IWorkflowContext context)
+    {
+        await context.StepAsync("close", async step =>
+        {
+            await using var database = await databases.CreateDbContextAsync(step.CancellationToken);
+            var account = await database.Accounts.SingleAsync(row => row.Id == accountId, step.CancellationToken);
+            account.Closed = true;
+            await database.SaveChangesAsync(step.CancellationToken);
+        });
+        return true;
+    }
+}
+```
+
+`AddDbContextFactory` registers the scoped `AppDbContext` too, so the rest of your application does not change.
+
 ## Every durable operation has a name
 
 Steps, timers, event waits and child workflows each take a name. The journal saves each result under the workflow id and that name. Because the name identifies the operation, and its position does not, you can add or move an operation while runs are parked.
@@ -195,6 +224,8 @@ Varig reports traces and metrics to OpenTelemetry. Add `VarigTelemetry.ActivityS
 `SleepAsync` parks the run in the database until the duration has passed. Nothing stays in memory, so a wait of days is safe.
 
 `WaitForEventAsync<TEvent>` parks the run until an event of that type with the same *correlation key* arrives. A correlation key is a string that both sides know, such as an order id. It returns `null` when the timeout passes first. An event that arrives after the run starts, but before the run waits, is kept, so the wait still finds it. To let the event itself start the run, register it with [`StartOnEvent`](messaging.md#start-a-run-with-an-event).
+
+A stored event wins over the timeout. A wait with a timeout of `TimeSpan.Zero` therefore takes an event that is already stored, and returns `null` at once when there is none. Use it to look for an event without waiting.
 
 A run never misses an event because the clocks of two servers differ: the database counts the runs, and each event remembers the newest run at the time it arrived. Still keep the clocks in sync, for example with NTP. When the server that starts a new run has a clock that is behind, the run can take an event with the same key that arrived just before the run started.
 

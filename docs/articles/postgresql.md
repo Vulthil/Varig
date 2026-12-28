@@ -79,6 +79,8 @@ Varig uses the EF Core version of your target framework:
 
 Every EF Core package that your application references itself, such as `Microsoft.EntityFrameworkCore.Design` or another provider, must have the same major version. An application on .NET 11 cannot stay on EF Core 10: the restore fails with `NU1107`.
 
+Varig also needs a minimum patch version. Varig 1.1 needs EF Core 10.0.15 or later on `net10.0`, and 11.0.1 or later on `net11.0`. NuGet picks a version that fits, unless your application sets a lower one. Then the restore fails with `NU1605`, or with `NU1109` when `Directory.Packages.props` sets it. Raise your version to fix it. The *Dependencies* tab of [`Varig.EntityFrameworkCore`](https://www.nuget.org/packages/Varig.EntityFrameworkCore#dependencies-body-tab) on NuGet shows the minimum of each Varig version.
+
 ## Many instances, one database
 
 Instances of your application can share the database and execute runs at the same time:

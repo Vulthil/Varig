@@ -45,7 +45,7 @@ Varig uses the EF Core version of your target framework:
 | `net10.0` | 10 | 10 |
 | `net11.0` | 11 | 11 |
 
-Every EF Core package that your application references itself, such as `Microsoft.EntityFrameworkCore.Design`, must have the same major version.
+Every EF Core package that your application references itself, such as `Microsoft.EntityFrameworkCore.Design`, must have the same major version. Varig also needs a minimum patch version, as on [PostgreSQL](postgresql.md#ef-core-versions).
 
 ## Many instances, one database
 

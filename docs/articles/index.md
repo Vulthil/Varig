@@ -2,7 +2,7 @@
 
 Varig runs workflows: C# methods whose steps are journaled to your database. After a crash, another instance replays the workflow from the top. Completed steps return their saved result instead of running again, and execution continues at the first unfinished step.
 
-Varig is in early development. Start with [Getting started](getting-started.md), which builds a small application step by step.
+Start with [Getting started](getting-started.md), which builds a small application step by step.
 
 - [Concepts](concepts.md) shows the workflow API.
 - [Compensation](compensation.md) shows how to undo completed steps when a later step fails.

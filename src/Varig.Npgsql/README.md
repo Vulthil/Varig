@@ -3,7 +3,7 @@
 Keeps [Varig](https://www.nuget.org/packages/Varig)'s workflow runs in your own PostgreSQL database, through EF Core and the Npgsql provider. It brings `Varig` and `Varig.EntityFrameworkCore` with it.
 
 ```shell
-dotnet add package Varig.Npgsql --prerelease
+dotnet add package Varig.Npgsql
 ```
 
 ## Map the tables

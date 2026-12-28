@@ -87,6 +87,32 @@ compensation.Clear();
 await context.StepAsync("welcome-email", step => email.SendWelcomeAsync(input.CustomerId, step.IdempotencyKey, step.CancellationToken));
 ```
 
+## Undo with a message to another service
+
+Some steps can be undone only by another service, and you reach it with a [message](messaging.md). An undo action cannot send one: it is a step, and a step cannot start another durable operation. `SendAsync` inside an undo action throws an `InvalidOperationException`, so the undo action fails.
+
+Send the message in workflow code instead. Catch the exception, send the message, and throw the exception again:
+
+```csharp
+await context.SendAsync("reserve-stock", new ReserveStock(input.OrderId));
+try
+{
+    await context.StepAsync(
+        "charge",
+        step => payments.ChargeAsync(input.OrderId, step.IdempotencyKey, step.CancellationToken));
+}
+catch
+{
+    await context.SendAsync("release-stock", new ReleaseStock(input.OrderId));
+    throw;
+}
+```
+
+- The `catch` also runs when the run is [canceled](cancellation.md), and Varig then runs the undo actions that you added to a `Compensation`.
+- The message goes through the outbox, so a crash does not lose it, and a replay does not send it again.
+- `SendAsync` returns when the message is in the outbox, not when the other service has undone its work. When the run must know that, wait for a reply with `WaitForEventAsync` before the `throw`.
+- Messages have [no order](messaging.md#delivery). The other service can get `ReleaseStock` before `ReserveStock`, so it must handle that.
+
 ## When an undo action fails
 
 When an undo action fails for good, the other undo actions still run. Then compensation throws `CompensationFailedException`. Its `Failures` gives the `StepFailedException` of each failed undo action. When Varig compensates a failing run by itself, the exception that left `RunAsync` is the `InnerException`, and the run fails with a message that names both.
@@ -98,6 +124,7 @@ A failed undo action leaves a system that compensation did not undo. Give undo a
 - Add an undo action in workflow code, never inside a step. A completed step does not run again on a replay, so it would not add its undo action again.
 - To undo a step that can fail after it has changed something, add the undo action before the step. The undo action must then handle the case where there is nothing to undo.
 - A run can have more than one `Compensation`. `CompensateAsync` and `Clear` act only on the undo actions of their own `Compensation`. A failing run runs the undo actions of every `Compensation`, newest first.
+- An undo action cannot start a durable operation, such as `SendAsync`. See [Undo with a message to another service](#undo-with-a-message-to-another-service).
 - An undo action is step code, so the [analyzers](analyzers.md) do not report the clock, new ids, random numbers or I/O inside it.
 
 The [SubscriptionOnboarding sample](https://github.com/Vulthil/Varig/tree/main/samples/SubscriptionOnboarding) refunds and deprovisions with a `Compensation`, and clears it when the service is live.

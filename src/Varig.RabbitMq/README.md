@@ -3,7 +3,7 @@
 Connects [Varig](https://www.nuget.org/packages/Varig)'s messaging to RabbitMQ. It sends the messages that workflow runs save in the outbox, and it wakes runs with the events in your application's queue.
 
 ```shell
-dotnet add package Varig.RabbitMq --prerelease
+dotnet add package Varig.RabbitMq
 ```
 
 ## Register the transport

@@ -22,7 +22,7 @@
 
 Durable execution for .NET. Write a multi-step business process as one plain C# method. If the process crashes, restarts or is redeployed mid-way, it resumes exactly where it stopped. No extra cluster, sidecar or cloud lock-in: Varig needs only a NuGet package and your existing EF Core database.
 
-> **Status:** preview. The packages are on [NuGet](https://www.nuget.org/packages/Varig) as preview versions, so add `--prerelease` when you install them. The API can still change before version 1.0.
+> **Status:** stable. The packages are on [NuGet](https://www.nuget.org/packages/Varig) and follow [semantic versioning](https://semver.org). A minor version can change Varig's tables, so add a migration when you update: see [Update Varig](docs/articles/postgresql.md#update-varig).
 
 *Varig* is Danish for "lasting" or "durable".
 
@@ -31,9 +31,9 @@ Durable execution for .NET. Write a multi-step business process as one plain C# 
 Install the packages:
 
 ```bash
-dotnet add package Varig --prerelease
-dotnet add package Varig.Npgsql --prerelease
-dotnet add package Varig.Analyzers --prerelease
+dotnet add package Varig
+dotnet add package Varig.Npgsql
+dotnet add package Varig.Analyzers
 ```
 
 Write the process as a workflow. Each durable operation has a name that never changes:
@@ -121,6 +121,8 @@ The [SubscriptionOnboarding sample](samples/SubscriptionOnboarding) is the compl
 | `Varig.RabbitMq` | Sends the outbox's messages to RabbitMQ with publisher confirms, and wakes runs with events from your application's queue |
 | `Varig.Testing` | In-memory runtime, controllable clock, crash simulation between steps |
 | `Varig.Analyzers` | Compile-time warnings for code that breaks workflow determinism |
+
+For an application on [Vulthil.SharedKernel](https://github.com/Vulthil/Vulthil.SharedKernel), that repository has two packages more: `Vulthil.Varig` starts and wakes workflows from commands and domain events, and `Vulthil.Varig.Messaging` connects them to the `Vulthil.Messaging` bus.
 
 ## Building
 
