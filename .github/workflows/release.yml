@@ -47,6 +47,13 @@ jobs:
         id: plan
         run: python3 eng/release_plan.py plan
 
+      - name: Upload the release plan
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-plan
+          path: artifacts/release-plan.json
+          if-no-files-found: error
+
       - name: Build
         run: dotnet build -c Release -p:PublicRelease=true
 
@@ -57,8 +64,8 @@ jobs:
       - name: Pack
         run: dotnet pack -c Release -p:PublicRelease=true -o ./artifacts
 
-      - name: Check the package versions
-        run: python3 eng/release_plan.py verify --version "${{ steps.plan.outputs.version }}"
+      - name: Check the packages
+        run: python3 eng/release_plan.py verify
 
       - name: Publish to GitHub Packages
         run: |
@@ -153,11 +160,11 @@ jobs:
     needs: release
     if: needs.release.outputs.prerelease != 'true'
     runs-on: ubuntu-latest
-    # Budgeted for the deliberate nuget.org indexing wait below (up to ~20
-    # minutes of polling plus a 60s grace sleep) on top of the PR
-    # open/approve/merge steps, plus ~10 min headroom for the suppression
-    # refresh step's own `dotnet pack` per suppression-owning project.
-    timeout-minutes: 45
+    # Budgeted for the deliberate nuget.org listing wait below (up to 30
+    # minutes in total) on top of the PR open/approve/merge steps, plus ~10 min
+    # headroom for the suppression refresh step's own `dotnet pack` per
+    # suppression-owning project.
+    timeout-minutes: 50
     permissions:
       contents: write      # create the promotion branch
       pull-requests: write # open the PR
@@ -170,6 +177,12 @@ jobs:
           fetch-depth: 0
 
       - uses: ./.github/actions/setup-build
+
+      - name: Download the release plan
+        uses: actions/download-artifact@v8
+        with:
+          name: release-plan
+          path: ${{ runner.temp }}/release-plan
 
       - name: Promote unshipped public API and analyzer rules
         run: python3 eng/mark_api_shipped.py --root src --version "${{ needs.release.outputs.version }}"
@@ -186,27 +199,11 @@ jobs:
       # This PR's baseline bump makes its own CI restore packages at the
       # version that was just published above -- the SDK downloads the
       # baseline version at restore time -- which fails with NU1102 until
-      # nuget.org finishes indexing it (observed lag: 5-30 min). Polling the
-      # core package is a proportionate proxy: the packages publish together in
-      # the same job, so their indexing lag tracks closely; the grace sleep
-      # after the hit covers the remaining stragglers.
-      - name: Wait for nuget.org to index the release
-        env:
-          VERSION: ${{ needs.release.outputs.version }}
-        run: |
-          index_url="https://api.nuget.org/v3-flatcontainer/varig/index.json"
-          for i in $(seq 1 40); do
-            if curl -fsS "$index_url" | jq -e --arg v "$VERSION" '.versions | index($v) != null' >/dev/null; then
-              echo "nuget.org has indexed Varig $VERSION."
-              echo "Grace sleep for the rest of the packages..."
-              sleep 60
-              exit 0
-            fi
-            echo "Attempt $i/40: Varig $VERSION not yet indexed on nuget.org; retrying in 30s."
-            sleep 30
-          done
-          echo "::error::nuget.org did not index Varig $VERSION within ~20 minutes. This PR's build will fail with NU1102 until indexing completes -- re-run the failed check once nuget.org catches up."
-          exit 1
+      # nuget.org lists them (observed lag: 5-30 min). nuget.org can list the
+      # packages of one release minutes apart, so the wait checks every
+      # released package.
+      - name: Wait for nuget.org to list the release
+        run: python3 eng/release_plan.py wait --plan "$RUNNER_TEMP/release-plan/release-plan.json"
 
       # Runs after the baseline bump above and after nuget.org has indexed the
       # new baseline version (regeneration below restores those baseline
@@ -299,10 +296,10 @@ jobs:
     needs: release
     if: ${{ github.ref_name != github.event.repository.default_branch && needs.release.outputs.prerelease != 'true' }}
     runs-on: ubuntu-latest
-    # Same deliberate nuget.org indexing wait as mark-api-shipped's gate when
+    # Same deliberate nuget.org listing wait as mark-api-shipped's gate when
     # a bump is actually needed, plus the same suppression-refresh
     # `dotnet pack` headroom.
-    timeout-minutes: 45
+    timeout-minutes: 50
     permissions:
       contents: write      # create the propagation branch
       pull-requests: write # open the PR
@@ -312,6 +309,12 @@ jobs:
           ref: main
           # Full history: see mark-api-shipped's checkout comment.
           fetch-depth: 0
+
+      - name: Download the release plan
+        uses: actions/download-artifact@v8
+        with:
+          name: release-plan
+          path: ${{ runner.temp }}/release-plan
 
       # Writes "bumped" (whether the baseline was raised) for the steps below.
       - name: Compute the propagated baseline
@@ -331,27 +334,13 @@ jobs:
             exit 1
           fi
 
-      # Same NU1102 race as mark-api-shipped's gate, repeated here rather than
-      # extracted: this PR also bumps the baseline that restores the
-      # just-published packages.
-      - name: Wait for nuget.org to index the release
+      # Same NU1102 race as mark-api-shipped's gate: this PR also bumps the
+      # baseline that restores the just-published packages. Skipped when
+      # nothing was bumped above, since there is no PR -- and therefore no
+      # restore -- to protect.
+      - name: Wait for nuget.org to list the release
         if: steps.propagate.outputs.bumped == 'true'
-        env:
-          VERSION: ${{ needs.release.outputs.version }}
-        run: |
-          index_url="https://api.nuget.org/v3-flatcontainer/varig/index.json"
-          for i in $(seq 1 40); do
-            if curl -fsS "$index_url" | jq -e --arg v "$VERSION" '.versions | index($v) != null' >/dev/null; then
-              echo "nuget.org has indexed Varig $VERSION."
-              echo "Grace sleep for the rest of the packages..."
-              sleep 60
-              exit 0
-            fi
-            echo "Attempt $i/40: Varig $VERSION not yet indexed on nuget.org; retrying in 30s."
-            sleep 30
-          done
-          echo "::error::nuget.org did not index Varig $VERSION within ~20 minutes. This PR's build will fail with NU1102 until indexing completes -- re-run the failed check once nuget.org catches up."
-          exit 1
+        run: python3 eng/release_plan.py wait --plan "$RUNNER_TEMP/release-plan/release-plan.json"
 
       - if: steps.propagate.outputs.bumped == 'true'
         uses: ./.github/actions/setup-build
