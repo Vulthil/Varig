@@ -71,11 +71,12 @@ public interface IWorkflowClient
     /// <paramref name="correlationKey"/> or <paramref name="workflowEvent"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// <see cref="VarigBuilder.StartOnEvent"/> cannot start a run from <paramref name="workflowEvent"/>, as in
-    /// <see cref="ReceiveEventAsync"/>.
+    /// <see cref="VarigBuilder.StartOnEvent{TEvent, TWorkflow}()"/> cannot start a run from
+    /// <paramref name="workflowEvent"/>, as in <see cref="ReceiveEventAsync"/>.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// The workflow that <see cref="VarigBuilder.StartOnEvent"/> starts on the event is not registered.
+    /// The workflow that <see cref="VarigBuilder.StartOnEvent{TEvent, TWorkflow}()"/> starts on the event is not
+    /// registered.
     /// </exception>
     Task<int> PublishEventAsync<TEvent>(string correlationKey, TEvent workflowEvent, CancellationToken cancellationToken = default)
         where TEvent : class;
@@ -101,13 +102,13 @@ public interface IWorkflowClient
     /// <exception cref="ArgumentNullException"><paramref name="workflowEvent"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
     /// The registered correlation key of <paramref name="workflowEvent"/> is <see langword="null"/>, or the key's selector
-    /// threw, which the inner exception holds. Or <see cref="VarigBuilder.StartOnEvent"/> cannot start a run from the
-    /// event: a selector threw or returned <see langword="null"/>, the id is empty or contains <c>':'</c>, the input is
-    /// not the workflow's input, or a run of another workflow has the id.
+    /// threw, which the inner exception holds. Or <see cref="VarigBuilder.StartOnEvent{TEvent, TWorkflow}()"/>
+    /// cannot start a run from the event: a selector threw or returned <see langword="null"/>, the id is empty or
+    /// contains <c>':'</c>, the input is not the workflow's input, or a run of another workflow has the id.
     /// </exception>
     /// <exception cref="InvalidOperationException">
     /// No correlation key is registered for <typeparamref name="TEvent"/>, or the workflow that
-    /// <see cref="VarigBuilder.StartOnEvent"/> starts on the event is not registered.
+    /// <see cref="VarigBuilder.StartOnEvent{TEvent, TWorkflow}()"/> starts on the event is not registered.
     /// </exception>
     Task<int> ReceiveEventAsync<TEvent>(TEvent workflowEvent, string? messageId, CancellationToken cancellationToken = default)
         where TEvent : class;

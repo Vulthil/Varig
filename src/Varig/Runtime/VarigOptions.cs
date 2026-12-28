@@ -148,12 +148,10 @@ internal sealed class VarigOptions : IEventRegistry
         return ReadEvent("correlation key", eventType, workflowEvent, correlationKey);
     }
 
-    public void AddEventStart<TEvent, TWorkflow>(Func<TEvent, string> workflowId, Func<TEvent, object> input)
+    public void AddEventStart<TEvent, TWorkflow>(Func<TEvent, string, string> workflowId, Func<TEvent, string, object> input)
         where TEvent : class
         where TWorkflow : Workflow
     {
-        ArgumentNullException.ThrowIfNull(workflowId);
-        ArgumentNullException.ThrowIfNull(input);
         if (!_eventStarts.TryGetValue(typeof(TEvent), out var starts))
         {
             starts = [];
@@ -161,17 +159,31 @@ internal sealed class VarigOptions : IEventRegistry
         }
 
         starts.Add(new EventStart(
-            workflowEvent => workflowId((TEvent)workflowEvent),
-            workflowEvent => input((TEvent)workflowEvent),
+            (workflowEvent, correlationKey) => workflowId((TEvent)workflowEvent, correlationKey),
+            (workflowEvent, correlationKey) => input((TEvent)workflowEvent, correlationKey),
             static (runFactory, id, runInput) => runFactory.CreateRun<TWorkflow>(id, runInput)));
     }
 
-    public IReadOnlyList<WorkflowRun> CreateRunsToStart(Type eventType, object workflowEvent, IWorkflowRunFactory runFactory) =>
+    public static void EnsureTakesString(Type workflowType)
+    {
+        var inputType = FindWorkflowTypeArguments(workflowType)?[0];
+        if (inputType?.IsAssignableFrom(typeof(string)) == false)
+        {
+            throw new InvalidOperationException(
+                $"The input of '{workflowType}' is '{inputType}', so it cannot be the event's correlation key, which is a string. Make the input from the event: StartOnEvent<TEvent, {workflowType.Name}>(workflowEvent => ...).");
+        }
+    }
+
+    public IReadOnlyList<WorkflowRun> CreateRunsToStart(
+        Type eventType,
+        object workflowEvent,
+        string correlationKey,
+        IWorkflowRunFactory runFactory) =>
         _eventStarts.TryGetValue(eventType, out var starts)
             ? [.. starts.Select(start => start.CreateRun(
                 runFactory,
-                ReadEvent("workflow id", eventType, workflowEvent, start.ReadWorkflowId),
-                ReadEvent("workflow input", eventType, workflowEvent, start.ReadInput)))]
+                ReadEvent("workflow id", eventType, workflowEvent, read => start.ReadWorkflowId(read, correlationKey)),
+                ReadEvent("workflow input", eventType, workflowEvent, read => start.ReadInput(read, correlationKey))))]
             : [];
 
     public void AddMessage(string name, Type messageType)

@@ -126,6 +126,37 @@ public sealed class VarigBuilderTests
     }
 
     [Fact]
+    public void AnEventStartWithTheCorrelationKeyAsInputIsRejectedWhenTheWorkflowTakesNoString()
+    {
+        // Act
+        Action act = () => new ServiceCollection().AddVarig(varig => varig.StartOnEvent<EmailDelivered, OrderWorkflow>());
+
+        // Assert
+        act.ShouldThrow<InvalidOperationException>().Message.ShouldContain("StartOnEvent<TEvent, OrderWorkflow>(workflowEvent => ...)");
+    }
+
+    [Fact]
+    public void AnEventStartWithoutAnInputSelectorIsRejected()
+    {
+        // Act
+        Action act = () => new ServiceCollection().AddVarig(varig => varig.StartOnEvent<EmailDelivered, OrderWorkflow>(input: null!));
+
+        // Assert
+        act.ShouldThrow<ArgumentNullException>().ParamName.ShouldBe("input");
+    }
+
+    [Fact]
+    public void AnEventStartWithoutAWorkflowIdSelectorIsRejected()
+    {
+        // Act
+        Action act = () => new ServiceCollection().AddVarig(varig => varig
+            .StartOnEvent<EmailDelivered, OrderWorkflow>(workflowId: null!, delivered => delivered));
+
+        // Assert
+        act.ShouldThrow<ArgumentNullException>().ParamName.ShouldBe("workflowId");
+    }
+
+    [Fact]
     public void AMaxConcurrentRunsBelowOneIsRejected()
     {
         // Act

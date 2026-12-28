@@ -118,11 +118,13 @@ public static class OrderSagaRegistration
         .AddEvent<OrderConfirmed>(confirmed => confirmed.OrderId)
         .AddEvent<OrderPaid>(paid => paid.OrderId)
         .AddEvent<OrderCanceled>(canceled => canceled.OrderId)
-        .StartOnEvent<OrderConfirmed, OrderSaga>(confirmed => confirmed.OrderId, confirmed => confirmed.OrderId)
-        .StartOnEvent<OrderPaid, OrderSaga>(paid => paid.OrderId, paid => paid.OrderId)
-        .StartOnEvent<OrderCanceled, OrderSaga>(canceled => canceled.OrderId, canceled => canceled.OrderId);
+        .StartOnEvent<OrderConfirmed, OrderSaga>()
+        .StartOnEvent<OrderPaid, OrderSaga>()
+        .StartOnEvent<OrderCanceled, OrderSaga>();
 }
 ```
+
+The correlation key of the event, here the order id, becomes the run's id and its input. When your saga needs another id or input, use [another form of `StartOnEvent`](messaging.md#start-a-run-with-an-event).
 
 A run takes only events that arrive after it was created. So an event that can come first, but does not start the run, is lost for the saga when it does come first. That is why `OrderCanceled` starts the saga too.
 
