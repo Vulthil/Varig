@@ -20,7 +20,7 @@ the approach before you invest significant effort.
 ## Prerequisites
 
 - [.NET SDK 11.0.100](https://dotnet.microsoft.com/download) or later, and the .NET 10 runtime for the `net10.0` test runs (see [`global.json`](../global.json)).
-- Docker, for the PostgreSQL integration tests (Testcontainers).
+- Docker, for the PostgreSQL, SQL Server and RabbitMQ tests (Testcontainers).
 
 ## Getting Started
 
@@ -36,6 +36,8 @@ dotnet build Varig.slnx -c Release
 # 3. Run the test suite
 pwsh ./eng/coverage.ps1 -NoBuild -NoCoverage
 ```
+
+CI runs the tests in three groups, each in its own job. To run one group alone, add `-Group Containers` (PostgreSQL and RabbitMQ), `-Group SqlServer` or `-Group Other`. Only `Other` runs without Docker.
 
 ## Development Workflow
 
