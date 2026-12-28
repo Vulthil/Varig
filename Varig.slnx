@@ -28,6 +28,7 @@
   </Folder>
   <Folder Name="/eng/">
     <File Path="eng/CheckPackageVersionFiles.targets" />
+    <File Path="eng/coverage-report.ps1" />
     <File Path="eng/coverage.ps1" />
     <File Path="eng/Packages.props" />
   </Folder>
