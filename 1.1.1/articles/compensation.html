@@ -181,6 +181,28 @@ if (confirmation is null)
 compensation.Clear();
 await context.StepAsync(&quot;welcome-email&quot;, step =&gt; email.SendWelcomeAsync(input.CustomerId, step.IdempotencyKey, step.CancellationToken));
 </code></pre>
+<h2 id="undo-with-a-message-to-another-service">Undo with a message to another service</h2>
+<p>Some steps can be undone only by another service, and you reach it with a <a href="messaging.html">message</a>. An undo action cannot send one: it is a step, and a step cannot start another durable operation. <code>SendAsync</code> inside an undo action throws an <code>InvalidOperationException</code>, so the undo action fails.</p>
+<p>Send the message in workflow code instead. Catch the exception, send the message, and throw the exception again:</p>
+<pre><code class="lang-csharp">await context.SendAsync(&quot;reserve-stock&quot;, new ReserveStock(input.OrderId));
+try
+{
+    await context.StepAsync(
+        &quot;charge&quot;,
+        step =&gt; payments.ChargeAsync(input.OrderId, step.IdempotencyKey, step.CancellationToken));
+}
+catch
+{
+    await context.SendAsync(&quot;release-stock&quot;, new ReleaseStock(input.OrderId));
+    throw;
+}
+</code></pre>
+<ul>
+<li>The <code>catch</code> also runs when the run is <a href="cancellation.html">canceled</a>, and Varig then runs the undo actions that you added to a <code>Compensation</code>.</li>
+<li>The message goes through the outbox, so a crash does not lose it, and a replay does not send it again.</li>
+<li><code>SendAsync</code> returns when the message is in the outbox, not when the other service has undone its work. When the run must know that, wait for a reply with <code>WaitForEventAsync</code> before the <code>throw</code>.</li>
+<li>Messages have <a href="messaging.html#delivery">no order</a>. The other service can get <code>ReleaseStock</code> before <code>ReserveStock</code>, so it must handle that.</li>
+</ul>
 <h2 id="when-an-undo-action-fails">When an undo action fails</h2>
 <p>When an undo action fails for good, the other undo actions still run. Then compensation throws <code>CompensationFailedException</code>. Its <code>Failures</code> gives the <code>StepFailedException</code> of each failed undo action. When Varig compensates a failing run by itself, the exception that left <code>RunAsync</code> is the <code>InnerException</code>, and the run fails with a message that names both.</p>
 <p>A failed undo action leaves a system that compensation did not undo. Give undo actions a retry policy that outlasts a short outage, and watch for runs that fail with <code>CompensationFailedException</code>.</p>
@@ -189,6 +211,7 @@ await context.StepAsync(&quot;welcome-email&quot;, step =&gt; email.SendWelcomeA
 <li>Add an undo action in workflow code, never inside a step. A completed step does not run again on a replay, so it would not add its undo action again.</li>
 <li>To undo a step that can fail after it has changed something, add the undo action before the step. The undo action must then handle the case where there is nothing to undo.</li>
 <li>A run can have more than one <code>Compensation</code>. <code>CompensateAsync</code> and <code>Clear</code> act only on the undo actions of their own <code>Compensation</code>. A failing run runs the undo actions of every <code>Compensation</code>, newest first.</li>
+<li>An undo action cannot start a durable operation, such as <code>SendAsync</code>. See <a href="#undo-with-a-message-to-another-service">Undo with a message to another service</a>.</li>
 <li>An undo action is step code, so the <a href="analyzers.html">analyzers</a> do not report the clock, new ids, random numbers or I/O inside it.</li>
 </ul>
 <p>The <a href="https://github.com/Vulthil/Varig/tree/main/samples/SubscriptionOnboarding">SubscriptionOnboarding sample</a> refunds and deprovisions with a <code>Compensation</code>, and clears it when the service is live.</p>

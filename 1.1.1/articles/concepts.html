@@ -166,6 +166,30 @@ if (run?.Status == WorkflowStatus.Completed)
 await engine.ExecuteDueRunsAsync(maxCount: 10, cancellationToken);
 </code></pre>
 <p>Varig keeps every time to the microsecond, which is the precision PostgreSQL and most other databases store. A replay therefore reads the same <code>context.Now</code> from the store as the first execution saw.</p>
+<h2 id="how-long-services-live">How long services live</h2>
+<p>Varig makes one dependency injection scope for each <em>execution</em> of a run. An execution goes from the moment a worker takes the run until the run parks or finishes. The workflow and its scoped services, such as your <code>DbContext</code>, come from that scope:</p>
+<ul>
+<li>The steps of one execution share the same scoped services.</li>
+<li>When the run parks, the scope ends. A timer, a wait for an event, and the delay before a retry all park the run. The next execution makes a new workflow object and new scoped services, perhaps on another instance.</li>
+<li>So keep no state in a field of the workflow or in a scoped service. A replay does not have it. Return it from the step, and the journal keeps it.</li>
+</ul>
+<p>A <code>DbContext</code> that steps share also shares its tracked changes. When one step fails before it saves, its changes are still there, and <code>SaveChangesAsync</code> in the next step of the same execution saves them too. To give each step a <code>DbContext</code> of its own, register it with <code>AddDbContextFactory</code>, and make one inside the step:</p>
+<pre><code class="lang-csharp">public sealed class CloseAccount(IDbContextFactory&lt;AppDbContext&gt; databases) : Workflow&lt;string, bool&gt;
+{
+    public override async Task&lt;bool&gt; RunAsync(string accountId, IWorkflowContext context)
+    {
+        await context.StepAsync(&quot;close&quot;, async step =&gt;
+        {
+            await using var database = await databases.CreateDbContextAsync(step.CancellationToken);
+            var account = await database.Accounts.SingleAsync(row =&gt; row.Id == accountId, step.CancellationToken);
+            account.Closed = true;
+            await database.SaveChangesAsync(step.CancellationToken);
+        });
+        return true;
+    }
+}
+</code></pre>
+<p><code>AddDbContextFactory</code> registers the scoped <code>AppDbContext</code> too, so the rest of your application does not change.</p>
 <h2 id="every-durable-operation-has-a-name">Every durable operation has a name</h2>
 <p>Steps, timers, event waits and child workflows each take a name. The journal saves each result under the workflow id and that name. Because the name identifies the operation, and its position does not, you can add or move an operation while runs are parked.</p>
 <ul>
@@ -239,6 +263,7 @@ var shipmentId = await shipping.GetResultAsync();
 <h2 id="timers-and-events-park-the-run">Timers and events park the run</h2>
 <p><code>SleepAsync</code> parks the run in the database until the duration has passed. Nothing stays in memory, so a wait of days is safe.</p>
 <p><code>WaitForEventAsync&lt;TEvent&gt;</code> parks the run until an event of that type with the same <em>correlation key</em> arrives. A correlation key is a string that both sides know, such as an order id. It returns <code>null</code> when the timeout passes first. An event that arrives after the run starts, but before the run waits, is kept, so the wait still finds it. To let the event itself start the run, register it with <a href="messaging.html#start-a-run-with-an-event"><code>StartOnEvent</code></a>.</p>
+<p>A stored event wins over the timeout. A wait with a timeout of <code>TimeSpan.Zero</code> therefore takes an event that is already stored, and returns <code>null</code> at once when there is none. Use it to look for an event without waiting.</p>
 <p>A run never misses an event because the clocks of two servers differ: the database counts the runs, and each event remembers the newest run at the time it arrived. Still keep the clocks in sync, for example with NTP. When the server that starts a new run has a clock that is behind, the run can take an event with the same key that arrived just before the run started.</p>
 <h2 id="wait-for-any-of-several-events">Wait for any of several events</h2>
 <p><code>WaitForAnyEventAsync</code> parks the run until one of the events that you list arrives. Each event has its own type and correlation key. The result is the event itself, so a <code>switch</code> on the type tells which one came. It is <code>null</code> when the timeout passes first:</p>
