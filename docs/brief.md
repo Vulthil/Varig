@@ -220,7 +220,7 @@ Varig is a separate repo and brand with no dependency on Vulthil.SharedKernel; t
 
 - **Why separate:** positioning (no DDD buy-in required), a wider audience, independent licensing for open core, and an independent release cadence.
 - **Outbox:** Varig owns its own outbox, tuned for workflows (waking parked runs). The kernel's outbox may later reuse Varig's.
-- **Bridge packages:** the kernel repo's Varig family, on a preview line while Varig is. `Vulthil.Varig` starts a workflow with the unit of work's save, through the kernel's outbox, and lets domain events start or wake workflows. `Vulthil.Varig.Messaging` sends workflow messages through `Vulthil.Messaging` and gives the events of a queue to waiting workflows.
+- **Bridge packages:** the kernel repo's Varig family. `Vulthil.Varig` starts a workflow with the unit of work's save, through the kernel's outbox, and lets domain events start or wake workflows. `Vulthil.Varig.Messaging` sends workflow messages through `Vulthil.Messaging` and gives the events of a queue to waiting workflows.
 - **Reuse:** port proven ideas (outbox relay, Testcontainers test base) rather than referencing kernel packages.
 
 ## Open questions

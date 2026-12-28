@@ -5,7 +5,7 @@ Keeps [Varig](https://www.nuget.org/packages/Varig)'s workflow runs in your own 
 For PostgreSQL, install `Varig.Npgsql` instead, and for SQL Server or Azure SQL, `Varig.SqlServer`. Each brings this package with it, and adds row-locking pickup. `Varig.Npgsql` also adds instant wake-ups.
 
 ```shell
-dotnet add package Varig.EntityFrameworkCore --prerelease
+dotnet add package Varig.EntityFrameworkCore
 ```
 
 ## Map the tables

@@ -3,7 +3,7 @@
 Keeps [Varig](https://www.nuget.org/packages/Varig)'s workflow runs in your own SQL Server or Azure SQL database, through EF Core and the SQL Server provider. It brings `Varig` and `Varig.EntityFrameworkCore` with it.
 
 ```shell
-dotnet add package Varig.SqlServer --prerelease
+dotnet add package Varig.SqlServer
 ```
 
 ## Map the tables

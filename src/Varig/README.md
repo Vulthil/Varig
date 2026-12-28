@@ -5,8 +5,8 @@ Durable execution for .NET. Write a multi-step business process as one plain C# 
 This is the core package: workflows, the engine, the client, and the background worker. Add a store too: `Varig.Npgsql` for PostgreSQL, or `Varig.SqlServer` for SQL Server and Azure SQL. Each brings this package with it.
 
 ```shell
-dotnet add package Varig.Npgsql --prerelease
-dotnet add package Varig.Analyzers --prerelease
+dotnet add package Varig.Npgsql
+dotnet add package Varig.Analyzers
 ```
 
 ## Write a workflow

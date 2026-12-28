@@ -3,7 +3,7 @@
 Tests [Varig](https://www.nuget.org/packages/Varig) workflows in memory. `WorkflowTestHost` has an in-memory store, a clock that moves only when the test moves it, and crash simulation between steps. Nothing runs in the background, so a test can assert at once.
 
 ```shell
-dotnet add package Varig.Testing --prerelease
+dotnet add package Varig.Testing
 ```
 
 ## Create a host

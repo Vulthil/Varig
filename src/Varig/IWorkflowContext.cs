@@ -106,7 +106,10 @@ public interface IWorkflowContext
     /// arrived after the run started and before it reached the wait also matches, so a reply that beats the wait is
     /// not lost. Each event satisfies at most one wait of a run.
     /// </param>
-    /// <param name="timeout">How long to wait, counted from the first time the run reaches the wait.</param>
+    /// <param name="timeout">
+    /// How long to wait, counted from the first time the run reaches the wait. With <see cref="TimeSpan.Zero"/>, the
+    /// wait takes an event that is already stored, or returns <see langword="null"/> at once.
+    /// </param>
     /// <returns>The event, or <see langword="null"/> when the timeout passed first.</returns>
     Task<TEvent?> WaitForEventAsync<TEvent>(string name, string correlationKey, TimeSpan timeout)
         where TEvent : class;
@@ -117,7 +120,10 @@ public interface IWorkflowContext
     /// The events to wait for, each made with <see cref="ExpectedEvent.Of{TEvent}(string)"/>. Two of them can have the
     /// same type with another correlation key.
     /// </param>
-    /// <param name="timeout">How long to wait, counted from the first time the run reaches the wait.</param>
+    /// <param name="timeout">
+    /// How long to wait, counted from the first time the run reaches the wait. With <see cref="TimeSpan.Zero"/>, the
+    /// wait takes an event that is already stored, or returns <see langword="null"/> at once.
+    /// </param>
     /// <returns>
     /// The event, as an instance of its own type, or <see langword="null"/> when the timeout passed first. A
     /// <see langword="switch"/> on the type tells the events apart.

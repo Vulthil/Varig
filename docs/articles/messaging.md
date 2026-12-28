@@ -8,6 +8,8 @@ A workflow sends commands to other services through a message broker, and those 
 
 A transport package connects Varig to a broker: [RabbitMQ](rabbitmq.md) sends the messages and receives the events for you. For another broker, [write a transport](#write-a-transport) of a few lines.
 
+An application on [Vulthil.SharedKernel](https://github.com/Vulthil/Vulthil.SharedKernel) gets two more packages from that repository. [`Vulthil.Varig`](https://vulthil.github.io/Vulthil.SharedKernel/main/articles/packages/vulthil-varig.html) starts a workflow with the save of a command, and lets domain events start or wake workflows. [`Vulthil.Varig.Messaging`](https://vulthil.github.io/Vulthil.SharedKernel/main/articles/packages/vulthil-varig-messaging.html) is a transport that sends the messages and receives the events through the `Vulthil.Messaging` bus.
+
 ## Send a message
 
 ```csharp
@@ -132,7 +134,7 @@ It works for `ReceiveEventAsync`, and so for each transport, and for `PublishEve
 
 - **The workflow still waits for the event.** Varig stores the run first, and then the event. The run takes the event at its wait, as it takes every other event.
 - **Only the first event gives the input.** Make the input from data that each of the events has, such as the order id.
-- **An event for a finished run starts nothing.** After [retention](retention.md) deletes the run, an event with its id starts a new run.
+- **An event for a finished run starts nothing, and no run takes it.** When such an event still needs an action, such as the refund of a late payment, let the run [wait for it before it ends](sagas.md#wait-for-an-event-that-comes-too-late). After [retention](retention.md) deletes the run, an event with its id starts a new run.
 - **A failure loses no event.** When the store fails between the run and the event, `ReceiveEventAsync` throws and the broker delivers the event again. The run exists then, and gets its event. After an exception from `PublishEventAsync`, call it again.
 - **A bad event throws `ArgumentException`, and Varig does not store it.** An event is bad when a selector throws or returns `null`, when the id is empty or contains `:`, when the input is not the workflow's input, or when a run of another workflow has the id. RabbitMQ moves such an event to the [error queue](rabbitmq.md#messages-that-fail).
 - **One event can start several workflows.** Call `StartOnEvent` for each workflow, with ids that differ, such as `order-42` and `invoice-42`.
