@@ -140,7 +140,7 @@ builder.Services.AddVarig(varig =&gt; varig
 </tr>
 </tbody>
 </table>
-<p>Every EF Core package that your application references itself, such as <code>Microsoft.EntityFrameworkCore.Design</code>, must have the same major version.</p>
+<p>Every EF Core package that your application references itself, such as <code>Microsoft.EntityFrameworkCore.Design</code>, must have the same major version. Varig also needs a minimum patch version, as on <a href="postgresql.html#ef-core-versions">PostgreSQL</a>.</p>
 <h2 id="many-instances-one-database">Many instances, one database</h2>
 <p>Instances of your application can share the database and execute runs at the same time:</p>
 <ul>

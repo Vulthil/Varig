@@ -100,6 +100,7 @@
 <li><code>IWorkflowClient.ReceiveEventAsync</code> stores an event from the broker and wakes the runs that wait for it.</li>
 </ul>
 <p>A transport package connects Varig to a broker: <a href="rabbitmq.html">RabbitMQ</a> sends the messages and receives the events for you. For another broker, <a href="#write-a-transport">write a transport</a> of a few lines.</p>
+<p>An application on <a href="https://github.com/Vulthil/Vulthil.SharedKernel">Vulthil.SharedKernel</a> gets two more packages from that repository. <a href="https://vulthil.github.io/Vulthil.SharedKernel/main/articles/packages/vulthil-varig.html"><code>Vulthil.Varig</code></a> starts a workflow with the save of a command, and lets domain events start or wake workflows. <a href="https://vulthil.github.io/Vulthil.SharedKernel/main/articles/packages/vulthil-varig-messaging.html"><code>Vulthil.Varig.Messaging</code></a> is a transport that sends the messages and receives the events through the <code>Vulthil.Messaging</code> bus.</p>
 <h2 id="send-a-message">Send a message</h2>
 <pre><code class="lang-csharp">public sealed class SubscriptionOnboarding : Workflow&lt;OnboardingInput, OnboardingResult&gt;
 {
@@ -215,7 +216,7 @@
 <ul>
 <li><strong>The workflow still waits for the event.</strong> Varig stores the run first, and then the event. The run takes the event at its wait, as it takes every other event.</li>
 <li><strong>Only the first event gives the input.</strong> Make the input from data that each of the events has, such as the order id.</li>
-<li><strong>An event for a finished run starts nothing.</strong> After <a href="retention.html">retention</a> deletes the run, an event with its id starts a new run.</li>
+<li><strong>An event for a finished run starts nothing, and no run takes it.</strong> When such an event still needs an action, such as the refund of a late payment, let the run <a href="sagas.html#wait-for-an-event-that-comes-too-late">wait for it before it ends</a>. After <a href="retention.html">retention</a> deletes the run, an event with its id starts a new run.</li>
 <li><strong>A failure loses no event.</strong> When the store fails between the run and the event, <code>ReceiveEventAsync</code> throws and the broker delivers the event again. The run exists then, and gets its event. After an exception from <code>PublishEventAsync</code>, call it again.</li>
 <li><strong>A bad event throws <code>ArgumentException</code>, and Varig does not store it.</strong> An event is bad when a selector throws or returns <code>null</code>, when the id is empty or contains <code>:</code>, when the input is not the workflow's input, or when a run of another workflow has the id. RabbitMQ moves such an event to the <a href="rabbitmq.html#messages-that-fail">error queue</a>.</li>
 <li><strong>One event can start several workflows.</strong> Call <code>StartOnEvent</code> for each workflow, with ids that differ, such as <code>order-42</code> and <code>invoice-42</code>.</li>

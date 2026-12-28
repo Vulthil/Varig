@@ -292,7 +292,7 @@ without the attribute. Branch on it to keep the path of older runs when you chan
 
   <h3 id="Varig_IWorkflowContext_RunChildAsync__2_System_String_System_Object_" data-uid="Varig.IWorkflowContext.RunChildAsync``2(System.String,System.Object)">
     <span dir="auto">RunChildAsync&lt;TWorkflow, TResult&gt;(string, object)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L219"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L225"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Starts a child workflow run and parks until it finishes, or returns the child's journaled result on replay.</p>
@@ -363,7 +363,7 @@ the store holds a run with the child's id that is not a child of this run.</p>
 
   <h3 id="Varig_IWorkflowContext_SendAsync__1_System_String___0_" data-uid="Varig.IWorkflowContext.SendAsync``1(System.String,``0)">
     <span dir="auto">SendAsync&lt;TMessage&gt;(string, TMessage)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L165"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L171"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Sends a message through the outbox, or does nothing on replay because the message was sent.</p>
@@ -472,7 +472,7 @@ drop a second delivery.
 
   <h3 id="Varig_IWorkflowContext_StartChildAsync__2_System_String_System_Object_" data-uid="Varig.IWorkflowContext.StartChildAsync``2(System.String,System.Object)">
     <span dir="auto">StartChildAsync&lt;TWorkflow, TResult&gt;(string, object)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L195"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L201"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Starts a child workflow run without waiting for its result, or returns the started child on replay.</p>
@@ -763,7 +763,7 @@ the step has completed.</p>
 
   <h3 id="Varig_IWorkflowContext_WaitForAnyEventAsync_System_String_System_Collections_Generic_IReadOnlyList_Varig_ExpectedEvent__System_TimeSpan_" data-uid="Varig.IWorkflowContext.WaitForAnyEventAsync(System.String,System.Collections.Generic.IReadOnlyList{Varig.ExpectedEvent},System.TimeSpan)">
     <span dir="auto">WaitForAnyEventAsync(string, IReadOnlyList&lt;ExpectedEvent&gt;, TimeSpan)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L143"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L149"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Parks the run until any one of the expected events arrives.</p>
@@ -784,7 +784,8 @@ the step has completed.</p>
 same type with another correlation key.</p>
 </dd>
     <dt><code>timeout</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.timespan">TimeSpan</a></dt>
-    <dd><p>How long to wait, counted from the first time the run reaches the wait.</p>
+    <dd><p>How long to wait, counted from the first time the run reaches the wait. With <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.timespan.zero">Zero</a>, the
+wait takes an event that is already stored, or returns <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> at once.</p>
 </dd>
   </dl>
 
@@ -831,7 +832,7 @@ the new wait a new name.
 
   <h3 id="Varig_IWorkflowContext_WaitForEventAsync__1_System_String_System_String_System_TimeSpan_" data-uid="Varig.IWorkflowContext.WaitForEventAsync``1(System.String,System.String,System.TimeSpan)">
     <span dir="auto">WaitForEventAsync&lt;TEvent&gt;(string, string, TimeSpan)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L111"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Vulthil/Varig/blob/main/src/Varig/IWorkflowContext.cs/#L114"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Parks the run until an event of type <code class="typeparamref">TEvent</code> with the correlation key arrives.</p>
@@ -853,7 +854,8 @@ arrived after the run started and before it reached the wait also matches, so a 
 not lost. Each event satisfies at most one wait of a run.</p>
 </dd>
     <dt><code>timeout</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.timespan">TimeSpan</a></dt>
-    <dd><p>How long to wait, counted from the first time the run reaches the wait.</p>
+    <dd><p>How long to wait, counted from the first time the run reaches the wait. With <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.timespan.zero">Zero</a>, the
+wait takes an event that is already stored, or returns <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> at once.</p>
 </dd>
   </dl>
 

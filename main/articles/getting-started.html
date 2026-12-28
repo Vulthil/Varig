@@ -98,16 +98,12 @@
 <h2 id="create-the-project">Create the project</h2>
 <pre><code class="lang-shell">dotnet new web -n Signup
 cd Signup
-dotnet add package Varig.Npgsql --prerelease
-dotnet add package Varig.Analyzers --prerelease
+dotnet add package Varig.Npgsql
+dotnet add package Varig.Analyzers
 dotnet add package Microsoft.EntityFrameworkCore.Design
 </code></pre>
 <p><code>Varig.Npgsql</code> brings <code>Varig</code> and <code>Varig.EntityFrameworkCore</code> with it. <code>Varig.Analyzers</code> checks your workflow code while you build. <code>Microsoft.EntityFrameworkCore.Design</code> lets the EF Core tools create a migration.</p>
 <p>Varig uses the EF Core version of your target framework: EF Core 11 on .NET 11, and EF Core 10 on .NET 10. The design package must have the same major version. The last command gets EF Core 11. If your project targets .NET 10, add <code>--version &quot;10.*&quot;</code> to it.</p>
-<div class="NOTE">
-<h5>Note</h5>
-<p>Varig has only preview versions on NuGet. Without <code>--prerelease</code>, <code>dotnet add package</code> finds no version to install.</p>
-</div>
 <h2 id="write-the-workflow">Write the workflow</h2>
 <p>The workflow takes the new account as its input:</p>
 <pre><code class="lang-csharp">public sealed record SignupInput(string AccountId, string Email);
@@ -267,7 +263,7 @@ docker exec signup-db psql -U postgres -d signup -c 'SELECT &quot;Name&quot;, &q
 <p>The restarted application did not send the first email again. It read that step's result from the journal and continued after it. The run is now <code>Completed</code>, and its result is <code>&quot;Confirmed&quot;</code>.</p>
 <h2 id="test-it">Test it</h2>
 <p>The <code>Varig.Testing</code> package runs a workflow in memory, with a clock that moves only when the test moves it. Add it to an xUnit v3 test project that references the application:</p>
-<pre><code class="lang-shell">dotnet add package Varig.Testing --prerelease
+<pre><code class="lang-shell">dotnet add package Varig.Testing
 </code></pre>
 <p>Write a fake email sender that remembers what it sent:</p>
 <pre><code class="lang-csharp">public sealed class FakeEmailSender : IEmailSender

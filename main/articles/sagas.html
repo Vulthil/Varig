@@ -133,7 +133,22 @@
 </tbody>
 </table>
 <h2 id="take-events-in-any-order">Take events in any order</h2>
-<p>An order ships when the customer confirmed it and paid for it. The two events come from two services, so either one can come first. The customer can also cancel:</p>
+<p>An order ships when the customer confirmed it and paid for it. The two events come from two services, so either one can come first. The customer can also cancel. These are the three events, the message that ships the order, and the result:</p>
+<pre><code class="lang-csharp">public sealed record OrderConfirmed(string OrderId, string Address);
+
+public sealed record OrderPaid(string OrderId, string PaymentId);
+
+public sealed record OrderCanceled(string OrderId);
+
+public sealed record ShipOrder(string OrderId, string Address);
+
+public enum OrderOutcome
+{
+    Shipped,
+    Canceled,
+}
+</code></pre>
+<p>Each event has the order id, because the saga finds its events by it. The saga takes the events in a loop:</p>
 <pre><code class="lang-csharp">public sealed class OrderSaga(IPayments payments) : Workflow&lt;string, OrderOutcome&gt;
 {
     public override async Task&lt;OrderOutcome&gt; RunAsync(string orderId, IWorkflowContext context)
@@ -142,6 +157,12 @@
         OrderConfirmed? order = null;
         OrderPaid? payment = null;
         var number = 0;
+
+        void AddRefund(OrderPaid paid) =&gt; compensation.Add(
+            &quot;refund&quot;,
+            step =&gt; payments.RefundAsync(paid.PaymentId, step.IdempotencyKey, step.CancellationToken),
+            RetryPolicy.Exponential(maxAttempts: 10));
+
         while (order is null || payment is null)
         {
             List&lt;ExpectedEvent&gt; expected = [ExpectedEvent.Of&lt;OrderCanceled&gt;(orderId)];
@@ -163,11 +184,16 @@
                     break;
                 case OrderPaid paid:
                     payment = paid;
-                    compensation.Add(
-                        &quot;refund&quot;,
-                        step =&gt; payments.RefundAsync(paid.PaymentId, step.IdempotencyKey, step.CancellationToken));
+                    AddRefund(paid);
                     break;
                 default:
+                    if (payment is null
+                        &amp;&amp; await context.WaitForEventAsync&lt;OrderPaid&gt;(
+                            &quot;late-payment&quot;, orderId, timeout: TimeSpan.FromDays(7)) is { } latePayment)
+                    {
+                        AddRefund(latePayment);
+                    }
+
                     await compensation.CompensateAsync();
                     return OrderOutcome.Canceled;
             }
@@ -182,22 +208,47 @@
 <li><strong>The variables are the state.</strong> The list of expected events says which events fit the state. After the payment, the saga no longer expects <code>OrderPaid</code>, so a second one cannot disturb it.</li>
 <li><strong>Each wait has its own name.</strong> The loop puts a number in the name. The journal gets one entry for each event, so this fits tens of events for one saga, not thousands.</li>
 <li><strong>The <code>default</code> branch is the end without a shipment.</strong> The customer canceled, or no event came for three days. <code>CompensateAsync</code> refunds the payment, if there was one. When an exception ends the saga, Varig runs the undo actions by itself.</li>
+<li><strong>The refund has a retry policy.</strong> Without one, a step runs once, so one failed call to the payment service leaves the customer without the refund and <a href="compensation.html#when-an-undo-action-fails">fails the run</a>. Ten attempts cover an outage of about eight minutes.</li>
+</ul>
+<h2 id="wait-for-an-event-that-comes-too-late">Wait for an event that comes too late</h2>
+<p>An event for a finished run does nothing: Varig stores it, but no run takes it. For the saga above, that would lose money. The customer cancels, the saga ends, and then a payment arrives that was already on its way. Nobody refunds it.</p>
+<p>So before a saga ends, wait for each event that must still be undone. That is the <code>late-payment</code> wait in the <code>default</code> branch. It runs after a cancel and after a timeout, and it refunds a payment that arrives in the next seven days. Choose a timeout that is longer than the slowest payment.</p>
+<ul>
+<li>The run stays open during this wait, so <code>GetResultAsync</code> gives the result only after it. When another service must know about the cancel at once, send it a message before the wait.</li>
+<li>A run that fails, or that you cancel with <a href="cancellation.html"><code>CancelAsync</code></a>, ends without this wait. Handle a late payment for such a run outside the saga.</li>
 </ul>
 <h2 id="let-each-event-start-the-saga">Let each event start the saga</h2>
-<p>Register every event that can come first with <code>StartOnEvent</code>. The first one starts the run, and the others go to the run that exists:</p>
-<pre><code class="lang-csharp">services.AddVarig(varig =&gt; varig
-    .AddWorkflow&lt;OrderSaga&gt;()
-    .AddMessage&lt;ShipOrder&gt;()
-    .AddEvent&lt;OrderConfirmed&gt;(confirmed =&gt; confirmed.OrderId)
-    .AddEvent&lt;OrderPaid&gt;(paid =&gt; paid.OrderId)
-    .AddEvent&lt;OrderCanceled&gt;(canceled =&gt; canceled.OrderId)
-    .StartOnEvent&lt;OrderConfirmed, OrderSaga&gt;(confirmed =&gt; confirmed.OrderId, confirmed =&gt; confirmed.OrderId)
-    .StartOnEvent&lt;OrderPaid, OrderSaga&gt;(paid =&gt; paid.OrderId, paid =&gt; paid.OrderId)
-    .StartOnEvent&lt;OrderCanceled, OrderSaga&gt;(canceled =&gt; canceled.OrderId, canceled =&gt; canceled.OrderId)
-    .UseNpgsql&lt;AppDbContext&gt;());
+<p>Register every event that can come first with <code>StartOnEvent</code>. The first one starts the run, and the others go to the run that exists. Put the registration in a method of its own, so that the application and the tests use the same one:</p>
+<pre><code class="lang-csharp">public static class OrderSagaRegistration
+{
+    public static VarigBuilder AddOrderSaga(this VarigBuilder varig) =&gt; varig
+        .AddWorkflow&lt;OrderSaga&gt;()
+        .AddMessage&lt;ShipOrder&gt;()
+        .AddEvent&lt;OrderConfirmed&gt;(confirmed =&gt; confirmed.OrderId)
+        .AddEvent&lt;OrderPaid&gt;(paid =&gt; paid.OrderId)
+        .AddEvent&lt;OrderCanceled&gt;(canceled =&gt; canceled.OrderId)
+        .StartOnEvent&lt;OrderConfirmed, OrderSaga&gt;(confirmed =&gt; confirmed.OrderId, confirmed =&gt; confirmed.OrderId)
+        .StartOnEvent&lt;OrderPaid, OrderSaga&gt;(paid =&gt; paid.OrderId, paid =&gt; paid.OrderId)
+        .StartOnEvent&lt;OrderCanceled, OrderSaga&gt;(canceled =&gt; canceled.OrderId, canceled =&gt; canceled.OrderId);
+}
 </code></pre>
 <p>A run takes only events that arrive after it was created. So an event that can come first, but does not start the run, is lost for the saga when it does come first. That is why <code>OrderCanceled</code> starts the saga too.</p>
 <p>The <a href="messaging.html#start-a-run-with-an-event">rules of <code>StartOnEvent</code></a> say what happens to an event for a finished run, and to an event without a valid id.</p>
+<h2 id="connect-the-saga-to-the-broker">Connect the saga to the broker</h2>
+<p>The registration above tells Varig what the events mean. It does not bring them in. That is the work of a transport, such as <a href="rabbitmq.html">RabbitMQ</a>:</p>
+<pre><code class="lang-csharp">builder.Services.AddVarig(varig =&gt; varig
+    .AddOrderSaga()
+    .UseNpgsql&lt;AppDbContext&gt;()
+    .UseRabbitMq(rabbit =&gt;
+    {
+        rabbit.ConnectionString = builder.Configuration.GetConnectionString(&quot;rabbitmq&quot;);
+        rabbit.QueueName = &quot;orders&quot;;
+        rabbit.Receive&lt;OrderConfirmed&gt;();
+        rabbit.Receive&lt;OrderPaid&gt;();
+        rabbit.Receive&lt;OrderCanceled&gt;();
+    }));
+</code></pre>
+<p>Each <code>Receive&lt;T&gt;()</code> brings one event in, and the transport sends <code>ShipOrder</code> out. Without a transport, no event comes in, and <code>ShipOrder</code> stays in the outbox. For another broker, <a href="messaging.html#write-a-transport">write a transport</a>, and give each event to <a href="messaging.html#wake-runs-with-events-from-the-broker"><code>ReceiveEventAsync</code></a>.</p>
 <h2 id="give-the-whole-saga-one-deadline">Give the whole saga one deadline</h2>
 <p>The timeout of a wait starts again at each wait. For one deadline, read the time once at the start, and give each wait the time that is left:</p>
 <pre><code class="lang-csharp">var deadline = context.Now + TimeSpan.FromDays(3);
@@ -208,16 +259,11 @@ var received = await context.WaitForAnyEventAsync(
     $&quot;event-{number}&quot;, expected, timeout: left &gt; TimeSpan.Zero ? left : TimeSpan.Zero);
 </code></pre>
 <p><code>context.Now</code> gives the same time on each replay, so the deadline never moves.</p>
+<p>After the deadline, the timeout is zero. Such a wait still takes an event that is already stored. It returns <code>null</code> at once only when there is none.</p>
 <h2 id="test-the-order-of-the-events">Test the order of the events</h2>
-<p><code>WorkflowTestHost</code> starts the run from an event, as in production. Test each order:</p>
+<p><code>WorkflowTestHost</code> starts the run from an event, as in production. It needs no broker, so it gets only the registration of the saga. Test each order:</p>
 <pre><code class="lang-csharp">await using var host = WorkflowTestHost.Create(
-    varig =&gt; varig
-        .AddWorkflow&lt;OrderSaga&gt;()
-        .AddMessage&lt;ShipOrder&gt;()
-        .AddEvent&lt;OrderConfirmed&gt;(confirmed =&gt; confirmed.OrderId)
-        .AddEvent&lt;OrderPaid&gt;(paid =&gt; paid.OrderId)
-        .StartOnEvent&lt;OrderConfirmed, OrderSaga&gt;(confirmed =&gt; confirmed.OrderId, confirmed =&gt; confirmed.OrderId)
-        .StartOnEvent&lt;OrderPaid, OrderSaga&gt;(paid =&gt; paid.OrderId, paid =&gt; paid.OrderId),
+    varig =&gt; varig.AddOrderSaga(),
     services =&gt; services.AddSingleton&lt;IPayments, FakePayments&gt;());
 
 await host.ReceiveEventAsync(new OrderPaid(&quot;order-42&quot;, &quot;payment-7&quot;), messageId: &quot;message-1&quot;);
@@ -225,6 +271,15 @@ await host.ReceiveEventAsync(new OrderConfirmed(&quot;order-42&quot;, &quot;Main
 
 Assert.Equal(OrderOutcome.Shipped, await host.GetResultAsync&lt;OrderOutcome&gt;(&quot;order-42&quot;));
 </code></pre>
+<p>Test the late payment too. Here <code>payments</code> is the <code>FakePayments</code> that the host uses, and it remembers its refunds:</p>
+<pre><code class="lang-csharp">await host.ReceiveEventAsync(new OrderConfirmed(&quot;order-42&quot;, &quot;Main Street 1&quot;), messageId: &quot;message-1&quot;);
+await host.ReceiveEventAsync(new OrderCanceled(&quot;order-42&quot;), messageId: &quot;message-2&quot;);
+await host.ReceiveEventAsync(new OrderPaid(&quot;order-42&quot;, &quot;payment-7&quot;), messageId: &quot;message-3&quot;);
+
+Assert.Equal(OrderOutcome.Canceled, await host.GetResultAsync&lt;OrderOutcome&gt;(&quot;order-42&quot;));
+Assert.Equal([&quot;payment-7&quot;], payments.Refunds);
+</code></pre>
+<p>When no payment comes, <code>host.AdvanceTimeAsync(TimeSpan.FromDays(7))</code> ends the last wait.</p>
 <h2 id="change-a-saga-while-runs-are-parked">Change a saga while runs are parked</h2>
 <p>A saga runs for days, so a deploy often finds parked runs. The rules for every workflow apply: give the workflow a new <a href="concepts.html#workflow-versions">version</a>, and keep the old path for the older runs. For the waits, see <a href="concepts.html#wait-for-any-of-several-events">the rules for a change</a>.</p>
 
