@@ -207,6 +207,72 @@ public sealed class VarigBuilder
     }
 
     /// <summary>
+    /// Makes an event start a run of a workflow, when no run has the id yet. The event's correlation key is the run's id
+    /// and its input.
+    /// </summary>
+    /// <typeparam name="TEvent">The event type.</typeparam>
+    /// <typeparam name="TWorkflow">
+    /// The workflow to start. Its input is a <see cref="string"/>. Register it with <see cref="AddWorkflow{TWorkflow}()"/>
+    /// too.
+    /// </typeparam>
+    /// <returns>This builder, to chain registrations.</returns>
+    /// <remarks>
+    /// <para>
+    /// The correlation key is the one that <see cref="AddEvent{TEvent}(Func{TEvent, string})"/> reads, or the one that the
+    /// caller gives <see cref="IWorkflowClient.PublishEventAsync"/>. As a run's id, it is not empty and does not contain
+    /// <c>':'</c>.
+    /// </para>
+    /// <para>
+    /// Otherwise it works as <see cref="StartOnEvent{TEvent, TWorkflow}(Func{TEvent, string}, Func{TEvent, object})"/>.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    /// The input of <typeparamref name="TWorkflow"/> is not a <see cref="string"/>.
+    /// </exception>
+    public VarigBuilder StartOnEvent<TEvent, TWorkflow>()
+        where TEvent : class
+        where TWorkflow : Workflow
+    {
+        VarigOptions.EnsureTakesString(typeof(TWorkflow));
+        _options.AddEventStart<TEvent, TWorkflow>(
+            static (_, correlationKey) => correlationKey,
+            static (_, correlationKey) => correlationKey);
+        return this;
+    }
+
+    /// <summary>
+    /// Makes an event start a run of a workflow, when no run has the id yet. The event's correlation key is the run's id.
+    /// </summary>
+    /// <typeparam name="TEvent">The event type.</typeparam>
+    /// <typeparam name="TWorkflow">The workflow to start. Register it with <see cref="AddWorkflow{TWorkflow}()"/> too.</typeparam>
+    /// <param name="input">
+    /// Makes the run's input from an event. Only the event that starts the run gives the input, so make it from what
+    /// every event that can start the run has.
+    /// </param>
+    /// <returns>This builder, to chain registrations.</returns>
+    /// <remarks>
+    /// <para>
+    /// The correlation key is the one that <see cref="AddEvent{TEvent}(Func{TEvent, string})"/> reads, or the one that the
+    /// caller gives <see cref="IWorkflowClient.PublishEventAsync"/>. As a run's id, it is not empty and does not contain
+    /// <c>':'</c>.
+    /// </para>
+    /// <para>
+    /// Otherwise it works as <see cref="StartOnEvent{TEvent, TWorkflow}(Func{TEvent, string}, Func{TEvent, object})"/>.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="input"/> is <see langword="null"/>.</exception>
+    public VarigBuilder StartOnEvent<TEvent, TWorkflow>(Func<TEvent, object> input)
+        where TEvent : class
+        where TWorkflow : Workflow
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        _options.AddEventStart<TEvent, TWorkflow>(
+            static (_, correlationKey) => correlationKey,
+            (workflowEvent, _) => input(workflowEvent));
+        return this;
+    }
+
+    /// <summary>
     /// Makes an event start a run of a workflow, when no run has the id yet. The run finds the event at its first wait
     /// for it, as it finds an event that arrives later.
     /// </summary>
@@ -242,7 +308,11 @@ public sealed class VarigBuilder
         where TEvent : class
         where TWorkflow : Workflow
     {
-        _options.AddEventStart<TEvent, TWorkflow>(workflowId, input);
+        ArgumentNullException.ThrowIfNull(workflowId);
+        ArgumentNullException.ThrowIfNull(input);
+        _options.AddEventStart<TEvent, TWorkflow>(
+            (workflowEvent, _) => workflowId(workflowEvent),
+            (workflowEvent, _) => input(workflowEvent));
         return this;
     }
 

@@ -142,7 +142,7 @@ internal sealed class WorkflowClient(
         where TEvent : class
     {
         // This builds every run before the first one is stored, so a malformed event starts no run.
-        var runs = options.CreateRunsToStart(typeof(TEvent), workflowEvent, runFactory);
+        var runs = options.CreateRunsToStart(typeof(TEvent), workflowEvent, storedEvent.CorrelationKey, runFactory);
         foreach (var run in runs)
         {
             var stored = await GetOrCreateRunAsync(run, cancellationToken).ConfigureAwait(false);

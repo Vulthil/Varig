@@ -80,6 +80,76 @@ public sealed class EventStartTests
     }
 
     [Fact]
+    public async Task TheCorrelationKeyOfAnEventCanBeTheIdAndTheInputOfTheRunItStarts()
+    {
+        // Arrange
+        await using var host = WorkflowTestHost.Create(varig => varig
+            .StartOnEvent<OrderPaid, PaymentWorkflow>()
+            .AddEvent<OrderPaid>(paid => paid.OrderId)
+            .AddWorkflow<PaymentWorkflow>());
+
+        // Act
+        await host.ReceiveEventAsync(new OrderPaid("order-1", 25), "message-1", _cancellationToken);
+
+        // Assert
+        var run = await host.GetRunAsync("order-1", _cancellationToken);
+        run.WorkflowName.ShouldBe(nameof(PaymentWorkflow));
+        run.Input.ShouldBe("\"order-1\"");
+    }
+
+    [Fact]
+    public async Task TheCorrelationKeyCanBeTheIdOfARunWhoseInputComesFromTheEvent()
+    {
+        // Arrange
+        await using var host = WorkflowTestHost.Create(varig => varig
+            .AddWorkflow<PaymentWorkflow>()
+            .AddEvent<OrderPaid>(paid => paid.OrderId)
+            .StartOnEvent<OrderPaid, PaymentWorkflow>(paid => $"paid {paid.Amount}"));
+
+        // Act
+        await host.ReceiveEventAsync(new OrderPaid("order-1", 25), "message-1", _cancellationToken);
+
+        // Assert
+        (await host.GetRunAsync("order-1", _cancellationToken)).Input.ShouldBe("\"paid 25\"");
+    }
+
+    [Fact]
+    public async Task APublishedEventStartsTheRunWithTheKeyItIsPublishedWith()
+    {
+        // Arrange
+        await using var host = WorkflowTestHost.Create(varig => varig
+            .AddWorkflow<PaymentWorkflow>()
+            .AddEvent<OrderPaid>(paid => paid.OrderId)
+            .StartOnEvent<OrderPaid, PaymentWorkflow>());
+
+        // Act
+        await host.PublishEventAsync("customer-7", new OrderPaid("order-1", 25), _cancellationToken);
+
+        // Assert
+        (await host.GetRunAsync("customer-7", _cancellationToken)).Input.ShouldBe("\"customer-7\"");
+        (await host.Client.GetRunAsync("order-1", _cancellationToken)).ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(" ")]
+    [InlineData("order:1")]
+    public async Task ACorrelationKeyThatIsNoWorkflowIdThrowsArgumentExceptionAndStartsNoRun(string orderId)
+    {
+        // Arrange
+        await using var host = WorkflowTestHost.Create(varig => varig
+            .AddWorkflow<PaymentWorkflow>()
+            .AddEvent<OrderPaid>(paid => paid.OrderId)
+            .StartOnEvent<OrderPaid, PaymentWorkflow>());
+
+        // Act
+        var act = () => host.Client.ReceiveEventAsync(new OrderPaid(orderId, 25), "message-1", _cancellationToken);
+
+        // Assert
+        await act.ShouldThrowAsync<ArgumentException>();
+        (await host.Client.GetRunAsync(orderId, _cancellationToken)).ShouldBeNull();
+    }
+
+    [Fact]
     public async Task AnEventForAFinishedRunStartsNothing()
     {
         // Arrange

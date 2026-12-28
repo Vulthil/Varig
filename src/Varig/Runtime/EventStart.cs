@@ -1,6 +1,7 @@
 namespace Varig.Runtime;
 
+// Both selectors get the event and its correlation key.
 internal sealed record EventStart(
-    Func<object, string?> ReadWorkflowId,
-    Func<object, object?> ReadInput,
+    Func<object, string, string?> ReadWorkflowId,
+    Func<object, string, object?> ReadInput,
     Func<IWorkflowRunFactory, string, object, WorkflowRun> CreateRun);
